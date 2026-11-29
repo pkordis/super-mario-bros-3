@@ -105,8 +105,10 @@ All in `StaticEnvironmentCollisionGrid.handleCollision`. Values in px/frame.
 
 ### Sliding into enemies
 
-`ActiveObjectGrid.dispatchDirectionalPlayerCollision` sends every contact of a sliding player to `onSlidInto`
-instead of the stomp test. `EnemyLevelObject.onSlidInto`:
+`ActiveObjectGrid.dispatchDirectionalPlayerCollision` sends every contact of a player sliding on a slope
+(`isSlidingOnASlope`: sliding, and the ground under the player has a pull) to `onSlidInto` instead of the stomp test.
+A slide that has coasted onto flat ground is still drawn sliding, but its contacts go through the ordinary dispatch
+(SMB3-94): a grounded enemy hurts the player, a still shell is kicked. `EnemyLevelObject.onSlidInto`:
 
 - Stompable enemies, shells included (still or kicked), are killed with `onStruckByKickedObject`, knocked with their
   own X velocity plus half the player's (dasm prg000:3682-3729), for 100 points, with the kick sound. No bounce, and
@@ -120,6 +122,12 @@ This follows the ticket, not dasm. In dasm the slide runs the stomp test first (
 that changes the enemy's state: a flyer loses its wings instead (`OCSPECIAL_KILLCHANGETO`, prg004:114), and on flat
 ground the test usually fails, so the player is hurt. dasm's slide kills pay `Score_Get100PlusPts(Kill_Tally)`, but
 the tally resets on every grounded frame (prg008:5944), so 100 each.
+
+The flat-ground rule (SMB3-94) is the port's stand-in for that stomp test. dasm keeps `Player_Slide` running on the
+flat (the floor code adds the slope's effect, 0 there, and takes 1 off, prg008:5979-6046), and the contact still goes
+through `PRG000_D218` (prg000:3688-3700). The stomp needs the player's top at least 19 px above the enemy's
+(prg000:3790-3810): going downhill the enemy is lower and it passes, on the flat it fails and
+`Object_HoldKickOrHurtPlayer` hurts the player.
 
 ## 4. Enemies and power-ups on a slope
 

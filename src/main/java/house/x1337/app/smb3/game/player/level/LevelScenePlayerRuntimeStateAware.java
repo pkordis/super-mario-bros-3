@@ -300,6 +300,10 @@ public interface LevelScenePlayerRuntimeStateAware
         return getRuntimeState().isSliding();
     }
 
+    default boolean isSlidingOnASlope() {
+        return getRuntimeState().isSlidingOnASlope();
+    }
+
     default boolean isOnTheGround() {
         return !getRuntimeState().isInAir();
     }

@@ -27,6 +27,7 @@ import java.util.List;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KILLED;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
+import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,8 +40,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * A sliding player against the enemies: the stompable ones die, a winged one off the ground and an unstompable one
- * hurt the player.
+ * A player sliding on a slope against the enemies: the stompable ones die, a winged one off the ground and an
+ * unstompable one hurt the player. On flat ground a slide is an ordinary contact.
  */
 @TestInstance(PER_CLASS)
 class EnemySlideKillTest {
@@ -87,6 +88,7 @@ class EnemySlideKillTest {
         player = mock(LevelScenePlayer.class);
         when(player.getPosition()).thenReturn(position);
         when(player.isSliding()).thenReturn(true);
+        when(player.isSlidingOnASlope()).thenReturn(true);
     }
 
     @AfterEach
@@ -175,17 +177,11 @@ class EnemySlideKillTest {
     }
 
     @Test
-    @DisplayName("Contact with a sliding player goes to the slide, never to the stomp")
+    @DisplayName("Contact with a player sliding on a slope goes to the slide, never to the stomp")
     void contactWithASlidingPlayerIsASlide() {
         // Prepare
-        final AxisAlignedBoundingBox bounds = new AxisAlignedBoundingBox(0, 0, 16, 16);
-        final ActiveLevelObject enemy = mock(ActiveLevelObject.class);
-        when(enemy.getBounds()).thenReturn(bounds);
-        when(enemy.intersects(any())).thenReturn(true);
-        when(enemy.resolvesDirectionalPlayerCollision()).thenReturn(true);
-        when(player.getObjectCollisionBounds()).thenReturn(bounds);
-        final ActiveObjectGrid<ActiveLevelObject> grid = new ActiveObjectGrid<>(mock(EnemySpawner.class));
-        grid.insert(enemy);
+        final ActiveLevelObject enemy = touchingEnemy();
+        final ActiveObjectGrid<ActiveLevelObject> grid = gridWith(enemy);
 
         // Execute
         grid.resolveActiveObjectCollisions(List.of(player));
@@ -194,5 +190,69 @@ class EnemySlideKillTest {
         verify(enemy).onSlidInto(player);
         verify(enemy, never()).onCollisionFromAbove(player);
         verify(enemy, never()).onPlayerOverlap(player);
+    }
+
+    @Test
+    @DisplayName("Contact with a player sliding on flat ground is an ordinary contact, not a slide")
+    void contactWithAPlayerSlidingOnFlatGroundIsNoSlide() {
+        // Prepare
+        slideOnFlatGround();
+        final ActiveLevelObject enemy = touchingEnemy();
+        when(enemy.canBeStomped()).thenReturn(true);
+        when(enemy.isGrounded()).thenReturn(true);
+        when(enemy.getVelocity()).thenReturn(STILL);
+        final ActiveObjectGrid<ActiveLevelObject> grid = gridWith(enemy);
+
+        // Execute
+        grid.resolveActiveObjectCollisions(List.of(player));
+
+        // Verify
+        verify(enemy).onPlayerOverlap(player);
+        verify(enemy, never()).onSlidInto(player);
+        verify(enemy, never()).onCollisionFromAbove(player);
+    }
+
+    @Test
+    @DisplayName("A Goomba on flat ground hurts a player sliding into it and survives")
+    void aGoombaOnFlatGroundHurtsTheSlidingPlayer() {
+        // Prepare
+        slideOnFlatGround();
+        final Goomba goomba = new Goomba(gameEngine, of(5, 5));
+        goomba.init();
+        goomba.setGrounded(true);
+        when(player.getObjectCollisionBounds()).thenReturn(goomba.getBounds());
+        final ActiveObjectGrid<ActiveLevelObject> grid = gridWith(goomba);
+
+        // Execute
+        grid.resolveActiveObjectCollisions(List.of(player));
+
+        // Verify
+        verify(player).getHurtBy(goomba);
+        assertThat(goomba.isDefeated()).isFalse();
+    }
+
+    // -------------------------------------------------------------------------
+    // Fixtures
+    // -------------------------------------------------------------------------
+
+    private void slideOnFlatGround() {
+        when(player.isSlidingOnASlope()).thenReturn(false);
+        when(player.isOnTheGround()).thenReturn(true);
+    }
+
+    private ActiveLevelObject touchingEnemy() {
+        final AxisAlignedBoundingBox bounds = new AxisAlignedBoundingBox(0, 0, 16, 16);
+        final ActiveLevelObject enemy = mock(ActiveLevelObject.class);
+        when(enemy.getBounds()).thenReturn(bounds);
+        when(enemy.intersects(any())).thenReturn(true);
+        when(enemy.resolvesDirectionalPlayerCollision()).thenReturn(true);
+        when(player.getObjectCollisionBounds()).thenReturn(bounds);
+        return enemy;
+    }
+
+    private ActiveObjectGrid<ActiveLevelObject> gridWith(final ActiveLevelObject object) {
+        final ActiveObjectGrid<ActiveLevelObject> grid = new ActiveObjectGrid<>(mock(EnemySpawner.class));
+        grid.insert(object);
+        return grid;
     }
 }

@@ -15,7 +15,11 @@ block and its clipping, the 16 collect protection frames, the terrain probes of 
 block or, for a note block landed on, below it. Unlike a leaf, a star is never swapped for a mushroom for a small player.
 
 `StarmanAnimator` flips it between `sprites/reward/starman/star_normal.png` (black outline, white) and `star_red.png`
-(red outline, pink) every 2 ticks while it moves.
+(red outline, pink) every 2 ticks, from its first tick: while it rises out of the block (SMB3-94) and while it moves.
+In dasm a star from a block sets `PUp_StarManFlash` (`LATP_Star`, prg008:5208), and `ObjNorm_StarOrSuit` (prg001:1603)
+feeds the frame counter to the colour cycle every frame before `PowerUp_DoRaise`, which draws the rising star with
+that palette (prg001:1856, prg000:4584). dasm also skips the sprite that masks the part still inside the block when
+the star flashes (prg001:1858-1861); the port keeps clipping the star to the part above the block.
 | Phase | What happens |
 |-------|--------------|
 | Hold and rise | The mushroom's: 16 frames hidden in the block, then 15 px at 1 px every 3 frames (61 frames in all). |

@@ -135,6 +135,10 @@ public class PlayerRuntimeState implements KillTallyAware {
         return slopePull != 0;
     }
 
+    public boolean isSlidingOnASlope() {
+        return isSliding() && isOnSlope();
+    }
+
     public boolean isWalkingUphill(final double dx) {
         return slopePull != 0 && dx != 0 && (dx > 0) != (slopePull > 0);
     }
