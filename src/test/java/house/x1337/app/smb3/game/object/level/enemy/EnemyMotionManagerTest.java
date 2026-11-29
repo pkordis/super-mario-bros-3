@@ -737,6 +737,10 @@ class EnemyMotionManagerTest {
         }
 
         @Override
+        public void setVelocity(final FixedPointVelocity velocity) {
+        }
+
+        @Override
         public void detach() {
             // Records the call rather than touching the scene graph (no sprite was ever attached) so the
             // manager's reset can be shown to detach each live enemy.
@@ -761,7 +765,7 @@ class EnemyMotionManagerTest {
         @Override
         public void hurt(final LevelScenePlayer player) {
             // Not exercised here: what a hit costs the player belongs to each enemy, and the gate under
-            // test is the manager's broadphase admission.
+            // test is the manager's broad-phase admission.
         }
 
         /**

@@ -50,8 +50,7 @@ public final class Coin implements AnimatableLevelObject, BreakableBrickCapabili
     private final Coordinates offset;
 
     /** A coin never moves: it is collected where it was placed. */
-    private final FixedPointVelocity velocity = STILL;
-
+    private FixedPointVelocity velocity = STILL;
     private Geometry spriteGeometry = null; // Not individually attached
     private Dimensions spriteDimensions;
     private CoinType coinType;

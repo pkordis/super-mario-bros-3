@@ -3,6 +3,7 @@ package house.x1337.app.smb3.game.object.level.enemy.family;
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.base.GroundWalkingEnemy;
+import house.x1337.app.smb3.game.object.level.enemy.base.SlotPredecessor;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -10,13 +11,16 @@ import house.x1337.app.smb3.model.game.motion.PixelPosition;
 
 import static house.x1337.app.smb3.GameConstants.PIXELS_TO_GAME_UNITS;
 
-public interface KoopaTroopaBody extends GroundWalkingEnemy {
-    boolean isFacingRight();
+public interface KoopaTroopaBody extends GroundWalkingEnemy, SlotPredecessor {
     int getWalkFrameIndex();
     void setFacingRight(boolean facingRight);
     void setGrounded(boolean grounded);
-    void setPosition(PixelPosition position);
     void setVelocity(FixedPointVelocity velocity);
+
+    @Override
+    default void advanceWalkFrame(final int rate) {
+        // Not used
+    }
 
     default boolean isSpriteMirrored() {
         return isFacingRight();

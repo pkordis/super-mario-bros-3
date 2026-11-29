@@ -1,10 +1,11 @@
 package house.x1337.app.smb3.game.object.level.enemy.family;
 
+import house.x1337.app.smb3.game.object.level.enemy.base.ClosestPlayerAware;
 import house.x1337.app.smb3.game.object.level.enemy.base.GroundWalkingEnemy;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 
-public interface GoombaFamilyEnemy extends GroundWalkingEnemy {
+public interface GoombaFamilyEnemy extends GroundWalkingEnemy, ClosestPlayerAware {
     int BIG_HOP_COOLDOWN_TICKS = 80;
     int BIG_HOP_Y_VELOCITY_FIXED_POINT = -48;
     int BODY_RIGHT_SPRITE_OFFSET_PIXELS = TILE_SPRITE_SIZE / 2;
@@ -19,4 +20,6 @@ public interface GoombaFamilyEnemy extends GroundWalkingEnemy {
     int WING_LIFT_FIXED_POINT = 1;
     int WING_LIFT_PIXELS = 10;
     int WING_OUTWARD_OFFSET_PIXELS = 2;
+
+    int getWalkFrameIndex();
 }

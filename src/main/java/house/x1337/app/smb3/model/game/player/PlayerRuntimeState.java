@@ -68,11 +68,13 @@ public class PlayerRuntimeState implements KillTallyAware {
     private int kickCountdown;
     private int killTally;
     private int lowClearanceGrace;
+    private int miniGoombasClinging;
     private int pipeCountdown;
     private int playerFlyTime;
     private int playerTailAttackCountdown;
     private int playerWagCount;
     private int poofCounter;
+    private int shakeInputs;
     private int slideVelocity;
     private int slopePull;
     private int starInvincibilityCounter;
@@ -80,6 +82,11 @@ public class PlayerRuntimeState implements KillTallyAware {
 
     public boolean isStarInvincible() {
         return starInvincibilityCounter > 0;
+    }
+
+    /** Counts a jump or a tail attack, which each mini-goomba clinging to the player reads as a shake. */
+    public void registerShakeInput() {
+        shakeInputs++;
     }
 
     public void startStarInvincibility() {

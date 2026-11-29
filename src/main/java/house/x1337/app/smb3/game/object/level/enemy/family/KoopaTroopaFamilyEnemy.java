@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.object.level.enemy.family;
 
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState;
+import house.x1337.app.smb3.game.object.level.enemy.base.SlotSuccessor;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
@@ -20,7 +21,7 @@ import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.NORMAL;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.SHELLED;
 import static house.x1337.app.smb3.game.object.level.enemy.animator.KoopaTroopaAnimator.SHELL_DIMENSIONS;
 
-public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities {
+public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities, SlotSuccessor {
     int[] FEET_FLICKER_MASKS = {2, 3, 4, 8, 16, 16};
     int SHAKE_PHASE_MASK = 7;
     int SHELL_FEET_THRESHOLD_TICKS = 80;
@@ -32,6 +33,11 @@ public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities {
     Geometry getShellGeometry();
     Geometry getLeftShellFootGeometry();
     Geometry getRightShellFootGeometry();
+
+    @Override
+    default void advanceWalkFrame(final int rate) {
+        // Not used
+    }
 
     default boolean isShellShowing() {
         return getState() != NORMAL;

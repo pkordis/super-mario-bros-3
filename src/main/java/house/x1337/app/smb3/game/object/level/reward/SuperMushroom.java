@@ -229,7 +229,8 @@ public final class SuperMushroom
      * Advances the mushroom horizontally, reversing its velocity if the leading edge would enter a
      * solid tile.
      */
-    private void moveHorizontally() {
+    @Override
+    public void moveHorizontally() {
         final PixelPosition proposed = position.steppedX(velocity);
         if (!velocity.stationaryX() && isWallAhead(proposed)) {
             velocity = velocity.negatedX();
@@ -242,7 +243,8 @@ public final class SuperMushroom
      * Advances the mushroom vertically; if it would land on the ground, a ramp's surface included, rests its feet
      * on it and zeroes the fall.
      */
-    private void moveVertically() {
+    @Override
+    public void moveVertically() {
         final PixelPosition proposed = position.steppedY(velocity);
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {

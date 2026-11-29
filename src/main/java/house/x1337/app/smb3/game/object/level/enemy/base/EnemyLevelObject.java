@@ -18,7 +18,16 @@ import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 import static java.lang.Math.round;
 
 public interface EnemyLevelObject extends ActiveLevelObject {
+    int BOUNDING_BOX_HEIGHT = 8;
+    int BOUNDING_BOX_LEFT_OFFSET = 1;
+    int BOUNDING_BOX_TOP_OFFSET = 2;
+    int BOUNDING_BOX_WIDTH = 13;
+    int FLAT_WALK_ANIMATION_RATE = 128;
     int INVINCIBLE_KNOCK_VELOCITY = 8;
+    int NO_HIT_COOLDOWN_TICKS = 0;
+    int STOMP_HIT_COOLDOWN_TICKS = 8;
+    int TICKS_PER_WALK_FRAME = 8;
+    int WALK_SPEED_FIXED_POINT = 8;
 
     EnemyMode getMode();
     void motionUpdate();

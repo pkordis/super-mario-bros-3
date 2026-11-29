@@ -51,6 +51,7 @@ public interface LevelScenePlayerActionCapable
         // Cannot initiate while ducking or sliding
         if (!inputDown && !runtimeState.isSliding() && runtimeState.getPlayerTailAttackCountdown() == 0) {
             if (inputHandler.consumePress(HANDLER_RUN)) {
+                runtimeState.registerShakeInput();
                 runtimeState.setPlayerTailAttackCountdown(18);
                 getSoundPlayer().play(TAIL_WAG);
             }

@@ -44,10 +44,10 @@ public final class GoombaPipe implements EnemyLevelObject {
     private final LevelObjectType type = GOOMBA_PIPE_RIGHT_NORMAL;
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
-    private final FixedPointVelocity velocity = STILL;
     private final GameEngine gameEngine;
     private final Coordinates offset;
 
+    private FixedPointVelocity velocity = STILL;
     private Geometry spriteGeometry;
     private GoombaMode mode = NORMAL;
     private PixelPosition position;

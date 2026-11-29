@@ -22,10 +22,14 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.TURN_AROUND_FACE_TICKS;
 import static java.lang.Math.abs;
+import static java.lang.Math.clamp;
 import static java.lang.Math.floor;
 import static java.lang.Math.min;
 
 public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
+    int[] CLINGING_TOP_SPEEDS = {22, 21, 20, 19, 18, 17, 16, 15, 14, 13};
+    int[] CLINGING_JUMP_CUT_SPEEDS = {48, 50, 52, 54, 54, 54};
+    double CLINGING_JUMP_CUT_Y_VELOCITY = 2.0;
     /**
      * Pushes the player down and off the ground after their head or tail made a block bounce. A block bounced by a
      * kicked object does not push anyone.
@@ -105,6 +109,9 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
         if (runtimeState.isWalkingUphill(position.getDX())) {
             topSpeed = inputRun ? PLAYER_TOP_UPHILL_RUN_SPEED : PLAYER_TOP_UPHILL_WALK_SPEED;
         }
+        if (runtimeState.getMiniGoombasClinging() > 0 && !runtimeState.isInAir()) {
+            topSpeed = clingingTopSpeed(runtimeState.getMiniGoombasClinging());
+        }
 
         final double accelerationFriction = isLarge() ? 14.0 : 10.0;
         final double accelerationSkid = 32.0;
@@ -146,11 +153,32 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
         }
     }
 
+    /** The top speed on the ground with this many mini-goombas clinging, whether walking or running. */
+    default double clingingTopSpeed(final int clinging) {
+        return CLINGING_TOP_SPEEDS[clamp(clinging, 1, CLINGING_TOP_SPEEDS.length) - 1] / (double) TILE_SPRITE_SIZE;
+    }
+
+    /** Clinging mini-goombas end a rise as soon as it has slowed to a crawl: the player is sent back down. */
+    default void cutJumpShortWhileClinging() {
+        final int clinging = getRuntimeState().getMiniGoombasClinging();
+        final PlayerPosition position = getPosition();
+        if (clinging == 0 || position.getDY() >= 0) {
+            return;
+        }
+        final int cutSpeed = CLINGING_JUMP_CUT_SPEEDS[min(clinging >> 1, CLINGING_JUMP_CUT_SPEEDS.length - 1)];
+        if (position.getDY() >= -cutSpeed / (double) TILE_SPRITE_SIZE) {
+            position.setDY(CLINGING_JUMP_CUT_Y_VELOCITY);
+        }
+    }
+
     default void handleVerticalMovement(final PlayerInputHandler inputHandler) {
         final PlayerRuntimeState runtimeState = getRuntimeState();
         final PlayerOrientation orientation = getOrientation();
         final PlayerPosition position = getPosition();
         final boolean jumpPressed = inputHandler.consumePress(HANDLER_JUMP);
+        if (jumpPressed) {
+            runtimeState.registerShakeInput();
+        }
         // A press while riding a note block boosts its launch instead of jumping or wagging
         if (jumpPressed && runtimeState.isRidingNoteBlock()) {
             runtimeState.setNoteBlockBoosted(true);
@@ -233,6 +261,8 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
                 }
             }
         }
+
+        cutJumpShortWhileClinging();
 
         // Track vertical orientation from the resolved DY for this frame.
         // Mirrors how playerOrientationHorizontal reflects the active movement

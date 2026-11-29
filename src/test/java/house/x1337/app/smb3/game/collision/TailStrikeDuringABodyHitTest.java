@@ -199,6 +199,10 @@ class TailStrikeDuringABodyHitTest {
         }
 
         @Override
+        public void setVelocity(final FixedPointVelocity velocity) {
+        }
+
+        @Override
         public Coordinates getOffset() {
             return null;
         }

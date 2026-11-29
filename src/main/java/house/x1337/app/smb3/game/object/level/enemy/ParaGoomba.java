@@ -7,19 +7,17 @@ import house.x1337.app.smb3.enumeration.enemy.GoombaMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.animator.ParaGoombaAnimator;
-import house.x1337.app.smb3.game.object.level.enemy.base.SlotPredecessor;
-import house.x1337.app.smb3.game.object.level.enemy.family.GoombaFamilyEnemy;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
-import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import jakarta.annotation.PostConstruct;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
@@ -40,11 +38,11 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @Data
 @Prototype
 @RequiredArgsConstructor
-public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
+@EqualsAndHashCode(callSuper = false)
+public final class ParaGoomba extends MiniGoombaDispensingCapable {
     private static final DimensionsPixels BOUNDS_PIXELS = new DimensionsPixels(BOUNDING_BOX_WIDTH, BOUNDING_BOX_HEIGHT);
     private static final Dimensions SPRITE_DIMENSIONS = fullTile("ParaGoomba");
 
-    private final ParaGoombaAnimator animator = getBean(ParaGoombaAnimator.class);
     private final LevelObjectType type = PARA_GOOMBA;
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
@@ -52,8 +50,6 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
     private final Coordinates offset;
 
     private Geometry spriteGeometry;
-    private Geometry leftWingGeometry;
-    private Geometry rightWingGeometry;
     private GoombaMode mode = NORMAL;
 
     private FixedPointVelocity velocity = STILL;
@@ -67,14 +63,12 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
     private boolean grounded;
     private boolean spawnedIntoScene;
     private boolean tailStruck;
-    private boolean wingUp;
     private float baseDepth = Z_DEPTH_ENEMY;
     private int hopCooldownTicks;
     private int hopCounter;
     private int refaceClock;
     private int walkFrameIndex;
     private int walkFrameTicks;
-    private int wingClock;
 
     @PostConstruct
     void init() {
@@ -86,6 +80,7 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         mode = data
             .getEnum(GoombaMode.class, MODE_ATTRIBUTE)
             .orElse(NORMAL);
+        setMiniGoombaDispenser(data.getBoolean(MINI_GOOMBA_DISPENSER_ATTRIBUTE));
     }
 
     @Override
@@ -104,18 +99,15 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         spawnedIntoScene = true;
         faceClosestPlayer();
 
-        spriteGeometry = animator.buildSprite(this);
-        leftWingGeometry = animator.buildWingSprite(this, true);
-        rightWingGeometry = animator.buildWingSprite(this, false);
+        spriteGeometry = getAnimator().buildSprite(this);
         gameEngine.getRootNode().attachChild(spriteGeometry);
-        gameEngine.getRootNode().attachChild(leftWingGeometry);
-        gameEngine.getRootNode().attachChild(rightWingGeometry);
+        super.spawnIntoScene();
         positionSprite();
     }
 
     @Override
     public void detach() {
-        GoombaFamilyEnemy.super.detach();
+        super.detach();
         detachWings();
     }
 
@@ -190,6 +182,10 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         if (expired) {
             return;
         }
+        if (isMiniGoombaDispenser()) {
+            dispenserMotionUpdate();
+            return;
+        }
 
         // The hop cooldown is decremented before anything else runs, so the hop test below sees this
         // frame's decremented value.
@@ -221,7 +217,7 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         positionSprite();
     }
 
-    void faceClosestPlayer() {
+    public void faceClosestPlayer() {
         final double center = position.x() + SPRITE_SIZE_PIXELS / 2.0;
         facingRight = gameEngine
             .getCollisionGrid()
@@ -234,7 +230,8 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
      * A block bumped from below kills the Para-Goomba outright, mid-hop too, rather than taking its wings: the Goomba
      * that takes over the slot dies as a bumped Goomba does.
      */
-    private void onBumpedFromBelow() {
+    @Override
+    public void onBumpedFromBelow() {
         // tailStruck is the family's "already finished" latch, whatever finished it.
         tailStruck = true;
         replaceWithGroundGoomba(NO_HIT_COOLDOWN_TICKS).onBumpedFromBelow();
@@ -254,9 +251,11 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         return goomba;
     }
 
-    private void advanceWalkFrame() {
+    @Override
+    public void advanceWalkFrame(final int rate) {
+        final ParaGoombaAnimator animator = getAnimator();
         walkFrameTicks++;
-        if (walkFrameTicks < TICKS_PER_WALK_FRAME) {
+        if (walkFrameTicks < rate) {
             return;
         }
         walkFrameTicks = 0;
@@ -273,26 +272,6 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
     }
 
     /**
-     * The wing clock: {@code +1} a frame, plus {@code +2} more while rising with
-     * {@code hopCounter == 0} - i.e. on the way up out of the big hop, where the wings beat faster. Read
-     * after the float decrement.
-     */
-    private void advanceWingClock() {
-        final int risingBonus = hopCounter == 0 && velocity.rising() ? RISING_WING_FLAP_BONUS : 0;
-        wingClock = (wingClock + risingBonus + 1) & OBJECT_CLOCK_WRAP;
-        applyWingPhase();
-    }
-
-    private void applyWingPhase() {
-        final boolean raised = (wingClock & WING_FLAP_PHASE_BIT) != 0;
-        if (raised == wingUp) {
-            return;
-        }
-        wingUp = raised;
-        animator.applyCurrentWingFrames(this);
-    }
-
-    /**
      * The landing branch: re-face the player on the 64-tick beat, fold the wings
      * while between hop cycles, and launch the next hop once the post-big-hop cooldown has run out.
      */
@@ -303,7 +282,7 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         if (hopCounter == 0) {
             // The wing clock is reset on every grounded frame between cycles, so the wings sit still through
             // the cooldown.
-            wingClock = 0;
+            resetWingClock();
             applyWingPhase();
         }
         if (hopCooldownTicks > 0) {
@@ -320,7 +299,8 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         velocity = velocity.withY(LITTLE_HOP_Y_VELOCITY_FIXED_POINT);
     }
 
-    private void moveHorizontally() {
+    @Override
+    public void moveHorizontally() {
         final PixelPosition proposed = position.steppedX(velocity);
         if (isWallAhead(proposed)) {
             // Flip only, no velocity negate - the next frame rederives the X velocity from facing.
@@ -332,7 +312,8 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         position = proposed;
     }
 
-    private void moveVertically() {
+    @Override
+    public void moveVertically() {
         groundContact = false;
         ceilingContact = false;
         final PixelPosition proposed = position.steppedY(velocity);
@@ -367,36 +348,5 @@ public final class ParaGoomba implements GoombaFamilyEnemy, SlotPredecessor {
         velocity = velocity
             .falling(GRAVITY_FIXED_POINT, MAX_FALL_FIXED_POINT)
             .plusY(-WING_LIFT_FIXED_POINT);
-    }
-
-    private void positionSprite() {
-        final WorldOffset worldOffset = pixelToWorldOffset(position);
-        if (worldOffset == null) {
-            return;
-        }
-
-        // Always upright and always winged: this class only ever draws the live, flying object. The
-        // inverted corpse belongs to the replacement Goomba, which both defeat responses hand
-        // the slot to before this Para-Goomba stops being drawn at all.
-        worldOffset.applyTo(spriteGeometry);
-        positionWings(worldOffset);
-    }
-
-    /**
-     * Places the two wing quads relative to the body: 10 px up, and 2 px out past each of the body's two
-     * 8x16 halves. World Y grows upward where sprite pixels grow downward, hence the addition.
-     */
-    private void positionWings(final WorldOffset bodyWorldOffset) {
-        final float wingWorldY = bodyWorldOffset.y() + (float) WING_LIFT_PIXELS / TILE_SPRITE_SIZE;
-        final float leftWingWorldX = bodyWorldOffset.x() - (float) WING_OUTWARD_OFFSET_PIXELS / TILE_SPRITE_SIZE;
-        final float rightWingWorldX = bodyWorldOffset.x()
-            + (float) (BODY_RIGHT_SPRITE_OFFSET_PIXELS + WING_OUTWARD_OFFSET_PIXELS) / TILE_SPRITE_SIZE;
-        placePart(leftWingGeometry, leftWingWorldX, wingWorldY, depthBehindBody());
-        placePart(rightWingGeometry, rightWingWorldX, wingWorldY, depthBehindBody());
-    }
-
-    private void detachWings() {
-        leftWingGeometry = detachPart(leftWingGeometry);
-        rightWingGeometry = detachPart(rightWingGeometry);
     }
 }

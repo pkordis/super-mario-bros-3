@@ -46,7 +46,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @Data
 @Prototype
 @RequiredArgsConstructor
-public final class KoopaParaTroopa implements KoopaTroopaBody, SlotPredecessor {
+public final class KoopaParaTroopa implements KoopaTroopaBody {
     private static final int BODY_CANVAS_HEIGHT_PIXELS = 32;
     private static final int BYTE_MASK = 255;
     private static final int FLYING_ANIMATION_RATE = 256;
@@ -322,7 +322,8 @@ public final class KoopaParaTroopa implements KoopaTroopaBody, SlotPredecessor {
         walkClock.advance(walkAnimationRate(facingRight));
     }
 
-    private void moveVertically() {
+    @Override
+    public void moveVertically() {
         groundContact = false;
         ceilingContact = false;
         final PixelPosition proposed = position.steppedY(velocity);
