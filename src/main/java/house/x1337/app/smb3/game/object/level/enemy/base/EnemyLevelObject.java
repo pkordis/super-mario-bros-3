@@ -178,8 +178,8 @@ public interface EnemyLevelObject extends ActiveLevelObject {
     }
 
     /**
-     * A sliding player kills a stompable enemy outright, knocking it away with half the player's speed for 100
-     * points, unless it is a winged enemy off the ground; that one, like an enemy that cannot be stomped, hurts the
+     * A player sliding on a slope kills a stompable enemy outright, knocking it away with half the player's speed for
+     * 100 points, unless it is a winged enemy off the ground; that one, like an enemy that cannot be stomped, hurts the
      * player instead. See {@code kb/slopes.md}, "Sliding into enemies".
      */
     @Override

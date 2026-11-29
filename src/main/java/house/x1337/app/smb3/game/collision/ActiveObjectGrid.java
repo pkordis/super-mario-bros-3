@@ -406,9 +406,9 @@ public final class ActiveObjectGrid<T extends ActiveLevelObject> {
 
     /**
      * Sends the player's contact with an object that opts in to directional collision to the slide, the stomp, the
-     * hit from below or the body hit. The stomp is decided from the vertical positions alone. See
-     * kb/dynamic-entities.md, "The stomp test", and kb/slopes.md, "Enemies meeting the player and each other on a
-     * slope".
+     * hit from below or the body hit. Only a slide on a slope counts as a slide; on flat ground the contact is an
+     * ordinary one. The stomp is decided from the vertical positions alone. See kb/dynamic-entities.md, "The stomp
+     * test", and kb/slopes.md, "Enemies meeting the player and each other on a slope".
      */
     private void dispatchDirectionalPlayerCollision(
         final ActiveLevelObject object,
@@ -418,7 +418,7 @@ public final class ActiveObjectGrid<T extends ActiveLevelObject> {
             object.onStruckByInvinciblePlayer(player);
             return;
         }
-        if (player.isSliding()) {
+        if (player.isSlidingOnASlope()) {
             object.onSlidInto(player);
             return;
         }

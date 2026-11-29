@@ -130,6 +130,7 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
         }
 
         collectProtection.tick();
+        animator.update(spriteGeometry);
 
         if (rising) {
             tickRise();
@@ -179,7 +180,6 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
         moveHorizontally();
         moveVertically();
 
-        animator.update(spriteGeometry);
         positionSprite();
     }
 

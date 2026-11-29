@@ -59,6 +59,7 @@ class StarmanTest {
     private static final int FLOOR_ROW = 7;
     private static final double FLOOR_REST_Y = FLOOR_ROW * (double) TILE_SPRITE_SIZE - TILE_SPRITE_SIZE;
     private static final int RISE_FRAMES = 61;
+    private static final int HOLD_FRAMES = 16;
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private ActiveObjectGrid<ActiveLevelObject> broadPhase;
@@ -235,6 +236,25 @@ class StarmanTest {
             shown.add(star.getSpriteGeometry().getMaterial().getTextureParam("ColorMap").getTextureValue());
         }
         assertThat(shown).as("Both sprites showed").hasSize(2);
+    }
+
+    @Test
+    @DisplayName("It flips between its two sprites while it rises out of the block")
+    void itFlipsBetweenItsSpritesWhileRising() {
+        // Prepare
+        final Starman star = star();
+        final LevelScenePlayer farAwayPlayer = playerAt(0, 0);
+
+        // Execute & Verify
+        final Set<Object> shown = new HashSet<>();
+        for (int frame = 0; frame < RISE_FRAMES - 1; frame++) {
+            tick(farAwayPlayer);
+            if (frame >= HOLD_FRAMES) {
+                shown.add(star.getSpriteGeometry().getMaterial().getTextureParam("ColorMap").getTextureValue());
+            }
+        }
+        assertThat(star.isRising()).as("Still rising").isTrue();
+        assertThat(shown).as("Both sprites showed while it crept out").hasSize(2);
     }
 
     @Test

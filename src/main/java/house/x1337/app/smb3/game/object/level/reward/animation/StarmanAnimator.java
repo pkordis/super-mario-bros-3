@@ -4,7 +4,8 @@ import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 
 /**
- * Flips the star between its two sprites, the normal one and the red one, every few ticks while it bounces around.
+ * Flips the star between its two sprites, the normal one and the red one, every few ticks while it rises out of its
+ * block and while it bounces around.
  */
 public final class StarmanAnimator {
     static final int TICKS_PER_FRAME = 2;

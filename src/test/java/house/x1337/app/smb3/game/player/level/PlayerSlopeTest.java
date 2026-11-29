@@ -405,6 +405,7 @@ class PlayerSlopeTest {
             assertThat(runtimeState.isInAir()).as("Slides on the ground").isFalse();
             if (runtimeState.isOnSlope()) {
                 assertThat(player.getPosition().getDX()).as("Speeds up on the way down").isGreaterThan(previousDX);
+                assertThat(runtimeState.isSlidingOnASlope()).as("Sliding on the slope").isTrue();
             }
             previousDX = player.getPosition().getDX();
         }
@@ -417,6 +418,7 @@ class PlayerSlopeTest {
             assertThat(player.getPosition().getDX())
                 .as("Coasting loses a sixteenth a frame")
                 .isCloseTo(previousDX - 1 / 16.0, within(TOLERANCE));
+            assertThat(runtimeState.isSlidingOnASlope()).as("A slide on the flat is not on a slope").isFalse();
             previousDX = player.getPosition().getDX();
             frames++;
         }
