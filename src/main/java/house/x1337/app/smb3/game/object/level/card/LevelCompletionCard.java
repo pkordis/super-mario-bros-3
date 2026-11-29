@@ -16,7 +16,7 @@ import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.util.GameRenderer;
-import lombok.Getter;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +33,7 @@ import static house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObje
 import static house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject.POWER_UP_BOUNDING_BOX_WIDTH;
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 
-@Getter
+@Data
 @Prototype
 @RequiredArgsConstructor
 public final class LevelCompletionCard implements ActiveLevelObject, GameRenderer {
@@ -45,6 +45,7 @@ public final class LevelCompletionCard implements ActiveLevelObject, GameRendere
 
     private final GameEngine gameEngine;
 
+    private FixedPointVelocity velocity = STILL;
     private LevelCompletionCardType face = MUSHROOM;
     private boolean collected;
     private boolean placedThisTick = true;
@@ -114,11 +115,6 @@ public final class LevelCompletionCard implements ActiveLevelObject, GameRendere
     @Override
     public PixelPosition getPosition() {
         return PixelPosition.ofTile(offset);
-    }
-
-    @Override
-    public FixedPointVelocity getVelocity() {
-        return STILL;
     }
 
     @Override

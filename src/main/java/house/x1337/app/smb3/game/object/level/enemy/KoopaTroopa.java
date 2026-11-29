@@ -11,7 +11,6 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.effect.TailAttackFlashMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.animator.KoopaTroopaAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.base.SlotPredecessor;
-import house.x1337.app.smb3.game.object.level.enemy.base.SlotSuccessor;
 import house.x1337.app.smb3.game.object.level.enemy.base.WalkAnimationClock;
 import house.x1337.app.smb3.game.object.level.enemy.family.KoopaTroopaFamilyEnemy;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
@@ -65,7 +64,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @Data
 @Prototype
 @RequiredArgsConstructor
-public final class KoopaTroopa implements KoopaTroopaFamilyEnemy, SlotSuccessor {
+public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
     private static final DimensionsPixels BOUNDS_PIXELS = new DimensionsPixels(BOUNDING_BOX_WIDTH, BOUNDING_BOX_HEIGHT);
     private static final Dimensions SPRITE_DIMENSIONS = doubleTileHeight("KoopaTroopa");
     private static final int LEDGE_RECOVERY_STEPS = 2;
@@ -311,7 +310,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy, SlotSuccessor 
         positionSprite();
     }
 
-    private void advanceWalkFrame() {
+    public void advanceWalkFrame() {
         // A red Koopa Troopa keeps the same pace on a slope.
         final int rate = mode == RED ? FLAT_WALK_ANIMATION_RATE : walkAnimationRate(facingRight);
         if (!walkClock.advance(rate)) {
@@ -321,7 +320,8 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy, SlotSuccessor 
         animator.applyCurrentFrame(this);
     }
 
-    private void moveVertically() {
+    @Override
+    public void moveVertically() {
         final PixelPosition proposed = position.steppedY(velocity);
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {

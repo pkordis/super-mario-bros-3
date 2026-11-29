@@ -254,7 +254,8 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
         whamMotion = shellKill(knockXVelocityFixedPoint);
     }
 
-    void faceClosestPlayer() {
+    @Override
+    public void faceClosestPlayer() {
         final double center = position.x() + SPRITE_SIZE_PIXELS / 2.0;
         facingRight = gameEngine
             .getCollisionGrid()
@@ -347,7 +348,8 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
         positionSprite();
     }
 
-    private void advanceWalkFrame(final int rate) {
+    @Override
+    public void advanceWalkFrame(final int rate) {
         if (!walkClock.advance(rate)) {
             return;
         }
@@ -355,7 +357,8 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
         animator.applyCurrentFrame(this);
     }
 
-    private void moveHorizontally() {
+    @Override
+    public void moveHorizontally() {
         final PixelPosition proposed = position.steppedX(velocity);
         if (isWallAhead(proposed)) {
             facingRight = !facingRight;
@@ -364,7 +367,8 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
         position = proposed;
     }
 
-    private void moveVertically() {
+    @Override
+    public void moveVertically() {
         final PixelPosition proposed = position.steppedY(velocity);
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {

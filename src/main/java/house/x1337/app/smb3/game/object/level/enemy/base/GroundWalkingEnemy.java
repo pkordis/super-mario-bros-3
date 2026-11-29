@@ -1,7 +1,6 @@
 package house.x1337.app.smb3.game.object.level.enemy.base;
 
 import house.x1337.app.smb3.game.object.level.SlopeFollowingCapable;
-import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.SlopeProfile;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 
@@ -22,46 +21,11 @@ import static java.lang.Math.floorDiv;
  * walkers, imposed on nothing else.
  */
 public interface GroundWalkingEnemy extends EnemyLevelObject, SlopeFollowingCapable {
-    int BOUNDING_BOX_HEIGHT = 8;
-    int BOUNDING_BOX_LEFT_OFFSET = 1;
-    int BOUNDING_BOX_TOP_OFFSET = 2;
-    int BOUNDING_BOX_WIDTH = 13;
-    int FLAT_WALK_ANIMATION_RATE = 128;
-    int GRAVITY_FIXED_POINT = 3;
-    int MAX_FALL_FIXED_POINT = 64;
-    int NO_HIT_COOLDOWN_TICKS = 0;
-    int STOMP_HIT_COOLDOWN_TICKS = 8;
-    int TICKS_PER_WALK_FRAME = 8;
-    int WALK_SPEED_FIXED_POINT = 8;
+    boolean isFacingRight();
+    void advanceWalkFrame(int rate);
 
-    /**
-     * Maps a sprite-pixel position to the quad's world translation, which jME takes as the quad's
-     * <b>bottom-left</b> corner.
-     *
-     * <p>That anchoring is why this is height-agnostic: the bottom edge is the enemy's feet line at
-     * {@code Y + BODY_SIZE_PIXELS} whatever the quad's height, so a taller sprite simply grows upward
-     * from the same point.
-     *
-     * @param position the enemy's current sprite-pixel position
-     * @return the world offset to translate the sprite to, at the enemy's own base depth, or {@code null}
-     *         if it has no geometry yet
-     */
-    default WorldOffset pixelToWorldOffset(final PixelPosition position) {
-        if (getSpriteGeometry() == null) {
-            return null;
-        }
-        final int rows = getGameEngine().getLevelScene().getDimensions().rows();
-        final float worldX = (float) (position.x() / TILE_SPRITE_SIZE);
-        // Drop the sprite by one logical pixel, for the same reason SuperMushroom does: resting feet
-        // are mathematically flush with the tile top but rasterise a pixel high, leaving a seam above
-        // the surface. Purely visual - the collision maths above is untouched.
-        final double drawY = position.y() + slopeDrawOffsetPixels(position);
-        final float worldY = (rows - 1) - (float) (drawY / TILE_SPRITE_SIZE) - 1f / TILE_SPRITE_SIZE;
-        return WorldOffset.of(
-            worldX,
-            worldY,
-            getBaseDepth()
-        );
+    default void advanceWalkFrame() {
+        advanceWalkFrame(TICKS_PER_WALK_FRAME);
     }
 
     default int walkSpeedFixedPoint(final boolean facingRight) {

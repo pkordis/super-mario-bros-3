@@ -177,6 +177,10 @@ class CarryContactTest {
         }
 
         @Override
+        public void setVelocity(final FixedPointVelocity velocity) {
+        }
+
+        @Override
         public void onCollisionWith(final LevelScenePlayer player) {
             throw doNotCall();
         }
