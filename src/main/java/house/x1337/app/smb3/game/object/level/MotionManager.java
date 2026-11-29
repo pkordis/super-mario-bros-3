@@ -11,6 +11,7 @@ import org.springframework.beans.factory.ListableBeanFactory;
 import java.util.List;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static java.util.Comparator.comparing;
 
 public interface MotionManager extends ImageResourceLoader, SoundPlayerAware {
     void update();
@@ -46,6 +47,14 @@ public interface MotionManager extends ImageResourceLoader, SoundPlayerAware {
         // Do nothing
     }
 
+    /**
+     * Whether this manager ticks after every other one, so that whatever its objects send into the level is first
+     * updated on the next tick.
+     */
+    default boolean updatesLast() {
+        return false;
+    }
+
     @Singleton
     @RequiredArgsConstructor
     class Registry implements CastCapable {
@@ -61,6 +70,7 @@ public interface MotionManager extends ImageResourceLoader, SoundPlayerAware {
                 .values()
                 .stream()
                 .map(this::<MotionManager>checkedCast)
+                .sorted(comparing(MotionManager::updatesLast))
                 .toList();
         }
     }

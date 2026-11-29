@@ -8,6 +8,8 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
+import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
+import house.x1337.app.smb3.game.object.level.dispenser.motion.DispenserMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyMotionManager;
@@ -61,7 +63,7 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
      * enemies, and later ones spawn as the scroll reaches their column.
      */
     public void spawn() {
-        resetEnemies();
+        resetPlacedObjects();
         placements.clear();
         placementsByEnemy.clear();
         depthAllocator.reset();
@@ -202,16 +204,20 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
             spawnEnemy(enemyLevelObject);
             placement.markSpawned();
             placementsByEnemy.put(enemyLevelObject, placement);
+        } else if (levelObject instanceof final DispenserLevelObject dispenser) {
+            spawnDispenser(dispenser);
+            placement.markSpawned();
         }
     }
 
     /**
-     * Drops every enemy manager's population, so no level's enemies survive into the next one. Scoped to
-     * the enemy managers on purpose: the tile-bound {@code GameObjectAnimator}s are motion managers too,
-     * and resetting those here would undo the registration the collision-grid build has just done.
+     * Drops every enemy and dispenser manager's population, so no level's enemies survive into the next one. Scoped
+     * to those managers on purpose: the tile-bound {@code GameObjectAnimator}s are motion managers too, and resetting
+     * those here would undo the registration the collision-grid build has just done.
      */
-    private void resetEnemies() {
+    private void resetPlacedObjects() {
         enemyManagers().forEach(EnemyMotionManager::reset);
+        dispenserManagers().forEach(DispenserMotionManager::reset);
         animatorRegistry.resetAll(EnemyAnimator.class);
     }
 
@@ -235,5 +241,19 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
 
     private Stream<EnemyMotionManager<EnemyLevelObject>> enemyManagers() {
         return checkedCast(getMotionManagers(EnemyMotionManager.class).stream());
+    }
+
+    private void spawnDispenser(final DispenserLevelObject dispenser) {
+        dispenserManagers()
+            .filter(manager -> manager.getType().isInstance(dispenser))
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException(
+                "No suitable DispenserMotionManager found for " + dispenser.getClass().getSimpleName()
+            ))
+            .spawn(dispenser);
+    }
+
+    private Stream<DispenserMotionManager<DispenserLevelObject>> dispenserManagers() {
+        return checkedCast(getMotionManagers(DispenserMotionManager.class).stream());
     }
 }

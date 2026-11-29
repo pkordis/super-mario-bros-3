@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
-import static house.x1337.app.smb3.game.object.level.enemy.KoopaParaTroopa.MIDDLE_ROW_CANVAS_TOP;
+import static house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.KoopaParaTroopa.MIDDLE_ROW_CANVAS_TOP;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

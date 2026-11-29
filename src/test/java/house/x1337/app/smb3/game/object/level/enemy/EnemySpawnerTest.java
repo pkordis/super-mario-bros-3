@@ -5,10 +5,13 @@ import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
+import house.x1337.app.smb3.game.object.level.dispenser.goombapipe.GoombaPipe;
+import house.x1337.app.smb3.game.object.level.dispenser.goombapipe.motion.GoombaPipeMotionManager;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.object.level.reward.animation.ScorePopupAnimation;
-import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -35,6 +38,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_PIPE_RIGHT;
 import static house.x1337.app.smb3.game.object.level.enemy.placement.EnemyDepthAllocator.baseDepthOfSlot;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,6 +75,7 @@ class EnemySpawnerTest {
     private EnemyStampService enemyStampService;
     private GameEngine gameEngine;
     private StubGoombaMotionManager goombaMotionManager;
+    private GoombaPipeMotionManager goombaPipeMotionManager;
     private List<EnemyPlacement> placements;
     private EnemySpawner enemySpawner;
 
@@ -81,6 +86,7 @@ class EnemySpawnerTest {
         animatorRegistry = mock(Animator.Registry.class);
         cameraState = mock(CameraState.class);
         goombaMotionManager = new StubGoombaMotionManager();
+        goombaPipeMotionManager = new GoombaPipeMotionManager();
 
         final LevelScene levelScene = mock(LevelScene.class);
         final LevelScene.LevelSceneLayer layer = mock(LevelScene.LevelSceneLayer.class);
@@ -91,7 +97,7 @@ class EnemySpawnerTest {
         when(layer.getEnemyPlacements()).thenReturn(placements);
         // The spawner routes a placed enemy to the manager owning its type, found among the engine's
         // motion managers. doReturn bypasses the wildcard capture on List<? extends MotionManager<?>>.
-        doReturn(List.of(goombaMotionManager)).when(gameEngine).getMotionManagers();
+        doReturn(List.of(goombaMotionManager, goombaPipeMotionManager)).when(gameEngine).getMotionManagers();
 
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
@@ -398,10 +404,11 @@ class EnemySpawnerTest {
     }
 
     @Test
-    @DisplayName("Setting up a level drops the enemy animators' assets and the previous population")
+    @DisplayName("Setting up a level drops the enemy animators' assets and the previous enemies and dispensers")
     void levelSetupResetsAnimatorsAndPopulation() {
-        // Prepare - a manager still holding the previous level's Goomba
+        // Prepare - managers still holding the previous level's Goomba and Goomba pipe
         goombaMotionManager.getActiveInstances().add(mock(Goomba.class));
+        goombaPipeMotionManager.getActiveInstances().add(mock(GoombaPipe.class));
 
         // Execute - no placements this level, so only the resets are observable
         enemySpawner.spawn();
@@ -411,6 +418,25 @@ class EnemySpawnerTest {
         // population is gone
         verify(animatorRegistry).resetAll(EnemyAnimator.class);
         assertThat(goombaMotionManager.getActiveInstances()).isEmpty();
+        assertThat(goombaPipeMotionManager.getActiveInstances()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("A Goomba pipe's placement spawns the pipe into its own manager, once")
+    void aGoombaPipePlacementSpawnsThePipeOnce() {
+        // Prepare
+        givenAPlacedGoombaPipeAt(PLACED_COLUMN);
+        enemySpawner.spawn();
+        givenTheScreenAt(0);
+
+        // Execute
+        enemySpawner.spawnPlacementsComingIntoView();
+        enemySpawner.spawnPlacementsComingIntoView();
+
+        // Verify
+        assertThat(goombaPipeMotionManager.getActiveInstances()).hasSize(1);
+        assertThat(goombaMotionManager.getActiveInstances()).isEmpty();
+        staticBeanFactory.verify(() -> StaticBeanFactory.getBean(GoombaPipe.class, gameEngine, PLACED_AT));
     }
 
     @Test
@@ -536,6 +562,21 @@ class EnemySpawnerTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, cell))
             .thenAnswer(invocation -> mock(Goomba.class));
+    }
+
+    private void givenAPlacedGoombaPipeAt(final int column) {
+        placements.add(new EnemyPlacement("goomba-pipe-1", column * TILE_SPRITE_SIZE, PLACED_ROW * TILE_SPRITE_SIZE));
+        final EnemyStamp stamp = EnemyStamp
+            .builder()
+            .id("goomba-pipe-1")
+            .enemyType(GOOMBA_PIPE_RIGHT)
+            .tiles(new Tile[][] {{enemyPartTile(ANCHOR_TILE_ID)}})
+            .renderingStarter(of(0, 0))
+            .build();
+        when(enemyStampService.findById("goomba-pipe-1")).thenReturn(Optional.of(stamp));
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(GoombaPipe.class, gameEngine, at(column)))
+            .thenAnswer(invocation -> mock(GoombaPipe.class));
     }
 
     private Goomba realGoombaAt(final Coordinates cell) {

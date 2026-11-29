@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
 import house.x1337.app.smb3.game.object.level.card.LevelCompletionCardMotionManager;
 import house.x1337.app.smb3.game.object.level.card.LevelCompletionCardSpawner;
+import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
@@ -460,9 +461,9 @@ public final class LevelCompletion implements GameEngineAware {
         }
     }
 
-    private static boolean isInNoSlot(final ActiveLevelObject object) {
-        return (object instanceof final EnemyLevelObject enemy
-            && (!enemy.isSpawnedIntoScene() || enemy.isSlotless()))
+    private boolean isInNoSlot(final ActiveLevelObject object) {
+        return (object instanceof final EnemyLevelObject enemy && !enemy.isSpawnedIntoScene())
+            || object instanceof DispenserLevelObject
             || (object instanceof final RewardLevelObject reward && reward.isCollected());
     }
 

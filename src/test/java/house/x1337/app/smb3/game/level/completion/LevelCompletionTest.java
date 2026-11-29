@@ -21,6 +21,7 @@ import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
 import house.x1337.app.smb3.game.object.level.card.LevelCompletionCardMotionManager;
 import house.x1337.app.smb3.game.object.level.card.LevelCompletionCardSpawner;
+import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
@@ -546,15 +547,17 @@ class LevelCompletionTest {
     }
 
     @Test
-    @DisplayName("Enemies the scroll has not reached, a reward collected this tick and the card itself are left alone")
+    @DisplayName("Unreached enemies, a dispenser, a reward collected this tick and the card itself are left alone")
     void objectsInNoSlotAreLeftAlone() {
         // Prepare
         final EnemyLevelObject notYetReached = enemyAt(100, 120);
         when(notYetReached.isSpawnedIntoScene()).thenReturn(false);
+        final DispenserLevelObject dispenser = mock(DispenserLevelObject.class);
+        placeAt(dispenser, 80, 140);
         final RewardLevelObject collected = mock(RewardLevelObject.class);
         placeAt(collected, 60, 140);
         when(collected.isCollected()).thenReturn(true);
-        final List<ActiveLevelObject> enemies = new ArrayList<>(List.of(notYetReached));
+        final List<ActiveLevelObject> enemies = new ArrayList<>(List.of(notYetReached, dispenser));
         final List<ActiveLevelObject> rewards = new ArrayList<>(List.of(collected));
         final SweepManagers managers = sweepManagers(enemies, rewards);
 
@@ -562,7 +565,7 @@ class LevelCompletionTest {
         levelCompletion.collect(FLOWER, player);
 
         // Verify
-        assertThat(enemies).containsExactly(notYetReached);
+        assertThat(enemies).containsExactly(notYetReached, dispenser);
         assertThat(rewards).containsExactly(collected);
         assertThat(managers.cards()).hasSize(1);
         verify(managers.coins(), never()).spawnPoppedOutCoin(any(), any());

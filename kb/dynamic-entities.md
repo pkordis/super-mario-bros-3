@@ -168,8 +168,8 @@ PATH). `.\mvnw.cmd test` → 29 tests green after this change.
 
 ## The first enemy landed: `Goomba` — a *placed* entity, not a dispensed one (added 2026-09)
 
-`Goomba` (`game/object/level/enemy/Goomba.java`, `EnemyLevelObject`,
-`EnemyMotionManager`, `enemy/motion/GoombaMotionManager`) is the enemy this file
+`Goomba` (`game/object/level/enemy/goomba/goomba/Goomba.java`, `EnemyLevelObject`,
+`EnemyMotionManager`, `enemy/goomba/goomba/motion/GoombaMotionManager`) is the enemy this file
 predicted. It validated `ActiveLevelObject` a third time and exposed ONE genuinely new axis, which
 is **not** the one predicted above (world collision — that was already solved by the mushroom):
 
@@ -2440,15 +2440,24 @@ right is the lip, so they start where the original's do.
 
 ### Where it lives
 
-- `GoombaPipe` (`game/object/level/enemy`), runtime type `LevelObjectTypeMultiTiled.GOOMBA_PIPE_RIGHT_NORMAL`, driven by
-  `GoombaPipeMotionManager`. It is an `EnemyLevelObject` so `EnemySpawner` spawns it from its placement like any
-  enemy, through the scroll look-ahead, but it has no sprite, is never hittable (so it never enters the broad phase)
-  and never hurts the player.
-- **Never deleted off screen** (`GoombaPipeMotionManager.isExemptFromDeletionOffScreen`), as in dasm: it keeps its
-  rhythm until the scene is rebuilt. Its placement stays spawned, so it is never spawned twice.
-- **Not an object slot** (`EnemyLevelObject.isSlotless`, true): taking the level completion card sweeps the
-  objects into coins (`LevelCompletion.clearTheObjects`), and the dispenser is left out of that sweep, as cannon fires
-  are in dasm.
+- `GoombaPipe` (`game/object/level/dispenser/goombapipe`), runtime type
+  `LevelObjectTypeMultiTiled.GOOMBA_PIPE_RIGHT_NORMAL`, driven by `GoombaPipeMotionManager`. It is not an enemy but a
+  `DispenserLevelObject`: an invisible level object that sends other objects into the level, as cannon fires are a
+  separate kind of object from the enemies in dasm. It has no sprite, never enters the broad phase, is not collidable
+  and has no player response. `EnemySpawner` still spawns it from its placement through the scroll look-ahead, as dasm
+  spawns cannon fires from the same object layout as the enemies, but hands it to its `DispenserMotionManager` rather
+  than to an enemy manager, and gives it no depth.
+- **Never deleted off screen** (`DispenserMotionManager` has no deletion edge), as in dasm: it keeps its rhythm until
+  the scene is rebuilt, which empties the manager (`DispenserMotionManager.reset`). Its placement stays spawned, so it
+  is never spawned twice. Its first tick only brings it into the scene, as for an enemy, so its first pulse comes on the
+  97th tick after its placement spawns.
+- **Ticks after the enemies.** dasm runs the cannon fires after the objects (`Gameplay_UpdateAndDrawMisc`, prg007:475,
+  after `Objects_HandleScrollAndUpdate`), so a Goomba a pipe sends out is first run on the next frame. Here
+  `DispenserMotionManager.updatesLast` puts the dispensers' managers after every other in `MotionManager.Registry`,
+  so that order no longer depends on the order the managers are found in.
+- **Not an object slot:** taking the level completion card sweeps the objects into coins
+  (`LevelCompletion.clearTheObjects`), and a `DispenserLevelObject` is left out of that sweep, as cannon fires are in
+  dasm.
 - It works on its anchor cell. The editor only places it exactly on a cell, so it has no offset in the cell.
 
 ### Rate
