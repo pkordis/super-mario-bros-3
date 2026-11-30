@@ -7,6 +7,7 @@ import com.jme3.math.Vector3f;
 import com.jme3.renderer.Camera;
 import com.jme3.scene.Spatial;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.game.camera.LevelSceneHorizontalScroll;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -42,6 +43,8 @@ public class CameraState extends BaseAppState {
 
     @Setter
     private DoubleSupplier verticalScrollProvider;
+    @Setter
+    private LevelSceneHorizontalScroll horizontalScroll;
 
     @Override
     protected void initialize(final Application app) {
@@ -87,16 +90,16 @@ public class CameraState extends BaseAppState {
         }
 
         final Vector3f translation = target.getLocalTranslation();
-        // X always follows the target node. Y may be driven independently by a
-        // vertical-scroll provider (see setVerticalScrollProvider) so that
+        // X follows the target node, inside the level's scroll window when one is set. Y may be driven independently
+        // by a vertical-scroll provider (see setVerticalScrollProvider) so that
         // horizontal levels can lock the camera to the bottom instead of
         // tracking the player node on every jump (the free vertical scroll
-        // mode is off). When no provider is set the camera follows the target on
+        // mode is off). When neither is set the camera follows the target on
         // both axes, as the world map does.
         final float targetY = verticalScrollProvider != null
             ? (float) verticalScrollProvider.getAsDouble()
             : translation.y;
-        final Vector2f positionVector = clipping.clamp(translation.x, targetY);
+        final Vector2f positionVector = clipping.clamp(followedX(translation.x), targetY);
 
         // Snap directly to the nearest screen-pixel boundary - no lag.
         // 1 screen pixel = (2 × frustum) / viewportHeight game-units.
@@ -121,6 +124,19 @@ public class CameraState extends BaseAppState {
 
     public void setTarget(final Spatial spatial) {
         target.setValue(spatial);
+        if (horizontalScroll != null) {
+            horizontalScroll.reset();
+        }
+    }
+
+    private float followedX(final float targetX) {
+        if (horizontalScroll == null) {
+            return targetX;
+        }
+        if (!clipping.isClipping()) {
+            return horizontalScroll.follow(targetX, -Float.MAX_VALUE, Float.MAX_VALUE);
+        }
+        return horizontalScroll.follow(targetX, clipping.getMinimum().x, clipping.getMaximum().x);
     }
 
     /**

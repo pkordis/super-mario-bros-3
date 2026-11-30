@@ -45,6 +45,8 @@ public abstract class MiniGoombaDispensingCapable extends ParaGoombaFamilyEnemy 
 
     public abstract boolean isCeilingContact();
     public abstract boolean isGroundContact();
+    public abstract boolean isWallContact();
+    public abstract void setFacingRight(boolean facingRight);
     public abstract void onBumpedFromBelow();
 
     @Override
@@ -116,7 +118,7 @@ public abstract class MiniGoombaDispensingCapable extends ParaGoombaFamilyEnemy 
     public void flutterDown() {
         final boolean facingRight = isFacingRight();
         dispenserClock = (dispenserClock + 1) & OBJECT_CLOCK_WRAP;
-        setVelocity(getVelocity().directedX(facingRight, walkSpeedFixedPoint(facingRight)));
+        setVelocity(getVelocity().directedX(facingRight, WALK_SPEED_FIXED_POINT));
         moveHorizontally();
         moveVertically();
         setVelocity(getVelocity()
@@ -128,14 +130,20 @@ public abstract class MiniGoombaDispensingCapable extends ParaGoombaFamilyEnemy 
         }
         final boolean groundContact = isGroundContact();
         holdWings(!groundContact || dispenserTimer < DISPENSER_WINGS_DOWN_TICKS);
-        if (!groundContact) {
-            return;
+        if (groundContact) {
+            if ((dispenserClock & REFACE_PERIOD_MASK) == 0) {
+                faceClosestPlayer();
+            }
+            if (dispenserTimer == 0) {
+                dispenserPhase = FLY_ABOVE_PLAYER;
+            }
         }
-        if ((dispenserClock & REFACE_PERIOD_MASK) == 0) {
-            faceClosestPlayer();
-        }
-        if (dispenserTimer == 0) {
-            dispenserPhase = FLY_ABOVE_PLAYER;
+        turnAroundAtAWall();
+    }
+
+    protected void turnAroundAtAWall() {
+        if (isWallContact()) {
+            setFacingRight(!isFacingRight());
         }
     }
 

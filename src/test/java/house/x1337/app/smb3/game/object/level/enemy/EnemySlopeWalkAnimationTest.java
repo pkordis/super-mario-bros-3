@@ -275,6 +275,8 @@ class EnemySlopeWalkAnimationTest {
         troopa.configure(new LevelObjectData(Map.of(MODE_ATTRIBUTE, mode.name())));
         troopa.setPosition(rampStart(steepRamp, uphill));
         troopa.setFacingRight(uphill);
+        // Already walking on the ramp, so it follows the ramp from the first tick, down by 1 px or up by 1 px
+        troopa.setSlopeFollowPixels(uphill ? -1 : 1);
         return troopa;
     }
 

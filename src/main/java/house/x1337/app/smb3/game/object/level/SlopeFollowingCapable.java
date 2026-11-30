@@ -15,7 +15,6 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
  */
 public interface SlopeFollowingCapable extends GameEngineAware {
     int FLOOR_DETECTION_DEPTH_LIMIT_PIXELS = 4;
-    int MIN_SLOPE_STICK_PIXELS = 2;
 
     /**
      * @param drawPosition where the object is about to be drawn
