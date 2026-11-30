@@ -1026,7 +1026,8 @@ moving the tail first — that would silently make the swing a shield.
 ### Testing
 
 `ParaGoombaHopTest` (hop cadence, hop heights, the `$50` cooldown, net float rate and `$3F` terminal,
-ceiling stall, wall about-face, the 64-tick grounded re-face and the beat that is lost mid-flight, the
+ceiling stall, wall about-face, the wall turn coming after a grounded re-face on the same tick (SMB3-95), the
+64-tick grounded re-face and the beat that is lost mid-flight, the
 shared box, no bump-off-others), `ParaGoombaWingClockTest` (8-up/8-down, the `+3` rising rate, wings
 pinned through the cooldown, and more wing flips than body flips over one climb),
 `ParaGoombaStompTest` (sub-tile handover, facing, rest `YVel`, the 8-tick untouchability, two-stomps-to-
@@ -2429,6 +2430,9 @@ level (`1-2.png`, a capture taken during play) showed why that could not match:
 
 The 1-2 placements in dasm (`PRG/objects/1-2.asm`): Goomba (32, 24), (83, 23) inside the hill under a ramp,
 (85, 16) in the air, (107, 22), (108, 23), (126, 24); Para-Goomba (57, 21), (97, 20).
+
+A Para-Goomba should go on its cell exactly (Ctrl in the editor), where dasm puts it. SMB3-95 found the first one 2 px
+right and 1 px low and moved it (`kb/bug-fixes/the-para-goomba-walked-away-from-the-pipe.md`).
 
 ## Goomba pipe - `CFIRE_GOOMBAPIPE_L` / `_R` (SMB3-87, 2026-11)
 

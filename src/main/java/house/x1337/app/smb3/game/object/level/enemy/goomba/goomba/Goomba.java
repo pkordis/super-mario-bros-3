@@ -87,6 +87,7 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
     private float baseDepth = Z_DEPTH_ENEMY;
     private int hitCooldownTicks;
     private int pipeSlideTicksRemaining;
+    private int slopeFollowPixels;
     private int squishTicksRemaining;
     private int walkFrameIndex;
 
@@ -369,7 +370,7 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
 
     @Override
     public void moveVertically() {
-        final PixelPosition proposed = position.steppedY(velocity);
+        final PixelPosition proposed = followSlope(position.steppedY(velocity));
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
             position = position.withY(landingY.getAsDouble());

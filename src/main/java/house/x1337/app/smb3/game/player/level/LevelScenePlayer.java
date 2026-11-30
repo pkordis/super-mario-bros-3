@@ -8,6 +8,7 @@ import house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal;
 import house.x1337.app.smb3.enumeration.PlayerVisibility;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.game.camera.LevelSceneHorizontalScroll;
 import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
@@ -316,11 +317,12 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
 
     @Override
     public void updateInCameraState(final CameraState cameraState) {
-        // X follows the player node. Y is driven by the vertical-scroll
+        // X follows the player node inside the level's scroll window. Y is driven by the vertical-scroll
         // model instead of the node so the camera stays locked at the bottom of
         // a horizontal level (World 1-1) rather
         // than scrolling on every jump. Called once, at spawn.
         cameraState.setTarget(node);
+        cameraState.setHorizontalScroll(new LevelSceneHorizontalScroll());
         cameraState.setVerticalScrollProvider(verticalScroll::getInterpolatedCameraY);
     }
 
@@ -670,7 +672,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         placeCarriedObject(interpolated);
 
         // Advance the camera's vertical scroll with the same alpha so the Y axis
-        // interpolates in lockstep with the node (X follows the node directly).
+        // interpolates in lockstep with the node (X follows the node, inside the scroll window).
         verticalScroll.interpolate(alpha);
     }
 

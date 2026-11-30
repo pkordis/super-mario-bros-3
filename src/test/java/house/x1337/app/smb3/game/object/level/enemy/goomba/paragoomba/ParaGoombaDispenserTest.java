@@ -53,6 +53,7 @@ class ParaGoombaDispenserTest {
     private static final double REST_ROW_PIXEL_Y = REST_ROW * (double) TILE_SPRITE_SIZE;
     private static final int START_COLUMN = 10;
     private static final int PHASE_TICKS = 128;
+    private static final int REFACE_PERIOD_TICKS = 64;
     private static final int ABOVE_THE_PLAYER_PIXELS = 56;
     private static final double PLAYER_FAR_RIGHT_X = 36 * (double) TILE_SPRITE_SIZE;
 
@@ -63,6 +64,7 @@ class ParaGoombaDispenserTest {
     private GameEngine gameEngine;
     private PlayerRuntimeState playerRuntimeState;
     private final Set<Integer> solidRows = new HashSet<>();
+    private final Set<Integer> solidColumns = new HashSet<>();
 
     @BeforeEach
     void prepare() {
@@ -126,6 +128,28 @@ class ParaGoombaDispenserTest {
         // Verify
         assertThat(dispenser.getVelocity().y()).isEqualTo(10);
         assertThat(dispenser.getDispenserPhase()).isEqualTo(FLUTTER_DOWN);
+    }
+
+    @Test
+    @DisplayName("Fluttering down, a tick that meets a wall on a grounded re-face beat turns it to the player first, "
+        + "then away from the wall")
+    void theWallTurnComesAfterTheGroundedReface() {
+        // Prepare - flush against a wall on its left and walking into it, the player beyond the wall, and the next
+        // tick on the re-face beat. The wait left keeps it fluttering on that tick.
+        solidColumns.add(START_COLUMN - 1);
+        givenPlayerAt(TILE_SPRITE_SIZE, REST_ROW_PIXEL_Y);
+        final ParaGoomba dispenser = dispenserAt(START_COLUMN, REST_ROW);
+        dispenser.setDispenserClock(REFACE_PERIOD_TICKS - 1);
+        dispenser.setDispenserTimer(PHASE_TICKS);
+
+        // Execute
+        tick(dispenser, 1);
+
+        // Verify
+        assertThat(dispenser.isGroundContact()).as("A grounded tick").isTrue();
+        assertThat(dispenser.isWallContact()).as("That met the wall").isTrue();
+        assertThat(dispenser.isFacingRight()).as("Ends facing away from the player beyond the wall").isTrue();
+        assertThat(dispenser.getDispenserPhase()).as("Still fluttering").isEqualTo(FLUTTER_DOWN);
     }
 
     @Test
@@ -279,6 +303,6 @@ class ParaGoombaDispenserTest {
     }
 
     private boolean isSolid(final Coordinates cell) {
-        return solidRows.contains(cell.y());
+        return solidRows.contains(cell.y()) || solidColumns.contains(cell.x());
     }
 }

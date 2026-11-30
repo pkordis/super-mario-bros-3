@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.model.game.motion;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static java.lang.Math.floorDiv;
 import static java.lang.Math.min;
 
 public record FixedPointVelocity(int x, int y) {
@@ -13,6 +14,10 @@ public record FixedPointVelocity(int x, int y) {
 
     public double pixelStepY() {
         return y * TO_PIXELS;
+    }
+
+    public int wholePixelsX() {
+        return floorDiv(x, TILE_SPRITE_SIZE);
     }
 
     public FixedPointVelocity withX(final int x) {

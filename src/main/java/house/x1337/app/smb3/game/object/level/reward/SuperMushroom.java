@@ -104,6 +104,7 @@ public final class SuperMushroom
     private boolean fallDirectionRight;
     private int riseTimer;
     private int riseSubCounter;
+    private int slopeFollowPixels;
     private PixelPosition position;
     private FixedPointVelocity velocity = STILL;
 
@@ -245,7 +246,7 @@ public final class SuperMushroom
      */
     @Override
     public void moveVertically() {
-        final PixelPosition proposed = position.steppedY(velocity);
+        final PixelPosition proposed = followSlope(position.steppedY(velocity));
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
             position = position.withY(landingY.getAsDouble());

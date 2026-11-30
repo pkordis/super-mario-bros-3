@@ -611,16 +611,14 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
 
     /**
      * Finds the sloped ground a ground walker stands on: a ramp's surface, or the top of flat ground a ramp runs onto,
-     * under pixel column {@code x} in the walker's feet row or the rows either side. It is found up to
-     * {@value #WALKER_SLOPE_CLIMB_LIMIT_PIXELS} pixels above the feet (climbing) or {@code stickPixels} below them
-     * (following the slope down).
+     * under pixel column {@code x} in the walker's feet row or the rows either side. It is found when the feet have
+     * reached it, up to {@value #WALKER_SLOPE_CLIMB_LIMIT_PIXELS} pixels below it (climbing).
      *
      * @return the surface's Y in level pixels, or empty when no sloped ground is that close
      */
     public OptionalInt findRampSurfaceNear(
         final int x,
-        final double feetY,
-        final int stickPixels
+        final double feetY
     ) {
         final int column = floorDiv(x, TILE_SPRITE_SIZE);
         final int feetRow = floorDiv((int) floor(feetY), TILE_SPRITE_SIZE);
@@ -630,7 +628,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
                 continue;
             }
             final int y = surfaceY.getAsInt();
-            if (feetY >= y - stickPixels && feetY <= y + WALKER_SLOPE_CLIMB_LIMIT_PIXELS) {
+            if (feetY >= y && feetY <= y + WALKER_SLOPE_CLIMB_LIMIT_PIXELS) {
                 return surfaceY;
             }
         }

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.jme3.core;
 
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.game.camera.LevelSceneHorizontalScroll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +12,7 @@ import org.mockito.MockedStatic;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 
 /**
  * Holding the camera keeps it where its target was, however far the target moves afterwards, until it is given a
@@ -53,5 +55,20 @@ class CameraStateHoldTest {
         respawned.setLocalTranslation(1, 2, 0);
         cameraState.setTarget(respawned);
         assertThat(cameraState.getTarget().getLocalTranslation().x).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A new target starts the horizontal scroll window over")
+    void aNewTargetResetsTheHorizontalScroll() {
+        // Prepare
+        final CameraState cameraState = new CameraState();
+        final LevelSceneHorizontalScroll horizontalScroll = mock(LevelSceneHorizontalScroll.class);
+        cameraState.setHorizontalScroll(horizontalScroll);
+
+        // Execute
+        cameraState.setTarget(new Node("PlayerNode"));
+
+        // Verify
+        verify(horizontalScroll).reset();
     }
 }

@@ -119,7 +119,7 @@ public interface KoopaTroopaShellCapabilities extends KoopaTroopaBody, Carriable
 
     default void moveShellVertically() {
         final FixedPointVelocity velocity = getVelocity();
-        final PixelPosition proposed = getPosition().steppedY(velocity);
+        final PixelPosition proposed = followSlope(getPosition().steppedY(velocity));
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
             final int impactYVelocityFixedPoint = velocity.y();
@@ -339,7 +339,7 @@ public interface KoopaTroopaShellCapabilities extends KoopaTroopaBody, Carriable
     }
 
     private boolean moveKickedVertically() {
-        final PixelPosition proposed = getPosition().steppedY(getVelocity());
+        final PixelPosition proposed = followSlope(getPosition().steppedY(getVelocity()));
         final OptionalDouble landingY = getVelocity().descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isEmpty()) {
             setPosition(proposed);

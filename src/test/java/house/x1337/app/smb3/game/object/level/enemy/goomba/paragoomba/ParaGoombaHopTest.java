@@ -266,6 +266,28 @@ class ParaGoombaHopTest {
     }
 
     @Test
+    @DisplayName("A tick that meets a wall on a grounded re-face beat turns it to the player first, then away from "
+        + "the wall")
+    void theWallTurnComesAfterTheGroundedReface() {
+        // Prepare - flush against a wall on its left and walking into it, the player beyond the wall, and the next
+        // tick on the re-face beat. The cooldown keeps it from hopping off the ground on that tick.
+        solidColumn(START_COLUMN - 1);
+        givenPlayerAtPixelX(TILE_SPRITE_SIZE);
+        final ParaGoomba paraGoomba = paraGoombaAt(START_COLUMN, REST_ROW);
+        paraGoomba.faceClosestPlayer();
+        paraGoomba.setRefaceClock(REFACE_PERIOD_TICKS - 1);
+        paraGoomba.setHopCooldownTicks(BIG_HOP_COOLDOWN_TICKS);
+
+        // Execute
+        tick(paraGoomba, 1);
+
+        // Verify
+        assertThat(paraGoomba.isGroundContact()).as("A grounded tick").isTrue();
+        assertThat(paraGoomba.isWallContact()).as("That met the wall").isTrue();
+        assertThat(paraGoomba.isFacingRight()).as("Ends facing away from the player beyond the wall").isTrue();
+    }
+
+    @Test
     @DisplayName("A panel top is no ceiling: the hop passes straight through it")
     void aPanelTopIsNotACeiling() {
         // Prepare - the same geometry as the ceiling test, but the row is a jump-through panel. The

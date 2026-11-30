@@ -138,15 +138,31 @@ via `ObjNorm_PUpMush` -> `Object_InteractWithWorld`, prg001:1947), so they follo
 walks the ground implements `SlopeFollowingCapable` and lands through `findLandingY`.
 
 - **Landing** (`findLandingY`): `StaticEnvironmentCollisionGrid.findRampSurfaceNear` looks under the centre column in
-  the feet row and the rows either side for a ramp surface, or the top of flat ground beside a ramp. It is taken from 8
-  px above the feet (climbing, `WALKER_SLOPE_CLIMB_LIMIT_PIXELS`) to a stick distance below them (following the slope
-  down): the whole-pixel X speed plus 1, at least 2 (`MIN_SLOPE_STICK_PIXELS`). dasm follows a slope down by moving the
-  object down by its whole-pixel X speed and detecting again (`Objects_Slope`, prg000:1177-1203). Otherwise the flat
-  landing runs, which now skips ramp cells.
+  the feet row and the rows either side for a ramp surface, or the top of flat ground beside a ramp. It lands an object
+  whose feet have reached the surface, up to 8 px below it (climbing, `WALKER_SLOPE_CLIMB_LIMIT_PIXELS`). Otherwise the
+  flat landing runs, which skips ramp cells. dasm lands an object on a slope only once its feet are into the slope
+  height (`PRG000_C5EC`-`PRG000_C606`), never from above it.
+- **Following a ramp** (`followSlope`, SMB3-95, from `Objects_Slope`, `PRG000_C61E`-`PRG000_C635` and
+  `PRG000_C65D`-`PRG000_C67E`): each landing records, in the object's `slopeFollowPixels`, how far to follow the
+  ground it landed on. That is its whole-pixel X speed, rounded down (a rightward speed under 1 px counts as 1, a
+  leftward one is never 0), positive (down) on a ramp it is walking down and negative (up) on one it is walking up, and
+  0 on flat ground. On the next descending move that would not land, the object is moved by that much, once, the value
+  is cleared, and the landing is tried again. A walker at speed 8 so follows a ramp by 1 px. The value survives a hop:
+  the first falling move after jumping off a ramp uses it, mid-air too. Rising moves leave it alone.
+  - Before SMB3-95 the port pulled any descending object onto the ground from 2 px above it (at least 2, or the
+    whole-pixel speed plus 1), in the air too. A hopping Para-Goomba landed early on every hop near a ramp, its little
+    hops were 2 to 3 ticks short, and its hop cycle drifted. Replayed against a Mesen trace of World 1-2, the port now
+    launches every hop on the same frame as the original.
+  - An object that does not keep the field (the `ActiveLevelObject` defaults) never follows a ramp down. Every ground
+    walker and walking power-up keeps one.
 - **Walls** (`isWallAhead`): `isClimbableFromTheSide` as for the player.
 - **Speed** (`GroundWalkingEnemy.walkSpeedFixedPoint`, enemies only): 8 on the flat and downhill, 6 uphill on a
   gentle slope, 5 on a steep one (`ObjNorm_GroundTroop` / `GroundTroop_XVel`, prg004:4000-4070). The mushroom keeps
-  its 16 everywhere: its routine sets no slope speed.
+  its 16 everywhere: its routine sets no slope speed. Neither does the Para-Goomba's, in either variant: it walks at
+  8 on slopes too (`ObjNorm_ParaGoomba`, `PRG004_AE9A`; `ObjNorm_ParaGoombaBomber`, `PRG004_AFAC`), confirmed by a
+  Mesen trace of World 1-2 (SMB3-95).
+  - The red Koopa Troopa also keeps 8 on slopes (SMB3-95): `ObjNorm_RedTroopa` sets its X velocity to ±8 every tick
+    (prg004:3788-3820, before `PRG004_B275`). Only the green one, through `ObjNorm_GroundTroop`, slows uphill.
 - A red Koopa Troopa stays grounded walking down, so its ledge guard does not turn it at the top of a slope.
 - Shells follow the surface only; their speed is not changed.
 

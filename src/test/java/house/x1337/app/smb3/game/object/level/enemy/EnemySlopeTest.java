@@ -1,16 +1,21 @@
 package house.x1337.app.smb3.game.object.level.enemy;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode;
 import house.x1337.app.smb3.game.collision.SlopeTerrain;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.enemy.base.GroundWalkingEnemy;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.animator.GoombaAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.ParaGoomba;
+import house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.animator.ParaGoombaAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.animator.KoopaTroopaAnimator;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
+import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -25,6 +30,7 @@ import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
+import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode.GREEN;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode.RED;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KICKED;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -100,6 +106,8 @@ class EnemySlopeTest {
         when(goombaAnimator.walkFrameCount(any())).thenReturn(2);
         final KoopaTroopaAnimator koopaTroopaAnimator = mock(KoopaTroopaAnimator.class);
         when(koopaTroopaAnimator.walkFrameCount(any())).thenReturn(2);
+        final ParaGoombaAnimator paraGoombaAnimator = mock(ParaGoombaAnimator.class);
+        when(paraGoombaAnimator.walkFrameCount(any())).thenReturn(2);
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
             if (type == GoombaAnimator.class) {
@@ -107,6 +115,9 @@ class EnemySlopeTest {
             }
             if (type == KoopaTroopaAnimator.class) {
                 return koopaTroopaAnimator;
+            }
+            if (type == ParaGoombaAnimator.class) {
+                return paraGoombaAnimator;
             }
             return mock(type);
         });
@@ -151,6 +162,111 @@ class EnemySlopeTest {
         assertThat(upSteep.getPosition().x() - upSteepX).isCloseTo(5 / 16.0, within(TOLERANCE));
         assertThat(upGentle.getPosition().x() - upGentleX).isCloseTo(6 / 16.0, within(TOLERANCE));
         assertThat(downSteepX - downSteep.getPosition().x()).isCloseTo(8 / 16.0, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("A Para-Goomba walks up a slope at 8/16 px a frame, as on the flat")
+    void aParaGoombaWalksUphillAtItsFlatSpeed() {
+        // Prepare - on the gentle ramp, walking uphill, with the hop cooldown keeping it on the ground
+        final ParaGoomba paraGoomba = new ParaGoomba(engineFor(gentleHill), of(11, 0));
+        paraGoomba.init();
+        paraGoomba.setPosition(paraGoomba.getPosition().withY(gentleHill.surfaceYAt(11 * TILE_SPRITE_SIZE + 8)
+            - BODY_SIZE));
+        paraGoomba.setFacingRight(true);
+        paraGoomba.setHopCooldownTicks(80);
+        paraGoomba.motionUpdate();
+        final double startX = paraGoomba.getPosition().x();
+
+        // Execute
+        paraGoomba.motionUpdate();
+
+        // Verify
+        assertThat(paraGoomba.isGrounded()).as("Still walking on the ramp").isTrue();
+        assertThat(paraGoomba.getPosition().x() - startX).isCloseTo(8 / 16.0, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("Falling onto the flat ground beside a ramp, a Goomba lands only once its feet reach the ground")
+    void aFallingGoombaIsNotPulledDownOntoTheGround() {
+        // Prepare - over the flat top next to the gentle ramp, falling, its feet 1.5 px above the ground
+        final Goomba goomba = goombaOn(gentleHill, 14, true);
+        final double startY = goomba.getPosition().y() - 1.5;
+        goomba.setPosition(goomba.getPosition().withY(startY));
+        goomba.setVelocity(new FixedPointVelocity(0, 4));
+        goomba.setGrounded(false);
+
+        // Execute
+        goomba.motionUpdate();
+
+        // Verify
+        assertThat(goomba.isGrounded()).as("Still in the air").isFalse();
+        assertThat(goomba.getPosition().y()).as("Moved down by its velocity only").isCloseTo(startY + 0.25,
+            within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("Landing, a Goomba keeps how far to follow the ground: 1 px down a ramp, 1 up one, none on the flat")
+    void landingKeepsHowFarToFollowTheRamp() {
+        // Prepare
+        final Goomba downhill = goombaOn(steepHill, 16, true);
+        final Goomba uphill = goombaOn(steepHill, 11, true);
+        final Goomba flat = goombaOn(steepHill, 5, true);
+
+        // Execute
+        settle(downhill, uphill, flat);
+
+        // Verify
+        assertThat(downhill.isGrounded()).isTrue();
+        assertThat(downhill.getSlopeFollowPixels()).as("Down the ramp").isEqualTo(1);
+        assertThat(uphill.isGrounded()).isTrue();
+        assertThat(uphill.getSlopeFollowPixels()).as("Up the ramp").isEqualTo(-1);
+        assertThat(flat.isGrounded()).isTrue();
+        assertThat(flat.getSlopeFollowPixels()).as("On the flat").isZero();
+    }
+
+    @Test
+    @DisplayName("Falling without touching the ground, a Goomba is moved by the ramp it last landed on, once")
+    void aFallingGoombaFollowsTheRampItLastLandedOnOnce() {
+        // Prepare - high above the hill, falling, having last landed walking down a ramp
+        final Goomba goomba = goombaOn(steepHill, 16, true);
+        goomba.setPosition(goomba.getPosition().withY(0));
+        goomba.setVelocity(new FixedPointVelocity(8, 4));
+        goomba.setSlopeFollowPixels(1);
+        final PixelPosition proposed = goomba.getPosition().steppedY(goomba.getVelocity());
+
+        // Execute & Verify
+        assertThat(goomba.followSlope(proposed).y()).as("Moved down 1 px").isCloseTo(proposed.y() + 1,
+            within(TOLERANCE));
+        assertThat(goomba.followSlope(proposed).y()).as("Only once").isCloseTo(proposed.y(), within(TOLERANCE));
+
+        // Execute & Verify - rising, it keeps it for later
+        goomba.setSlopeFollowPixels(1);
+        goomba.setVelocity(new FixedPointVelocity(8, -4));
+        assertThat(goomba.followSlope(proposed).y()).as("Not while rising").isCloseTo(proposed.y(),
+            within(TOLERANCE));
+        assertThat(goomba.getSlopeFollowPixels()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Up a gentle slope a red Koopa Troopa walks at 8/16 px a frame, as on the flat, a green one at 6/16")
+    void aRedKoopaTroopaWalksUphillAtItsFlatSpeed() {
+        // Prepare
+        final KoopaTroopa red = troopaOn(gentleHill, 11, RED);
+        final KoopaTroopa green = troopaOn(gentleHill, 11, GREEN);
+        red.motionUpdate();
+        green.motionUpdate();
+        final double redX = red.getPosition().x();
+        final double greenX = green.getPosition().x();
+
+        // Execute
+        red.motionUpdate();
+        green.motionUpdate();
+
+        // Verify
+        assertThat(red.isGrounded()).as("Red still on the ramp").isTrue();
+        assertThat(red.getPosition().x() - redX).as("Red").isCloseTo(8 / 16.0, within(TOLERANCE));
+        assertThat(green.isGrounded()).as("Green still on the ramp").isTrue();
+        assertThat(green.getPosition().x() - greenX).as("Green").isCloseTo(6 / 16.0, within(TOLERANCE));
     }
 
     @Test
@@ -305,6 +421,19 @@ class EnemySlopeTest {
         goomba.setPosition(goomba.getPosition().withY(terrain.surfaceYAt(column * TILE_SPRITE_SIZE + 8) - BODY_SIZE));
         goomba.setFacingRight(facingRight);
         return goomba;
+    }
+
+    private KoopaTroopa troopaOn(
+        final SlopeTerrain terrain,
+        final int column,
+        final KoopaTroopaMode mode
+    ) {
+        final KoopaTroopa troopa = new KoopaTroopa(engineFor(terrain), of(column, 0));
+        troopa.init();
+        troopa.configure(new LevelObjectData(Map.of(MODE_ATTRIBUTE, mode.name())));
+        troopa.setPosition(troopa.getPosition().withY(terrain.surfaceYAt(column * TILE_SPRITE_SIZE + 8) - BODY_SIZE));
+        troopa.setFacingRight(true);
+        return troopa;
     }
 
     private GameEngine engineFor(final SlopeTerrain terrain) {

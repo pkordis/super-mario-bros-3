@@ -97,6 +97,7 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
     private int flightDirection;
     private int flightTicks;
     private int flightTimer;
+    private int slopeFollowPixels;
     private int walkFrameIndex;
 
     @PostConstruct
@@ -327,7 +328,7 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
     public void moveVertically() {
         groundContact = false;
         ceilingContact = false;
-        final PixelPosition proposed = position.steppedY(velocity);
+        final PixelPosition proposed = followSlope(position.steppedY(velocity));
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
             restOn(landingY.getAsDouble());

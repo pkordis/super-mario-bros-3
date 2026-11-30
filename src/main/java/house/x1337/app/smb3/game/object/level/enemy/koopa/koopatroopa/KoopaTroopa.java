@@ -100,6 +100,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
     private float baseDepth = Z_DEPTH_ENEMY;
     private int hitCooldownTicks;
     private int killTally;
+    private int slopeFollowPixels;
     private int spinTicks;
     private int wakeUpThrottlePhase;
     private int wakeUpTicks;
@@ -296,7 +297,9 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
             moveShellHorizontally();
             moveShellVertically();
         } else {
-            velocity = velocity.directedX(facingRight, walkSpeedFixedPoint(facingRight));
+            // A red Koopa Troopa keeps the same speed on a slope.
+            final int walkSpeed = mode == RED ? WALK_SPEED_FIXED_POINT : walkSpeedFixedPoint(facingRight);
+            velocity = velocity.directedX(facingRight, walkSpeed);
 
             stepWalkHorizontally();
             moveVertically();
@@ -322,7 +325,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
 
     @Override
     public void moveVertically() {
-        final PixelPosition proposed = position.steppedY(velocity);
+        final PixelPosition proposed = followSlope(position.steppedY(velocity));
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
             restOn(landingY.getAsDouble());

@@ -65,10 +65,12 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
     private boolean grounded;
     private boolean spawnedIntoScene;
     private boolean tailStruck;
+    private boolean wallContact;
     private float baseDepth = Z_DEPTH_ENEMY;
     private int hopCooldownTicks;
     private int hopCounter;
     private int refaceClock;
+    private int slopeFollowPixels;
     private int walkFrameIndex;
     private int walkFrameTicks;
 
@@ -196,7 +198,7 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
         }
 
         // Facing IS direction, as for the ground troop: the X velocity is rederived from facing every frame.
-        velocity = velocity.directedX(facingRight, walkSpeedFixedPoint(facingRight));
+        velocity = velocity.directedX(facingRight, WALK_SPEED_FIXED_POINT);
         final boolean rising = velocity.rising();
 
         advanceWalkFrame();
@@ -216,6 +218,7 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
         if (groundContact) {
             onGroundContact();
         }
+        turnAroundAtAWall();
         positionSprite();
     }
 
@@ -304,21 +307,19 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
     @Override
     public void moveHorizontally() {
         final PixelPosition proposed = position.steppedX(velocity);
-        if (isWallAhead(proposed)) {
-            // Flip only, no velocity negate - the next frame rederives the X velocity from facing.
-            // Flipping here, where the move is blocked, rather than at the end of the frame, is the Goomba's
-            // arrangement and differs in nothing observable.
-            facingRight = !facingRight;
-            return;
+        // A blocked move only marks the wall. The turn comes at the end of the tick, after the grounded re-face, so
+        // on a tick that does both it ends up facing away from the player.
+        wallContact = isWallAhead(proposed);
+        if (!wallContact) {
+            position = proposed;
         }
-        position = proposed;
     }
 
     @Override
     public void moveVertically() {
         groundContact = false;
         ceilingContact = false;
-        final PixelPosition proposed = position.steppedY(velocity);
+        final PixelPosition proposed = followSlope(position.steppedY(velocity));
 
         final OptionalDouble landingY = velocity.descending() ? findLandingY(proposed) : OptionalDouble.empty();
         if (landingY.isPresent()) {
