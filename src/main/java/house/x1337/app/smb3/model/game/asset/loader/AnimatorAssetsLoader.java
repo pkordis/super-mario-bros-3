@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.model.game.asset.AnimatorAssets;
-import house.x1337.app.smb3.util.converter.TextureJsonDeserializer;
+import house.x1337.app.smb3.util.deserializer.TextureJsonDeserializer;
 import lombok.NoArgsConstructor;
 
 import java.io.IOException;
@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.ANY;
 import static com.fasterxml.jackson.annotation.PropertyAccessor.FIELD;
-import static house.x1337.app.smb3.util.converter.TextureJsonDeserializer.SPRITE_LOADER_ATTRIBUTE;
+import static house.x1337.app.smb3.util.deserializer.TextureJsonDeserializer.SPRITE_LOADER_ATTRIBUTE;
 import static lombok.AccessLevel.PRIVATE;
 
 @NoArgsConstructor(access = PRIVATE)
