@@ -10,6 +10,7 @@ import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
+import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.enumeration.enemy.GoombaMode;
 import house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode;
@@ -190,7 +191,8 @@ class GameEnumHydratorTest {
             SoundEffect.class,
             TileType.class,
             VirtualLevelObjectType.class,
-            VirtualObjectType.class
+            VirtualObjectType.class,
+            WorldMapLayerType.class
         );
     }
 

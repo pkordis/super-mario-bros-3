@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.util.converter;
+package house.x1337.app.smb3.util.deserializer;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;

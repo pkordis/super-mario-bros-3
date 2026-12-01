@@ -5,6 +5,7 @@ import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.PipePortalRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
+import house.x1337.app.smb3.model.repository.WorldMapRecord;
 import org.dizitart.no2.Nitrite;
 import org.dizitart.no2.mvstore.MVStoreModule;
 import org.dizitart.no2.repository.ObjectRepository;
@@ -61,5 +62,10 @@ public class NitriteConfig {
     @Bean
     ObjectRepository<PipePortalRecord> pipePortalObjectRepository(final Nitrite nitrite) {
         return nitrite.getRepository(PipePortalRecord.class);
+    }
+
+    @Bean
+    ObjectRepository<WorldMapRecord> worldMapObjectRepository(final Nitrite nitrite) {
+        return nitrite.getRepository(WorldMapRecord.class);
     }
 }

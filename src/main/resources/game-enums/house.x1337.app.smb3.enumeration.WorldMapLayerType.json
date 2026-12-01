@@ -1,0 +1,18 @@
+{
+  "BACKGROUND": {
+    "order": 0,
+    "label": "Background"
+  },
+  "DECORATIONS": {
+    "order": 1,
+    "label": "Decorations"
+  },
+  "PATHS_AND_LEVELS": {
+    "order": 2,
+    "label": "Paths and Levels"
+  },
+  "NON_PLAYABLE_CHARACTERS": {
+    "order": 3,
+    "label": "Non-Playable Characters (NPCs)"
+  }
+}

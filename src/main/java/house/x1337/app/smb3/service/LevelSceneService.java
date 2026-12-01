@@ -16,13 +16,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static java.lang.System.currentTimeMillis;
 
 @Slf4j
 @Singleton
 @RequiredArgsConstructor
-public class LevelSceneService implements LevelSceneConverter {
+public class LevelSceneService implements LevelSceneConverter, TileDependentService {
     private final LevelSceneRepository levelSceneRepository;
     private final TileService tileService;
     private final PipePortalService pipePortalService;
@@ -119,17 +118,7 @@ public class LevelSceneService implements LevelSceneConverter {
         final int[] targetIds = record.getLayers().get(target.name()).getTileIds();
         int moved = 0;
         for (final LevelSceneLayerData layer : record.getLayers().values()) {
-            if (layer.getType() == target) {
-                continue;
-            }
-            final int[] tileIds = layer.getTileIds();
-            for (int index = 0; index < tileIds.length; index++) {
-                if (tileIds[index] == tileId) {
-                    tileIds[index] = NULL_TILE.getId();
-                    targetIds[index] = tileId;
-                    moved++;
-                }
-            }
+            moved = tryMoveTile(tileId, targetIds, moved, layer.getType() == target, layer.getTileIds());
         }
         return moved;
     }

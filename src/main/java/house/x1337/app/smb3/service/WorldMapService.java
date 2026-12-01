@@ -1,0 +1,131 @@
+package house.x1337.app.smb3.service;
+
+import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.MusicTrack;
+import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.game.map.WorldMap;
+import house.x1337.app.smb3.model.repository.WorldMapRecord;
+import house.x1337.app.smb3.model.repository.WorldMapRecord.WorldMapLayerData;
+import house.x1337.app.smb3.model.service.TileMoveSummary;
+import house.x1337.app.smb3.repository.WorldMapRepository;
+import house.x1337.app.smb3.util.converter.WorldMapConverter;
+import house.x1337.app.smb3.util.provider.TilesProvider;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static java.lang.System.currentTimeMillis;
+
+@Slf4j
+@Singleton
+@RequiredArgsConstructor
+public class WorldMapService implements WorldMapConverter, TileDependentService {
+    private final WorldMapRepository worldMapRepository;
+    private final TileService tileService;
+
+    public void save(final WorldMap worldMap) {
+        if (!isWorldMapMusic(worldMap.getBackgroundMusic())) {
+            throw new IllegalArgumentException(
+                worldMap.getBackgroundMusic() + " is not a looping world map track."
+            );
+        }
+        final WorldMapRecord record = toWorldMapRecord(worldMap);
+        record.setUpdatedAt(currentTimeMillis());
+        worldMapRepository.upsert(record);
+        worldMap.setUpdatedAt(record.getUpdatedAt());
+        log.info(
+            "Saved world map: id={}, title={}, updatedAt={}",
+            record.getId(),
+            record.getTitle(),
+            record.getUpdatedAt()
+        );
+    }
+
+    public boolean isWorldMapMusic(final MusicTrack track) {
+        return track == null || (track.getContext() == MAP && track.isLooping());
+    }
+
+    public Optional<WorldMap> findLastEdited() {
+        return worldMapRepository.findLastEdited().map(this::toWorldMap);
+    }
+
+    public List<WorldMap> findPage(final int offset, final int pageSize) {
+        return worldMapRepository.findPage(offset, pageSize).stream().map(this::toWorldMap).toList();
+    }
+
+    public Optional<WorldMap> findById(final String id) {
+        return worldMapRepository.findById(id).map(this::toWorldMap);
+    }
+
+    public Map<String, String> findTitlesById() {
+        return worldMapRepository.findTitlesById();
+    }
+
+    public void delete(final String id) {
+        worldMapRepository.delete(id);
+        log.info("Deleted world map: id={}", id);
+    }
+
+    public TileMoveSummary countTileCellsOutside(final int tileId, final WorldMapLayerType target) {
+        return relocateTile(tileId, target, false);
+    }
+
+    /**
+     * In every stored map, moves each cell holding the tile in a layer other than {@code target} into the same cell
+     * of {@code target}, overwriting what that cell held, and clears it where it was. A changed map is saved with its
+     * {@code updatedAt} untouched, so the map the editor reopens at start stays the same.
+     */
+    public TileMoveSummary moveTile(final int tileId, final WorldMapLayerType target) {
+        final TileMoveSummary summary = relocateTile(tileId, target, true);
+        log.info("Moved tile {} to the {} world map layer: {}", tileId, target, summary);
+        return summary;
+    }
+
+    @Override
+    public TilesProvider getTilesProvider() {
+        return tileService;
+    }
+
+    private TileMoveSummary relocateTile(
+        final int tileId,
+        final WorldMapLayerType target,
+        final boolean save
+    ) {
+        int maps = 0;
+        int cells = 0;
+        for (final String id : worldMapRepository.findTitlesById().keySet()) {
+            final Optional<WorldMapRecord> stored = worldMapRepository.findById(id);
+            if (stored.isEmpty()) {
+                continue;
+            }
+            // The normalized copy has a full array per layer, and arrays of its own, so counting changes nothing
+            final WorldMapRecord record = normalize(stored.get());
+            final int moved = relocateTileIn(record, tileId, target);
+            if (moved > 0) {
+                maps++;
+                cells += moved;
+                if (save) {
+                    worldMapRepository.upsert(record);
+                }
+            }
+        }
+        return new TileMoveSummary(maps, cells);
+    }
+
+    private int relocateTileIn(
+        final WorldMapRecord record,
+        final int tileId,
+        final WorldMapLayerType target
+    ) {
+        final int[] targetIds = record.getLayers().get(target.name()).getTileIds();
+        int moved = 0;
+        for (final WorldMapLayerData layer : record.getLayers().values()) {
+            moved = tryMoveTile(tileId, targetIds, moved, layer.getType() == target, layer.getTileIds());
+        }
+        return moved;
+    }
+}
