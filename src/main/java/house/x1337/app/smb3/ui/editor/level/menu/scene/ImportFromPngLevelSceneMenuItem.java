@@ -15,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.List;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory.fromImport;
 import static house.x1337.app.smb3.util.factory.NewTilesReviewWindowFactory.fromTiles;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
@@ -42,7 +43,7 @@ public class ImportFromPngLevelSceneMenuItem extends GameEditorWindowMenuItem {
 
     private void importFromPng(final BufferedImage image) {
         try {
-            final TileImportResult result = tileService.importFromImage(image);
+            final TileImportResult result = tileService.importFromImage(image, LEVEL_SCENE);
             final LevelSceneEditorTab newTab = fromImport(result);
 
             levelSceneTabs.openUnsaved(newTab);

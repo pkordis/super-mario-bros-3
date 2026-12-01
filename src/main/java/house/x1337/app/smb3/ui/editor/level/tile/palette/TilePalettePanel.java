@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.model.ui.tile.Tile.THUMB_SIZE;
 import static house.x1337.app.smb3.ui.editor.level.tile.palette.TileButton.fromTile;
 import static java.awt.BorderLayout.CENTER;
@@ -83,7 +84,7 @@ public final class TilePalettePanel extends JPanel implements ComponentsBuilder 
             }
         });
 
-        tileService.getClassifiedTiles().forEach(this::addTile);
+        tileService.getClassifiedTiles(LEVEL_SCENE).forEach(this::addTile);
 
         // The active layer moves with the tab, and a new tab starts on Air.
         levelSceneTabs.addActiveTabListener(event -> syncEnabledState());
@@ -91,7 +92,7 @@ public final class TilePalettePanel extends JPanel implements ComponentsBuilder 
     }
 
     public void addTile(final Tile tile) {
-        if (tile.getType() == null) {
+        if (tile.getType() == null || tile.getContext() != LEVEL_SCENE) {
             return;
         }
         if (addedTileIds.contains(tile.getId())) {

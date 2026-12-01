@@ -202,6 +202,24 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   nothing, not even the type. No confirmation when no cell would move. A type within the same layer moves nothing; a
   tile getting its first type moves nothing either, as unresolved tiles are never stored in a scene's layers.
 
+### Tile context (SMB3-97)
+
+- **Each tile belongs to a level scene or a world map.** `TileRecord.context` / `Tile.context` is a `GameContext`
+  (`LEVEL_SCENE` or `MAP`), set once when the tile is created and never changed by `updateMetadata`. Records stored
+  before the field existed already hold the right value; no migration was run. `NULL_TILE` has none and serves both.
+- **Who sets it.** The level scene Import from PNG passes `LEVEL_SCENE` to `TileService.importFromImage(image,
+  context)`; enemy parts (`createEnemyPartTiles`) and custom level objects (`createCustomTile`) are always
+  `LEVEL_SCENE`. The world map import (SMB3-102) will pass `MAP`.
+- **Reuse is per context.** An import, or an enemy part, reuses a stored tile with the same `sha256` only when its
+  context matches (`TileService.TileFingerprint`: context plus sha256). A world map tile with the same pixels as a
+  level scene tile is a separate tile, so typing one never changes the other.
+- **Who reads it.** The Tiles palette loads `getClassifiedTiles(LEVEL_SCENE)` and `addTile` ignores any other
+  context, so re-typing a world map tile never puts it in the level scene palette. `getInteractiveSingleTiles()` only
+  returns level scene tiles. Handle Unresolved still lists every untyped tile.
+- **`TileType.mapOnly`.** Each type says whether it is for world maps only, through its constructor. Every type that
+  exists today is `false`. In the tile form (SMB3-103) the Level Scene dropdown will list every type, whatever the
+  flag, and the World Map dropdown only the `mapOnly` ones; until then the form lists every non-virtual type.
+
 ### Linking tiles to level objects (SMB3-80)
 
 - **Many tiles, one object.** A level object (`LevelObjectRecord`) has the id of the tile it was made from. Other

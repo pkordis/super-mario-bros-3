@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import house.x1337.app.smb3.model.service.TileImportResult;
@@ -27,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
@@ -40,7 +42,7 @@ public class TileService implements TilesProvider {
     private static final int TILE_ID_POOL_START = 1000;
 
     private final Map<Integer, Tile> tileCache = new HashMap<>();
-    private final Map<String, Tile> tilesBySha256 = new HashMap<>();
+    private final Map<TileFingerprint, Tile> tilesByFingerprint = new HashMap<>();
     private final Set<Integer> unresolvableTileIds = ConcurrentHashMap.newKeySet();
     private final TileRepository tileRepository;
 
@@ -53,15 +55,13 @@ public class TileService implements TilesProvider {
             .forEach(record -> {
                 final Tile tile = record.toTile();
                 tileCache.put(tile.getId(), tile);
-                if (tile.getSha256() != null) {
-                    tilesBySha256.put(tile.getSha256(), tile);
-                }
+                remember(tile);
                 nextTileId = max(nextTileId, tile.getId() + 1);
             });
         log.info("Tile cache initialised with {} entries.", tileCache.size());
     }
 
-    public TileImportResult importFromImage(final BufferedImage image) {
+    public TileImportResult importFromImage(final BufferedImage image, final GameContext context) {
         final int s = TILE_SPRITE_SIZE;
         assertTileGridMultiples(image);
 
@@ -75,14 +75,14 @@ public class TileService implements TilesProvider {
                 final int[] pixels = image.getRGB(col * s, row * s, s, s, null, 0, s);
                 final String sha256 = calculateSha256(pixels);
 
-                final Tile existing = tilesBySha256.get(sha256);
+                final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, sha256));
                 if (existing != null) {
                     grid[row][col] = existing;
                 } else {
-                    final Tile tile = fromPixels(sha256, pixels);
+                    final Tile tile = fromPixels(sha256, pixels, context);
                     tileRepository.insert(tile.toRecord());
                     tileCache.put(tile.getId(), tile);
-                    tilesBySha256.put(sha256, tile);
+                    remember(tile);
                     newTiles.add(tile);
                     grid[row][col] = tile;
                     log.debug("Inserted new tile: id={}, sha256={}", tile.getId(), sha256);
@@ -114,7 +114,7 @@ public class TileService implements TilesProvider {
         final int[] tileIds = new int[partPixels.size()];
         for (int index = 0; index < tileIds.length; index++) {
             final int[] pixels = partPixels.get(index);
-            final Tile existing = tilesBySha256.get(calculateSha256(pixels));
+            final Tile existing = tilesByFingerprint.get(new TileFingerprint(LEVEL_SCENE, calculateSha256(pixels)));
             if (existing == null) {
                 tileIds[index] = createCustomTile(ENEMY_PART, description, pixels, pixels).getId();
                 continue;
@@ -156,10 +156,11 @@ public class TileService implements TilesProvider {
         return Optional.of(tile);
     }
 
-    public List<Tile> getClassifiedTiles() {
+    public List<Tile> getClassifiedTiles(final GameContext context) {
         return tileCache
             .values()
             .stream()
+            .filter(t -> t.getContext() == context)
             .filter(t -> t.getType() != null && !t.isVirtual() && t.getType() != ENEMY_PART)
             .sorted(comparing(Tile::getType).thenComparing(Tile::getId))
             .toList();
@@ -187,7 +188,7 @@ public class TileService implements TilesProvider {
         return tileCache
             .values()
             .stream()
-            .filter(t -> t.getType() == OBJECT_INTERACTIVE_SINGLE)
+            .filter(t -> t.getContext() == LEVEL_SCENE && t.getType() == OBJECT_INTERACTIVE_SINGLE)
             .sorted(comparing(Tile::getId))
             .toList();
     }
@@ -201,9 +202,7 @@ public class TileService implements TilesProvider {
             tile.getLevelObjectId()
         );
         tileCache.put(tile.getId(), tile);
-        if (tile.getSha256() != null) {
-            tilesBySha256.put(tile.getSha256(), tile);
-        }
+        remember(tile);
         log.debug(
             "Updated tile metadata (type={}, description={}): {}",
             tile.getType(),
@@ -212,15 +211,6 @@ public class TileService implements TilesProvider {
         );
     }
 
-    /**
-     * Creates a new custom tile record with the given properties.
-     *
-     * @param type             the tile type
-     * @param description      optional description
-     * @param originalArgbData the original ARGB pixel data (as imported from PNG)
-     * @param editedArgbData   the edited ARGB pixel data (after user modifications)
-     * @return the created TileRecord
-     */
     public TileRecord createCustomTile(
         final TileType type,
         final String description,
@@ -232,6 +222,7 @@ public class TileService implements TilesProvider {
         final TileRecord record = TileRecord.builder()
             .id(nextTileId++)
             .sha256(sha256)
+            .context(LEVEL_SCENE)
             .type(type)
             .description(description)
             .originalArgbData(originalArgbData)
@@ -242,19 +233,26 @@ public class TileService implements TilesProvider {
 
         final Tile tile = record.toTile();
         tileCache.put(tile.getId(), tile);
-        tilesBySha256.put(sha256, tile);
+        remember(tile);
 
         log.info("Created custom tile: id={}, type={}, sha256={}", record.getId(), type, sha256);
 
         return record;
     }
 
-    private Tile fromPixels(final String sha256, final int[] argbPixels) {
+    private Tile fromPixels(final String sha256, final int[] argbPixels, final GameContext context) {
         return Tile.builder()
             .id(nextTileId++)
             .sha256(sha256)
+            .context(context)
             .originalArgbData(argbPixels)
             .build();
+    }
+
+    private void remember(final Tile tile) {
+        if (tile.getSha256() != null) {
+            tilesByFingerprint.put(new TileFingerprint(tile.getContext(), tile.getSha256()), tile);
+        }
     }
 
     private String calculateSha256(final int[] argbPixels) {
@@ -271,5 +269,8 @@ public class TileService implements TilesProvider {
         }
 
         return HexFormat.of().formatHex(messageDigest.digest(byteBuffer.array()));
+    }
+
+    private record TileFingerprint(GameContext context, String sha256) {
     }
 }

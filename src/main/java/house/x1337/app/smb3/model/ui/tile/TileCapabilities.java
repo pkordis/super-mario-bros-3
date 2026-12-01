@@ -21,6 +21,7 @@ public sealed interface TileCapabilities permits Tile {
         return TileRecord.builder()
             .id(tile.getId())
             .sha256(tile.getSha256())
+            .context(tile.getContext())
             .type(tile.getType())
             .description(tile.getDescription())
             .originalArgbData(tile.getOriginalArgbData())
