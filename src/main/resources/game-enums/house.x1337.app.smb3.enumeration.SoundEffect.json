@@ -1,0 +1,219 @@
+{
+  "AIRSHIP_MOVEMENT": {
+    "path": "sound/effects/airship_movement.ogg",
+    "label": "Airship Movement",
+    "context": "MAP",
+    "channel": "LEVEL_2",
+    "channelRule": "LOCKS"
+  },
+  "BLOCK": {
+    "path": "sound/effects/block.ogg",
+    "label": "Block",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "BOWSER_FIREBALL": {
+    "path": "sound/effects/bowser_fireball.ogg",
+    "label": "Bowser's Fireball",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_2",
+    "channelRule": "CUTS"
+  },
+  "BREAKING_BLOCK": {
+    "path": "sound/effects/breaking_block.ogg",
+    "label": "Breaking a Block",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_2",
+    "channelRule": "CUTS"
+  },
+  "CANNONBALL": {
+    "path": "sound/effects/cannonball.ogg",
+    "label": "Cannonball",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "CASINO_BEEP": {
+    "path": "sound/effects/casino_beep.ogg",
+    "label": "Casino Game Beep",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "COIN": {
+    "path": "sound/effects/coin.ogg",
+    "label": "Coin",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "ENEMY_STOMP": {
+    "path": "sound/effects/enemy_stomp.ogg",
+    "label": "Enemy Stomp",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "FIREBALL": {
+    "path": "sound/effects/fireball.ogg",
+    "label": "Fireball",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "HAMMER_BRO_MOVEMENT": {
+    "path": "sound/effects/hammer_bro_movement.ogg",
+    "label": "Hammer Bro Movement",
+    "context": "MAP",
+    "channel": "LEVEL_2",
+    "channelRule": "CUTS"
+  },
+  "JUMP": {
+    "path": "sound/effects/jump.ogg",
+    "label": "Jump",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "KOOPA_SHELL": {
+    "path": "sound/effects/koopa_shell.ogg",
+    "label": "Koopa Shell",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "LEVEL_CLEAR": {
+    "path": "sound/effects/level_clear.ogg",
+    "label": "Level Clear",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "LEVEL_START": {
+    "path": "sound/effects/level_start.ogg",
+    "label": "Level Start",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "MOVE_CURSOR": {
+    "path": "sound/effects/move_cursor.ogg",
+    "label": "Move Cursor",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "N_SPADE_CLEAR": {
+    "path": "sound/effects/n_spade_clear.ogg",
+    "label": "N-Spade Clear",
+    "context": "LEVEL_SCENE",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "ONE_UP": {
+    "path": "sound/effects/one_up.ogg",
+    "label": "1-Up",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "LOCKS"
+  },
+  "PAUSE": {
+    "path": "sound/effects/pause.ogg",
+    "label": "Pause",
+    "context": "LEVEL_SCENE",
+    "channel": "PAUSE",
+    "channelRule": "CUTS"
+  },
+  "PLAYER_SPIN": {
+    "path": "sound/effects/player_spin.ogg",
+    "label": "Player Spin",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "POWER_DOWN": {
+    "path": "sound/effects/power_down.ogg",
+    "label": "Power Down",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "POWER_ON": {
+    "path": "sound/effects/power_on.ogg",
+    "label": "P-Meter Full",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "POWER_UP": {
+    "path": "sound/effects/power_up.ogg",
+    "label": "Power Up",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "POWER_UP_BLOCK": {
+    "path": "sound/effects/power_up_block.ogg",
+    "label": "Power Up (Block)",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "SKID": {
+    "path": "sound/effects/skid.ogg",
+    "label": "Skid",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_2",
+    "channelRule": "PLAYS_THROUGH"
+  },
+  "SUPER_JUMP": {
+    "path": "sound/effects/super_jump.ogg",
+    "label": "Super Jump",
+    "context": "LEVEL_SCENE",
+    "channel": "PLAYER",
+    "channelRule": "CUTS"
+  },
+  "TAIL_WAG": {
+    "path": "sound/effects/tail_wag.ogg",
+    "label": "Tail Wag",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "WAITS_FOR_SILENCE"
+  },
+  "TANOOKI": {
+    "path": "sound/effects/tanooki.ogg",
+    "label": "Tanooki",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "TWIRL": {
+    "path": "sound/effects/twirl.ogg",
+    "label": "Twirl",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "VINE": {
+    "path": "sound/effects/vine.ogg",
+    "label": "Vine",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
+  "WORLD_START": {
+    "path": "sound/effects/world_start.ogg",
+    "label": "World Start",
+    "context": "MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
+  "WRONG": {
+    "path": "sound/effects/wrong.ogg",
+    "label": "Wrong",
+    "context": "LEVEL_SCENE",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "BRICK_BLOCK": {
+    "label": "Brick Block (breakable)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantBrickBlock"
+  },
+  "EMPTY_BLOCK": {
+    "label": "Empty Block (solid/used)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantEmptyBlock"
+  },
+  "GOOMBA": {
+    "label": "Goomba",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba"
+  },
+  "GOOMBA_PIPE_RIGHT_NORMAL": {
+    "label": "Goomba dispensed by pipe (from left to right)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.dispenser.goombapipe.GoombaPipe"
+  },
+  "KOOPA_PARATROOPA": {
+    "label": "Koopa Paratroopa",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.KoopaParaTroopa"
+  },
+  "KOOPA_TROOPA": {
+    "label": "Koopa Troopa",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa"
+  },
+  "PARA_GOOMBA": {
+    "label": "Para-Goomba",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.ParaGoomba"
+  },
+  "PIRANHA_PLANT": {
+    "label": "Piranha Plant",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.PiranhaPlant"
+  },
+  "VENUS_FIRE_TRAP": {
+    "label": "Venus Fire Trap",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.venusfiretrap.VenusFireTrap"
+  },
+  "MINI_GOOMBA": {
+    "label": "Mini-Goomba",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba"
+  },
+  "PIRANHA_FIREBALL": {
+    "label": "Piranha Fireball",
+    "instanceType": "house.x1337.app.smb3.game.object.level.projectile.PiranhaFireball"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "AIRSHIP": {
+    "path": "sound/music/airship.ogg",
+    "label": "Airship",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "ATHLETIC": {
+    "path": "sound/music/athletic.ogg",
+    "label": "Athletic",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "BATTLE_LOST": {
+    "path": "sound/music/battle_lost.ogg",
+    "label": "Battle Lost (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "BOWSER": {
+    "path": "sound/music/bowser.ogg",
+    "label": "Bowser Battle",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "COIN_HEAVEN": {
+    "path": "sound/music/coin_heaven.ogg",
+    "label": "Coin Heaven",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "COURSE_CLEAR": {
+    "path": "sound/music/course_clear.ogg",
+    "label": "Course Clear (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "CURSED_KINGS": {
+    "path": "sound/music/cursed_kings.ogg",
+    "label": "Cursed King's Room",
+    "looping": true,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "ENDING": {
+    "path": "sound/music/ending.ogg",
+    "label": "Ending",
+    "looping": true,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "FORTRESS": {
+    "path": "sound/music/fortress.ogg",
+    "label": "Fortress",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "GAME_OVER": {
+    "path": "sound/music/game_over.ogg",
+    "label": "Game Over (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "HAMMER_BROS": {
+    "path": "sound/music/hammer_bros.ogg",
+    "label": "Hammer Bros. Battle",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "HURRY_UP": {
+    "path": "sound/music/hurry_up.ogg",
+    "label": "Hurry Up! (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "KING_RESTORED": {
+    "path": "sound/music/king_restored.ogg",
+    "label": "King Restored (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "KOOPA_KIDS": {
+    "path": "sound/music/koopa_kids.ogg",
+    "label": "Koopaling Battle",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "MUSIC_BOX": {
+    "path": "sound/music/music_box.ogg",
+    "label": "Music Box",
+    "looping": true,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "N_SPADE": {
+    "path": "sound/music/n_spade.ogg",
+    "label": "N-Spade Bonus Game",
+    "looping": true,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "OVERWORLD": {
+    "path": "sound/music/overworld.ogg",
+    "label": "Overworld",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "PLAYER_DOWN": {
+    "path": "sound/music/player_down.ogg",
+    "label": "Player Down (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "P_SWITCH": {
+    "path": "sound/music/p_switch.ogg",
+    "label": "P-Switch",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "STAR": {
+    "path": "sound/music/star.ogg",
+    "label": "Starman",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "UNDERGROUND": {
+    "path": "sound/music/underground.ogg",
+    "label": "Underground",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "VICTORY_FANFARE": {
+    "path": "sound/music/victory_fanfare.ogg",
+    "label": "Victory Fanfare (jingle)",
+    "looping": false,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
+  "WARP_ZONE": {
+    "path": "sound/music/warp_zone.ogg",
+    "label": "Warp Zone",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WATERWORLD": {
+    "path": "sound/music/waterworld.ogg",
+    "label": "Underwater",
+    "looping": true,
+    "faster": true,
+    "context": "LEVEL_SCENE"
+  },
+  "WORLD_1_GRASS_LAND": {
+    "path": "sound/music/grass_land.ogg",
+    "label": "World 1 Map: Grass Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_2_DESERT_LAND": {
+    "path": "sound/music/desert_land.ogg",
+    "label": "World 2 Map: Desert Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_3_WATER_LAND": {
+    "path": "sound/music/water_land.ogg",
+    "label": "World 3 Map: Water Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_4_GIANT_LAND": {
+    "path": "sound/music/giant_land.ogg",
+    "label": "World 4 Map: Giant Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_5_SKY_LAND": {
+    "path": "sound/music/sky_land.ogg",
+    "label": "World 5 Map: Sky Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_6_ICE_LAND": {
+    "path": "sound/music/ice_land.ogg",
+    "label": "World 6 Map: Ice Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_7_PIPE_LAND": {
+    "path": "sound/music/pipe_land.ogg",
+    "label": "World 7 Map: Pipe Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  },
+  "WORLD_8_DARK_LAND": {
+    "path": "sound/music/dark_land.ogg",
+    "label": "World 8 Map: Dark Land",
+    "looping": true,
+    "faster": false,
+    "context": "MAP"
+  }
+}

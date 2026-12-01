@@ -1,0 +1,22 @@
+{
+  "ALL_BRIGHT": {
+    "step": 5,
+    "path": "classpath:/sprites/object/card/fireworks/fade/all_bright.txt"
+  },
+  "ALMOST_ALL_BRIGHT": {
+    "step": 4,
+    "path": "classpath:/sprites/object/card/fireworks/fade/almost_all_bright.txt"
+  },
+  "INNER_BRIGHT": {
+    "step": 3,
+    "path": "classpath:/sprites/object/card/fireworks/fade/inner_bright.txt"
+  },
+  "MIDDLE": {
+    "step": 1,
+    "path": "classpath:/sprites/object/card/fireworks/fade/middle.txt"
+  },
+  "MIDDLE_BRIGHT": {
+    "step": 2,
+    "path": "classpath:/sprites/object/card/fireworks/fade/middle_bright.txt"
+  }
+}

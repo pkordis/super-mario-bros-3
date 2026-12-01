@@ -1,0 +1,26 @@
+{
+  "AIR": {
+    "order": 0,
+    "label": "Air"
+  },
+  "DECORATIONS_AIR": {
+    "order": 1,
+    "label": "Decorations (Air)"
+  },
+  "DECORATIONS_LAND": {
+    "order": 2,
+    "label": "Decorations (Land)"
+  },
+  "INTERACTIVE_OBJECTS": {
+    "order": 4,
+    "label": "Interactive Objects"
+  },
+  "NON_PLAYABLE_CHARACTERS": {
+    "order": 5,
+    "label": "Non-Playable Characters (NPCs)"
+  },
+  "STATIC_ENVIRONMENT": {
+    "order": 3,
+    "label": "Static Environment"
+  }
+}

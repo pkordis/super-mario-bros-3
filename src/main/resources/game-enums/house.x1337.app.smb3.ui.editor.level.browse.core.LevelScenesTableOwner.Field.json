@@ -1,0 +1,10 @@
+{
+  "DESCRIPTION": {
+    "columnIndex": 2,
+    "label": "Description"
+  },
+  "TITLE": {
+    "columnIndex": 1,
+    "label": "Title"
+  }
+}

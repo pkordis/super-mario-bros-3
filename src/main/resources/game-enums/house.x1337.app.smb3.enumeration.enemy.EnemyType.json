@@ -1,0 +1,67 @@
+{
+  "GOOMBA_NORMAL": {
+    "label": "Goomba - Normal",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+  },
+  "GOOMBA_PIPE_RIGHT": {
+    "label": "Goomba dispensed by pipe (from left to right)",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA_PIPE_RIGHT_NORMAL",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+  },
+  "GOOMBA_RED": {
+    "label": "Goomba - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED"
+  },
+  "KOOPA_PARATROOPA_GREEN": {
+    "label": "Koopa Paratroopa - Green",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_PARATROOPA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN"
+  },
+  "KOOPA_PARATROOPA_RED": {
+    "label": "Koopa Paratroopa - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_PARATROOPA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED"
+  },
+  "KOOPA_TROOPA_GREEN": {
+    "label": "Koopa Troopa - Green",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_TROOPA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN"
+  },
+  "KOOPA_TROOPA_RED": {
+    "label": "Koopa Troopa - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_TROOPA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED"
+  },
+  "PARA_GOOMBA_NORMAL": {
+    "label": "Para-Goomba - Normal",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PARA_GOOMBA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+  },
+  "PARA_GOOMBA_RED": {
+    "label": "Para-Goomba - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PARA_GOOMBA",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED"
+  },
+  "PIRANHA_PLANT_GREEN": {
+    "label": "Piranha Plant - Green",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PIRANHA_PLANT",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN"
+  },
+  "PIRANHA_PLANT_RED": {
+    "label": "Piranha Plant - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PIRANHA_PLANT",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED"
+  },
+  "VENUS_FIRE_TRAP_GREEN": {
+    "label": "Venus Fire Trap - Green",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#VENUS_FIRE_TRAP",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN"
+  },
+  "VENUS_FIRE_TRAP_RED": {
+    "label": "Venus Fire Trap - Red",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#VENUS_FIRE_TRAP",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED"
+  }
+}

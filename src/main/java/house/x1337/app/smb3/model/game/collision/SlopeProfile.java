@@ -1,11 +1,10 @@
 package house.x1337.app.smb3.model.game.collision;
 
-import lombok.RequiredArgsConstructor;
+import house.x1337.app.smb3.annotation.GameEnum;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static java.lang.Math.abs;
 import static java.lang.Math.floorMod;
-import static lombok.AccessLevel.PRIVATE;
 
 /**
  * The walkable surface of a ramp tile. Each shape gives the depth of its straight ramp line at the tile's left and
@@ -14,14 +13,14 @@ import static lombok.AccessLevel.PRIVATE;
  *
  * <p>Pulls and walk speeds are in sixteenths of a pixel per frame. A positive pull points to the right.
  */
-@RequiredArgsConstructor(access = PRIVATE)
+@GameEnum
 public enum SlopeProfile {
-    GENTLE_FALLING_HIGH(0, 8, new int[] {0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7}),
-    GENTLE_FALLING_LOW(8, 16, new int[] {8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 13, 14, 14, 15}),
-    GENTLE_RISING_HIGH(8, 0, new int[] {7, 6, 6, 5, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0}),
-    GENTLE_RISING_LOW(16, 8, new int[] {15, 14, 14, 13, 13, 13, 12, 12, 11, 11, 10, 10, 9, 9, 8, 8}),
-    STEEP_FALLING(0, 16, new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}),
-    STEEP_RISING(16, 0, new int[] {15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0});
+    GENTLE_FALLING_HIGH,
+    GENTLE_FALLING_LOW,
+    GENTLE_RISING_HIGH,
+    GENTLE_RISING_LOW,
+    STEEP_FALLING,
+    STEEP_RISING;
 
     static final int GENTLE_DOWNHILL_WALK_ANIMATION_RATE = 96;
     static final int GENTLE_ENEMY_UPHILL_WALK_SPEED = 6;
@@ -32,9 +31,9 @@ public enum SlopeProfile {
     static final int STEEP_PLAYER_PULL = 3;
     static final int STEEP_UPHILL_WALK_ANIMATION_RATE = 255;
 
-    private final int leftEdgeDepth;
-    private final int rightEdgeDepth;
-    private final int[] surfaceDepths;
+    private int leftEdgeDepth;
+    private int rightEdgeDepth;
+    private int[] surfaceDepths;
 
     public int surfaceDepthAt(final int column) {
         return surfaceDepths[floorMod(column, TILE_SPRITE_SIZE)];

@@ -1,0 +1,14 @@
+{
+  "MUSHROOM": {
+    "levelSpritePath": "classpath:/sprites/object/card/level_completion/mushroom.png",
+    "statusBarPath": "classpath:/hud/card/mushroom.png"
+  },
+  "FLOWER": {
+    "levelSpritePath": "classpath:/sprites/object/card/level_completion/flower.png",
+    "statusBarPath": "classpath:/hud/card/flower.png"
+  },
+  "STAR": {
+    "levelSpritePath": "classpath:/sprites/object/card/level_completion/star.png",
+    "statusBarPath": "classpath:/hud/card/star.png"
+  }
+}

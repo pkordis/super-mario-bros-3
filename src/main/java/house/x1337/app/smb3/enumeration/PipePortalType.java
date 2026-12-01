@@ -1,18 +1,18 @@
 package house.x1337.app.smb3.enumeration;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import house.x1337.app.smb3.util.EnumValuesMatcher;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 @Getter
-@RequiredArgsConstructor
+@GameEnum
 public enum PipePortalType implements EnumValuesMatcher<PipePortalType> {
-    IN("In", "IN"),
-    OUT("Out", "OUT"),
-    IN_AND_OUT("In and Out", "I/O");
+    IN,
+    OUT,
+    IN_AND_OUT;
 
-    private final String label;
-    private final String shortLabel;
+    private String label;
+    private String shortLabel;
 
     public boolean isEnterable() {
         return isAnyOf(IN, IN_AND_OUT);

@@ -1,8 +1,8 @@
 package house.x1337.app.smb3.ui.editor.level.browse.core;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
@@ -14,13 +14,13 @@ public interface LevelScenesTableOwner {
     void onRowSelected(int viewRow);
 
     @Getter
-    @RequiredArgsConstructor
+    @GameEnum
     enum Field {
-        DESCRIPTION(2, "Description"),
-        TITLE(1, "Title");
+        DESCRIPTION,
+        TITLE;
 
-        private final int columnIndex;
-        private final String label;
+        private int columnIndex;
+        private String label;
 
         public static Field fromColumnIndex(int columnIndex) {
             for (final Field field : Field.values()) {

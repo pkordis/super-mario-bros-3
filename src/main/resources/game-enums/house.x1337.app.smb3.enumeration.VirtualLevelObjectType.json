@@ -1,0 +1,6 @@
+{
+  "LEVEL_COMPLETION_CARD": {
+    "label": "Level Completion Card",
+    "instanceType": "house.x1337.app.smb3.game.object.level.card.LevelCompletionCard"
+  }
+}

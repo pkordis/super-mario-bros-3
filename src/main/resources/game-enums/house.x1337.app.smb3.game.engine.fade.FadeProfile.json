@@ -1,0 +1,17 @@
+{
+  "STANDARD": {
+    "blocking": true,
+    "framesPerStep": 4,
+    "steps": 4
+  },
+  "TOAD_AND_KING": {
+    "blocking": false,
+    "framesPerStep": 4,
+    "steps": 11
+  },
+  "TITLE": {
+    "blocking": false,
+    "framesPerStep": 5,
+    "steps": 4
+  }
+}

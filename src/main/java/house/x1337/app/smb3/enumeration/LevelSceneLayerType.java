@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.enumeration;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -10,17 +10,17 @@ import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_LAYERS;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
 @Getter
-@RequiredArgsConstructor
+@GameEnum
 public enum LevelSceneLayerType {
-    AIR(0, "Air"),
-    DECORATIONS_AIR(1, "Decorations (Air)"),
-    DECORATIONS_LAND(2, "Decorations (Land)"),
-    INTERACTIVE_OBJECTS(4, "Interactive Objects"),
-    NON_PLAYABLE_CHARACTERS(5, "Non-Playable Characters (NPCs)"),
-    STATIC_ENVIRONMENT(3, "Static Environment");
+    AIR,
+    DECORATIONS_AIR,
+    DECORATIONS_LAND,
+    INTERACTIVE_OBJECTS,
+    NON_PLAYABLE_CHARACTERS,
+    STATIC_ENVIRONMENT;
 
-    private final int order;
-    private final String label;
+    private int order;
+    private String label;
     @Getter(lazy = true)
     private final String layerName = initLayerName();
     @Getter(lazy = true)
@@ -42,13 +42,14 @@ public enum LevelSceneLayerType {
      * stray {@code add} silently change how every player is layered.
      */
     public static Set<LevelSceneLayerType> foregroundLayers() {
-        return FOREGROUND_LAYERS;
+        return ForegroundLayers.LAYERS;
     }
 
-    private static final Set<LevelSceneLayerType> FOREGROUND_LAYERS = Arrays
-        .stream(LevelSceneLayerType.values())
-        .filter(layer -> layer.getOrder() >= DECORATIONS_LAND.getOrder())
-        .collect(toUnmodifiableSet());
+    /** Built on first use, once the layers' orders are set. */
+    private static final class ForegroundLayers {
+        private static final Set<LevelSceneLayerType> LAYERS = Arrays
+            .stream(LevelSceneLayerType.values())
+            .filter(layer -> layer.getOrder() >= DECORATIONS_LAND.getOrder())
+            .collect(toUnmodifiableSet());
+    }
 }
-
-

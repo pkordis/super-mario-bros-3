@@ -1,15 +1,15 @@
 package house.x1337.app.smb3.enumeration.enemy;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 @Getter
-@RequiredArgsConstructor
+@GameEnum
 public enum PiranhaPlantMode implements EnemyMode {
-    GREEN("green", 25, 24),
-    RED("red", 33, 20);
+    GREEN,
+    RED;
 
-    private final String framesFolder;
-    private final int riseDistancePixels;
-    private final int boundingBoxHeightPixels;
+    private String framesFolder;
+    private int riseDistancePixels;
+    private int boundingBoxHeightPixels;
 }

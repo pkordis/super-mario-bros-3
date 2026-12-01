@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.game.engine.fade;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * How long a fade takes and whether the game waits for it.
@@ -11,17 +11,17 @@ import lombok.RequiredArgsConstructor;
  * more steps holds at black (or at full colour) for the rest.
  */
 @Getter
-@RequiredArgsConstructor
+@GameEnum
 public enum FadeProfile {
-    STANDARD(true, 4, 4),
-    TOAD_AND_KING(false, 4, 11),
-    TITLE(false, 5, 4);
+    STANDARD,
+    TOAD_AND_KING,
+    TITLE;
 
     static final int BRIGHTNESS_ROWS = 4;
 
-    private final boolean blocking;
-    private final int framesPerStep;
-    private final int steps;
+    private boolean blocking;
+    private int framesPerStep;
+    private int steps;
 
     int totalFrames() {
         return steps * framesPerStep;

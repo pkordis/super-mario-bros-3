@@ -1,80 +1,64 @@
 package house.x1337.app.smb3.enumeration;
 
+import house.x1337.app.smb3.annotation.GameEnum;
 import house.x1337.app.smb3.model.game.collision.SlopeProfile;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_AIR;
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_LAND;
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
-import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
-import static house.x1337.app.smb3.enumeration.TileType.Category.COLLIDING;
-import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
-import static house.x1337.app.smb3.enumeration.TileType.Category.NON_COLLIDING;
-import static house.x1337.app.smb3.enumeration.TileType.Category.ONE_WAY_PLATFORM;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.model.game.collision.SlopeProfile.*;
 import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_LOW;
-import static lombok.AccessLevel.PRIVATE;
 
 @Getter
-@RequiredArgsConstructor(access = PRIVATE)
+@GameEnum
 public enum TileType {
     // Virtual
-    NULL("null", VIRTUAL, null, false),
+    NULL,
 
     // Air
-    BACKGROUND_COLOR("Background Color", NON_COLLIDING, AIR, false),
-    CLOUD("Cloud", NON_COLLIDING, DECORATIONS_AIR, false),
-    DOOR("Door", NON_COLLIDING, DECORATIONS_AIR, false),
-    LEVEL_COMPLETION("Level Completion", NON_COLLIDING, DECORATIONS_LAND, false),
-    SHADOW("Shadow", NON_COLLIDING, DECORATIONS_AIR, false),
-    STAR("Star", NON_COLLIDING, DECORATIONS_AIR, false),
+    BACKGROUND_COLOR,
+    CLOUD,
+    DOOR,
+    LEVEL_COMPLETION,
+    SHADOW,
+    STAR,
 
     // Vegetation
-    BUSH("Bush", NON_COLLIDING, DECORATIONS_LAND, false),
-    HEDGE("Hedge", NON_COLLIDING, DECORATIONS_LAND, false),
+    BUSH,
+    HEDGE,
 
     // Panel
-    PANEL_WALKABLE_TOP("Panel Top (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND, false),
-    PANEL_TRANSPARENT("Panel (Bottom, Left/Right Side, Shadow)", NON_COLLIDING, DECORATIONS_LAND, false),
+    PANEL_WALKABLE_TOP,
+    PANEL_TRANSPARENT,
 
     // Solid
-    LAKITU_CLOUD("Lakitu Cloud (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND, false),
-    OBJECT_INTERACTIVE_SINGLE("Interactive Object (Single-tiled)", COLLIDING, INTERACTIVE_OBJECTS, false),
-    OBJECT_INTERACTIVE_PART("Interactive Object (Multi-tiled)", COLLIDING, INTERACTIVE_OBJECTS, false),
-    PIPE_TERMINATION_PART("Pipe - Termination", COLLIDING, STATIC_ENVIRONMENT, false),
-    PIPE_BODY_PART("Pipe Body", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID("Solid Flat Ground/Obstacle/Block", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID_RAMP_STEEP_RISING("Solid Ramp - Steep rising right", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID_RAMP_STEEP_FALLING("Solid Ramp - Steep falling right", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID_RAMP_GENTLE_RISING_LOW("Solid Ramp - Gentle rising right (Low Half)", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID_RAMP_GENTLE_RISING_HIGH("Solid Ramp - Gentle rising right (High Half)", COLLIDING, STATIC_ENVIRONMENT, false),
-    SOLID_RAMP_GENTLE_FALLING_HIGH(
-        "Solid Ramp - Gentle falling right (High Half)",
-        COLLIDING,
-        STATIC_ENVIRONMENT,
-        false
-    ),
-    SOLID_RAMP_GENTLE_FALLING_LOW("Solid Ramp - Gentle falling right (Low Half)", COLLIDING, STATIC_ENVIRONMENT, false),
+    LAKITU_CLOUD,
+    OBJECT_INTERACTIVE_SINGLE,
+    OBJECT_INTERACTIVE_PART,
+    PIPE_TERMINATION_PART,
+    PIPE_BODY_PART,
+    SOLID,
+    SOLID_RAMP_STEEP_RISING,
+    SOLID_RAMP_STEEP_FALLING,
+    SOLID_RAMP_GENTLE_RISING_LOW,
+    SOLID_RAMP_GENTLE_RISING_HIGH,
+    SOLID_RAMP_GENTLE_FALLING_HIGH,
+    SOLID_RAMP_GENTLE_FALLING_LOW,
 
     // Enemy
-    ENEMY_PART("Enemy (Single or Multi-tiled)", ENEMY, NON_PLAYABLE_CHARACTERS, false),
+    ENEMY_PART,
 
     // Water
-    WATER_SURFACE("Water - Surface", NON_COLLIDING, STATIC_ENVIRONMENT, false),
-    WATER_BODY("Water - Body (Swimmable)", NON_COLLIDING, STATIC_ENVIRONMENT, false);
+    WATER_SURFACE,
+    WATER_BODY;
 
-    private final String label;
-    private final Category category;
-    private final LevelSceneLayerType levelSceneLayerOwningType;
-    private final boolean mapOnly;
+    private String label;
+    private Category category;
+    private LevelSceneLayerType levelSceneLayerOwningType;
+    private boolean mapOnly;
 
     public enum Category {
         COLLIDING,

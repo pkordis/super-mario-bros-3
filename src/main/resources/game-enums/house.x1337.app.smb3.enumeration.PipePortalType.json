@@ -1,0 +1,14 @@
+{
+  "IN": {
+    "label": "In",
+    "shortLabel": "IN"
+  },
+  "OUT": {
+    "label": "Out",
+    "shortLabel": "OUT"
+  },
+  "IN_AND_OUT": {
+    "label": "In and Out",
+    "shortLabel": "I/O"
+  }
+}

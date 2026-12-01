@@ -1,0 +1,82 @@
+{
+  "DUMMY_SOLID_OBJECT": {
+    "label": "Dummy Solid Object",
+    "instanceType": "house.x1337.app.smb3.game.object.level.SolidLevelObject",
+    "variantData": null
+  },
+  "BRICK_BLOCK_NO_REWARD": {
+    "label": "Brick Block (breakable - no reward)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "BRICK_BLOCK_WITH_REWARD": {
+    "label": "Brick Block with Reward (non-breakable)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "BRICK_SWITCH_BLOCK_SPAWNER": {
+    "label": "Switch Block Spawner - Brick (spawns the P)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "EMPTY_BLOCK": {
+    "label": "Empty Block (solid/used)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.EmptyBlock",
+    "variantData": null
+  },
+  "NOTE_BLOCK_NO_REWARD": {
+    "label": "Note Block (bouncy - no reward)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "NOTE_BLOCK_WITH_REWARD": {
+    "label": "Note Block with Reward (bouncy)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "PRESSED_SWITCH_BLOCK": {
+    "label": "Switch Block - pressed (spent)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.PressedSwitchBlock",
+    "variantData": null
+  },
+  "QUESTION_BLOCK": {
+    "label": "Question Block",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "QUESTION_SWITCH_BLOCK_SPAWNER": {
+    "label": "Switch Block Spawner - Question (spawns the P)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.Block",
+    "variantData": null
+  },
+  "SWITCH_BLOCK": {
+    "label": "Switch Block (P)",
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.SwitchBlock",
+    "variantData": null
+  },
+  "COIN_FLIPPING": {
+    "label": "Coin",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.Coin",
+    "variantData": null
+  },
+  "ONE_UP_MUSHROOM": {
+    "label": "1UP Mushroom",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.SuperMushroom",
+    "variantData": "house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware#V_LIFE_AWARDING_GREEN"
+  },
+  "STARMAN": {
+    "label": "Starman",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.Starman",
+    "variantData": null
+  },
+  "SUPER_LEAF": {
+    "label": "Super Leaf",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.SuperLeaf",
+    "variantData": "house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware#V_GROWING_CAPABLE"
+  },
+  "SUPER_MUSHROOM": {
+    "label": "Super Mushroom",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.SuperMushroom",
+    "variantData": "house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware#V_GROWING_CAPABLE"
+  }
+}
