@@ -12,7 +12,6 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.util.List;
 
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -24,7 +23,7 @@ public final class GameEditorWindow extends JFrame {
     private final EditorMenuBar menuBar;
     private final EditorToolBar toolBar;
     private final ApplicationTerminator applicationTerminator;
-    private final List<EditorStartup> editorStartups;
+    private final LastEditedReopener lastEditedReopener;
 
     @PostConstruct
     void init() {
@@ -39,6 +38,6 @@ public final class GameEditorWindow extends JFrame {
         pack();
         setExtendedState(MAXIMIZED_BOTH);
 
-        editorStartups.forEach(EditorStartup::onEditorStart);
+        lastEditedReopener.reopen();
     }
 }

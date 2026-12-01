@@ -4,6 +4,7 @@ import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
@@ -31,7 +32,8 @@ import static org.mockito.Mockito.when;
  */
 class LevelSceneTabsTest {
     private final EditorTabSystem editorTabSystem = mock(EditorTabSystem.class);
-    private final LevelSceneTabs levelSceneTabs = new LevelSceneTabs(editorTabSystem, mock(LevelSceneService.class));
+    private final LevelSceneService levelSceneService = mock(LevelSceneService.class);
+    private final LevelSceneTabs levelSceneTabs = new LevelSceneTabs(editorTabSystem, levelSceneService);
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
     @BeforeEach
@@ -105,6 +107,20 @@ class LevelSceneTabsTest {
         // Execute & Verify
         assertThat(levelSceneTabs.getActiveTab()).isNull();
         assertThat(levelSceneTabs.hasActiveTab()).isFalse();
+    }
+
+    @Test
+    @DisplayName("The last edited scene is reported with its save time; with none stored there is nothing to reopen")
+    void theLastEditedSceneIsReported() {
+        // Prepare
+        final LevelScene scene = scene("scene-1");
+        when(scene.getUpdatedAt()).thenReturn(700L);
+        when(levelSceneService.findLastEdited()).thenReturn(Optional.of(scene), Optional.empty());
+
+        // Execute & Verify
+        assertThat(levelSceneTabs.findLastEdited()).get().extracting(LastEdited::updatedAt).isEqualTo(700L);
+        assertThat(levelSceneTabs.findLastEdited()).isEmpty();
+        verify(editorTabSystem, never()).addTab(any());
     }
 
     private LevelSceneEditorTab tabHolding(final String sceneId) {

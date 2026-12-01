@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.menu.scene;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.ui.editor.component.GridSizeRules;
 
 import java.util.Optional;
 
@@ -13,15 +14,13 @@ import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_Y;
  * of them, held in memory and stored as one flat list, so a scene near the largest sides would not fit.
  */
 @Singleton
-public class LevelSceneSizeRules {
+public class LevelSceneSizeRules implements GridSizeRules {
     static final int MIN_COLUMNS = VIEWPORT_TILES_X;
     static final int MIN_ROWS = VIEWPORT_TILES_Y;
     static final int MAX_SIDE = 65535;
     static final int MAX_CELLS = 1_000_000;
 
-    /**
-     * @return why a scene of this size is refused, or nothing when it is allowed
-     */
+    @Override
     public Optional<String> validate(
         final int columns,
         final int rows
@@ -41,9 +40,7 @@ public class LevelSceneSizeRules {
         return Optional.empty();
     }
 
-    /**
-     * The bounds, as the size dialog explains them.
-     */
+    @Override
     public String describe() {
         return "%d to %d columns, %d to %d rows, at most %d tiles in all."
             .formatted(MIN_COLUMNS, MAX_SIDE, MIN_ROWS, MAX_SIDE, MAX_CELLS);

@@ -1,7 +1,8 @@
 package house.x1337.app.smb3.ui.editor.level.menu.scene;
 
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.ui.editor.component.GridSize;
+import house.x1337.app.smb3.ui.editor.component.GridSizeDialog;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
 import jakarta.annotation.PostConstruct;
@@ -30,13 +31,13 @@ public class NewLevelSceneMenuItem extends GameEditorWindowMenuItem {
     }
 
     private void promptNewScene() {
-        LevelSceneSizeDialog
+        GridSizeDialog
             .fromContext(
                 getParentFrame(),
                 "New Level Scene"
             )
             .configure(
-                new LevelSceneDimensions(MIN_COLUMNS, MIN_ROWS),
+                new GridSize(MIN_COLUMNS, MIN_ROWS),
                 sizeRules
             )
             .ask()

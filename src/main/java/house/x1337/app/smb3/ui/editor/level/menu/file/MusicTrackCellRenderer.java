@@ -9,7 +9,7 @@ import java.awt.Component;
 
 /** Shows a {@link MusicTrack} by its label, and the empty choice as "None". */
 @Prototype
-final class MusicTrackCellRenderer extends DefaultListCellRenderer {
+public final class MusicTrackCellRenderer extends DefaultListCellRenderer {
     static final String NONE = "None";
 
     @Override

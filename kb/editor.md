@@ -10,12 +10,12 @@ next) can plug into.
 
 | Package | Holds |
 |---|---|
-| `ui.editor` | `GameEditorWindow`, `EditorStartup` |
+| `ui.editor` | `GameEditorWindow`, `EditorStartup`, `LastEdited`, `LastEditedReopener` (startup, section 2) |
 | `ui.editor.tab` | `EditorTabSystem`, `core.BaseEditorTab`, `core.BaseEditorTabSystem` (close buttons) |
 | `ui.editor.menu` | `EditorMenuBar`, `FileMenu`, `FileMenuContribution`, `TilesMenu`, `GameEditorWindowMenuItem`, `file.SettingsMenuItem`/`SettingsWindow`/`ExitMenuItem` |
 | `ui.editor.pane` | `EditorContentPane` (the window's content: palettes left, `MiddlePane` right), `MiddlePane` (tabs, plus the right area the tester puts its debugger in) |
 | `ui.editor.toolbar` | `EditorToolBar`, `EditorToolBarSection`, `TestRunSection`, `RunButton`, `TestRunTarget` (see the toolbar, section 3) |
-| `ui.editor.component` | Widgets with no level scene concept: `CustomDataTablePanel`, `WrapLayout`, `ScrollableFlowPanel`, `FontCapabilities` |
+| `ui.editor.component` | Widgets with no level scene concept: `CustomDataTablePanel`, `WrapLayout`, `ScrollableFlowPanel`, `FontCapabilities`, `GridSizeDialog` / `GridSizeRules` / `GridSize` (the size dialog both editors use, section 4) |
 | `ui.editor.level.*` | Everything that only works on level scenes; `level.tile.edit` holds the tile form and its saving (section 7) |
 
 - **Naming rule:** shell classes have no `LevelScene` prefix. Level scene classes keep it, or a level domain name;
@@ -23,8 +23,8 @@ next) can plug into.
   `ActiveLayerMenu` stay as they are.
 - Still level-specific although shown for every tab: the palettes (`level.pane.LevelScenePalettesPane`) on the left
   of `EditorContentPane`. Making side panels follow the active tab type waits for a second editor.
-- `runner/GameEditorRunner` shows the window. `GameEditorWindow.init()` runs every `EditorStartup` bean once the
-  window is built; `LevelSceneTabs` uses it to reopen the last edited scene.
+- `runner/GameEditorRunner` shows the window. Once it is built, `GameEditorWindow.init()` calls
+  `LastEditedReopener.reopen()` (section 2, "Startup").
 
 ## 2. Tabs
 
@@ -44,12 +44,23 @@ next) can plug into.
     `onClose()`; `addTesterTab` / `removeTesterTab`.
   - `addActiveTabListener` and `enableOnlyWhileActive(component)` are how level scene menus and palettes follow the
     active tab.
+- `map.tab.WorldMapTabs` is the same for world map tabs (`WorldMapEditorTab`, `kb/world-map-editor.md`).
+
+### Startup (SMB3-99)
+
+Each editor that reopens something is an `EditorStartup` bean: `findLastEdited()` gives an optional `LastEdited`:
+when the item was last saved (`updatedAt`) and a way to open it in a tab. `LastEditedReopener.reopen()` opens
+every one, in bean order, then selects the tab of the one saved last; on a tie the first wins. The order is
+`@Order(1)` `LevelSceneTabs` (the last edited scene), `@Order(2)` `WorldMapTabs` (the last edited map). With only one
+stored, that one opens and is selected; with none, nothing opens. `LevelSceneTabs.open` and `WorldMapTabs.open`
+return the tab they focused or opened for this.
 
 ## 3. Menus
 
 ```
 File                                 rebuilt on every active-tab change
   Save Level Scene      Ctrl+S       only while a level scene tab is active
+  Save Map              Ctrl+S       only while a world map tab is active
   ---
   Settings...
   ---
@@ -77,13 +88,18 @@ Level
     Create Custom...
     ---
     Pipe Portal Linkage
+Map
+  New Map...            Ctrl+Alt+N
+  ---
+  Active Layer >                     disabled without an active world map tab
+  Layer Visibility >                 disabled without an active world map tab
 ```
 
 - **Rule:** only what the active tab can use is available. File *hides* items that do not apply; Level > Scene
   *disables* them. That is why their click handlers no longer check for a missing tab.
 - **File contributions:** an editor adds File items with a `FileMenuContribution` bean (`appliesTo(activeTab)`,
   `getItems()`); `FileMenu` gets them all injected. The level scene one is `LevelSceneFileMenuContribution`
-  (Save Level Scene). The menu is rebuilt on each active-tab change rather than when it opens, so `Ctrl+S` is only
+  (Save Level Scene), the world map one `WorldMapFileMenuContribution` (Save Map). The menu is rebuilt on each active-tab change rather than when it opens, so `Ctrl+S` is only
   bound while Save is in the menu.
 - **Plugging in another editor** (e.g. world maps): a `BaseEditorTab` subclass, a `FileMenuContribution` for its
   File items, its own root menu in `EditorMenuBar`, a `TestRunTarget` if its tabs can be run (see the toolbar
@@ -115,7 +131,7 @@ A bar under the menu bar for the items used most, split into sections by intenti
 
 ## 4. Level scene size
 
-`level.menu.scene.LevelSceneSizeRules` (the bounds), `LevelSceneSizeDialog` (columns and rows, shared by New and Set
+`level.menu.scene.LevelSceneSizeRules` (the bounds, a `GridSizeRules`), `component.GridSizeDialog` (columns and rows, shared by New and Set
 Size), `LevelSceneResizeRefusal` (the error window).
 
 - **Bounds:** at least the viewport, 16 columns by 15 rows; at most 65535 a side and 1,000,000 tiles in all. The dialog

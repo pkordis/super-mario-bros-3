@@ -3,156 +3,182 @@
     "label": "null",
     "category": "VIRTUAL",
     "levelSceneLayerOwningType": null,
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "BACKGROUND_COLOR": {
     "label": "Background Color",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "AIR",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "CLOUD": {
     "label": "Cloud",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_AIR",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "DOOR": {
     "label": "Door",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_AIR",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "LEVEL_COMPLETION": {
     "label": "Level Completion",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SHADOW": {
     "label": "Shadow",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_AIR",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "STAR": {
     "label": "Star",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_AIR",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "BUSH": {
     "label": "Bush",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "HEDGE": {
     "label": "Hedge",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "PANEL_WALKABLE_TOP": {
     "label": "Panel Top (Walkable)",
     "category": "ONE_WAY_PLATFORM",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "PANEL_TRANSPARENT": {
     "label": "Panel (Bottom, Left/Right Side, Shadow)",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "LAKITU_CLOUD": {
     "label": "Lakitu Cloud (Walkable)",
     "category": "ONE_WAY_PLATFORM",
     "levelSceneLayerOwningType": "DECORATIONS_LAND",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "OBJECT_INTERACTIVE_SINGLE": {
     "label": "Interactive Object (Single-tiled)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "INTERACTIVE_OBJECTS",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "OBJECT_INTERACTIVE_PART": {
     "label": "Interactive Object (Multi-tiled)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "INTERACTIVE_OBJECTS",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "PIPE_TERMINATION_PART": {
     "label": "Pipe - Termination",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "PIPE_BODY_PART": {
     "label": "Pipe Body",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID": {
     "label": "Solid Flat Ground/Obstacle/Block",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_STEEP_RISING": {
     "label": "Solid Ramp - Steep rising right",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_STEEP_FALLING": {
     "label": "Solid Ramp - Steep falling right",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_GENTLE_RISING_LOW": {
     "label": "Solid Ramp - Gentle rising right (Low Half)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_GENTLE_RISING_HIGH": {
     "label": "Solid Ramp - Gentle rising right (High Half)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_GENTLE_FALLING_HIGH": {
     "label": "Solid Ramp - Gentle falling right (High Half)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "SOLID_RAMP_GENTLE_FALLING_LOW": {
     "label": "Solid Ramp - Gentle falling right (Low Half)",
     "category": "COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "ENEMY_PART": {
     "label": "Enemy (Single or Multi-tiled)",
     "category": "ENEMY",
     "levelSceneLayerOwningType": "NON_PLAYABLE_CHARACTERS",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "WATER_SURFACE": {
     "label": "Water - Surface",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   },
   "WATER_BODY": {
     "label": "Water - Body (Swimmable)",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "mapOnly": false
+    "mapOnly": false,
+    "worldMapLayerOwningType": null
   }
 }

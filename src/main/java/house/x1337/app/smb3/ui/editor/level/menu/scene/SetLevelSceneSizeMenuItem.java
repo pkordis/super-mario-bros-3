@@ -3,6 +3,8 @@ package house.x1337.app.smb3.ui.editor.level.menu.scene;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.ui.editor.component.GridSize;
+import house.x1337.app.smb3.ui.editor.component.GridSizeDialog;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
@@ -31,17 +33,17 @@ public class SetLevelSceneSizeMenuItem extends GameEditorWindowMenuItem {
 
     private void promptSize() {
         final LevelSceneEditorTab tab = levelSceneTabs.getActiveTab();
-        LevelSceneSizeDialog
+        GridSizeDialog
             .fromContext(
                 getParentFrame(),
                 "Set Level Scene Size"
             )
             .configure(
-                tab.getLevelSceneDimensions(),
+                new GridSize(tab.getLevelSceneDimensions().columns(), tab.getLevelSceneDimensions().rows()),
                 sizeRules
             )
             .ask()
-            .ifPresent(size -> resize(tab, size));
+            .ifPresent(size -> resize(tab, new LevelSceneDimensions(size.columns(), size.rows())));
     }
 
     void resize(final LevelSceneEditorTab tab, final LevelSceneDimensions size) {
