@@ -1,8 +1,11 @@
 package house.x1337.app.smb3.ui.editor;
 
+import java.util.Optional;
+
 /**
- * Work an editor does once the editor window is built, such as reopening what was being edited last time.
+ * What an editor reopens when the editor window is built: its last edited item, if it has one. See
+ * {@link LastEditedReopener}.
  */
 public interface EditorStartup {
-    void onEditorStart();
+    Optional<LastEdited> findLastEdited();
 }

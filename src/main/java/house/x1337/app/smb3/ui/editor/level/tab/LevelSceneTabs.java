@@ -4,9 +4,11 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.EditorStartup;
+import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
 import house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.annotation.Order;
 
 import javax.swing.JComponent;
 import javax.swing.event.ChangeListener;
@@ -23,6 +25,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
  * <p>A tab is tracked by its scene id once it holds a stored scene, so opening that scene again focuses the tab
  * instead of opening a second one. New and imported scenes stay untracked until they are saved.
  */
+@Order(1)
 @Singleton
 @RequiredArgsConstructor
 public class LevelSceneTabs implements EditorStartup {
@@ -32,8 +35,10 @@ public class LevelSceneTabs implements EditorStartup {
     private GameEngineTesterTab testerTab;
 
     @Override
-    public void onEditorStart() {
-        levelSceneService.findLastEdited().ifPresent(this::open);
+    public Optional<LastEdited> findLastEdited() {
+        return levelSceneService
+            .findLastEdited()
+            .map(scene -> new LastEdited(scene.getUpdatedAt(), () -> open(scene)));
     }
 
     /**
@@ -68,18 +73,21 @@ public class LevelSceneTabs implements EditorStartup {
 
     /**
      * Focuses the tab already holding {@code levelScene}, or opens one for it.
+     *
+     * @return the tab holding the scene
      */
-    public void open(final LevelScene levelScene) {
+    public LevelSceneEditorTab open(final LevelScene levelScene) {
         final Optional<LevelSceneEditorTab> trackedTab = getTrackedTab(levelScene);
         if (trackedTab.isPresent()) {
             if (editorTabSystem.select(trackedTab.get())) {
-                return;
+                return trackedTab.get();
             }
             forget(trackedTab.get());
         }
         final LevelSceneEditorTab newTab = LevelSceneEditorTabFactory.fromScene(levelScene);
         editorTabSystem.addTab(newTab);
         track(newTab);
+        return newTab;
     }
 
     /**

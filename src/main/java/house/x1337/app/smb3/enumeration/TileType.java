@@ -59,6 +59,7 @@ public enum TileType {
     private Category category;
     private LevelSceneLayerType levelSceneLayerOwningType;
     private boolean mapOnly;
+    private WorldMapLayerType worldMapLayerOwningType;
 
     public enum Category {
         COLLIDING,
@@ -80,6 +81,14 @@ public enum TileType {
      */
     public boolean isPaintableOn(final LevelSceneLayerType activeLayer) {
         return levelSceneLayerOwningType == null || levelSceneLayerOwningType == activeLayer;
+    }
+
+    /**
+     * Whether a tile of this type may be painted on {@code activeLayer} of a world map: only on the layer it owns
+     * there. The null type, the empty cell, may go anywhere; a type that owns no world map layer, nowhere.
+     */
+    public boolean isPaintableOnWorldMapLayer(final WorldMapLayerType activeLayer) {
+        return category == VIRTUAL || (worldMapLayerOwningType != null && worldMapLayerOwningType == activeLayer);
     }
 
     public boolean isInteractiveObject() {

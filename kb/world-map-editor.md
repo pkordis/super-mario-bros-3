@@ -1,7 +1,8 @@
 # World map editor
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
-the persistence (SMB3-98). The editor shell the world map tabs plug into is described in `kb/editor.md`.
+the persistence (SMB3-98) and the editor tab (SMB3-99). The editor shell the world map tabs plug into is described
+in `kb/editor.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
 
@@ -73,7 +74,38 @@ mirrors `MongoLevelSceneRepository`.
   cell of `target` gets it; a changed map is saved with its `updatedAt` kept, so the map reopened at start does not
   change. Counting saves nothing. Wiring it into tile editing is SMB3-103.
 
-## 6. Tests
+## 6. The editor tab (SMB3-99)
+
+Package `ui.editor.map`.
+
+- **`tab.WorldMapEditorTab`** (prototype bean): the map's size, its four layers (an `EnumMap`), the active layer type
+  (Background at first), and the stored map's id, title, description and music. A blank 64 x 9 map until
+  `newMap(columns, rows)` or `load(worldMap)`; `toWorldMap()` hands the map back for saving, under the tab's id, or a
+  new one while the map is not stored. Title "Untitled Map" until saved.
+- **Painting** (`paintAt`, `eraseAt`): a left press or drag puts the armed palette tile on the cell of the active layer,
+  a right one empties it (`SwingUtilities.isRightMouseButton`, so a right drag erases too). Nothing happens outside the
+  map or on a hidden layer. A tile only goes on the layer its type owns on a world map:
+  `TileType.isPaintableOnWorldMapLayer` reads the type's `worldMapLayerOwningType`, `null` for every type that exists
+  today, so only the empty cell paints until the world map tile types arrive (SMB3-102). The palettes do not follow
+  the tab yet (SMB3-101), so the armed tile is a level scene one and paints nowhere on a map.
+- **`tab.WorldMapEditorGrid`**: the visible layers bottom to top, only the cells in the clip, grid lines, and the armed
+  tile at half opacity on the hovered cell when it could go there. The status bar shows the armed tile, the active
+  layer, the size and the hovered cell.
+- **`tab.WorldMapTabs`** mirrors `LevelSceneTabs`: tracking by map id (`open` focuses a tab already holding the map),
+  `openNew` (untracked until saved), `save(tab, title, description, music)` through `WorldMapService` (then tracks the
+  tab and shows its title), `forget` on close, `getActiveTab`, `enableOnlyWhileActive`. It is the `@Order(2)`
+  `EditorStartup` that reopens the last edited map (`kb/editor.md`, "Startup").
+- **Map menu** (`menu.WorldMapMenu`, after Level): New Map... (Ctrl+Alt+N, the size dialog with 64 x 9 filled in and
+  `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Active Layer > and Layer Visibility > (disabled without an
+  active map tab, and showing that tab's state).
+- **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
+  `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping `MAP` track.
+- Not yet: Browse, Clear and Set Size (SMB3-100), the world map palettes (SMB3-101), the import (SMB3-102), NPC
+  placements on the grid (SMB3-104), Run Map (SMB3-107).
+
+## 7. Tests
 
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
-and `WorldMapLayerType` in `GameEnumHydratorTest`.
+`WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules, with one tile type made to own
+the paths layer for each test and the types hydrated again after), `WorldMapTabsTest`, `WorldMapMenuTest`,
+`WorldMapSizeRulesTest`, `LastEditedReopenerTest` and `TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`.

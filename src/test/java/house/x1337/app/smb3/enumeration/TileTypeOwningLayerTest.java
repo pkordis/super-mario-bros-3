@@ -103,4 +103,16 @@ class TileTypeOwningLayerTest {
         assertThat(TileType.OBJECT_INTERACTIVE_SINGLE.isPaintableOn(null)).isFalse();
         assertThat(TileType.SOLID.isPaintableOn(null)).isFalse();
     }
+
+    @ParameterizedTest
+    @EnumSource(WorldMapLayerType.class)
+    @DisplayName("On a world map the empty cell paints anywhere, and no level scene type paints at all")
+    void worldMapLayersTakeNoLevelSceneType(final WorldMapLayerType layer) {
+        assertThat(TileType.NULL.isPaintableOnWorldMapLayer(layer)).isTrue();
+        for (final TileType type : TileType.values()) {
+            if (type != TileType.NULL) {
+                assertThat(type.isPaintableOnWorldMapLayer(layer)).as("%s on %s", type, layer).isFalse();
+            }
+        }
+    }
 }

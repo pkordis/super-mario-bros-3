@@ -5,10 +5,10 @@ import house.x1337.app.smb3.enumeration.MusicTrack;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.ui.model.MusicChoicesComboBoxModel.forContext;
 
 /**
  * The choice of a scene's background music: "None" first, then every looping level-scene track in declaration order.
@@ -21,14 +21,7 @@ final class BackgroundMusicComboBox extends JComboBox<MusicTrack> {
 
     @PostConstruct
     void init() {
-        final DefaultComboBoxModel<MusicTrack> model = new DefaultComboBoxModel<>();
-        model.addElement(null);
-        for (final MusicTrack track : MusicTrack.values()) {
-            if (track.isLooping() && track.getContext() == LEVEL_SCENE) {
-                model.addElement(track);
-            }
-        }
-        setModel(model);
+        setModel(forContext(LEVEL_SCENE));
         setRenderer(renderer);
     }
 

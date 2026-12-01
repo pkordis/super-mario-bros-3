@@ -1,7 +1,6 @@
-package house.x1337.app.smb3.ui.editor.level.menu.scene;
+package house.x1337.app.smb3.ui.editor.component;
 
 import house.x1337.app.smb3.annotation.Prototype;
-import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 
 import javax.swing.JButton;
@@ -28,28 +27,28 @@ import static java.awt.GridBagConstraints.WEST;
 import static javax.swing.BorderFactory.createEmptyBorder;
 
 /**
- * Asks for a level scene's size in tiles, refusing what {@link LevelSceneSizeRules} does not allow with the reason
- * shown in the dialog.
+ * Asks for a grid's size in tiles, a level scene's or a world map's, refusing what its {@link GridSizeRules} do not
+ * allow with the reason shown in the dialog.
  */
 @Prototype
-public final class LevelSceneSizeDialog extends JDialog {
+public final class GridSizeDialog extends JDialog {
     private final JLabel errorLabel = new JLabel(" ");
-    private LevelSceneSizeRules sizeRules;
+    private GridSizeRules sizeRules;
     private JSpinner columnsSpinner;
     private JSpinner rowsSpinner;
-    private LevelSceneDimensions chosenSize;
+    private GridSize chosenSize;
 
-    public LevelSceneSizeDialog(final Frame owner) {
+    public GridSizeDialog(final Frame owner) {
         super(owner, true);
     }
 
-    public LevelSceneSizeDialog configure(
-        final LevelSceneDimensions dimensions,
-        final LevelSceneSizeRules sizeRules
+    public GridSizeDialog configure(
+        final GridSize size,
+        final GridSizeRules sizeRules
     ) {
         this.sizeRules = sizeRules;
-        this.columnsSpinner = buildSpinner(dimensions.columns());
-        this.rowsSpinner = buildSpinner(dimensions.rows());
+        this.columnsSpinner = buildSpinner(size.columns());
+        this.rowsSpinner = buildSpinner(size.rows());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
@@ -65,7 +64,7 @@ public final class LevelSceneSizeDialog extends JDialog {
      *
      * @return the size confirmed with OK, or nothing when the dialog was cancelled
      */
-    public Optional<LevelSceneDimensions> ask() {
+    public Optional<GridSize> ask() {
         setVisible(true);
         return Optional.ofNullable(chosenSize);
     }
@@ -146,16 +145,16 @@ public final class LevelSceneSizeDialog extends JDialog {
             pack();
             return;
         }
-        chosenSize = new LevelSceneDimensions(columns, rows);
+        chosenSize = new GridSize(columns, rows);
         dispose();
     }
 
-    public static LevelSceneSizeDialog fromContext(
+    public static GridSizeDialog fromContext(
         final GameEditorWindow parent,
         final String title
     ) {
-        final LevelSceneSizeDialog sceneSizeDialog = getBean(
-            LevelSceneSizeDialog.class,
+        final GridSizeDialog sceneSizeDialog = getBean(
+            GridSizeDialog.class,
             parent
         );
         sceneSizeDialog.setTitle(title);
