@@ -27,48 +27,54 @@ import static lombok.AccessLevel.PRIVATE;
 @RequiredArgsConstructor(access = PRIVATE)
 public enum TileType {
     // Virtual
-    NULL("null", VIRTUAL, null),
+    NULL("null", VIRTUAL, null, false),
 
     // Air
-    BACKGROUND_COLOR("Background Color", NON_COLLIDING, AIR),
-    CLOUD("Cloud", NON_COLLIDING, DECORATIONS_AIR),
-    DOOR("Door", NON_COLLIDING, DECORATIONS_AIR),
-    LEVEL_COMPLETION("Level Completion", NON_COLLIDING, DECORATIONS_LAND),
-    SHADOW("Shadow", NON_COLLIDING, DECORATIONS_AIR),
-    STAR("Star", NON_COLLIDING, DECORATIONS_AIR),
+    BACKGROUND_COLOR("Background Color", NON_COLLIDING, AIR, false),
+    CLOUD("Cloud", NON_COLLIDING, DECORATIONS_AIR, false),
+    DOOR("Door", NON_COLLIDING, DECORATIONS_AIR, false),
+    LEVEL_COMPLETION("Level Completion", NON_COLLIDING, DECORATIONS_LAND, false),
+    SHADOW("Shadow", NON_COLLIDING, DECORATIONS_AIR, false),
+    STAR("Star", NON_COLLIDING, DECORATIONS_AIR, false),
 
     // Vegetation
-    BUSH("Bush", NON_COLLIDING, DECORATIONS_LAND),
-    HEDGE("Hedge", NON_COLLIDING, DECORATIONS_LAND),
+    BUSH("Bush", NON_COLLIDING, DECORATIONS_LAND, false),
+    HEDGE("Hedge", NON_COLLIDING, DECORATIONS_LAND, false),
 
     // Panel
-    PANEL_WALKABLE_TOP("Panel Top (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND),
-    PANEL_TRANSPARENT("Panel (Bottom, Left/Right Side, Shadow)", NON_COLLIDING, DECORATIONS_LAND),
+    PANEL_WALKABLE_TOP("Panel Top (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND, false),
+    PANEL_TRANSPARENT("Panel (Bottom, Left/Right Side, Shadow)", NON_COLLIDING, DECORATIONS_LAND, false),
 
     // Solid
-    LAKITU_CLOUD("Lakitu Cloud (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND),
-    OBJECT_INTERACTIVE_SINGLE("Interactive Object (Single-tiled)", COLLIDING, INTERACTIVE_OBJECTS),
-    OBJECT_INTERACTIVE_PART("Interactive Object (Multi-tiled)", COLLIDING, INTERACTIVE_OBJECTS),
-    PIPE_TERMINATION_PART("Pipe - Termination", COLLIDING, STATIC_ENVIRONMENT),
-    PIPE_BODY_PART("Pipe Body", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID("Solid Flat Ground/Obstacle/Block", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_STEEP_RISING("Solid Ramp - Steep rising right", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_STEEP_FALLING("Solid Ramp - Steep falling right", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_GENTLE_RISING_LOW("Solid Ramp - Gentle rising right (Low Half)", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_GENTLE_RISING_HIGH("Solid Ramp - Gentle rising right (High Half)", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_GENTLE_FALLING_HIGH("Solid Ramp - Gentle falling right (High Half)", COLLIDING, STATIC_ENVIRONMENT),
-    SOLID_RAMP_GENTLE_FALLING_LOW("Solid Ramp - Gentle falling right (Low Half)", COLLIDING, STATIC_ENVIRONMENT),
+    LAKITU_CLOUD("Lakitu Cloud (Walkable)", ONE_WAY_PLATFORM, DECORATIONS_LAND, false),
+    OBJECT_INTERACTIVE_SINGLE("Interactive Object (Single-tiled)", COLLIDING, INTERACTIVE_OBJECTS, false),
+    OBJECT_INTERACTIVE_PART("Interactive Object (Multi-tiled)", COLLIDING, INTERACTIVE_OBJECTS, false),
+    PIPE_TERMINATION_PART("Pipe - Termination", COLLIDING, STATIC_ENVIRONMENT, false),
+    PIPE_BODY_PART("Pipe Body", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID("Solid Flat Ground/Obstacle/Block", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID_RAMP_STEEP_RISING("Solid Ramp - Steep rising right", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID_RAMP_STEEP_FALLING("Solid Ramp - Steep falling right", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID_RAMP_GENTLE_RISING_LOW("Solid Ramp - Gentle rising right (Low Half)", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID_RAMP_GENTLE_RISING_HIGH("Solid Ramp - Gentle rising right (High Half)", COLLIDING, STATIC_ENVIRONMENT, false),
+    SOLID_RAMP_GENTLE_FALLING_HIGH(
+        "Solid Ramp - Gentle falling right (High Half)",
+        COLLIDING,
+        STATIC_ENVIRONMENT,
+        false
+    ),
+    SOLID_RAMP_GENTLE_FALLING_LOW("Solid Ramp - Gentle falling right (Low Half)", COLLIDING, STATIC_ENVIRONMENT, false),
 
     // Enemy
-    ENEMY_PART("Enemy (Single or Multi-tiled)", ENEMY, NON_PLAYABLE_CHARACTERS),
+    ENEMY_PART("Enemy (Single or Multi-tiled)", ENEMY, NON_PLAYABLE_CHARACTERS, false),
 
     // Water
-    WATER_SURFACE("Water - Surface", NON_COLLIDING, STATIC_ENVIRONMENT),
-    WATER_BODY("Water - Body (Swimmable)", NON_COLLIDING, STATIC_ENVIRONMENT);
+    WATER_SURFACE("Water - Surface", NON_COLLIDING, STATIC_ENVIRONMENT, false),
+    WATER_BODY("Water - Body (Swimmable)", NON_COLLIDING, STATIC_ENVIRONMENT, false);
 
     private final String label;
     private final Category category;
     private final LevelSceneLayerType levelSceneLayerOwningType;
+    private final boolean mapOnly;
 
     public enum Category {
         COLLIDING,

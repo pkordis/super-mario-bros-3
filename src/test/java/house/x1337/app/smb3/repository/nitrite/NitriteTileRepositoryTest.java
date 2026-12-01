@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.repository.nitrite;
 
 import house.x1337.app.smb3.config.db.NitriteJacksonMapper;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import org.dizitart.no2.Nitrite;
 import org.junit.jupiter.api.AfterEach;
@@ -8,7 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static house.x1337.app.smb3.enumeration.GameContext.MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dizitart.no2.common.module.NitriteModule.module;
 
@@ -60,5 +63,21 @@ class NitriteTileRepositoryTest {
         assertThat(linked.getType()).isEqualTo(OBJECT_INTERACTIVE_SINGLE);
         assertThat(linked.getDescription()).isEqualTo("Blue brick");
         assertThat(unlinked.getLevelObjectId()).isNull();
+    }
+
+    @Test
+    @DisplayName("A tile's context is stored, read back and left alone by a metadata update")
+    void theContextIsStoredAndKept() {
+        // Prepare
+        repository.insert(TileRecord.builder().id(TILE_ID).sha256("abc").context(MAP).build());
+
+        // Execute
+        final GameContext stored = repository.findById(TILE_ID).orElseThrow().getContext();
+        repository.updateMetadata(TILE_ID, SOLID, "Path", new int[] {1, 2, 3}, null);
+        final GameContext updated = repository.findById(TILE_ID).orElseThrow().getContext();
+
+        // Verify
+        assertThat(stored).isEqualTo(MAP);
+        assertThat(updated).as("The context is set once, at creation").isEqualTo(MAP);
     }
 }

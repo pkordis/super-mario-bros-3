@@ -21,6 +21,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,7 +57,7 @@ class TilePalettePanelShowTileTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(eq(TileButton.class), any()))
             .thenAnswer(invocation -> new TileButton(invocation.getArgument(1)));
-        when(tileService.getClassifiedTiles()).thenReturn(List.of(edited, neighbour));
+        when(tileService.getClassifiedTiles(LEVEL_SCENE)).thenReturn(List.of(edited, neighbour));
         palette = new TilePalettePanel(
             tileService,
             mock(LevelSceneTabs.class),
@@ -133,6 +135,20 @@ class TilePalettePanelShowTileTest {
         assertThat(buttonsIn(SOLID)).extracting(TileButton::getTile).contains(resolved);
     }
 
+    @Test
+    @DisplayName("A world map tile is not shown in the level scene palette")
+    void aWorldMapTileIsLeftOut() {
+        // Prepare
+        final Tile mapTile = tile(1045);
+        mapTile.setContext(MAP);
+
+        // Execute
+        palette.showTile(mapTile);
+
+        // Verify
+        assertThat(buttonsIn(SOLID)).extracting(TileButton::getTile).doesNotContain(mapTile);
+    }
+
     private List<TileButton> buttonsIn(final TileType type) {
         final Component[] components = palette.getGroups().get(type).gridPanel().getComponents();
         return Arrays.stream(components).map(TileButton.class::cast).toList();
@@ -140,6 +156,12 @@ class TilePalettePanelShowTileTest {
 
     private Tile tile(final int id) {
         final int[] pixels = new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE];
-        return Tile.builder().id(id).type(SOLID).argbData(pixels).originalArgbData(pixels).build();
+        return Tile.builder()
+            .id(id)
+            .context(LEVEL_SCENE)
+            .type(SOLID)
+            .argbData(pixels)
+            .originalArgbData(pixels)
+            .build();
     }
 }

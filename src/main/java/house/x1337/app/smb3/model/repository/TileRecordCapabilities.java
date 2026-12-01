@@ -8,6 +8,7 @@ public sealed interface TileRecordCapabilities permits TileRecord {
         return Tile.builder()
             .id(record.getId())
             .sha256(record.getSha256())
+            .context(record.getContext())
             .type(record.getType())
             .description(record.getDescription())
             .originalArgbData(record.getOriginalArgbData())

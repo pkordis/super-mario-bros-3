@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.model.repository;
 
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,7 @@ public final class TileRecord implements TileRecordCapabilities, Serializable {
     @Id
     private int id;
     private String sha256;
+    private GameContext context;
     private TileType type;
     private String description;
     private int[] originalArgbData;
