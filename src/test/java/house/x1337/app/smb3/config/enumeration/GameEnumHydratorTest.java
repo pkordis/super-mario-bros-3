@@ -19,7 +19,7 @@ import house.x1337.app.smb3.game.level.completion.FireworksFade;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware;
 import house.x1337.app.smb3.model.game.collision.SlopeProfile;
-import house.x1337.app.smb3.ui.editor.level.browse.core.LevelScenesTableOwner;
+import house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -97,7 +97,7 @@ class GameEnumHydratorTest {
         assertThat(PiranhaPlantMode.RED.getRiseDistancePixels()).isEqualTo(33);
         assertThat(FadeProfile.TOAD_AND_KING.getSteps()).isEqualTo(11);
         assertThat(PipePortalType.IN_AND_OUT.getShortLabel()).isEqualTo("I/O");
-        assertThat(LevelScenesTableOwner.Field.fromColumnIndex(1)).isEqualTo(LevelScenesTableOwner.Field.TITLE);
+        assertThat(BrowseTableOwner.Field.fromColumnIndex(1)).isEqualTo(BrowseTableOwner.Field.TITLE);
         assertThat(LevelCompletionCardType.STAR.getStatusBarPath()).isEqualTo("classpath:/hud/card/star.png");
         assertThat(FireworksFade.MIDDLE.getStep()).isEqualTo(1);
         assertThat(SlopeProfile.STEEP_FALLING.surfaceDepthAt(15)).isEqualTo(15);
@@ -183,7 +183,7 @@ class GameEnumHydratorTest {
             LevelObjectTypeMultiTiled.class,
             LevelObjectTypeSingleTiled.class,
             LevelSceneLayerType.class,
-            LevelScenesTableOwner.Field.class,
+            BrowseTableOwner.Field.class,
             MusicTrack.class,
             PipePortalType.class,
             PiranhaPlantMode.class,

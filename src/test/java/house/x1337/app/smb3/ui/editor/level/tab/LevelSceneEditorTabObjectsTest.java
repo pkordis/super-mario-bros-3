@@ -341,7 +341,7 @@ class LevelSceneEditorTabObjectsTest {
 
         // Execute
         final Map<String, List<Coordinates>> cutByNarrowing = tab.findContentCutBy(6, ROWS);
-        tab.resizeScene(COLUMNS, ROWS + 2);
+        tab.resizeGrid(COLUMNS, ROWS + 2);
 
         // Verify
         assertThat(cutByNarrowing).containsEntry(NON_PLAYABLE_CHARACTERS.getLabel(), List.of(of(6, 1)));

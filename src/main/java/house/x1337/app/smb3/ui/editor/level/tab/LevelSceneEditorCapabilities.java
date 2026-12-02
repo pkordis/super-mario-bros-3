@@ -6,50 +6,26 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.component.GridSize;
+import house.x1337.app.smb3.ui.editor.component.ResizableGrid;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
-import static java.lang.Math.max;
-import static java.lang.Math.min;
 
-public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilities {
+public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilities, ResizableGrid {
     Coordinates getRenderingStarter();
     Coordinates getSpawnPoint();
     void eraseAt(Coordinates cell, Coordinates of);
     void paintTile(Coordinates cell, Coordinates enemyPixel);
 
-    default Tile[][] emptyTiles(
-        final int rows,
-        final int cols
-    ) {
-        final Tile[][] t = new Tile[rows][cols];
-        for (final Tile[] row : t) {
-            Arrays.fill(row, NULL_TILE);
-        }
-        return t;
-    }
-
-    default Tile[][] shiftedTiles(
-        final Tile[][] tiles,
-        final int newColumns,
-        final int newRows,
-        final int rowShift
-    ) {
+    @Override
+    default GridSize getGridSize() {
         final LevelSceneDimensions levelSceneDimensions = getLevelSceneDimensions();
-        final Tile[][] shifted = emptyTiles(newRows, newColumns);
-        for (int row = max(0, rowShift); row < newRows; row++) {
-            final int sourceRow = row - rowShift;
-            if (sourceRow >= levelSceneDimensions.rows()) {
-                break;
-            }
-            System.arraycopy(tiles[sourceRow], 0, shifted[row], 0, min(levelSceneDimensions.columns(), newColumns));
-        }
-        return shifted;
+        return new GridSize(levelSceneDimensions.columns(), levelSceneDimensions.rows());
     }
 
     /** Whether the tab was built from a PNG import whose grid holds the tile. */

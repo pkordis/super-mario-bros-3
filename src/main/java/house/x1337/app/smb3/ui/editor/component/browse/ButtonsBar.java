@@ -1,17 +1,13 @@
-package house.x1337.app.smb3.ui.editor.level.browse;
-
-import house.x1337.app.smb3.annotation.Prototype;
+package house.x1337.app.smb3.ui.editor.component.browse;
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
-
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.util.function.Consumer;
 
 import static java.awt.FlowLayout.RIGHT;
 
-@Prototype
 public class ButtonsBar extends JPanel {
     private final JButton openButton = new JButton("Open");
     private final JButton deleteButton = new JButton("Delete");

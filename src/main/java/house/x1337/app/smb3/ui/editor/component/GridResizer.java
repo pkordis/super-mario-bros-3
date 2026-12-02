@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.ui.editor.level.menu.scene;
+package house.x1337.app.smb3.ui.editor.component;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -20,11 +20,33 @@ import static javax.swing.JOptionPane.ERROR_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
- * Tells the author a resize was refused because it would cut content, listing every cell in the way.
+ * Applies a size chosen for a level scene or a world map. A resize that would cut content is refused, with an error
+ * window listing every cell in the way.
  */
 @Singleton
-public class LevelSceneResizeRefusal {
-    public void show(final Component parent, final Map<String, List<Coordinates>> cutContent) {
+public class GridResizer {
+    public void resize(
+        final Component parent,
+        final ResizableGrid grid,
+        final GridSize size,
+        final String refusalTitle
+    ) {
+        if (size.equals(grid.getGridSize())) {
+            return;
+        }
+        final Map<String, List<Coordinates>> cutContent = grid.findContentCutBy(size.columns(), size.rows());
+        if (!cutContent.isEmpty()) {
+            showRefusal(parent, refusalTitle, cutContent);
+            return;
+        }
+        grid.resizeGrid(size.columns(), size.rows());
+    }
+
+    void showRefusal(
+        final Component parent,
+        final String title,
+        final Map<String, List<Coordinates>> cutContent
+    ) {
         final JTextArea cells = new JTextArea(describe(cutContent));
         cells.setEditable(false);
         cells.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
@@ -37,7 +59,7 @@ public class LevelSceneResizeRefusal {
                 + "Clear these cells first, or choose a size that keeps them.</html>"
         ), NORTH);
         message.add(scrollPane, CENTER);
-        showMessageDialog(parent, message, "Cannot Resize Scene", ERROR_MESSAGE);
+        showMessageDialog(parent, message, title, ERROR_MESSAGE);
     }
 
     /**

@@ -1,16 +1,16 @@
-package house.x1337.app.smb3.ui.editor.level.browse.core;
+package house.x1337.app.smb3.ui.editor.component.browse.core;
 
 import house.x1337.app.smb3.annotation.GameEnum;
-import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.model.game.TitledEntry;
 import lombok.Getter;
 
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
-public interface LevelScenesTableOwner {
+public interface BrowseTableOwner<T extends TitledEntry> {
     DefaultTableModel getTableModel();
-    List<LevelScene> getLoadedLevelScenes();
-    void onFieldValueChangeRequest(LevelScene levelScene, Field field, String newValue);
+    List<T> getLoadedEntries();
+    void onFieldValueChangeRequest(T entry, Field field, String newValue);
     void onRowSelected(int viewRow);
 
     @Getter
@@ -22,7 +22,7 @@ public interface LevelScenesTableOwner {
         private int columnIndex;
         private String label;
 
-        public static Field fromColumnIndex(int columnIndex) {
+        public static Field fromColumnIndex(final int columnIndex) {
             for (final Field field : Field.values()) {
                 if (field.getColumnIndex() == columnIndex) {
                     return field;

@@ -10,6 +10,9 @@ import javax.swing.JMenu;
 @RequiredArgsConstructor
 public class WorldMapMenu extends JMenu {
     private final NewWorldMapMenuItem newWorldMapMenuItem;
+    private final BrowseWorldMapsMenuItem browseWorldMapsMenuItem;
+    private final ClearWorldMapMenuItem clearWorldMapMenuItem;
+    private final SetWorldMapSizeMenuItem setWorldMapSizeMenuItem;
     private final WorldMapActiveLayerMenu activeLayerMenu;
     private final WorldMapLayerVisibilityMenu layerVisibilityMenu;
 
@@ -17,6 +20,10 @@ public class WorldMapMenu extends JMenu {
     void init() {
         setText("Map");
         add(newWorldMapMenuItem);
+        add(browseWorldMapsMenuItem);
+        addSeparator();
+        add(clearWorldMapMenuItem);
+        add(setWorldMapSizeMenuItem);
         addSeparator();
         add(activeLayerMenu);
         add(layerVisibilityMenu);

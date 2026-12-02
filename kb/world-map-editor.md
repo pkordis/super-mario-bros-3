@@ -1,8 +1,8 @@
 # World map editor
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
-the persistence (SMB3-98) and the editor tab (SMB3-99). The editor shell the world map tabs plug into is described
-in `kb/editor.md`.
+the persistence (SMB3-98), the editor tab (SMB3-99) and Browse, Clear and Set Size (SMB3-100). The editor shell the
+world map tabs plug into is described in `kb/editor.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
 
@@ -96,16 +96,46 @@ Package `ui.editor.map`.
   tab and shows its title), `forget` on close, `getActiveTab`, `enableOnlyWhileActive`. It is the `@Order(2)`
   `EditorStartup` that reopens the last edited map (`kb/editor.md`, "Startup").
 - **Map menu** (`menu.WorldMapMenu`, after Level): New Map... (Ctrl+Alt+N, the size dialog with 64 x 9 filled in and
-  `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Active Layer > and Layer Visibility > (disabled without an
-  active map tab, and showing that tab's state).
+  `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Browse Maps..., Clear Map and Set Size... (section 7),
+  Active Layer > and Layer Visibility > (disabled without an active map tab, and showing that tab's state).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
   `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping `MAP` track.
-- Not yet: Browse, Clear and Set Size (SMB3-100), the world map palettes (SMB3-101), the import (SMB3-102), NPC
-  placements on the grid (SMB3-104), Run Map (SMB3-107).
+- Not yet: the world map palettes (SMB3-101), the import (SMB3-102, which is to use the same `WorldMapSizeRules`),
+  NPC placements on the grid (SMB3-104), Run Map (SMB3-107).
 
-## 7. Tests
+## 7. Browse, Clear and Set Size (SMB3-100)
+
+The level scene versions are in `kb/editor.md` (section 4, section 5 and its "Browse window"); the map ones share
+their classes rather than copying them.
+
+- **Browse Maps...** (`menu.BrowseWorldMapsMenuItem`, always enabled): the shared `BrowseWindow` over
+  `browse.WorldMapCatalog`. Pages come from `WorldMapService.findPage`, newest `updatedAt` first; Open goes through
+  `WorldMapTabs.open` (so an open map's tab is focused), Delete through `WorldMapService.delete`, and a title or
+  description edit through `WorldMapService.save`, which also sets `updatedAt`.
+- **The preview** (`browse.WorldMapPreviewPanel`) draws the whole map, every layer bottom to top, shrinking each tile
+  to the largest whole number of pixels that fits the panel, between 1 and 16 (`tilePixels()`). A 64 x 9 map in a
+  400-pixel-wide panel gets 6-pixel tiles. The drawn image is kept until the selection or that tile size changes.
+- **Clear Map** (`menu.ClearWorldMapMenuItem`, Ctrl+Alt+Shift+C, disabled without an active map tab, after a Yes/No
+  confirmation): `WorldMapEditorTab.clearMap()` empties the 4 layers to `NULL_TILE` and clears their placements. The
+  tab keeps its id, title, description, music, size and tracking, so the next Save Map overwrites the same stored map.
+- **Set Size...** (`menu.SetWorldMapSizeMenuItem`, disabled without an active map tab): `GridSizeDialog` titled "Set
+  Map Size" with the map's size and `WorldMapSizeRules`, then `GridResizer.resize` with the refusal titled "Cannot
+  Resize Map". `WorldMapEditorTab` is a `ResizableGrid`:
+  - `resizeGrid(columns, rows)`: the bottom-left corner stays fixed. Rows are added or removed at the top, columns
+    at the right. Every layer's grid gets `shiftedTiles`, and each placement moves down by the rows added times 16
+    pixels (up by the rows removed); a placement whose rendering starter cell ends outside is dropped.
+  - `findContentCutBy(columns, rows)`: per layer label, bottom to top, the non-empty cells and the placements'
+    rendering starter cells in the area that would go, top to bottom then left to right. Example: shrinking 64 x 9 to
+    60 x 7 cuts rows 0 and 1 and columns 60 to 63. Any entry refuses the resize, listed in the same error window as
+    for scenes.
+
+## 8. Tests
 
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules, with one tile type made to own
-the paths layer for each test and the types hydrated again after), `WorldMapTabsTest`, `WorldMapMenuTest`,
-`WorldMapSizeRulesTest`, `LastEditedReopenerTest` and `TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`.
+the paths layer for each test and the types hydrated again after), `WorldMapEditorTabResizeTest` (the shift, the cut
+content, placements, Clear), `WorldMapTabsTest` (including a save after Clear keeping the id), `WorldMapMenuTest`
+(enablement, Ctrl+Alt+Shift+C, the menu order), `WorldMapSizeRulesTest`, `WorldMapCatalogTest`,
+`WorldMapPreviewPanelTest`, `LastEditedReopenerTest` and `TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`.
+Shared with level scenes: `GridResizerTest` (apply, refuse, same size, the refusal text, the cut area) and
+`BrowseWindowTest` (needs a display; skipped headless).

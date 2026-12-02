@@ -3,6 +3,8 @@ package house.x1337.app.smb3.ui.editor.level.menu.scene;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.ui.editor.component.GridResizer;
+import house.x1337.app.smb3.ui.editor.level.browse.LevelSceneCatalog;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
@@ -45,7 +47,7 @@ class LevelSceneMenuEnablementTest {
         final SetLevelSceneSizeMenuItem setSize = new SetLevelSceneSizeMenuItem(
             levelSceneTabs,
             sizeRules,
-            new LevelSceneResizeRefusal()
+            new GridResizer()
         );
         setSize.init();
         final ActiveLayerMenu activeLayer = new ActiveLayerMenu(levelSceneTabs, mock(EnemiesPalettePanel.class));
@@ -61,7 +63,7 @@ class LevelSceneMenuEnablementTest {
 
         final NewLevelSceneMenuItem newScene = new NewLevelSceneMenuItem(levelSceneTabs, sizeRules);
         newScene.init();
-        final BrowseLevelScenesMenuItem browse = new BrowseLevelScenesMenuItem();
+        final BrowseLevelScenesMenuItem browse = new BrowseLevelScenesMenuItem(mock(LevelSceneCatalog.class));
         browse.init();
         final ImportFromPngLevelSceneMenuItem importFromPng = new ImportFromPngLevelSceneMenuItem(
             levelSceneTabs,
