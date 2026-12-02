@@ -13,7 +13,7 @@ next) can plug into.
 | `ui.editor` | `GameEditorWindow`, `EditorStartup`, `LastEdited`, `LastEditedReopener` (startup, section 2) |
 | `ui.editor.tab` | `EditorTabSystem`, `core.BaseEditorTab`, `core.BaseEditorTabSystem` (close buttons) |
 | `ui.editor.menu` | `EditorMenuBar`, `FileMenu`, `FileMenuContribution`, `TilesMenu`, `GameEditorWindowMenuItem`, `file.SettingsMenuItem`/`SettingsWindow`/`ExitMenuItem` |
-| `ui.editor.pane` | `EditorContentPane` (the window's content: palettes left, `MiddlePane` right), `MiddlePane` (tabs, plus the right area the tester puts its debugger in) |
+| `ui.editor.pane` | `EditorContentPane` (the window's content: the active tab's palettes left, `MiddlePane` right), `PalettesPane` (the base of each editor's palettes), `MiddlePane` (tabs, plus the right area the tester puts its debugger in) |
 | `ui.editor.toolbar` | `EditorToolBar`, `EditorToolBarSection`, `TestRunSection`, `RunButton`, `TestRunTarget` (see the toolbar, section 3) |
 | `ui.editor.component` | Widgets with no level scene concept: `CustomDataTablePanel`, `WrapLayout`, `ScrollableFlowPanel`, `FontCapabilities`, `GridSizeDialog` / `GridSizeRules` / `GridSize` / `ResizableGrid` / `GridResizer` (the size dialog and resize both editors use, section 4), and `browse` (the Browse window both editors use, section 5, "Browse window") |
 | `ui.editor.level.*` | Everything that only works on level scenes; `level.tile.edit` holds the tile form and its saving (section 7) |
@@ -21,8 +21,25 @@ next) can plug into.
 - **Naming rule:** shell classes have no `LevelScene` prefix. Level scene classes keep it, or a level domain name;
   inside `ui.editor.level` the package already says they are level scene code, so names like `TilePalettePanel` or
   `ActiveLayerMenu` stay as they are.
-- Still level-specific although shown for every tab: the palettes (`level.pane.LevelScenePalettesPane`) on the left
-  of `EditorContentPane`. Making side panels follow the active tab type waits for a second editor.
+- **The palettes follow the active tab (SMB3-101).** Each editor has a `pane.PalettesPane` bean (a `JTabbedPane`
+  with `appliesTo(activeTab)`): `level.pane.LevelScenePalettesPane` (Tiles, Enemies, Virtual objects) for a
+  `LevelSceneEditorTab`, `map.pane.WorldMapPalettesPane` (Tiles) for a `WorldMapEditorTab`. On every active-tab
+  change `EditorContentPane` puts the pane that applies on its left; with none (the Level Scene Tester tab, no tab) it
+  shows a hidden placeholder with a zero divider, so `MiddlePane` takes the whole width. Showing a different pane
+  first disarms the armed palette item (`PaletteSelectionService.clearSelection`), so nothing picked for one kind of
+  tab is placed on another; switching between two tabs of the same kind keeps it. The palettes' width is kept across
+  a switch to no palettes and back.
+- **Tiles palettes.** `level.tile.palette.TileTypePalettePanel` is the shared palette: the typed tiles of one
+  `GameContext` grouped by type, greyed off the active layer, `addTile` (ignores a tile of another context), `showTile`
+  and `syncEnabledState`. `TilePalettePanel` is the level scene one (`LEVEL_SCENE`, level layers through
+  `LevelSceneTabs`); `map.palette.WorldMapTilePalettePanel` the world map one (`kb/world-map-editor.md`, section 8).
+  `TilePalettes` holds both: code that changed a tile calls `TilePalettes.showTile` or `addTile` (tile editing,
+  enemy creation), and each palette keeps it only when it is of its context.
+- **Palette buttons and layers.** `LayerGatedToggleButton` asks its subclass which layer it belongs on through two
+  overridable methods, `activateOwningLayer()` (by default through the level `ActiveLayerMenu`) and
+  `owningLayerLabel()` (the tooltip). `map.palette.WorldMapTileButton` answers with the world map layer its type
+  owns and `WorldMapActiveLayerMenu.activate`, which reports whether a map tab took the layer and re-greys the map
+  Tiles palette.
 - `runner/GameEditorRunner` shows the window. Once it is built, `GameEditorWindow.init()` calls
   `LastEditedReopener.reopen()` (section 2, "Startup").
 
@@ -226,15 +243,17 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 ## 7. Editing tiles (SMB3-79)
 
 - **Where.** Right click on a Tiles palette tile opens its context menu (`TileContextMenu.forTile`, set on each
-  `TileButton` by `TilePalettePanel.addTile`), whose one item, Edit, opens `EditTileWindow` for that tile. Left click
-  still arms the tile. Tiles > Handle Unresolved... opens `NewTilesReviewWindow` with
-  `TileService.getUnresolvedTiles()`, every stored tile without a type, or says there is none.
+  `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose one item, Edit, opens
+  `EditTileWindow` for that tile. Left click still arms the tile. Tiles > Handle Unresolved... opens
+  `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, or says there is
+  none.
 - **One form.** `TilePropertiesForm` (ID, Type, Description, the `TileProcessingPanel` pixel editor, Set) serves both
   windows. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type, description, the
   edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and closes once the list is
   empty; the edit window shows the form alone, is modal, and closes on Set.
 - **One save.** `TileEditing.save` applies the changes, stores the tile (`TileService.updateTile`), shows it in the
-  palette as it now is (`TilePalettePanel.showTile`: out of its old group, which goes if it empties, back in with a
+  palette of its context as it now is (`TilePalettes.showTile`, then `TileTypePalettePanel.showTile` in each: out of
+  its old group, which goes if it empties, back in with a
   fresh button under its type) and refreshes every open level scene tab: `refreshTile`, plus `reRouteImportedLayers`
   for the tabs whose PNG import holds the tile (re-routing rebuilds a tab's layers from its import, so it is not run
   on the others). The review window no longer needs the tab it was opened for. `TileWindows` opens every window and
@@ -259,9 +278,10 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 - **Reuse is per context.** An import, or an enemy part, reuses a stored tile with the same `sha256` only when its
   context matches (`TileService.TileFingerprint`: context plus sha256). A world map tile with the same pixels as a
   level scene tile is a separate tile, so typing one never changes the other.
-- **Who reads it.** The Tiles palette loads `getClassifiedTiles(LEVEL_SCENE)` and `addTile` ignores any other
-  context, so re-typing a world map tile never puts it in the level scene palette. `getInteractiveSingleTiles()` only
-  returns level scene tiles. Handle Unresolved still lists every untyped tile.
+- **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `MAP`) and its
+  `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
+  reverse. `getInteractiveSingleTiles()` only returns level scene tiles. Handle Unresolved still lists every untyped
+  tile.
 - **`TileType.mapOnly`.** Each type says whether it is for world maps only, through its constructor. Every type that
   exists today is `false`. In the tile form (SMB3-103) the Level Scene dropdown will list every type, whatever the
   flag, and the World Map dropdown only the `mapOnly` ones; until then the form lists every non-virtual type.

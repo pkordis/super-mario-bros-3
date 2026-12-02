@@ -1,8 +1,8 @@
 # World map editor
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
-the persistence (SMB3-98), the editor tab (SMB3-99) and Browse, Clear and Set Size (SMB3-100). The editor shell the
-world map tabs plug into is described in `kb/editor.md`.
+the persistence (SMB3-98), the editor tab (SMB3-99), Browse, Clear and Set Size (SMB3-100) and the palettes (SMB3-101).
+The editor shell the world map tabs plug into is described in `kb/editor.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
 
@@ -86,8 +86,8 @@ Package `ui.editor.map`.
   a right one empties it (`SwingUtilities.isRightMouseButton`, so a right drag erases too). Nothing happens outside the
   map or on a hidden layer. A tile only goes on the layer its type owns on a world map:
   `TileType.isPaintableOnWorldMapLayer` reads the type's `worldMapLayerOwningType`, `null` for every type that exists
-  today, so only the empty cell paints until the world map tile types arrive (SMB3-102). The palettes do not follow
-  the tab yet (SMB3-101), so the armed tile is a level scene one and paints nowhere on a map.
+  today, so only the empty cell paints until the world map tile types arrive (SMB3-102). The armed tile comes from
+  the world map Tiles palette (section 8), the only palette shown while a map tab is active.
 - **`tab.WorldMapEditorGrid`**: the visible layers bottom to top, only the cells in the clip, grid lines, and the armed
   tile at half opacity on the hovered cell when it could go there. The status bar shows the armed tile, the active
   layer, the size and the hovered cell.
@@ -100,8 +100,8 @@ Package `ui.editor.map`.
   Active Layer > and Layer Visibility > (disabled without an active map tab, and showing that tab's state).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
   `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping `MAP` track.
-- Not yet: the world map palettes (SMB3-101), the import (SMB3-102, which is to use the same `WorldMapSizeRules`),
-  NPC placements on the grid (SMB3-104), Run Map (SMB3-107).
+- Not yet: the import (SMB3-102, which is to use the same `WorldMapSizeRules`), NPC placements on the grid and the
+  NPC palette (SMB3-104), Run Map (SMB3-107).
 
 ## 7. Browse, Clear and Set Size (SMB3-100)
 
@@ -129,13 +129,33 @@ their classes rather than copying them.
     60 x 7 cuts rows 0 and 1 and columns 60 to 63. Any entry refuses the resize, listed in the same error window as
     for scenes.
 
-## 8. Tests
+## 8. Palettes (SMB3-101)
+
+How the left side of the editor follows the active tab is in `kb/editor.md`, section 1.
+
+- **`map.pane.WorldMapPalettesPane`** shows for a `WorldMapEditorTab`, and only then. It has one tab so far, the
+  Tiles palette; the NPC palette joins it in SMB3-104. A map tab shows none of the level scene palettes, and
+  switching between a map tab and a level scene tab disarms the armed item.
+- **`map.palette.WorldMapTilePalettePanel`** is the shared `TileTypePalettePanel` for `MAP`: the typed world map tiles
+  (`TileService.getClassifiedTiles(MAP)`) grouped by type. Level scene tiles are turned away. A tile is greyed while
+  its type cannot be painted on the active map tab's active layer (`TileType.isPaintableOnWorldMapLayer`); it
+  re-greys on every active-tab change and whenever `WorldMapActiveLayerMenu.activate` changes the layer.
+- **`map.palette.WorldMapTileButton`**: clicking a greyed tile switches the map to the layer its type owns
+  (`worldMapLayerOwningType`) through `WorldMapActiveLayerMenu.activate`, then arms it; the tooltip names that layer.
+  A type that owns no world map layer cannot be armed.
+- **Today the palette is empty**: no tile is stored with the `MAP` context until the import (SMB3-102), and no type
+  owns a world map layer yet. Its right click Edit is the shared tile form, whose type list and layer move are still
+  level scene ones (SMB3-103).
+
+## 9. Tests
 
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules, with one tile type made to own
 the paths layer for each test and the types hydrated again after), `WorldMapEditorTabResizeTest` (the shift, the cut
 content, placements, Clear), `WorldMapTabsTest` (including a save after Clear keeping the id), `WorldMapMenuTest`
 (enablement, Ctrl+Alt+Shift+C, the menu order), `WorldMapSizeRulesTest`, `WorldMapCatalogTest`,
-`WorldMapPreviewPanelTest`, `LastEditedReopenerTest` and `TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`.
-Shared with level scenes: `GridResizerTest` (apply, refuse, same size, the refusal text, the cut area) and
-`BrowseWindowTest` (needs a display; skipped headless).
+`WorldMapPreviewPanelTest`, `WorldMapTilePalettePanelTest` (only `MAP` tiles, greying, the layer switch on click,
+each tile to the palette of its context), `LastEditedReopenerTest` and
+`TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`. Shared with level scenes: `GridResizerTest` (apply,
+refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
+`EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).

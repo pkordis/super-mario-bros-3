@@ -20,14 +20,17 @@ public class TileButton extends LayerGatedToggleButton {
     private final Tile tile;
 
     public static TileButton fromTile(final Tile tile) {
-        final TileButton button = getBean(TileButton.class, tile);
-        button.setThumbnail(tile.toThumbnail());
+        return getBean(TileButton.class, tile).showingItsThumbnail();
+    }
+
+    public TileButton showingItsThumbnail() {
+        setThumbnail(tile.toThumbnail());
         final int size = THUMB_SIZE + 2;
-        button.setPreferredSize(new Dimension(size, size));
-        button.setMinimumSize(new Dimension(size, size));
-        button.setMaximumSize(new Dimension(size, size));
-        button.setMargin(new Insets(0, 0, 0, 0));
-        return button;
+        setPreferredSize(new Dimension(size, size));
+        setMinimumSize(new Dimension(size, size));
+        setMaximumSize(new Dimension(size, size));
+        setMargin(new Insets(0, 0, 0, 0));
+        return this;
     }
 
     @Override

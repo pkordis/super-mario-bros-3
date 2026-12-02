@@ -12,7 +12,7 @@ import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Copy;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Unlink;
-import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
+import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class TileEditingTest {
     private final LevelObjectService levelObjectService = mock(LevelObjectService.class);
     private final LevelSceneService levelSceneService = mock(LevelSceneService.class);
     private final LevelSceneTabs levelSceneTabs = mock(LevelSceneTabs.class);
-    private final TilePalettePanel tilePalettePanel = mock(TilePalettePanel.class);
+    private final TilePalettes tilePalettes = mock(TilePalettes.class);
     private final TileWindows tileWindows = mock(TileWindows.class);
     private final LevelSceneEditorTab importedTab = mock(LevelSceneEditorTab.class);
     private final LevelSceneEditorTab storedTab = mock(LevelSceneEditorTab.class);
@@ -61,7 +61,7 @@ class TileEditingTest {
         levelObjectService,
         levelSceneService,
         levelSceneTabs,
-        tilePalettePanel,
+        tilePalettes,
         tileWindows
     );
 
@@ -86,7 +86,7 @@ class TileEditingTest {
         assertThat(tile.getType()).isEqualTo(SOLID_RAMP_STEEP_RISING);
         assertThat(tile.getDescription()).isEqualTo("Slope");
         verify(tileService).updateTile(tile);
-        verify(tilePalettePanel).showTile(tile);
+        verify(tilePalettes).showTile(tile);
         verify(importedTab).refreshTile(tile);
         verify(storedTab).refreshTile(tile);
         verify(importedTab).reRouteImportedLayers();
@@ -145,7 +145,7 @@ class TileEditingTest {
         assertThat(saved).isFalse();
         assertThat(tile.getType()).isEqualTo(SOLID);
         assertThat(tile.getDescription()).isNull();
-        verifyNoInteractions(tileService, tilePalettePanel);
+        verifyNoInteractions(tileService, tilePalettes);
         verify(levelSceneService, never()).moveTile(anyInt(), any());
         verify(storedTab, never()).moveTile(any(), any());
     }
@@ -175,7 +175,7 @@ class TileEditingTest {
         assertThat(tile.getType()).isEqualTo(OBJECT_INTERACTIVE_SINGLE);
         verifyNoInteractions(tileWindows);
         verify(levelSceneService, never()).moveTile(anyInt(), any());
-        verify(tilePalettePanel).showTile(tile);
+        verify(tilePalettes).showTile(tile);
     }
 
     @Test
@@ -216,7 +216,7 @@ class TileEditingTest {
         assertThat(tile.getDescription()).isEqualTo("Blue ground");
         assertThat(tile.getArgbData()).isSameAs(pixels);
         verify(tileService).updateTile(tile);
-        verify(tilePalettePanel).showTile(tile);
+        verify(tilePalettes).showTile(tile);
         verify(levelObjectService, never()).upsert(any());
     }
 
@@ -274,7 +274,7 @@ class TileEditingTest {
         // Verify
         assertThat(saved).isFalse();
         verify(tileWindows).confirmLevelObjectReplacement(null, tileEditing.replacementMessage(1));
-        verifyNoInteractions(levelObjectService, tilePalettePanel);
+        verifyNoInteractions(levelObjectService, tilePalettes);
         verify(tileService, never()).updateTile(any());
         assertThat(tile.getLevelObjectId()).isNull();
     }

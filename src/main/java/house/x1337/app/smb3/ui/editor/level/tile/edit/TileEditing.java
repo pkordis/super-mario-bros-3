@@ -14,7 +14,7 @@ import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Copy;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Unlink;
-import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
+import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
@@ -35,7 +35,7 @@ public class TileEditing {
     private final LevelObjectService levelObjectService;
     private final LevelSceneService levelSceneService;
     private final LevelSceneTabs levelSceneTabs;
-    private final TilePalettePanel tilePalettePanel;
+    private final TilePalettes tilePalettes;
     private final TileWindows tileWindows;
 
     /**
@@ -118,7 +118,7 @@ public class TileEditing {
             levelSceneService.moveTile(tile.getId(), to);
             tabs.forEach(tab -> tab.moveTile(tile, to));
         }
-        tilePalettePanel.showTile(tile);
+        tilePalettes.showTile(tile);
         for (final LevelSceneEditorTab tab : tabs) {
             tab.refreshTile(tile);
             // Re-routing rebuilds a tab's layers from its import grid, so only the tabs whose import holds the tile

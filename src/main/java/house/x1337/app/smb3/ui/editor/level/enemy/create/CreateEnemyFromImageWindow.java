@@ -7,7 +7,7 @@ import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
-import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
+import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.JButton;
@@ -217,9 +217,9 @@ public final class CreateEnemyFromImageWindow extends JDialog {
     }
 
     private void publishPartsToPalette(final int[] tileIds) {
-        final TilePalettePanel palette = getBean(TilePalettePanel.class);
+        final TilePalettes palettes = getBean(TilePalettes.class);
         for (final int tileId : tileIds) {
-            tileService.findById(tileId).ifPresent(palette::addTile);
+            tileService.findById(tileId).ifPresent(palettes::addTile);
         }
     }
 

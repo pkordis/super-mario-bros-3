@@ -261,7 +261,7 @@ PNG (validated as whole 16x16 tiles)  ->  CreateEnemyFromImageWindow
   an enemy is always a grid of parts with an anchor. (Safe to delete — the only ordinal-dependent tiles
   are the VIRTUAL ones, declared first, whose `ordinal()` is their persisted id.)
 - Nothing is written until Save, so an abandoned import leaves no tiles behind. Saved parts are pushed
-  into `TilePalettePanel` immediately (`addTile` is idempotent), so they can be painted at once.
+  into the level scene Tiles palette immediately (`TilePalettes.addTile`, idempotent), so they can be painted at once.
 - **Custom data (SMB3-12):** the dialog has a *Custom Data* key/value section beside the tile grid, the
   same `CustomDataTablePanel` (`ui/editor/component`) the *Create Custom Level Object* dialog uses
   for `LevelObjectRecord.data`. It commits a cell still being edited before every read, trims keys and
