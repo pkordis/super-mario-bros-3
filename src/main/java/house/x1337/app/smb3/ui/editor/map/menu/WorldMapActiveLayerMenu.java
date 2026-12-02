@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.map.menu;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import jakarta.annotation.PostConstruct;
@@ -21,6 +22,7 @@ import static java.util.Comparator.comparingInt;
 @RequiredArgsConstructor
 public class WorldMapActiveLayerMenu extends JMenu {
     private final WorldMapTabs worldMapTabs;
+    private final WorldMapTilePalettePanel tilePalettePanel;
     private final ButtonGroup buttonGroup = new ButtonGroup();
     private final Map<WorldMapLayerType, JRadioButtonMenuItem> items = new EnumMap<>(WorldMapLayerType.class);
 
@@ -41,12 +43,19 @@ public class WorldMapActiveLayerMenu extends JMenu {
         syncFromActiveTab();
     }
 
-    public void activate(final WorldMapLayerType type) {
+    /**
+     * Makes {@code type} the active tab's active layer and re-greys the map Tiles palette for it.
+     *
+     * @return {@code false} when no world map tab is active
+     */
+    public boolean activate(final WorldMapLayerType type) {
         final WorldMapEditorTab tab = worldMapTabs.getActiveTab();
         if (tab != null) {
             tab.setActiveLayerType(type);
         }
         syncFromActiveTab();
+        tilePalettePanel.syncEnabledState();
+        return tab != null;
     }
 
     public JRadioButtonMenuItem getItem(final WorldMapLayerType type) {

@@ -87,9 +87,14 @@ public abstract class LayerGatedToggleButton extends JToggleButton {
         paletteSelectionService.select(this);
     }
 
-    private boolean activateOwningLayer() {
+    protected boolean activateOwningLayer() {
         final LevelSceneLayerType owningLayer = getOwningLayer();
         return owningLayer != null && getBean(ActiveLayerMenu.class).activate(owningLayer);
+    }
+
+    protected String owningLayerLabel() {
+        final LevelSceneLayerType owningLayer = getOwningLayer();
+        return owningLayer == null ? null : owningLayer.getLabel();
     }
 
     /** The one border resolver, so that neither state overwrites the other's look. */
@@ -103,12 +108,12 @@ public abstract class LayerGatedToggleButton extends JToggleButton {
     }
 
     private String resolveTooltip() {
-        final LevelSceneLayerType owningLayer = getOwningLayer();
-        if (!outOfActiveLayer || owningLayer == null) {
+        final String owningLayerLabel = owningLayerLabel();
+        if (!outOfActiveLayer || owningLayerLabel == null) {
             return baseTooltip;
         }
         final String prefix = baseTooltip == null ? "" : baseTooltip + "<br>";
-        return "<html>" + prefix + "Belongs on the <b>" + owningLayer.getLabel()
+        return "<html>" + prefix + "Belongs on the <b>" + owningLayerLabel
             + "</b> layer. Click to switch to it.</html>";
     }
 

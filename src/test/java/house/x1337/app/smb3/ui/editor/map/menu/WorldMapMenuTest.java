@@ -8,6 +8,7 @@ import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.map.browse.WorldMapCatalog;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
+import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
@@ -66,7 +67,7 @@ class WorldMapMenuTest {
         clearMap.init();
         setSize = new SetWorldMapSizeMenuItem(worldMapTabs, new WorldMapSizeRules(), new GridResizer());
         setSize.init();
-        activeLayer = new WorldMapActiveLayerMenu(worldMapTabs);
+        activeLayer = new WorldMapActiveLayerMenu(worldMapTabs, mock(WorldMapTilePalettePanel.class));
         activeLayer.init();
         layerVisibility = new WorldMapLayerVisibilityMenu(worldMapTabs);
         layerVisibility.init();
