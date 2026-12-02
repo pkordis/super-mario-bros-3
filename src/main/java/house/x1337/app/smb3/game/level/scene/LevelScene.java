@@ -6,6 +6,7 @@ import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.portal.PipePortal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -25,7 +26,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 @Prototype
 @NoArgsConstructor
 @AllArgsConstructor
-public final class LevelScene implements LevelSceneCapabilities {
+public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private final LevelSceneVibration levelSceneVibration = getBean(LevelSceneVibration.class);
 
     @Builder.Default

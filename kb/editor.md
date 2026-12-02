@@ -15,7 +15,7 @@ next) can plug into.
 | `ui.editor.menu` | `EditorMenuBar`, `FileMenu`, `FileMenuContribution`, `TilesMenu`, `GameEditorWindowMenuItem`, `file.SettingsMenuItem`/`SettingsWindow`/`ExitMenuItem` |
 | `ui.editor.pane` | `EditorContentPane` (the window's content: palettes left, `MiddlePane` right), `MiddlePane` (tabs, plus the right area the tester puts its debugger in) |
 | `ui.editor.toolbar` | `EditorToolBar`, `EditorToolBarSection`, `TestRunSection`, `RunButton`, `TestRunTarget` (see the toolbar, section 3) |
-| `ui.editor.component` | Widgets with no level scene concept: `CustomDataTablePanel`, `WrapLayout`, `ScrollableFlowPanel`, `FontCapabilities`, `GridSizeDialog` / `GridSizeRules` / `GridSize` (the size dialog both editors use, section 4) |
+| `ui.editor.component` | Widgets with no level scene concept: `CustomDataTablePanel`, `WrapLayout`, `ScrollableFlowPanel`, `FontCapabilities`, `GridSizeDialog` / `GridSizeRules` / `GridSize` / `ResizableGrid` / `GridResizer` (the size dialog and resize both editors use, section 4), and `browse` (the Browse window both editors use, section 5, "Browse window") |
 | `ui.editor.level.*` | Everything that only works on level scenes; `level.tile.edit` holds the tile form and its saving (section 7) |
 
 - **Naming rule:** shell classes have no `LevelScene` prefix. Level scene classes keep it, or a level domain name;
@@ -90,6 +90,10 @@ Level
     Pipe Portal Linkage
 Map
   New Map...            Ctrl+Alt+N
+  Browse Maps...
+  ---
+  Clear Map             Ctrl+Alt+Shift+C   disabled without an active world map tab
+  Set Size...                              disabled without an active world map tab
   ---
   Active Layer >                     disabled without an active world map tab
   Layer Visibility >                 disabled without an active world map tab
@@ -131,8 +135,17 @@ A bar under the menu bar for the items used most, split into sections by intenti
 
 ## 4. Level scene size
 
-`level.menu.scene.LevelSceneSizeRules` (the bounds, a `GridSizeRules`), `component.GridSizeDialog` (columns and rows, shared by New and Set
-Size), `LevelSceneResizeRefusal` (the error window).
+`level.menu.scene.LevelSceneSizeRules` (the bounds, a `GridSizeRules`), `component.GridSizeDialog` (columns and rows,
+shared by New and Set Size), `component.GridResizer` (applies the size or shows the error window). World maps use the
+same three with `WorldMapSizeRules` (`kb/world-map-editor.md`, section 7).
+
+- **`component.ResizableGrid`** is what `GridResizer` works on: `getGridSize()`, `findContentCutBy(columns, rows)`,
+  `resizeGrid(columns, rows)`, and the shared defaults `isCutBy(cell, columns, rows)`, `emptyTiles` and
+  `shiftedTiles` (the bottom-left shift and crop of one layer's grid). `LevelSceneEditorCapabilities` extends it, so
+  `LevelSceneEditorTab` is one; `WorldMapEditorTab` is the other. `GridResizer.resize(parent, grid, size, title)`
+  does nothing for the current size, shows the refusal (titled "Cannot Resize Scene" here) when something would be
+  cut, and resizes otherwise. Until SMB3-100 the error window was `LevelSceneResizeRefusal` and the method
+  `resizeScene`.
 
 - **Bounds:** at least the viewport, 16 columns by 15 rows; at most 65535 a side and 1,000,000 tiles in all. The dialog
   refuses anything else and says why. So the widest scene is 65535×15 and the tallest 16×62500.
@@ -160,6 +173,23 @@ Empties every layer and removes the spawn point, the rendering starter, the card
 (`LevelSceneEditorTab.clearScene`). The scene keeps its id, title, description, music, size and tracking, so saving
 afterwards overwrites the stored scene. `newScene` still resets both content and identity. Before SMB3-72 Clear also
 dropped the id, so saving created a second scene.
+
+### Browse window
+
+Level > Scene > Browse Scenes... and Map > Browse Maps... open the same `component.browse.BrowseWindow<T>` (modal,
+"Browse Scenes" / "Browse Maps"): a table of ID, Title, Description and Dimensions, pages of 25 newest first with Load
+More while the last page was full, a preview of the selected entry, Open (opens or focuses its tab and closes the
+window) and Delete (after a confirmation). A double click on a title or description edits it and saves the entry.
+
+- **`BrowseCatalog<T>`** says what is listed and what the buttons do: `getEntryName()` ("Scene", "Map", used in the
+  titles), `findPage`, `open`, `delete`, `save`, `describeSize` and `createPreviewPanel()` (a new
+  `BrowsePreviewPanel<T>` per window). `level.browse.LevelSceneCatalog` goes through `LevelSceneService` and
+  `LevelSceneTabs` with `LevelScenePreviewPanel`; `map.browse.WorldMapCatalog` through `WorldMapService` and
+  `WorldMapTabs` with `WorldMapPreviewPanel`.
+- **Entries** are `model.game.TitledEntry` (id, title, description), which `LevelScene` and `WorldMap` implement
+  through their Lombok accessors.
+- The column indexes and labels of the editable fields are the game enum `component.browse.core.BrowseTableOwner.Field`
+  (`LevelScenesTableOwner.Field` in `level.browse.core` until SMB3-100).
 
 ## 6. Spawn point and rendering starter
 

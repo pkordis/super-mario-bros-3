@@ -2,8 +2,10 @@ package house.x1337.app.smb3.ui.editor.map.menu;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.service.WorldMapService;
+import house.x1337.app.smb3.ui.editor.component.GridResizer;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
+import house.x1337.app.smb3.ui.editor.map.browse.WorldMapCatalog;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
@@ -25,6 +27,8 @@ import static house.x1337.app.smb3.enumeration.WorldMapLayerType.DECORATIONS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static java.awt.event.InputEvent.ALT_DOWN_MASK;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
+import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
+import static java.awt.event.KeyEvent.VK_C;
 import static java.awt.event.KeyEvent.VK_N;
 import static java.awt.event.KeyEvent.VK_S;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,14 +39,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Map &gt; New Map is always there; the layer menus only work while a world map tab is active, and follow it. File
- * offers Save Map only for a world map tab.
+ * Map &gt; New Map and Browse Maps are always there; Clear Map, Set Size and the layer menus only work while a world
+ * map tab is active, and follow it. File offers Save Map only for a world map tab.
  */
 class WorldMapMenuTest {
     private final EditorTabSystem editorTabSystem = mock(EditorTabSystem.class);
     private final WorldMapTabs worldMapTabs = new WorldMapTabs(editorTabSystem, mock(WorldMapService.class));
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private NewWorldMapMenuItem newMap;
+    private BrowseWorldMapsMenuItem browseMaps;
+    private ClearWorldMapMenuItem clearMap;
+    private SetWorldMapSizeMenuItem setSize;
     private WorldMapActiveLayerMenu activeLayer;
     private WorldMapLayerVisibilityMenu layerVisibility;
 
@@ -53,6 +60,12 @@ class WorldMapMenuTest {
         when(editorTabSystem.getActiveTab(WorldMapEditorTab.class)).thenReturn(Optional.empty());
         newMap = new NewWorldMapMenuItem(worldMapTabs, new WorldMapSizeRules());
         newMap.init();
+        browseMaps = new BrowseWorldMapsMenuItem(mock(WorldMapCatalog.class));
+        browseMaps.init();
+        clearMap = new ClearWorldMapMenuItem(worldMapTabs);
+        clearMap.init();
+        setSize = new SetWorldMapSizeMenuItem(worldMapTabs, new WorldMapSizeRules(), new GridResizer());
+        setSize.init();
         activeLayer = new WorldMapActiveLayerMenu(worldMapTabs);
         activeLayer.init();
         layerVisibility = new WorldMapLayerVisibilityMenu(worldMapTabs);
@@ -80,6 +93,51 @@ class WorldMapMenuTest {
         activate(null);
         assertThat(activeLayer.isEnabled()).isFalse();
         assertThat(layerVisibility.isEnabled()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Browse Maps is always enabled; Clear Map, on Ctrl+Alt+Shift+C, and Set Size only with a map tab")
+    void browseClearAndSetSizeEnablement() {
+        // Execute & Verify
+        assertThat(browseMaps.getText()).isEqualTo("Browse Maps...");
+        assertThat(browseMaps.isEnabled()).isTrue();
+        assertThat(clearMap.getText()).isEqualTo("Clear Map");
+        assertThat(clearMap.getAccelerator())
+            .isEqualTo(KeyStroke.getKeyStroke(VK_C, CTRL_DOWN_MASK | ALT_DOWN_MASK | SHIFT_DOWN_MASK));
+        assertThat(clearMap.isEnabled()).isFalse();
+        assertThat(setSize.getText()).isEqualTo("Set Size...");
+        assertThat(setSize.isEnabled()).isFalse();
+
+        activate(new WorldMapEditorTab(new PaletteSelectionService()));
+        assertThat(browseMaps.isEnabled()).isTrue();
+        assertThat(clearMap.isEnabled()).isTrue();
+        assertThat(setSize.isEnabled()).isTrue();
+
+        activate(null);
+        assertThat(clearMap.isEnabled()).isFalse();
+        assertThat(setSize.isEnabled()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Map holds New and Browse, then Clear and Set Size, then the layer menus")
+    void theMenuOrder() {
+        // Prepare
+        final WorldMapMenu menu = new WorldMapMenu(newMap, browseMaps, clearMap, setSize, activeLayer, layerVisibility);
+
+        // Execute
+        menu.init();
+
+        // Verify
+        assertThat(menu.getText()).isEqualTo("Map");
+        assertThat(menu.getItemCount()).isEqualTo(8);
+        assertThat(menu.getItem(0)).isSameAs(newMap);
+        assertThat(menu.getItem(1)).isSameAs(browseMaps);
+        assertThat(menu.getItem(2)).as("A separator").isNull();
+        assertThat(menu.getItem(3)).isSameAs(clearMap);
+        assertThat(menu.getItem(4)).isSameAs(setSize);
+        assertThat(menu.getItem(5)).as("A separator").isNull();
+        assertThat(menu.getItem(6)).isSameAs(activeLayer);
+        assertThat(menu.getItem(7)).isSameAs(layerVisibility);
     }
 
     @Test

@@ -8,8 +8,8 @@ starts.
 
 Every enum whose constants had more than one constructor property:
 
-`EnemyType`, `FadeProfile`, `FireworksFade`, `LevelCompletionCardType`, `LevelObjectTypeMultiTiled`,
-`LevelObjectTypeSingleTiled`, `LevelSceneLayerType`, `LevelScenesTableOwner.Field`, `MusicTrack`, `PipePortalType`,
+`BrowseTableOwner.Field`, `EnemyType`, `FadeProfile`, `FireworksFade`, `LevelCompletionCardType`,
+`LevelObjectTypeMultiTiled`, `LevelObjectTypeSingleTiled`, `LevelSceneLayerType`, `MusicTrack`, `PipePortalType`,
 `PiranhaPlantMode`, `SlopeProfile`, `SoundEffect`, `TileType`, `VirtualLevelObjectType`, `VirtualObjectType`, `WorldMapLayerType`.
 
 Enums with one property or none keep their constructors.
@@ -18,7 +18,7 @@ Enums with one property or none keep their constructors.
 
 - **Name:** the enum's fully qualified class name, a nested enum's `$` written as a dot:
   `house.x1337.app.smb3.enumeration.TileType.json`,
-  `house.x1337.app.smb3.ui.editor.level.browse.core.LevelScenesTableOwner.Field.json` (`GameEnumHydrator.resourceOf`).
+  `house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner.Field.json` (`GameEnumHydrator.resourceOf`).
 - **Shape:** one root attribute per constant, holding one attribute per property, named as the field:
 
   ```json

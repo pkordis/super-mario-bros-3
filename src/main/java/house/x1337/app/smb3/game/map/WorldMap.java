@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.map;
 
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -20,7 +21,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public final class WorldMap {
+public final class WorldMap implements TitledEntry {
     @Builder.Default
     private String id = UUID.randomUUID().toString();
     private String title;

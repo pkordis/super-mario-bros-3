@@ -164,6 +164,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
      *     group each for the spawn point and the
      *     rendering starter; empty when nothing would be lost
      */
+    @Override
     public Map<String, List<Coordinates>> findContentCutBy(final int newColumns, final int newRows) {
         final int cutTopRows = levelSceneDimensions.rows() - newRows;
         final Map<String, List<Coordinates>> cut = new LinkedHashMap<>();
@@ -221,7 +222,8 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
      * its place relative to the ground. Whatever ends up outside the scene is dropped, which is why the size dialog
      * first checks {@link #findContentCutBy(int, int)}.
      */
-    public void resizeScene(final int newColumns, final int newRows) {
+    @Override
+    public void resizeGrid(final int newColumns, final int newRows) {
         final int rowShift = newRows - levelSceneDimensions.rows();
         for (final LevelSceneLayer layer : layers) {
             layer.setTiles(shiftedTiles(layer.getTiles(), newColumns, newRows, rowShift));

@@ -78,7 +78,7 @@ class LevelSceneEditorTabResizeTest {
         final PipePortal portal = portalAt(of(7, 14));
 
         // Execute
-        tab.resizeScene(16, 20);
+        tab.resizeGrid(16, 20);
 
         // Verify
         assertThat(tab.getLevelSceneDimensions()).isEqualTo(new LevelSceneDimensions(16, 20));
@@ -100,7 +100,7 @@ class LevelSceneEditorTabResizeTest {
         tab.setSpawnPoint(of(3, 13));
 
         // Execute
-        tab.resizeScene(30, 15);
+        tab.resizeGrid(30, 15);
 
         // Verify
         assertThat(layer(STATIC_ENVIRONMENT).getTiles()).hasDimensions(15, 30);
@@ -119,7 +119,7 @@ class LevelSceneEditorTabResizeTest {
 
         // Execute
         final Map<String, List<Coordinates>> cut = tab.findContentCutBy(16, 15);
-        tab.resizeScene(16, 15);
+        tab.resizeGrid(16, 15);
 
         // Verify
         assertThat(cut).isEmpty();

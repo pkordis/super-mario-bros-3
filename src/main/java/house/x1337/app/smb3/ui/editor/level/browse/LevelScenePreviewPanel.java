@@ -1,13 +1,12 @@
 package house.x1337.app.smb3.ui.editor.level.browse;
 
-import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.component.browse.BrowsePreviewPanel;
 
-import javax.swing.JPanel;
 import java.awt.AlphaComposite;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -27,8 +26,7 @@ import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 
-@Prototype
-public class LevelScenePreviewPanel extends JPanel {
+public class LevelScenePreviewPanel extends BrowsePreviewPanel<LevelScene> {
     private static final String SELECT_SCENE = "Select a scene to preview";
     private static final int PREVIEW_TILES_X = 16;
     private static final int PREVIEW_TILES_Y = 15;
@@ -39,6 +37,7 @@ public class LevelScenePreviewPanel extends JPanel {
     private final Map<Integer, BufferedImage> spriteCache = new HashMap<>();
     private LevelScene levelScene;
 
+    @Override
     public void renderPreview(final LevelScene levelScene) {
         this.levelScene = levelScene;
         repaint();

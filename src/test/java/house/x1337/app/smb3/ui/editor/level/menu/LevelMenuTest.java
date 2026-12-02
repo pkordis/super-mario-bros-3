@@ -2,6 +2,8 @@ package house.x1337.app.smb3.ui.editor.level.menu;
 
 import house.x1337.app.smb3.file.importer.PngFileImporter;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.ui.editor.component.GridResizer;
+import house.x1337.app.smb3.ui.editor.level.browse.LevelSceneCatalog;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateCustomLevelObjectMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateEnemyFromImageMenuItem;
@@ -12,7 +14,6 @@ import house.x1337.app.smb3.ui.editor.level.menu.scene.BrowseLevelScenesMenuItem
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ClearLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ImportFromPngLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.LayerVisibilityMenu;
-import house.x1337.app.smb3.ui.editor.level.menu.scene.LevelSceneResizeRefusal;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.LevelSceneSizeRules;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.NewLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.SetLevelSceneSizeMenuItem;
@@ -84,7 +85,7 @@ class LevelMenuTest {
 
     private LevelSceneMenu sceneMenu(final List<JMenuItem> items) {
         final NewLevelSceneMenuItem newScene = new NewLevelSceneMenuItem(levelSceneTabs, sizeRules);
-        final BrowseLevelScenesMenuItem browse = new BrowseLevelScenesMenuItem();
+        final BrowseLevelScenesMenuItem browse = new BrowseLevelScenesMenuItem(mock(LevelSceneCatalog.class));
         final ImportFromPngLevelSceneMenuItem importFromPng = new ImportFromPngLevelSceneMenuItem(
             levelSceneTabs,
             mock(PngFileImporter.class),
@@ -94,7 +95,7 @@ class LevelMenuTest {
         final SetLevelSceneSizeMenuItem setSize = new SetLevelSceneSizeMenuItem(
             levelSceneTabs,
             sizeRules,
-            new LevelSceneResizeRefusal()
+            new GridResizer()
         );
         final ActiveLayerMenu activeLayer = new ActiveLayerMenu(levelSceneTabs, mock(EnemiesPalettePanel.class));
         final LayerVisibilityMenu layerVisibility = new LayerVisibilityMenu(levelSceneTabs);

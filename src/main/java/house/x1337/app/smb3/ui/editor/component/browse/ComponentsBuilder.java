@@ -1,7 +1,7 @@
-package house.x1337.app.smb3.ui.editor.level.browse;
+package house.x1337.app.smb3.ui.editor.component.browse;
 
-import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.ui.editor.level.browse.core.LevelScenesTableOwner;
+import house.x1337.app.smb3.model.game.TitledEntry;
+import house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -20,7 +20,7 @@ import java.awt.FlowLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-import static house.x1337.app.smb3.ui.editor.level.browse.core.LevelScenesTableOwner.Field.TITLE;
+import static house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner.Field.TITLE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
@@ -33,12 +33,14 @@ import static javax.swing.JTable.AUTO_RESIZE_OFF;
 import static javax.swing.ListSelectionModel.SINGLE_SELECTION;
 import static javax.swing.WindowConstants.DISPOSE_ON_CLOSE;
 
-public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits BrowseScenesWindow {
+public sealed interface ComponentsBuilder<T extends TitledEntry> extends BrowseTableOwner<T> permits BrowseWindow {
     String[] COLUMN_NAMES = {"ID", "Title", "Description", "Dimensions"};
+
+    BrowseCatalog<T> getCatalog();
 
     default JPanel buildContentPanel(
         final JTable table,
-        final LevelScenePreviewPanel previewPanel,
+        final BrowsePreviewPanel<T> previewPanel,
         final ButtonsBar buttonsBar
     ) {
         final JPanel root = new JPanel(new BorderLayout(8, 8));
@@ -50,10 +52,10 @@ public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits 
 
     default JSplitPane buildSplitPane(
         final JTable table,
-        final LevelScenePreviewPanel previewPanel
+        final BrowsePreviewPanel<T> previewPanel
     ) {
         final JScrollPane tableScroll = new JScrollPane(table);
-        tableScroll.setBorder(createTitledBorder("Scenes"));
+        tableScroll.setBorder(createTitledBorder(getCatalog().getEntryName() + "s"));
 
         final JPanel previewWrapper = new JPanel(new BorderLayout());
         previewWrapper.setBorder(createTitledBorder("Preview"));
@@ -70,12 +72,12 @@ public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits 
         return split;
     }
 
-    default Object[] buildRow(final LevelScene levelScene) {
+    default Object[] buildRow(final T entry) {
         return new Object[]{
-            levelScene.getId(),
-            levelScene.getTitle() != null ? levelScene.getTitle() : "",
-            levelScene.getDescription() != null ? levelScene.getDescription() : "",
-            levelScene.getDimensions().columns() + " × " + levelScene.getDimensions().rows()
+            entry.getId(),
+            entry.getTitle() != null ? entry.getTitle() : "",
+            entry.getDescription() != null ? entry.getDescription() : "",
+            getCatalog().describeSize(entry)
         };
     }
 
@@ -104,8 +106,8 @@ public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits 
                 final int row = table.rowAtPoint(e.getPoint());
                 final int column = table.columnAtPoint(e.getPoint());
                 final Field field = Field.fromColumnIndex(column);
-                if (row >= 0 && row < getLoadedLevelScenes().size() && field != null) {
-                    launchValueEditModal(getLoadedLevelScenes().get(row), row, field);
+                if (row >= 0 && row < getLoadedEntries().size() && field != null) {
+                    launchValueEditModal(getLoadedEntries().get(row), row, field);
                 }
             }
         });
@@ -113,15 +115,15 @@ public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits 
     }
 
     private void launchValueEditModal(
-        final LevelScene levelScene,
+        final T entry,
         final int row,
         final Field field
     ) {
-        final BrowseScenesWindow thisWindow = (BrowseScenesWindow) this;
+        final BrowseWindow<?> thisWindow = (BrowseWindow<?>) this;
         final String label = field.getLabel();
         final String currentValue = switch (field) {
-            case TITLE -> requireNonNullElse(levelScene.getTitle(), "");
-            case DESCRIPTION -> requireNonNullElse(levelScene.getDescription(), "");
+            case TITLE -> requireNonNullElse(entry.getTitle(), "");
+            case DESCRIPTION -> requireNonNullElse(entry.getDescription(), "");
         };
 
         final JDialog dialog = new JDialog(thisWindow, "Edit " + label, true);
@@ -142,7 +144,7 @@ public sealed interface ComponentsBuilder extends LevelScenesTableOwner permits 
 
         okButton.addActionListener(e -> {
             final String newValue = textArea.getText().trim();
-            onFieldValueChangeRequest(levelScene, field, newValue);
+            onFieldValueChangeRequest(entry, field, newValue);
             getTableModel().setValueAt(newValue, row, field.getColumnIndex());
             dialog.dispose();
         });

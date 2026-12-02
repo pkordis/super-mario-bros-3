@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.map.tab;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -16,7 +17,9 @@ import org.mockito.MockedStatic;
 
 import java.util.Optional;
 
+import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_1_GRASS_LAND;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -140,6 +143,28 @@ class WorldMapTabsTest {
         final ArgumentCaptor<WorldMap> saved = ArgumentCaptor.forClass(WorldMap.class);
         verify(worldMapService).save(saved.capture());
         assertThat(saved.getValue().getId()).isEqualTo("world-1");
+    }
+
+    @Test
+    @DisplayName("Saving a cleared map overwrites the stored map, now empty, under the same id and title")
+    void savingAClearedMapOverwritesIt() {
+        // Prepare
+        final WorldMap stored = storedMap("world-1");
+        final Tile tile = Tile.builder().id(7).build();
+        stored.getLayer(BACKGROUND).getTiles()[3][5] = tile;
+        final WorldMapEditorTab tab = worldMapTabs.open(stored);
+
+        // Execute
+        tab.clearMap();
+        worldMapTabs.save(tab, tab.getMapTitle(), tab.getMapDescription(), tab.getBackgroundMusic());
+
+        // Verify
+        final ArgumentCaptor<WorldMap> saved = ArgumentCaptor.forClass(WorldMap.class);
+        verify(worldMapService).save(saved.capture());
+        assertThat(saved.getValue().getId()).isEqualTo("world-1");
+        assertThat(saved.getValue().getTitle()).isEqualTo("World 1");
+        assertThat(saved.getValue().getLayer(BACKGROUND).getTiles()[3][5]).isSameAs(NULL_TILE);
+        assertThat(worldMapTabs.getTrackedTab("world-1")).contains(tab);
     }
 
     @Test

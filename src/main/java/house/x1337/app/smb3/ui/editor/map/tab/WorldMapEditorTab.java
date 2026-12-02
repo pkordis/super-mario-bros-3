@@ -7,7 +7,10 @@ import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.component.GridSize;
+import house.x1337.app.smb3.ui.editor.component.ResizableGrid;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
 import jakarta.annotation.PostConstruct;
@@ -21,14 +24,20 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
+import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.Font.MONOSPACED;
@@ -42,9 +51,11 @@ import static javax.swing.BorderFactory.createEmptyBorder;
  */
 @Getter
 @Prototype
-public class WorldMapEditorTab extends BaseEditorTab {
+public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
     static final int DEFAULT_COLUMNS = 64;
     static final int DEFAULT_ROWS = 9;
+    private static final Comparator<Coordinates> TOP_TO_BOTTOM_LEFT_TO_RIGHT = comparingInt(Coordinates::y)
+        .thenComparingInt(Coordinates::x);
 
     private final PaletteSelectionService paletteSelectionService;
     private final WorldMapEditorGrid grid = new WorldMapEditorGrid(this);
@@ -171,12 +182,75 @@ public class WorldMapEditorTab extends BaseEditorTab {
         grid.repaintCell(cell);
     }
 
+    /** Empties every layer, placements included. The map keeps its id, title, description, music and size. */
+    public void clearMap() {
+        for (final WorldMapLayer layer : layers.values()) {
+            for (final Tile[] row : layer.getTiles()) {
+                Arrays.fill(row, NULL_TILE);
+            }
+            layer.getEnemyPlacements().clear();
+        }
+        grid.repaint();
+        updateStatus(null);
+    }
+
+    @Override
+    public GridSize getGridSize() {
+        return new GridSize(dimensions.columns(), dimensions.rows());
+    }
+
+    @Override
+    public Map<String, List<Coordinates>> findContentCutBy(final int newColumns, final int newRows) {
+        final Map<String, List<Coordinates>> cut = new LinkedHashMap<>();
+        for (final WorldMapLayer layer : getLayersBottomToTop()) {
+            final Set<Coordinates> cells = new TreeSet<>(TOP_TO_BOTTOM_LEFT_TO_RIGHT);
+            final Tile[][] tiles = layer.getTiles();
+            for (int row = 0; row < dimensions.rows(); row++) {
+                for (int column = 0; column < dimensions.columns(); column++) {
+                    final Tile tile = tiles[row][column];
+                    if (tile != null && tile != NULL_TILE && isCutBy(of(column, row), newColumns, newRows)) {
+                        cells.add(of(column, row));
+                    }
+                }
+            }
+            for (final EnemyPlacement placement : layer.getEnemyPlacements()) {
+                if (isCutBy(placement.rendererCell(), newColumns, newRows)) {
+                    cells.add(placement.rendererCell());
+                }
+            }
+            if (!cells.isEmpty()) {
+                cut.put(layer.getType().getLabel(), List.copyOf(cells));
+            }
+        }
+        return cut;
+    }
+
+    /**
+     * Resizes the map keeping its bottom-left corner in place, so everything on it moves down by the rows added at
+     * the top, or up by the rows removed. Whatever ends up outside is dropped; {@link #findContentCutBy} says what.
+     */
+    @Override
+    public void resizeGrid(final int newColumns, final int newRows) {
+        final int rowShift = newRows - dimensions.rows();
+        final WorldMapDimensions resized = new WorldMapDimensions(newColumns, newRows);
+        for (final WorldMapLayer layer : layers.values()) {
+            layer.setTiles(shiftedTiles(layer.getTiles(), newColumns, newRows, rowShift));
+            layer.setEnemyPlacements(new ArrayList<>(layer.getEnemyPlacements()
+                .stream()
+                .map(placement -> placement.movedBy(0, rowShift * TILE_SPRITE_SIZE))
+                .filter(placement -> isInside(placement.rendererCell(), resized))
+                .toList()));
+        }
+        dimensions = resized;
+        refreshSize();
+    }
+
     public boolean isOutsideTheMap(final Coordinates cell) {
-        return cell == null
-            || cell.x() < 0
-            || cell.y() < 0
-            || cell.x() >= dimensions.columns()
-            || cell.y() >= dimensions.rows();
+        return cell == null || !isInside(cell, dimensions);
+    }
+
+    private boolean isInside(final Coordinates cell, final WorldMapDimensions size) {
+        return cell.x() >= 0 && cell.y() >= 0 && cell.x() < size.columns() && cell.y() < size.rows();
     }
 
     /**
@@ -208,14 +282,10 @@ public class WorldMapEditorTab extends BaseEditorTab {
     private Map<WorldMapLayerType, WorldMapLayer> emptyLayers() {
         final Map<WorldMapLayerType, WorldMapLayer> empty = new EnumMap<>(WorldMapLayerType.class);
         for (final WorldMapLayerType type : WorldMapLayerType.values()) {
-            final Tile[][] tiles = new Tile[dimensions.rows()][dimensions.columns()];
-            for (final Tile[] row : tiles) {
-                Arrays.fill(row, NULL_TILE);
-            }
             empty.put(type, WorldMapLayer.builder()
                 .type(type)
                 .visible(true)
-                .tiles(tiles)
+                .tiles(emptyTiles(dimensions.rows(), dimensions.columns()))
                 .enemyPlacements(new ArrayList<>())
                 .build());
         }
