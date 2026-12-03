@@ -8,10 +8,10 @@ import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_LAYERS;
 @Getter
 @GameEnum
 public enum WorldMapLayerType {
+    ACTIVE_MAP_OBJECTS,
     BACKGROUND,
     DECORATIONS,
-    PATHS_AND_LEVELS,
-    NON_PLAYABLE_CHARACTERS;
+    PATHS_AND_LEVELS;
 
     private int order;
     private String label;

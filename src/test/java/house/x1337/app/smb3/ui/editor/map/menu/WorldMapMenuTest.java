@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.map.menu;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.file.importer.PngFileImporter;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.component.GridResizer;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -12,6 +13,7 @@ import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
+import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +32,7 @@ import static java.awt.event.InputEvent.ALT_DOWN_MASK;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
 import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
 import static java.awt.event.KeyEvent.VK_C;
+import static java.awt.event.KeyEvent.VK_I;
 import static java.awt.event.KeyEvent.VK_N;
 import static java.awt.event.KeyEvent.VK_S;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,8 +43,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Map &gt; New Map and Browse Maps are always there; Clear Map, Set Size and the layer menus only work while a world
- * map tab is active, and follow it. File offers Save Map only for a world map tab.
+ * Map &gt; New Map, Browse Maps and Import from PNG are always there; Clear Map, Set Size and the layer menus only
+ * work while a world map tab is active, and follow it. File offers Save Map only for a world map tab.
  */
 class WorldMapMenuTest {
     private final EditorTabSystem editorTabSystem = mock(EditorTabSystem.class);
@@ -49,6 +52,7 @@ class WorldMapMenuTest {
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private NewWorldMapMenuItem newMap;
     private BrowseWorldMapsMenuItem browseMaps;
+    private ImportFromPngWorldMapMenuItem importFromPng;
     private ClearWorldMapMenuItem clearMap;
     private SetWorldMapSizeMenuItem setSize;
     private WorldMapActiveLayerMenu activeLayer;
@@ -63,6 +67,12 @@ class WorldMapMenuTest {
         newMap.init();
         browseMaps = new BrowseWorldMapsMenuItem(mock(WorldMapCatalog.class));
         browseMaps.init();
+        importFromPng = new ImportFromPngWorldMapMenuItem(
+            mock(PngFileImporter.class),
+            mock(WorldMapImageImporter.class),
+            worldMapTabs
+        );
+        importFromPng.init();
         clearMap = new ClearWorldMapMenuItem(worldMapTabs);
         clearMap.init();
         setSize = new SetWorldMapSizeMenuItem(worldMapTabs, new WorldMapSizeRules(), new GridResizer());
@@ -87,7 +97,7 @@ class WorldMapMenuTest {
         assertThat(activeLayer.isEnabled()).isFalse();
         assertThat(layerVisibility.isEnabled()).isFalse();
 
-        activate(new WorldMapEditorTab(new PaletteSelectionService()));
+        activate(new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter()));
         assertThat(activeLayer.isEnabled()).isTrue();
         assertThat(layerVisibility.isEnabled()).isTrue();
 
@@ -109,7 +119,7 @@ class WorldMapMenuTest {
         assertThat(setSize.getText()).isEqualTo("Set Size...");
         assertThat(setSize.isEnabled()).isFalse();
 
-        activate(new WorldMapEditorTab(new PaletteSelectionService()));
+        activate(new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter()));
         assertThat(browseMaps.isEnabled()).isTrue();
         assertThat(clearMap.isEnabled()).isTrue();
         assertThat(setSize.isEnabled()).isTrue();
@@ -120,32 +130,53 @@ class WorldMapMenuTest {
     }
 
     @Test
-    @DisplayName("Map holds New and Browse, then Clear and Set Size, then the layer menus")
+    @DisplayName("Import from PNG is always enabled, on Ctrl+Alt+I")
+    void importFromPngIsAlwaysEnabled() {
+        // Execute & Verify
+        assertThat(importFromPng.getText()).isEqualTo("Import from PNG...");
+        assertThat(importFromPng.getAccelerator())
+            .isEqualTo(KeyStroke.getKeyStroke(VK_I, CTRL_DOWN_MASK | ALT_DOWN_MASK));
+        assertThat(importFromPng.isEnabled()).isTrue();
+        activate(new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter()));
+        assertThat(importFromPng.isEnabled()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Map holds New, Browse and Import, then Clear and Set Size, then the layer menus")
     void theMenuOrder() {
         // Prepare
-        final WorldMapMenu menu = new WorldMapMenu(newMap, browseMaps, clearMap, setSize, activeLayer, layerVisibility);
+        final WorldMapMenu menu = new WorldMapMenu(
+            newMap,
+            browseMaps,
+            importFromPng,
+            clearMap,
+            setSize,
+            activeLayer,
+            layerVisibility
+        );
 
         // Execute
         menu.init();
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(8);
+        assertThat(menu.getItemCount()).isEqualTo(9);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
-        assertThat(menu.getItem(2)).as("A separator").isNull();
-        assertThat(menu.getItem(3)).isSameAs(clearMap);
-        assertThat(menu.getItem(4)).isSameAs(setSize);
-        assertThat(menu.getItem(5)).as("A separator").isNull();
-        assertThat(menu.getItem(6)).isSameAs(activeLayer);
-        assertThat(menu.getItem(7)).isSameAs(layerVisibility);
+        assertThat(menu.getItem(2)).isSameAs(importFromPng);
+        assertThat(menu.getItem(3)).as("A separator").isNull();
+        assertThat(menu.getItem(4)).isSameAs(clearMap);
+        assertThat(menu.getItem(5)).isSameAs(setSize);
+        assertThat(menu.getItem(6)).as("A separator").isNull();
+        assertThat(menu.getItem(7)).isSameAs(activeLayer);
+        assertThat(menu.getItem(8)).isSameAs(layerVisibility);
     }
 
     @Test
     @DisplayName("The layer menus change the active tab's active layer and visibility, and show its state")
     void theLayerMenusWorkOnTheActiveTab() {
         // Prepare
-        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService());
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
         tab.setLayerVisible(DECORATIONS, false);
         activate(tab);
 
@@ -163,7 +194,7 @@ class WorldMapMenuTest {
     @DisplayName("Hidden layers show unticked when their tab becomes active")
     void visibilityIsReadFromTheTab() {
         // Prepare
-        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService());
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
         tab.setLayerVisible(DECORATIONS, false);
 
         // Execute
@@ -181,9 +212,10 @@ class WorldMapMenuTest {
         final SaveWorldMapMenuItem save = new SaveWorldMapMenuItem(worldMapTabs);
         save.init();
         final WorldMapFileMenuContribution contribution = new WorldMapFileMenuContribution(save);
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
 
         // Execute & Verify
-        assertThat(contribution.appliesTo(new WorldMapEditorTab(new PaletteSelectionService()))).isTrue();
+        assertThat(contribution.appliesTo(tab)).isTrue();
         assertThat(contribution.appliesTo(mock(LevelSceneEditorTab.class))).isFalse();
         assertThat(contribution.getItems()).containsExactly(save);
         assertThat(save.getText()).isEqualTo("Save Map");

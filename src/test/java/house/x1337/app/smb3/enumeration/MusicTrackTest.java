@@ -55,7 +55,7 @@ class MusicTrackTest {
             final boolean worldMapSong = track.name().startsWith("WORLD_");
             assertThat(track.getContext())
                 .as("%s", track)
-                .isEqualTo(worldMapSong || track == WARP_ZONE ? GameContext.MAP : GameContext.LEVEL_SCENE);
+                .isEqualTo(worldMapSong || track == WARP_ZONE ? GameContext.WORLD_MAP : GameContext.LEVEL_SCENE);
             assertThat(track.getLabel().startsWith("World "))
                 .as("%s is labelled as a world map song exactly when it is one", track)
                 .isEqualTo(worldMapSong);

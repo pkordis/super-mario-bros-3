@@ -11,6 +11,7 @@ import javax.swing.JMenu;
 public class WorldMapMenu extends JMenu {
     private final NewWorldMapMenuItem newWorldMapMenuItem;
     private final BrowseWorldMapsMenuItem browseWorldMapsMenuItem;
+    private final ImportFromPngWorldMapMenuItem importFromPngWorldMapMenuItem;
     private final ClearWorldMapMenuItem clearWorldMapMenuItem;
     private final SetWorldMapSizeMenuItem setWorldMapSizeMenuItem;
     private final WorldMapActiveLayerMenu activeLayerMenu;
@@ -21,6 +22,7 @@ public class WorldMapMenu extends JMenu {
         setText("Map");
         add(newWorldMapMenuItem);
         add(browseWorldMapsMenuItem);
+        add(importFromPngWorldMapMenuItem);
         addSeparator();
         add(clearWorldMapMenuItem);
         add(setWorldMapSizeMenuItem);

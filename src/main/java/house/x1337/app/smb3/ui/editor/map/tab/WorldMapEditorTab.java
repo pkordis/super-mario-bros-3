@@ -8,11 +8,13 @@ import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.component.GridSize;
 import house.x1337.app.smb3.ui.editor.component.ResizableGrid;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
+import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,7 +49,9 @@ import static javax.swing.BorderFactory.createEmptyBorder;
 
 /**
  * A world map being edited: its four layers, the active one, and what is known of the stored map. A blank map of
- * {@value #DEFAULT_COLUMNS} by {@value #DEFAULT_ROWS} tiles until {@link #newMap} or {@link #load} says otherwise.
+ * {@value #DEFAULT_COLUMNS} by {@value #DEFAULT_ROWS} tiles until {@link #newMap}, {@link #load} or
+ * {@link #loadImport} says otherwise. A map built from a PNG import keeps the import's tile grid, so its layers can be
+ * routed again as its tiles get a type.
  */
 @Getter
 @Prototype
@@ -58,6 +62,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         .thenComparingInt(Coordinates::x);
 
     private final PaletteSelectionService paletteSelectionService;
+    private final WorldMapImportRouter importRouter;
     private final WorldMapEditorGrid grid = new WorldMapEditorGrid(this);
     private final JLabel statusLabel = new JLabel(" ");
     private final Runnable previewRefresher = grid::refreshPreview;
@@ -73,9 +78,14 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
     private String mapDescription;
     @Setter
     private MusicTrack backgroundMusic;
+    private Tile[][] importGrid;
 
-    public WorldMapEditorTab(final PaletteSelectionService paletteSelectionService) {
+    public WorldMapEditorTab(
+        final PaletteSelectionService paletteSelectionService,
+        final WorldMapImportRouter importRouter
+    ) {
         this.paletteSelectionService = paletteSelectionService;
+        this.importRouter = importRouter;
         dimensions = new WorldMapDimensions(DEFAULT_COLUMNS, DEFAULT_ROWS);
         layers = emptyLayers();
     }
@@ -94,7 +104,6 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         refreshSize();
     }
 
-    /** A blank map of the given size, with every layer empty and nothing stored yet. Background is active. */
     public void newMap(final int columns, final int rows) {
         dimensions = new WorldMapDimensions(columns, rows);
         layers = emptyLayers();
@@ -103,7 +112,14 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         mapTitle = null;
         mapDescription = null;
         backgroundMusic = null;
+        importGrid = null;
         refreshSize();
+    }
+
+    public void loadImport(final TileImportResult result) {
+        newMap(result.columns(), result.rows());
+        importGrid = result.grid();
+        reRouteImportedLayers();
     }
 
     /** Shows {@code worldMap}, which holds a full grid for every layer, as a stored map. */
@@ -115,6 +131,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         mapTitle = worldMap.getTitle();
         mapDescription = worldMap.getDescription();
         backgroundMusic = worldMap.getBackgroundMusic();
+        importGrid = null;
         refreshSize();
     }
 
@@ -155,7 +172,6 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         grid.repaint();
     }
 
-    /** Whether the armed tile may go on the active layer, which also has to be showing. */
     public boolean canPaintSelectedTile() {
         final Tile tile = paletteSelectionService.getSelectedTile();
         return tile != null
@@ -164,7 +180,6 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
             && getActiveLayer().isVisible();
     }
 
-    /** Puts the armed tile on {@code cell} of the active layer, when it may go there. */
     public void paintAt(final Coordinates cell) {
         if (isOutsideTheMap(cell) || !canPaintSelectedTile()) {
             return;
@@ -173,7 +188,6 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         grid.repaintCell(cell);
     }
 
-    /** Empties {@code cell} of the active layer, when that layer is showing. */
     public void eraseAt(final Coordinates cell) {
         if (isOutsideTheMap(cell) || !getActiveLayer().isVisible()) {
             return;
@@ -182,7 +196,10 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         grid.repaintCell(cell);
     }
 
-    /** Empties every layer, placements included. The map keeps its id, title, description, music and size. */
+    /**
+     * Empties every layer, placements included, and forgets the import the map came from. The map keeps its id, title,
+     * description, music and size.
+     */
     public void clearMap() {
         for (final WorldMapLayer layer : layers.values()) {
             for (final Tile[] row : layer.getTiles()) {
@@ -190,6 +207,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
             }
             layer.getEnemyPlacements().clear();
         }
+        importGrid = null;
         grid.repaint();
         updateStatus(null);
     }
@@ -241,8 +259,47 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
                 .filter(placement -> isInside(placement.rendererCell(), resized))
                 .toList()));
         }
+        if (importGrid != null) {
+            importGrid = shiftedTiles(importGrid, newColumns, newRows, rowShift);
+        }
         dimensions = resized;
         refreshSize();
+    }
+
+    public boolean importsTile(final int tileId) {
+        if (importGrid == null) {
+            return false;
+        }
+        for (final Tile[] row : importGrid) {
+            for (final Tile cell : row) {
+                if (cell != null && cell.getId() == tileId) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Rebuilds the layers from the import grid, so each tile typed since sits on the layer its type owns. The layers
+     * keep their visibility and placements. Does nothing for a map that does not come from an import.
+     */
+    public void reRouteImportedLayers() {
+        if (importGrid == null) {
+            return;
+        }
+        final Map<WorldMapLayerType, WorldMapLayer> routed = importRouter.route(importGrid, dimensions);
+        for (final WorldMapLayer layer : routed.values()) {
+            final WorldMapLayer current = layers.get(layer.getType());
+            layer.setVisible(current.isVisible());
+            layer.setEnemyPlacements(current.getEnemyPlacements());
+        }
+        layers = routed;
+        grid.repaint();
+    }
+
+    public void refreshTile(final Tile tile) {
+        grid.invalidateTile(tile.getId());
     }
 
     public boolean isOutsideTheMap(final Coordinates cell) {

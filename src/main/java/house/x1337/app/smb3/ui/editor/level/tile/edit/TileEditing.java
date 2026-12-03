@@ -15,6 +15,8 @@ import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Cop
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Unlink;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
@@ -24,9 +26,9 @@ import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGL
 
 /**
  * Saves a tile edited in either tile window and brings everything that shows it up to date: the tile store, the
- * Tiles palette and every open level scene tab. A type whose layer differs from the old one also moves the tile to
- * its new layer in every stored scene and every open tab, after the author confirms. See {@code kb/editor.md},
- * "Editing tiles".
+ * Tiles palette and every open level scene and world map tab. A type whose level scene layer differs from the old one
+ * also moves the tile to its new layer in every stored scene and every open scene tab, after the author confirms. See
+ * {@code kb/editor.md}, "Editing tiles".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -37,6 +39,7 @@ public class TileEditing {
     private final LevelSceneTabs levelSceneTabs;
     private final TilePalettes tilePalettes;
     private final TileWindows tileWindows;
+    private final WorldMapTabs worldMapTabs;
 
     /**
      * @param parent  the window the confirmation is centred on
@@ -122,6 +125,12 @@ public class TileEditing {
         for (final LevelSceneEditorTab tab : tabs) {
             tab.refreshTile(tile);
             // Re-routing rebuilds a tab's layers from its import grid, so only the tabs whose import holds the tile
+            if (tab.importsTile(tile.getId())) {
+                tab.reRouteImportedLayers();
+            }
+        }
+        for (final WorldMapEditorTab tab : worldMapTabs.getWorldMapTabs()) {
+            tab.refreshTile(tile);
             if (tab.importsTile(tile.getId())) {
                 tab.reRouteImportedLayers();
             }

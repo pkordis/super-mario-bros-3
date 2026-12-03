@@ -20,7 +20,7 @@ import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
@@ -41,7 +41,10 @@ class TileServiceGameContextTest {
     @BeforeEach
     void prepare() {
         tileRepository = mock(TileRepository.class);
-        final List<TileRecord> stored = List.of(storedTile(1000, GREEN, LEVEL_SCENE), storedTile(1001, BLUE, MAP));
+        final List<TileRecord> stored = List.of(
+            storedTile(1000, GREEN, LEVEL_SCENE),
+            storedTile(1001, BLUE, WORLD_MAP)
+        );
         when(tileRepository.findAll()).thenReturn(stored);
         tileService = new TileService(tileRepository);
         tileService.initCache();
@@ -52,7 +55,7 @@ class TileServiceGameContextTest {
     void aStoredTileKeepsItsContext() {
         // Execute & Verify
         assertThat(tileService.findById(1000)).get().extracting(Tile::getContext).isEqualTo(LEVEL_SCENE);
-        assertThat(tileService.findById(1001)).get().extracting(Tile::getContext).isEqualTo(MAP);
+        assertThat(tileService.findById(1001)).get().extracting(Tile::getContext).isEqualTo(WORLD_MAP);
     }
 
     @Test
@@ -96,12 +99,12 @@ class TileServiceGameContextTest {
         final BufferedImage image = imageOf(GREEN, BLUE);
 
         // Execute
-        final TileImportResult result = tileService.importFromImage(image, MAP);
+        final TileImportResult result = tileService.importFromImage(image, WORLD_MAP);
 
         // Verify
         final List<Tile> row = Arrays.asList(result.grid()[0]);
         assertThat(row.getFirst().getId()).as("The level scene tile is not reused").isNotEqualTo(1000);
-        assertThat(row.getFirst().getContext()).isEqualTo(MAP);
+        assertThat(row.getFirst().getContext()).isEqualTo(WORLD_MAP);
         assertThat(row.get(1).getId()).as("The world map tile is reused").isEqualTo(1001);
     }
 
@@ -135,7 +138,7 @@ class TileServiceGameContextTest {
     void classifiedTilesAreFilteredByContext() {
         // Execute & Verify
         assertThat(tileService.getClassifiedTiles(LEVEL_SCENE)).extracting(Tile::getId).containsExactly(1000);
-        assertThat(tileService.getClassifiedTiles(MAP)).extracting(Tile::getId).containsExactly(1001);
+        assertThat(tileService.getClassifiedTiles(WORLD_MAP)).extracting(Tile::getId).containsExactly(1001);
     }
 
     private List<TileRecord> insertedRecords() {

@@ -22,7 +22,7 @@ public interface PlayerFactory {
                 gameEngine,
                 playerData
             );
-            case MAP -> getBean(MapPlayer.class);
+            case WORLD_MAP -> getBean(MapPlayer.class);
         };
         onSpawn.accept(player);
         return player;

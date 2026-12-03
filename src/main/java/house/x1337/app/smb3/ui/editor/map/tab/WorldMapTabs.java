@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.map.tab;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.game.map.WorldMap;
+import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.EditorStartup;
 import house.x1337.app.smb3.ui.editor.LastEdited;
@@ -89,6 +90,13 @@ public class WorldMapTabs implements EditorStartup {
     ) {
         final WorldMapEditorTab tab = getBean(WorldMapEditorTab.class);
         tab.newMap(columns, rows);
+        editorTabSystem.addTab(tab);
+    }
+
+    /** Opens a tab holding the map built from a PNG import. Like a new map, it is tracked once it is saved. */
+    public void openImport(final TileImportResult result) {
+        final WorldMapEditorTab tab = getBean(WorldMapEditorTab.class);
+        tab.loadImport(result);
         editorTabSystem.addTab(tab);
     }
 

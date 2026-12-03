@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_1_GRASS_LAND;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
-import static house.x1337.app.smb3.enumeration.WorldMapLayerType.NON_PLAYABLE_CHARACTERS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dizitart.no2.common.module.NitriteModule.module;
 
@@ -50,8 +50,8 @@ class NitriteWorldMapRepositoryTest {
         stored.setLayers(Map.of(
             BACKGROUND.name(),
             layer(BACKGROUND, List.of(), 1001, 1001, 1002, 1001, 1001, 1001),
-            NON_PLAYABLE_CHARACTERS.name(),
-            layer(NON_PLAYABLE_CHARACTERS, List.of(HAMMER_BRO), 0, 0, 0, 0, 0, 0)
+            ACTIVE_MAP_OBJECTS.name(),
+            layer(ACTIVE_MAP_OBJECTS, List.of(HAMMER_BRO), 0, 0, 0, 0, 0, 0)
         ));
         repository.upsert(stored);
 
@@ -68,7 +68,7 @@ class NitriteWorldMapRepositoryTest {
         assertThat(read.getLayers().get(BACKGROUND.name()).getType()).isEqualTo(BACKGROUND);
         assertThat(read.getLayers().get(BACKGROUND.name()).getTileIds())
             .containsExactly(1001, 1001, 1002, 1001, 1001, 1001);
-        assertThat(read.getLayers().get(NON_PLAYABLE_CHARACTERS.name()).getEnemyPlacements())
+        assertThat(read.getLayers().get(ACTIVE_MAP_OBJECTS.name()).getEnemyPlacements())
             .containsExactly(HAMMER_BRO);
     }
 

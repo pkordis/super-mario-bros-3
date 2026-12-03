@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -69,7 +69,7 @@ class NitriteTileRepositoryTest {
     @DisplayName("A tile's context is stored, read back and left alone by a metadata update")
     void theContextIsStoredAndKept() {
         // Prepare
-        repository.insert(TileRecord.builder().id(TILE_ID).sha256("abc").context(MAP).build());
+        repository.insert(TileRecord.builder().id(TILE_ID).sha256("abc").context(WORLD_MAP).build());
 
         // Execute
         final GameContext stored = repository.findById(TILE_ID).orElseThrow().getContext();
@@ -77,7 +77,7 @@ class NitriteTileRepositoryTest {
         final GameContext updated = repository.findById(TILE_ID).orElseThrow().getContext();
 
         // Verify
-        assertThat(stored).isEqualTo(MAP);
-        assertThat(updated).as("The context is set once, at creation").isEqualTo(MAP);
+        assertThat(stored).isEqualTo(WORLD_MAP);
+        assertThat(updated).as("The context is set once, at creation").isEqualTo(WORLD_MAP);
     }
 }

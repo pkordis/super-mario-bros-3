@@ -18,9 +18,9 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_2_DESERT_LAND;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.DECORATIONS;
-import static house.x1337.app.smb3.enumeration.WorldMapLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -52,8 +52,8 @@ class WorldMapConverterTest {
             .backgroundMusic(WORLD_2_DESERT_LAND)
             .layer(BACKGROUND.name(), layer(BACKGROUND, List.of(), 1001, 1001, 1001, 1001))
             .layer(PATHS_AND_LEVELS.name(), layer(PATHS_AND_LEVELS, List.of(), 0, 1002, UNKNOWN_TILE))
-            .layer(NON_PLAYABLE_CHARACTERS.name(), layer(
-                NON_PLAYABLE_CHARACTERS,
+            .layer(ACTIVE_MAP_OBJECTS.name(), layer(
+                ACTIVE_MAP_OBJECTS,
                 List.of(new EnemyPlacementRecord("hammer-bro", 20, 4))
             ))
             .build();
@@ -75,7 +75,7 @@ class WorldMapConverterTest {
             .as("An empty cell, a missing cell and a tile that no longer resolves all become the empty tile")
             .containsExactly(NULL_TILE, PATH, NULL_TILE, NULL_TILE);
         assertThat(cells(map, DECORATIONS)).as("A layer missing from the record is empty").containsOnly(NULL_TILE);
-        assertThat(map.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements())
+        assertThat(map.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements())
             .containsExactly(new EnemyPlacement("hammer-bro", 20, 4));
         assertThat(map.getLayer(BACKGROUND).isVisible()).isTrue();
     }
@@ -91,8 +91,8 @@ class WorldMapConverterTest {
             .columns(3)
             .updatedAt(7L)
             .layer(BACKGROUND.name(), layer(BACKGROUND, List.of(), 1001, 1001, 1002))
-            .layer(NON_PLAYABLE_CHARACTERS.name(), layer(
-                NON_PLAYABLE_CHARACTERS,
+            .layer(ACTIVE_MAP_OBJECTS.name(), layer(
+                ACTIVE_MAP_OBJECTS,
                 List.of(new EnemyPlacementRecord("airship", 32, 0)),
                 0, 0, 0
             ))
@@ -108,17 +108,17 @@ class WorldMapConverterTest {
             BACKGROUND.name(),
             DECORATIONS.name(),
             PATHS_AND_LEVELS.name(),
-            NON_PLAYABLE_CHARACTERS.name()
+            ACTIVE_MAP_OBJECTS.name()
         );
         assertThat(record.getLayers().get(BACKGROUND.name()).getTileIds()).containsExactly(1001, 1001, 1002);
         assertThat(record.getLayers().get(DECORATIONS.name()).getTileIds()).containsExactly(0, 0, 0);
-        assertThat(record.getLayers().get(NON_PLAYABLE_CHARACTERS.name()).getEnemyPlacements())
+        assertThat(record.getLayers().get(ACTIVE_MAP_OBJECTS.name()).getEnemyPlacements())
             .containsExactly(new EnemyPlacementRecord("airship", 32, 0));
         for (final WorldMapLayerType type : WorldMapLayerType.values()) {
             assertThat(cells(copy, type)).as("The %s layer", type).isEqualTo(cells(original, type));
         }
-        assertThat(copy.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements())
-            .isEqualTo(original.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements());
+        assertThat(copy.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements())
+            .isEqualTo(original.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements());
     }
 
     @Test

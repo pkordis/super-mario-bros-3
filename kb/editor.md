@@ -108,6 +108,7 @@ Level
 Map
   New Map...            Ctrl+Alt+N
   Browse Maps...
+  Import from PNG...    Ctrl+Alt+I
   ---
   Clear Map             Ctrl+Alt+Shift+C   disabled without an active world map tab
   Set Size...                              disabled without an active world map tab
@@ -256,7 +257,9 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   its old group, which goes if it empties, back in with a
   fresh button under its type) and refreshes every open level scene tab: `refreshTile`, plus `reRouteImportedLayers`
   for the tabs whose PNG import holds the tile (re-routing rebuilds a tab's layers from its import, so it is not run
-  on the others). The review window no longer needs the tab it was opened for. `TileWindows` opens every window and
+  on the others). Open world map tabs get the same: `WorldMapEditorTab.refreshTile`, and `reRouteImportedLayers` for
+  those whose import holds the tile (`kb/world-map-editor.md`, section 10). The review window no longer needs the tab
+  it was opened for. `TileWindows` opens every window and
   dialog of tile editing, so the rest can be tested without them.
 - **The layer move.** When the new type's owning layer (`TileType.getLevelSceneLayerOwningType()`) differs from the
   old type's, each cell holding the tile in any other layer is cleared to `NULL_TILE` and the same cell of the new
@@ -270,21 +273,24 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 ### Tile context (SMB3-97)
 
 - **Each tile belongs to a level scene or a world map.** `TileRecord.context` / `Tile.context` is a `GameContext`
-  (`LEVEL_SCENE` or `MAP`), set once when the tile is created and never changed by `updateMetadata`. Records stored
-  before the field existed already hold the right value; no migration was run. `NULL_TILE` has none and serves both.
+  (`LEVEL_SCENE` or `WORLD_MAP`), set once when the tile is created and never changed by `updateMetadata`. Records
+  stored before the field existed already hold the right value; no migration was run. `NULL_TILE` has none and serves
+  both.
 - **Who sets it.** The level scene Import from PNG passes `LEVEL_SCENE` to `TileService.importFromImage(image,
   context)`; enemy parts (`createEnemyPartTiles`) and custom level objects (`createCustomTile`) are always
-  `LEVEL_SCENE`. The world map import (SMB3-102) will pass `MAP`.
+  `LEVEL_SCENE`. The world map import (SMB3-102) passes `WORLD_MAP`.
 - **Reuse is per context.** An import, or an enemy part, reuses a stored tile with the same `sha256` only when its
   context matches (`TileService.TileFingerprint`: context plus sha256). A world map tile with the same pixels as a
   level scene tile is a separate tile, so typing one never changes the other.
-- **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `MAP`) and its
-  `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
+- **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `WORLD_MAP`)
+  and its `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
   reverse. `getInteractiveSingleTiles()` only returns level scene tiles. Handle Unresolved still lists every untyped
   tile.
-- **`TileType.mapOnly`.** Each type says whether it is for world maps only, through its constructor. Every type that
-  exists today is `false`. In the tile form (SMB3-103) the Level Scene dropdown will list every type, whatever the
-  flag, and the World Map dropdown only the `mapOnly` ones; until then the form lists every non-virtual type.
+- **`TileType.context`.** Each type lists the `GameContext`s it is used in (`belongsTo(context)`): `[LEVEL_SCENE]`,
+  `[WORLD_MAP]` for the `MAP_` types, or both for `OBJECT_INTERACTIVE_SINGLE` and `OBJECT_INTERACTIVE_PART`
+  (`kb/world-map-editor.md`, section 9). A type outside `LEVEL_SCENE` paints on no level scene layer. In the tile
+  form (SMB3-103) the Level Scene dropdown will list the types in `LEVEL_SCENE` and the World Map dropdown those in
+  `WORLD_MAP`; until then the form lists every non-virtual type.
 
 ### Linking tiles to level objects (SMB3-80)
 

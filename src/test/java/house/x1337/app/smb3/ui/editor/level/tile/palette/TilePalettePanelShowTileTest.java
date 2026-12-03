@@ -22,7 +22,7 @@ import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -140,7 +140,7 @@ class TilePalettePanelShowTileTest {
     void aWorldMapTileIsLeftOut() {
         // Prepare
         final Tile mapTile = tile(1045);
-        mapTile.setContext(MAP);
+        mapTile.setContext(WORLD_MAP);
 
         // Execute
         palette.showTile(mapTile);

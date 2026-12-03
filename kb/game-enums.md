@@ -34,6 +34,7 @@ Enums with one property or none keep their constructors.
   |---|---|
   | `String`, numbers, `boolean`, arrays | JSON as is |
   | an enum, when the field's type is that enum | the constant's name: `"STATIC_ENVIRONMENT"` |
+  | a `List` of enums | a JSON array of constant names: `["LEVEL_SCENE", "WORLD_MAP"]` (`TileType.context`) |
   | `Class` | the class name: `"house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba"` |
   | anything else (an interface such as `LevelObjectType` or `EnemyMode`, `Color`, `VariantData`) | `"<class name>#<public static field>"`: `"java.awt.Color#YELLOW"`, `"house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED"` |
   | `null` | `null` (not allowed for a primitive) |
