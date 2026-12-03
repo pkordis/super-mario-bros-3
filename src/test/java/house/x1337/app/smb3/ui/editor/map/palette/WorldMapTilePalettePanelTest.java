@@ -30,7 +30,7 @@ import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.BUSH;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
@@ -56,7 +56,7 @@ class WorldMapTilePalettePanelTest {
     private final WorldMapEditorTab activeTab = mock(WorldMapEditorTab.class);
     private final WorldMapActiveLayerMenu activeLayerMenu = mock(WorldMapActiveLayerMenu.class);
     private final PaletteSelectionService paletteSelectionService = new PaletteSelectionService();
-    private final Tile mapTile = tile(2001, MAP, PATH_TYPE);
+    private final Tile mapTile = tile(2001, WORLD_MAP, PATH_TYPE);
     private final Tile levelTile = tile(1001, LEVEL_SCENE, SOLID);
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private WorldMapTilePalettePanel palette;
@@ -82,7 +82,7 @@ class WorldMapTilePalettePanelTest {
         ownWorldMapLayer(PATH_TYPE, PATHS_AND_LEVELS);
         when(worldMapTabs.getActiveTab()).thenReturn(activeTab);
         when(activeTab.getActiveLayerType()).thenReturn(BACKGROUND);
-        when(tileService.getClassifiedTiles(MAP)).thenReturn(List.of(mapTile));
+        when(tileService.getClassifiedTiles(WORLD_MAP)).thenReturn(List.of(mapTile));
         palette = new WorldMapTilePalettePanel(
             tileService,
             worldMapTabs,
@@ -106,7 +106,7 @@ class WorldMapTilePalettePanelTest {
         palette.showTile(levelTile);
 
         // Verify
-        assertThat(palette.getContext()).isEqualTo(MAP);
+        assertThat(palette.getContext()).isEqualTo(WORLD_MAP);
         assertThat(palette.getButtons()).extracting(TileButton::getTile).containsExactly(mapTile);
         assertThat(palette.getButtons()).hasOnlyElementsOfType(WorldMapTileButton.class);
     }
@@ -150,7 +150,7 @@ class WorldMapTilePalettePanelTest {
         );
         levelScenePalette.init();
         final TilePalettes palettes = new TilePalettes(List.of(levelScenePalette, palette));
-        final Tile newMapTile = tile(2002, MAP, PATH_TYPE);
+        final Tile newMapTile = tile(2002, WORLD_MAP, PATH_TYPE);
 
         // Execute
         palettes.showTile(newMapTile);

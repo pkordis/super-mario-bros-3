@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static java.lang.System.currentTimeMillis;
 
 @Slf4j
@@ -46,7 +46,7 @@ public class WorldMapService implements WorldMapConverter, TileDependentService 
     }
 
     public boolean isWorldMapMusic(final MusicTrack track) {
-        return track == null || (track.getContext() == MAP && track.isLooping());
+        return track == null || (track.getContext() == WORLD_MAP && track.isLooping());
     }
 
     public Optional<WorldMap> findLastEdited() {

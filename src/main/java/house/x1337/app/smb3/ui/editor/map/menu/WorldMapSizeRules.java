@@ -7,7 +7,7 @@ import java.util.Optional;
 
 @Singleton
 public class WorldMapSizeRules implements GridSizeRules {
-    static final int MIN_COLUMNS = 64;
+    static final int MIN_COLUMNS = 14;
     static final int MIN_ROWS = 9;
     static final int MAX_COLUMNS = 256;
     static final int MAX_ROWS = 256;

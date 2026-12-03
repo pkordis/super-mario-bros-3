@@ -1,4 +1,8 @@
 {
+  "ACTIVE_MAP_OBJECTS": {
+    "order": 3,
+    "label": "Active Map Objects"
+  },
   "BACKGROUND": {
     "order": 0,
     "label": "Background"
@@ -10,9 +14,5 @@
   "PATHS_AND_LEVELS": {
     "order": 2,
     "label": "Paths and Levels"
-  },
-  "NON_PLAYABLE_CHARACTERS": {
-    "order": 3,
-    "label": "Non-Playable Characters (NPCs)"
   }
 }

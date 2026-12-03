@@ -1,7 +1,8 @@
 # World map editor
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
-the persistence (SMB3-98), the editor tab (SMB3-99), Browse, Clear and Set Size (SMB3-100) and the palettes (SMB3-101).
+the persistence (SMB3-98), the editor tab (SMB3-99), Browse, Clear and Set Size (SMB3-100), the palettes (SMB3-101),
+the world map tile types and the import from PNG (SMB3-102).
 The editor shell the world map tabs plug into is described in `kb/editor.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
@@ -18,8 +19,9 @@ Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.uti
 | `BACKGROUND` | 0 | Background |
 | `DECORATIONS` | 1 | Decorations |
 | `PATHS_AND_LEVELS` | 2 | Paths and Levels |
-| `NON_PLAYABLE_CHARACTERS` | 3 | Non-Playable Characters (NPCs) |
+| `ACTIVE_MAP_OBJECTS` | 3 | Active Map Objects |
 
+The constants are declared alphabetically; code that needs the layers bottom to top sorts them by `getOrder()`.
 `getZ()` is the order times `Z_STEP_BETWEEN_LAYERS`, as for `LevelSceneLayerType`.
 
 ## 2. The domain model
@@ -27,7 +29,8 @@ Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.uti
 `game.map.WorldMap`: `id` (a random UUID until stored), `title`, `description`, `dimensions`
 (`model.game.WorldMapDimensions`, columns and rows), `updatedAt`, `backgroundMusic` and `layers`, an `EnumMap` from
 `WorldMapLayerType` to `WorldMap.WorldMapLayer` (`getLayer(type)`). A layer has its `type`, `visible`, a
-`Tile[rows][columns]` grid and its `enemyPlacements` (`EnemyPlacement`, used by the NPC layer from SMB3-104).
+`Tile[rows][columns]` grid and its `enemyPlacements` (`EnemyPlacement`, used by the Active Map Objects layer from
+SMB3-104).
 
 Unlike `LevelScene`, which has one field per layer, the layers sit in a map keyed by type, so code walks
 `WorldMapLayerType.values()` instead of switching over the layers.
@@ -64,7 +67,7 @@ mirrors `MongoLevelSceneRepository`.
 
 `service.WorldMapService` (implements `WorldMapConverter`, tiles from `TileService`):
 
-- `save(worldMap)`: refuses a background music that is not a looping `MAP` track (`isWorldMapMusic`; none is
+- `save(worldMap)`: refuses a background music that is not a looping `WORLD_MAP` track (`isWorldMapMusic`; none is
   allowed) with an `IllegalArgumentException`, stores the normalized record with `updatedAt` set to now, and sets the
   same `updatedAt` on the map.
 - `findLastEdited`, `findPage`, `findById`, `findTitlesById`, `delete`: through the repository, records converted to
@@ -85,8 +88,8 @@ Package `ui.editor.map`.
 - **Painting** (`paintAt`, `eraseAt`): a left press or drag puts the armed palette tile on the cell of the active layer,
   a right one empties it (`SwingUtilities.isRightMouseButton`, so a right drag erases too). Nothing happens outside the
   map or on a hidden layer. A tile only goes on the layer its type owns on a world map:
-  `TileType.isPaintableOnWorldMapLayer` reads the type's `worldMapLayerOwningType`, `null` for every type that exists
-  today, so only the empty cell paints until the world map tile types arrive (SMB3-102). The armed tile comes from
+  `TileType.isPaintableOnWorldMapLayer` reads the type's `worldMapLayerOwningType`, set only for the world map tile
+  types (section 9), so a level scene tile paints nowhere on a map. The armed tile comes from
   the world map Tiles palette (section 8), the only palette shown while a map tab is active.
 - **`tab.WorldMapEditorGrid`**: the visible layers bottom to top, only the cells in the clip, grid lines, and the armed
   tile at half opacity on the hovered cell when it could go there. The status bar shows the armed tile, the active
@@ -96,12 +99,13 @@ Package `ui.editor.map`.
   tab and shows its title), `forget` on close, `getActiveTab`, `enableOnlyWhileActive`. It is the `@Order(2)`
   `EditorStartup` that reopens the last edited map (`kb/editor.md`, "Startup").
 - **Map menu** (`menu.WorldMapMenu`, after Level): New Map... (Ctrl+Alt+N, the size dialog with 64 x 9 filled in and
-  `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Browse Maps..., Clear Map and Set Size... (section 7),
-  Active Layer > and Layer Visibility > (disabled without an active map tab, and showing that tab's state).
+  `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Browse Maps..., Import from PNG... (section 10), Clear Map
+  and Set Size... (section 7), Active Layer > and Layer Visibility > (disabled without an active map tab, and showing
+  that tab's state).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
-  `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping `MAP` track.
-- Not yet: the import (SMB3-102, which is to use the same `WorldMapSizeRules`), NPC placements on the grid and the
-  NPC palette (SMB3-104), Run Map (SMB3-107).
+  `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping
+  `WORLD_MAP` track.
+- Not yet: NPC placements on the grid and the NPC palette (SMB3-104), Run Map (SMB3-107).
 
 ## 7. Browse, Clear and Set Size (SMB3-100)
 
@@ -136,26 +140,95 @@ How the left side of the editor follows the active tab is in `kb/editor.md`, sec
 - **`map.pane.WorldMapPalettesPane`** shows for a `WorldMapEditorTab`, and only then. It has one tab so far, the
   Tiles palette; the NPC palette joins it in SMB3-104. A map tab shows none of the level scene palettes, and
   switching between a map tab and a level scene tab disarms the armed item.
-- **`map.palette.WorldMapTilePalettePanel`** is the shared `TileTypePalettePanel` for `MAP`: the typed world map tiles
-  (`TileService.getClassifiedTiles(MAP)`) grouped by type. Level scene tiles are turned away. A tile is greyed while
-  its type cannot be painted on the active map tab's active layer (`TileType.isPaintableOnWorldMapLayer`); it
-  re-greys on every active-tab change and whenever `WorldMapActiveLayerMenu.activate` changes the layer.
+- **`map.palette.WorldMapTilePalettePanel`** is the shared `TileTypePalettePanel` for `WORLD_MAP`: the typed world
+  map tiles (`TileService.getClassifiedTiles(WORLD_MAP)`) grouped by type. Level scene tiles are turned away. A tile
+  is greyed while its type cannot be painted on the active map tab's active layer
+  (`TileType.isPaintableOnWorldMapLayer`); it re-greys on every active-tab change and whenever
+  `WorldMapActiveLayerMenu.activate` changes the layer.
 - **`map.palette.WorldMapTileButton`**: clicking a greyed tile switches the map to the layer its type owns
   (`worldMapLayerOwningType`) through `WorldMapActiveLayerMenu.activate`, then arms it; the tooltip names that layer.
   A type that owns no world map layer cannot be armed.
-- **Today the palette is empty**: no tile is stored with the `MAP` context until the import (SMB3-102), and no type
-  owns a world map layer yet. Its right click Edit is the shared tile form, whose type list and layer move are still
+- **What fills the palette**: the `WORLD_MAP` tiles come from the import (section 10), and show once typed with a
+  world map type (section 9). Its right click Edit is the shared tile form, whose type list and layer move are still
   level scene ones (SMB3-103).
 
-## 9. Tests
+## 9. World map tile types (SMB3-102)
+
+`TileType.context` is the list of `GameContext`s a type is used in (`belongsTo(context)`). A type in `WORLD_MAP`
+owns one `worldMapLayerOwningType`; a type outside it owns none. A type in `LEVEL_SCENE` owns a
+`levelSceneLayerOwningType` (except `NULL`); a type outside it owns none and paints on no level scene layer
+(`isPaintableOn` is `false`), so even a level scene tile given one by mistake cannot be painted into a scene
+(`TileTypeGameContextTest`).
+
+- **World map only types**: the constants with a `MAP_` prefix, context `[WORLD_MAP]`, category `NON_COLLIDING`
+  except `MAP_LOCK_GATE` (`COLLIDING`).
+- **Both contexts**: `OBJECT_INTERACTIVE_SINGLE` and `OBJECT_INTERACTIVE_PART`, context `[LEVEL_SCENE, WORLD_MAP]`.
+  They own `INTERACTIVE_OBJECTS` in a level scene and `ACTIVE_MAP_OBJECTS` on a world map.
+- **Every other type** is `[LEVEL_SCENE]`.
+
+A first list, to adjust while World 1 is imported:
+
+| Layer | Types (label) |
+|---|---|
+| Background | `MAP_LAND` (Land), `MAP_WATER` (Water) |
+| Decorations | `MAP_BUSH_TREE` (Bush / Tree), `MAP_ROCK` (Rock), `MAP_RIVER` (River), `MAP_BORDER` (Border) |
+| Paths and Levels | `MAP_PATH` (Path), `MAP_LEVEL` (Level Panel), `MAP_FORTRESS` (Fortress), `MAP_CASTLE` (Castle), `MAP_TOAD_HOUSE` (Toad House), `MAP_SPADE_PANEL` (Spade Panel), `MAP_START` (Start), `MAP_BRIDGE` (Bridge), `MAP_PIPE` (Pipe) |
+| Active Map Objects | `MAP_LOCK_GATE` (Lock / Gate), `OBJECT_INTERACTIVE_SINGLE`, `OBJECT_INTERACTIVE_PART` |
+
+- **No NPC type.** NPCs are stamps placed on the Active Map Objects layer (SMB3-104). NPC pixels in an imported image
+  stay untyped or are typed as background, and the import places no NPC.
+- **The original game's map tiles** (dasm, `smb3.asm`, the `TILE_*` world map constants) cover the same ground: level
+  panels and their cleared forms, horizontal and vertical paths (also over water), Toad houses, rocks that break into
+  a path, mini-fortress locks that open into a path, mini-fortresses and their rubble, castles, the START panel,
+  spade bonus panels, bridges and draw bridges, river segments and World 8's hand traps. The original keeps them all
+  in one tile layer; here they are split by role. Locks, and the interactive objects, are on the Active Map Objects
+  layer, as map behaviour (SMB3-107) changes them; breakable rocks are Decorations for now.
+- Until SMB3-103 splits the form's Type dropdown, it lists the world map types among the level scene ones.
+
+## 10. Import from PNG (SMB3-102)
+
+- **Map > Import from PNG...** (`menu.ImportFromPngWorldMapMenuItem`, Ctrl+Alt+I, always enabled): `PngFileImporter`
+  picks the file, `menu.WorldMapImageImporter.importImage` checks it and cuts it, `WorldMapTabs.openImport` opens the
+  tab, and the untyped tiles open in the review window (`NewTilesReviewWindowFactory.fromTiles`), as for level scenes
+  (`kb/editor.md`).
+- **The checks, before any tile is stored**: the sides must be multiples of 16 (`TileService.assertTileGridMultiples`,
+  the level scene message), then the size in tiles must pass `WorldMapSizeRules`. An image of 40 x 9 tiles is refused
+  with "The image is 40 x 9 tiles, outside the map bounds: 64 to 256 columns, 9 to 256 rows." Both show in an "Import
+  Error" message and the import stops.
+- **The tiles**: `TileService.importFromImage(image, WORLD_MAP)`. New tiles are stored untyped with the `WORLD_MAP`
+  context; a stored `WORLD_MAP` tile with the same `sha256` is reused, a `LEVEL_SCENE` one never (`kb/editor.md`,
+  "Tile context").
+- **The tab** (`WorldMapEditorTab.loadImport`): a new, unsaved and untracked map of the image's size in tiles, titled
+  "Untitled Map", Background active, with the import grid kept. `util.factory.WorldMapImportRouter.route` builds the
+  4 layers from it:
+  - a typed tile goes to its type's `worldMapLayerOwningType`; an untyped tile, or one whose type is not in the
+    `WORLD_MAP` context, goes nowhere;
+  - the Background layer fills its empty cells with its most frequent tile when that tile covers at least 60% of all
+    the map's cells (`BACKGROUND_DOMINANCE_PERCENT`), else with `NULL_TILE`. A 64 x 9 map needs 346 of its 576 cells;
+  - Decorations, Paths and Levels and Active Map Objects fill theirs with `NULL_TILE`; no placement comes from an
+    import.
+- **Re-routing as tiles get a type**: `TileEditing.save` calls `refreshTile` on every open map tab and
+  `reRouteImportedLayers` on those whose import grid holds the tile (`importsTile`). Re-routing rebuilds the 4 layers
+  from the import grid, as for level scenes, so cells painted by hand since the import are lost; the layers keep their
+  visibility and placements, and the active layer stays.
+- **The import grid's life**: Set Size shifts it with the layers (`shiftedTiles`, same bottom-left anchor), so a later
+  re-route keeps the tiles in place. Clear Map, New Map and loading a stored map drop it; a stored map never has one,
+  as the grid is not saved.
+
+## 11. Tests
 
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
-`WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules, with one tile type made to own
-the paths layer for each test and the types hydrated again after), `WorldMapEditorTabResizeTest` (the shift, the cut
-content, placements, Clear), `WorldMapTabsTest` (including a save after Clear keeping the id), `WorldMapMenuTest`
-(enablement, Ctrl+Alt+Shift+C, the menu order), `WorldMapSizeRulesTest`, `WorldMapCatalogTest`,
-`WorldMapPreviewPanelTest`, `WorldMapTilePalettePanelTest` (only `MAP` tiles, greying, the layer switch on click,
-each tile to the palette of its context), `LastEditedReopenerTest` and
-`TileTypeOwningLayerTest.worldMapLayersTakeNoLevelSceneType`. Shared with level scenes: `GridResizerTest` (apply,
+`WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules with the real map types, and
+the import: routing, re-routing a typed tile, Clear dropping the grid, Set Size shifting it),
+`WorldMapEditorTabResizeTest` (the shift, the cut content, placements, Clear), `WorldMapTabsTest` (including a save
+after Clear keeping the id, and an import opening untracked), `WorldMapMenuTest` (enablement, Ctrl+Alt+Shift+C,
+Ctrl+Alt+I, the menu order), `WorldMapSizeRulesTest`, `WorldMapCatalogTest`, `WorldMapPreviewPanelTest`,
+`WorldMapTilePalettePanelTest` (only `WORLD_MAP` tiles, greying, the layer switch on click, each tile to the palette
+of its context), `LastEditedReopenerTest`, `TileTypeOwningLayerTest.worldMapLayersTakeOnlyWorldMapTypes`,
+`TileTypeGameContextTest` (the owning layers per context, the types per layer, the interactive objects in both
+contexts, no level scene painting), `WorldMapImportRouterTest` (routing, interactive objects to Active Map Objects,
+the 60% rule both ways, untyped and level scene only tiles left out), `WorldMapImageImporterTest` (new tiles are
+`WORLD_MAP`, the bounds refused with nothing stored, the tile size check) and
+`TileEditingTest.typingAnImportedMapTileReRoutesTheMapTabs`. Shared with level scenes: `GridResizerTest` (apply,
 refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
 `EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).

@@ -8,15 +8,15 @@ children, closed as won't do). First wired in SMB3-67.
 
 - `src/main/resources/sound/music/` (32 files): the songs plus the short jingles (hurry up, course clear,
   player down, ...). `MusicTrack` has one constant per file. Each constant also has a label, whether it loops, and a
-  `GameContext`: the eight world map songs are `WORLD_*` constants (`WORLD_1_GRASS_LAND`, ...) in `MAP`; the file names
-  stay `grass_land.ogg` and so on. `WARP_ZONE` is in `MAP` too since SMB3-77: it is only heard on the warp zone map,
-  so the editor no longer offers it as a scene's music. Every other track is in `LEVEL_SCENE`.
+  `GameContext`: the eight world map songs are `WORLD_*` constants (`WORLD_1_GRASS_LAND`, ...) in `WORLD_MAP`; the
+  file names stay `grass_land.ogg` and so on. `WARP_ZONE` is in `WORLD_MAP` too since SMB3-77: it is only heard on the
+  warp zone map, so the editor no longer offers it as a scene's music. Every other track is in `LEVEL_SCENE`.
 - `src/main/resources/sound/music/faster/` (12 files, SMB3-77): the faster versions played once a level is hurried,
   each named like its original. `MusicTrack.isFaster()` marks the tracks that have one and `getFasterPath()` points
   into this folder. See "Faster music after Hurry Up" below.
 - `src/main/resources/sound/effects/` (31 files). `SoundEffect` has one constant per file. `power_on.ogg` and
   `tail_wag.ogg` were added by the developer after SMB3-67, outside the numbered download. `twirl.ogg` is the world
-  map's sound (`MAP`); the raccoon's tail plays `tail_wag.ogg`. `skid.ogg` (SMB3-78) is a byte-for-byte copy of
+  map's sound (`WORLD_MAP`); the raccoon's tail plays `tail_wag.ogg`. `skid.ogg` (SMB3-78) is a byte-for-byte copy of
   `twirl.ogg`: the twirl is the original's skid sound (see "The skid" below).
 - Source: the developer's download in `~/Desktop/SMB3_resources/sounds`, named `NN - Koji Kondo - <Title>.ogg`.
   The rename table (track number to file name) is in the SMB3-67 description. Tracks 01-32 are music, 33-60 effects.

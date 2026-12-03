@@ -3,11 +3,13 @@ package house.x1337.app.smb3.ui.editor.map.tab;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
+import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,10 +17,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_1_GRASS_LAND;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,7 +50,7 @@ class WorldMapTabsTest {
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(WorldMapTabs.class)).thenReturn(worldMapTabs);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(WorldMapEditorTab.class))
-            .thenAnswer(invocation -> new WorldMapEditorTab(new PaletteSelectionService()));
+            .thenAnswer(invocation -> new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter()));
     }
 
     @AfterEach
@@ -111,10 +116,32 @@ class WorldMapTabsTest {
     }
 
     @Test
+    @DisplayName("An imported map opens in a new tab of the image's size, with its tiles routed, and not tracked")
+    void anImportedMapOpensUntracked() {
+        // Prepare
+        final Tile land = Tile.builder().id(2000).type(MAP_LAND).build();
+        final Tile[][] grid = new Tile[10][70];
+        for (final Tile[] row : grid) {
+            Arrays.fill(row, land);
+        }
+
+        // Execute
+        worldMapTabs.openImport(new TileImportResult(grid, 10, 70, List.of(land)));
+
+        // Verify
+        final ArgumentCaptor<WorldMapEditorTab> added = ArgumentCaptor.forClass(WorldMapEditorTab.class);
+        verify(editorTabSystem).addTab(added.capture());
+        assertThat(added.getValue().getDimensions()).isEqualTo(new WorldMapDimensions(70, 10));
+        assertThat(added.getValue().getLayer(BACKGROUND).getTiles()[9][69]).isSameAs(land);
+        assertThat(added.getValue().getMapId()).isNull();
+        assertThat(worldMapTabs.getTrackedTab(null)).isEmpty();
+    }
+
+    @Test
     @DisplayName("Saving stores the map with its properties, and tracks the tab under the stored id")
     void savingStoresAndTracks() {
         // Prepare
-        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService());
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
 
         // Execute
         worldMapTabs.save(tab, "World 1", "Grass Land", WORLD_1_GRASS_LAND);
@@ -195,7 +222,8 @@ class WorldMapTabsTest {
     }
 
     private WorldMap storedMap(final String id) {
-        final WorldMap blank = new WorldMapEditorTab(new PaletteSelectionService()).toWorldMap();
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
+        final WorldMap blank = tab.toWorldMap();
         blank.setId(id);
         blank.setTitle("World 1");
         blank.setUpdatedAt(500L);

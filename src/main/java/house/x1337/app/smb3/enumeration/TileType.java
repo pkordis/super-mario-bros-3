@@ -9,8 +9,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.*;
+import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_HIGH;
 import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_LOW;
+import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_HIGH;
+import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_FALLING;
+import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_RISING;
 
 @Getter
 @GameEnum
@@ -53,12 +57,34 @@ public enum TileType {
 
     // Water
     WATER_SURFACE,
-    WATER_BODY;
+    WATER_BODY,
+
+    // World map: Background
+    MAP_LAND,
+    MAP_WATER,
+
+    // World map: Decorations
+    MAP_BUSH_TREE,
+    MAP_ROCK,
+    MAP_RIVER,
+    MAP_BORDER,
+
+    // World map: Paths and Levels
+    MAP_PATH,
+    MAP_LEVEL,
+    MAP_FORTRESS,
+    MAP_CASTLE,
+    MAP_TOAD_HOUSE,
+    MAP_SPADE_PANEL,
+    MAP_START,
+    MAP_LOCK_GATE,
+    MAP_BRIDGE,
+    MAP_PIPE;
 
     private String label;
     private Category category;
     private LevelSceneLayerType levelSceneLayerOwningType;
-    private boolean mapOnly;
+    private List<GameContext> context;
     private WorldMapLayerType worldMapLayerOwningType;
 
     public enum Category {
@@ -74,13 +100,19 @@ public enum TileType {
      *
      * <p>A tile belongs to exactly one layer, and painting it anywhere else is the authoring mistake this
      * guards: brick blocks dropped into the static-environment layer, for instance, are terrain rather
-     * than interactive objects. The null type, the empty cell, owns no layer, so it is always available.
+     * than interactive objects. The null type, the empty cell, owns no layer, so it is always available. A type
+     * outside the level scene context paints on no level scene layer.
      *
      * @param activeLayer the layer currently being edited, may be {@code null} when no scene is open
      * @return {@code true} when this type is free to paint
      */
     public boolean isPaintableOn(final LevelSceneLayerType activeLayer) {
-        return levelSceneLayerOwningType == null || levelSceneLayerOwningType == activeLayer;
+        return belongsTo(GameContext.LEVEL_SCENE)
+            && (levelSceneLayerOwningType == null || levelSceneLayerOwningType == activeLayer);
+    }
+
+    public boolean belongsTo(final GameContext gameContext) {
+        return context.contains(gameContext);
     }
 
     /**

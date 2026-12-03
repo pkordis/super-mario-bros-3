@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
@@ -25,9 +27,9 @@ class TileTypeOwningLayerTest {
     @EnumSource(TileType.class)
     @DisplayName("Every type that paints into the scene declares the layer it belongs on")
     void everyPaintingTypeDeclaresItsLayer(final TileType type) {
-        if (type.getCategory() == VIRTUAL) {
+        if (type.getCategory() == VIRTUAL || !type.belongsTo(LEVEL_SCENE)) {
             assertThat(type.getLevelSceneLayerOwningType())
-                .as("%s marks the scene rather than painting a layer", type)
+                .as("%s marks the scene or belongs on a world map rather than painting a layer", type)
                 .isNull();
         } else {
             assertThat(type.getLevelSceneLayerOwningType())
@@ -106,11 +108,11 @@ class TileTypeOwningLayerTest {
 
     @ParameterizedTest
     @EnumSource(WorldMapLayerType.class)
-    @DisplayName("On a world map the empty cell paints anywhere, and no level scene type paints at all")
-    void worldMapLayersTakeNoLevelSceneType(final WorldMapLayerType layer) {
+    @DisplayName("On a world map the empty cell paints anywhere, and no type outside the world map context paints")
+    void worldMapLayersTakeOnlyWorldMapTypes(final WorldMapLayerType layer) {
         assertThat(TileType.NULL.isPaintableOnWorldMapLayer(layer)).isTrue();
         for (final TileType type : TileType.values()) {
-            if (type != TileType.NULL) {
+            if (type != TileType.NULL && !type.belongsTo(WORLD_MAP)) {
                 assertThat(type.isPaintableOnWorldMapLayer(layer)).as("%s on %s", type, layer).isFalse();
             }
         }

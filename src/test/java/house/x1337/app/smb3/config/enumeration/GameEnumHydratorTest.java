@@ -33,7 +33,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
 import static house.x1337.app.smb3.enumeration.SoundChannelRule.CUTS;
 import static house.x1337.app.smb3.enumeration.SoundChannelRule.LOCKS;
@@ -83,13 +84,14 @@ class GameEnumHydratorTest {
     }
 
     @Test
-    @DisplayName("Strings, numbers, booleans and enums by name are read as they are written")
+    @DisplayName("Strings, numbers, booleans, enums by name and lists of them are read as they are written")
     void plainValuesAreRead() {
         // Execute & Verify
         assertThat(TileType.SOLID.getLabel()).isEqualTo("Solid Flat Ground/Obstacle/Block");
         assertThat(TileType.SOLID.getLevelSceneLayerOwningType()).isEqualTo(STATIC_ENVIRONMENT);
-        assertThat(TileType.SOLID.isMapOnly()).isFalse();
-        assertThat(MusicTrack.WORLD_1_GRASS_LAND.getContext()).isEqualTo(MAP);
+        assertThat(TileType.SOLID.getContext()).containsExactly(LEVEL_SCENE);
+        assertThat(TileType.OBJECT_INTERACTIVE_SINGLE.getContext()).containsExactly(LEVEL_SCENE, WORLD_MAP);
+        assertThat(MusicTrack.WORLD_1_GRASS_LAND.getContext()).isEqualTo(WORLD_MAP);
         assertThat(MusicTrack.OVERWORLD.isFaster()).isTrue();
         assertThat(SoundEffect.ONE_UP.getChannelRule()).isEqualTo(LOCKS);
         assertThat(SoundEffect.JUMP.getChannelRule()).isEqualTo(CUTS);

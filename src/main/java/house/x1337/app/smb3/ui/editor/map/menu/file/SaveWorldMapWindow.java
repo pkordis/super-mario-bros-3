@@ -23,7 +23,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.ui.model.MusicChoicesComboBoxModel.forContext;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
@@ -41,7 +41,7 @@ public final class SaveWorldMapWindow extends JDialog {
     private final WorldMapEditorTab tab;
     private final JTextField titleField = new JTextField(28);
     private final JTextArea descriptionArea = new JTextArea(4, 28);
-    private final JComboBox<MusicTrack> musicCombo = new JComboBox<>(forContext(MAP));
+    private final JComboBox<MusicTrack> musicCombo = new JComboBox<>(forContext(WORLD_MAP));
 
     public SaveWorldMapWindow(
         final Frame owner,

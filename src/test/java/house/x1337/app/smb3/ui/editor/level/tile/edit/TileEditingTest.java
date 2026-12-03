@@ -13,6 +13,8 @@ import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Cop
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Unlink;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_STEEP_RISING;
@@ -56,19 +59,25 @@ class TileEditingTest {
     private final TileWindows tileWindows = mock(TileWindows.class);
     private final LevelSceneEditorTab importedTab = mock(LevelSceneEditorTab.class);
     private final LevelSceneEditorTab storedTab = mock(LevelSceneEditorTab.class);
+    private final WorldMapTabs worldMapTabs = mock(WorldMapTabs.class);
+    private final WorldMapEditorTab importedMapTab = mock(WorldMapEditorTab.class);
+    private final WorldMapEditorTab storedMapTab = mock(WorldMapEditorTab.class);
     private final TileEditing tileEditing = new TileEditing(
         tileService,
         levelObjectService,
         levelSceneService,
         levelSceneTabs,
         tilePalettes,
-        tileWindows
+        tileWindows,
+        worldMapTabs
     );
 
     @BeforeEach
     void prepare() {
         when(levelSceneTabs.getLevelSceneTabs()).thenReturn(List.of(importedTab, storedTab));
         when(importedTab.importsTile(TILE_ID)).thenReturn(true);
+        when(worldMapTabs.getWorldMapTabs()).thenReturn(List.of(importedMapTab, storedMapTab));
+        when(importedMapTab.importsTile(TILE_ID)).thenReturn(true);
         when(levelSceneService.countTileCellsOutside(anyInt(), any())).thenReturn(new TileMoveSummary(0, 0));
     }
 
@@ -91,6 +100,25 @@ class TileEditingTest {
         verify(storedTab).refreshTile(tile);
         verify(importedTab).reRouteImportedLayers();
         verify(storedTab, never()).reRouteImportedLayers();
+    }
+
+    @Test
+    @DisplayName("Typing an imported world map tile re-routes the open map tabs whose import holds it")
+    void typingAnImportedMapTileReRoutesTheMapTabs() {
+        // Prepare
+        final Tile tile = tile(null);
+
+        // Execute
+        final boolean saved = tileEditing.save(null, tile, new TileChanges(MAP_PATH, null, null));
+
+        // Verify
+        assertThat(saved).isTrue();
+        assertThat(tile.getType()).isEqualTo(MAP_PATH);
+        verify(importedMapTab).refreshTile(tile);
+        verify(storedMapTab).refreshTile(tile);
+        verify(importedMapTab).reRouteImportedLayers();
+        verify(storedMapTab, never()).reRouteImportedLayers();
+        verify(levelSceneService, never()).moveTile(anyInt(), any());
     }
 
     @Test

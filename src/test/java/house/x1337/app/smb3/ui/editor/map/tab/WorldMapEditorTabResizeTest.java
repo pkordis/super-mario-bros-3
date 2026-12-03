@@ -8,6 +8,7 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.component.GridSize;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
+import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,9 +22,9 @@ import java.util.Map;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_1_GRASS_LAND;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.DECORATIONS;
-import static house.x1337.app.smb3.enumeration.WorldMapLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +46,7 @@ class WorldMapEditorTabResizeTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(EditorTabSystem.class))
             .thenReturn(mock(EditorTabSystem.class));
-        tab = new WorldMapEditorTab(new PaletteSelectionService());
+        tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
         tab.newMap(64, 9);
     }
 
@@ -95,7 +96,7 @@ class WorldMapEditorTabResizeTest {
     @DisplayName("Placements move down by the rows added, in pixels, and those left outside are dropped")
     void placementsFollowTheBottomRow() {
         // Prepare
-        final List<EnemyPlacement> placements = tab.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements();
+        final List<EnemyPlacement> placements = tab.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements();
         placements.add(new EnemyPlacement("kept", 3, 8 * TILE_SPRITE_SIZE + 2));
         placements.add(new EnemyPlacement("cut", 63 * TILE_SPRITE_SIZE, 0));
 
@@ -104,7 +105,7 @@ class WorldMapEditorTabResizeTest {
         tab.resizeGrid(60, 11);
 
         // Verify
-        assertThat(tab.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements())
+        assertThat(tab.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements())
             .containsExactly(new EnemyPlacement("kept", 3, 10 * TILE_SPRITE_SIZE + 2));
     }
 
@@ -115,17 +116,17 @@ class WorldMapEditorTabResizeTest {
         tab.getLayer(BACKGROUND).getTiles()[5][63] = tile;
         tab.getLayer(BACKGROUND).getTiles()[0][2] = tile;
         tab.getLayer(BACKGROUND).getTiles()[8][0] = tile;
-        tab.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements()
+        tab.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements()
             .add(new EnemyPlacement("npc", 4 * TILE_SPRITE_SIZE, TILE_SPRITE_SIZE + 3));
 
         // Execute
         final Map<String, List<Coordinates>> cut = tab.findContentCutBy(60, 7);
 
         // Verify
-        assertThat(cut.keySet()).containsExactly(BACKGROUND.getLabel(), NON_PLAYABLE_CHARACTERS.getLabel());
+        assertThat(cut.keySet()).containsExactly(BACKGROUND.getLabel(), ACTIVE_MAP_OBJECTS.getLabel());
         assertThat(cut.get(BACKGROUND.getLabel())).as("Row 1 and up go, and column 60 and right")
             .containsExactly(of(2, 0), of(63, 5));
-        assertThat(cut.get(NON_PLAYABLE_CHARACTERS.getLabel())).containsExactly(of(4, 1));
+        assertThat(cut.get(ACTIVE_MAP_OBJECTS.getLabel())).containsExactly(of(4, 1));
     }
 
     @Test
@@ -151,7 +152,7 @@ class WorldMapEditorTabResizeTest {
         tab.resizeGrid(70, 10);
         tab.getLayer(BACKGROUND).getTiles()[1][1] = tile;
         tab.getLayer(PATHS_AND_LEVELS).getTiles()[9][69] = tile;
-        tab.getLayer(NON_PLAYABLE_CHARACTERS).getEnemyPlacements().add(new EnemyPlacement("npc", 0, 0));
+        tab.getLayer(ACTIVE_MAP_OBJECTS).getEnemyPlacements().add(new EnemyPlacement("npc", 0, 0));
 
         // Execute
         tab.clearMap();

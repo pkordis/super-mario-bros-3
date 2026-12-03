@@ -14,7 +14,7 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 
 import javax.swing.event.ChangeListener;
 
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 
 /** The world map Tiles palette: the typed world map tiles, gated by the active map tab's active layer. */
 @Singleton
@@ -33,7 +33,7 @@ public class WorldMapTilePalettePanel extends TileTypePalettePanel {
 
     @Override
     public GameContext getContext() {
-        return MAP;
+        return WORLD_MAP;
     }
 
     @Override

@@ -8,7 +8,8 @@ import lombok.Getter;
  * Every music track the game can play: the songs, which loop, and the short jingles, which play once. Each
  * constant holds the classpath asset path of its {@code .ogg} file, the label the editor shows for it, whether it
  * loops, whether it has a faster version, and the {@link GameContext} it belongs to: the world map's songs
- * ({@code WORLD_*}) and the warp zone to {@link GameContext#MAP}, everything else to {@link GameContext#LEVEL_SCENE}.
+ * ({@code WORLD_*}) and the warp zone to {@link GameContext#WORLD_MAP}, everything else to
+ * {@link GameContext#LEVEL_SCENE}.
  *
  * <p>A track's faster version, played once the level is hurried, is the file of the same name under
  * {@value #FASTER_DIRECTORY}. See {@code kb/sound.md}, "Faster music after Hurry Up".

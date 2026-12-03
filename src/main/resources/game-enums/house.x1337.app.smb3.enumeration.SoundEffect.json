@@ -2,7 +2,7 @@
   "AIRSHIP_MOVEMENT": {
     "path": "sound/effects/airship_movement.ogg",
     "label": "Airship Movement",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "LEVEL_2",
     "channelRule": "LOCKS"
   },
@@ -65,7 +65,7 @@
   "HAMMER_BRO_MOVEMENT": {
     "path": "sound/effects/hammer_bro_movement.ogg",
     "label": "Hammer Bro Movement",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "LEVEL_2",
     "channelRule": "CUTS"
   },
@@ -86,21 +86,21 @@
   "LEVEL_CLEAR": {
     "path": "sound/effects/level_clear.ogg",
     "label": "Level Clear",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },
   "LEVEL_START": {
     "path": "sound/effects/level_start.ogg",
     "label": "Level Start",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },
   "MOVE_CURSOR": {
     "path": "sound/effects/move_cursor.ogg",
     "label": "Move Cursor",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },
@@ -128,7 +128,7 @@
   "PLAYER_SPIN": {
     "path": "sound/effects/player_spin.ogg",
     "label": "Player Spin",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },
@@ -191,7 +191,7 @@
   "TWIRL": {
     "path": "sound/effects/twirl.ogg",
     "label": "Twirl",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },
@@ -205,7 +205,7 @@
   "WORLD_START": {
     "path": "sound/effects/world_start.ogg",
     "label": "World Start",
-    "context": "MAP",
+    "context": "WORLD_MAP",
     "channel": "WORLD_MAP",
     "channelRule": "CUTS"
   },

@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
-import static house.x1337.app.smb3.enumeration.GameContext.MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.MusicTrack.ATHLETIC;
 import static house.x1337.app.smb3.enumeration.MusicTrack.COURSE_CLEAR;
 import static house.x1337.app.smb3.enumeration.MusicTrack.FORTRESS;
@@ -51,7 +51,7 @@ class BackgroundMusicComboBoxTest {
         assertThat(items).doesNotContain(COURSE_CLEAR);
         assertThat(items)
             .doesNotContainAnyElementsOf(Arrays.stream(MusicTrack.values())
-                .filter(track -> track.getContext() == MAP)
+                .filter(track -> track.getContext() == WORLD_MAP)
                 .toList());
     }
 
