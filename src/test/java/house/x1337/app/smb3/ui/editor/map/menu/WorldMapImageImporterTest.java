@@ -61,7 +61,7 @@ class WorldMapImageImporterTest {
     }
 
     @ParameterizedTest(name = "{0} x {1} tiles")
-    @CsvSource({"63, 9", "64, 8", "257, 9", "64, 257"})
+    @CsvSource({"13, 9", "14, 8", "257, 9", "14, 257"})
     @DisplayName("An image outside the bounds is refused with the bounds named, and no tile is stored")
     void anImageOutsideTheBoundsIsRefused(final int columns, final int rows) {
         // Prepare
@@ -71,7 +71,7 @@ class WorldMapImageImporterTest {
         assertThatThrownBy(() -> importer.importImage(image))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("The image is " + columns + " x " + rows
-                + " tiles, outside the map bounds: 64 to 256 columns, 9 to 256 rows.");
+                + " tiles, outside the map bounds: 14 to 256 columns, 9 to 256 rows.");
         verify(tileRepository, never()).insert(any());
     }
 
