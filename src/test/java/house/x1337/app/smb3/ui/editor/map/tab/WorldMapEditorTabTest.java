@@ -4,6 +4,7 @@ import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.game.map.WorldMap;
+import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -24,6 +25,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_START;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
@@ -102,6 +104,30 @@ class WorldMapEditorTabTest {
         assertThat(tab.getLayer(DECORATIONS).getTiles()[1][2]).isSameAs(NULL_TILE);
         assertThat(tab.getLayer(BACKGROUND).getTiles()[3][4]).isSameAs(NULL_TILE);
         assertThat(tab.countTileCellsOutside(rock.getId(), PATHS_AND_LEVELS)).isZero();
+    }
+
+    @Test
+    @DisplayName("The Start tiles are found on every layer, top to bottom then left to right")
+    void startTilesAreFoundOnEveryLayer() {
+        // Prepare
+        final Tile start = Tile.builder().id(2007).type(MAP_START).build();
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[4][9] = start;
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[4][2] = start;
+        tab.getLayer(BACKGROUND).getTiles()[1][30] = start;
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[0][0] = Tile.builder().id(2006).type(PATH_TYPE).build();
+
+        // Execute
+        final List<Coordinates> cells = tab.findStartTileCells();
+
+        // Verify
+        assertThat(cells).containsExactly(of(30, 1), of(2, 4), of(9, 4));
+    }
+
+    @Test
+    @DisplayName("A blank map has no Start tile")
+    void aBlankMapHasNoStartTile() {
+        // Execute & Verify
+        assertThat(tab.findStartTileCells()).isEmpty();
     }
 
     @Test
