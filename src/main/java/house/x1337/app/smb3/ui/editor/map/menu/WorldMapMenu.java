@@ -16,6 +16,7 @@ public class WorldMapMenu extends JMenu {
     private final SetWorldMapSizeMenuItem setWorldMapSizeMenuItem;
     private final WorldMapActiveLayerMenu activeLayerMenu;
     private final WorldMapLayerVisibilityMenu layerVisibilityMenu;
+    private final WorldMapNpcsMenu npcsMenu;
 
     @PostConstruct
     void init() {
@@ -29,5 +30,7 @@ public class WorldMapMenu extends JMenu {
         addSeparator();
         add(activeLayerMenu);
         add(layerVisibilityMenu);
+        addSeparator();
+        add(npcsMenu);
     }
 }

@@ -10,15 +10,15 @@ import java.util.Map;
 
 /** Each enemy stamp assembled into one image, once per stamp instance: a re-saved stamp is a new instance. */
 @RequiredArgsConstructor
-final class EnemyImages {
+public final class EnemyImages {
     private final Map<EnemyStamp, BufferedImage> images = new IdentityHashMap<>();
     private final EnemyTilesAssembler enemyTilesAssembler;
 
-    BufferedImage of(final EnemyStamp stamp) {
+    public BufferedImage of(final EnemyStamp stamp) {
         return images.computeIfAbsent(stamp, enemyTilesAssembler::assemble);
     }
 
-    void clear() {
+    public void clear() {
         images.clear();
     }
 }

@@ -5,10 +5,10 @@ import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.PixelArea;
-import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.game.portal.PipePortal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.component.EnemyPlacementGrid;
 import house.x1337.app.smb3.ui.editor.component.FontCapabilities;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyTilesAssembler;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.SpawnPointSprite;
@@ -61,10 +61,10 @@ import static javax.swing.KeyStroke.getKeyStroke;
 
 @Setter
 @Prototype
-public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, GridBoxDrawing {
+public class LevelSceneEditorGrid extends JPanel
+        implements FontCapabilities, EnemyPlacementDrawing, EnemyPlacementGrid {
     static final Font PIPE_PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
     static final int COARSE_NUDGE_PIXELS = 4;
-    static final Color SELECTED_ENEMY = new Color(0, 200, 255);
 
     private final Map<Integer, BufferedImage> tileImageCache = new HashMap<>();
     private final LevelSceneEditorTab tab;
@@ -93,7 +93,7 @@ public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, Gr
 
     @PostConstruct
     void init() {
-        setBackground(new Color(255, 255, 255));
+        setBackground(BLACK);
         setFocusable(true);
         bindNudgeKeys();
 
@@ -257,11 +257,12 @@ public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, Gr
         paintedPreviewBox = box;
     }
 
+    @Override
     public void refusePlacement(final List<PixelArea> blockers) {
         blockerFlash.refuse(blockers);
     }
 
-    /** Records an object placed during the current press and drag, which then never blinks as a blocker. */
+    @Override
     public void notePlacement(final PixelArea placed) {
         blockerFlash.notePlaced(placed);
     }
@@ -336,7 +337,7 @@ public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, Gr
                 }
             }
             if (layer.getType() == NON_PLAYABLE_CHARACTERS) {
-                drawEnemies(graphics, layer.getEnemyPlacements());
+                drawEnemies(graphics, layer.getEnemyPlacements(), tab, enemyImages);
             }
         }
 
@@ -358,7 +359,9 @@ public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, Gr
         drawSpawnPoint(graphics);
         drawRenderingStarter(graphics);
         drawLevelCompletionCard(graphics);
-        drawSelectedEnemy(graphics);
+        if (isNpcLayerVisible()) {
+            drawSelectedEnemy(graphics, tab);
+        }
         if (hoveredCell != null) {
             placementPreview.paint(graphics, hoveredCell, hoveredEnemyPixel);
         }
@@ -367,25 +370,6 @@ public class LevelSceneEditorGrid extends JPanel implements FontCapabilities, Gr
         graphics.dispose();
     }
 
-    /** Draws each placed enemy, as one image, at its pixel position: enemies are not bound to the tile grid. */
-    private void drawEnemies(final Graphics2D graphics, final List<EnemyPlacement> enemies) {
-        final Rectangle clip = graphics.getClipBounds();
-        for (final EnemyPlacement enemy : enemies) {
-            tab.findStampOf(enemy).ifPresent(stamp -> {
-                final Rectangle box = pixelBox(stamp.boundsOf(enemy));
-                if (clip == null || clip.intersects(box)) {
-                    graphics.drawImage(enemyImages.of(stamp), box.x, box.y, box.width, box.height, null);
-                }
-            });
-        }
-    }
-
-    private void drawSelectedEnemy(final Graphics2D graphics) {
-        final EnemyPlacement selected = tab.getSelectedEnemyPlacement();
-        if (selected != null && isNpcLayerVisible()) {
-            tab.boundsOf(selected).ifPresent(bounds -> drawBorder(graphics, SELECTED_ENEMY, pixelBox(bounds)));
-        }
-    }
     private void drawSpawnPoint(final Graphics2D graphics) {
         final Coordinates upperCell = tab.getSpawnPoint();
         if (!isNpcLayerVisible() || upperCell == null) {

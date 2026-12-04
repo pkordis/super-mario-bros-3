@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import java.awt.image.BufferedImage;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static javax.swing.JOptionPane.ERROR_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
@@ -45,7 +46,8 @@ public class CreateEnemyFromImageMenuItem extends GameEditorWindowMenuItem {
 
         final CreateEnemyFromImageWindow window = getBean(
             CreateEnemyFromImageWindow.class,
-            getParentFrame()
+            getParentFrame(),
+            LEVEL_SCENE
         );
         window.render(image);
         window.setVisible(true);

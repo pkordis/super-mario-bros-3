@@ -384,8 +384,22 @@ alpha (`AlphaComposite.SRC_OVER`) on the cell under the pointer, exactly where a
 - **Gestures:** `mousePressed` starts a gesture, and so does every nudge key. Within it, each blocker blinks at most
   once, and an object placed during the gesture (`LevelSceneEditorGrid.notePlacement`) never blinks: dragging an
   enemy across the grid is refused where it would overlap the copies just placed, without flashing them.
+- **Shared with the world map (SMB3-104):** `BlockerFlash`, `EnemyImages` and the drawing of placed enemies and of
+  the selected one's border (`EnemyPlacementDrawing`) are used by `WorldMapEditorGrid` too; both grids are an
+  `EnemyPlacementGrid` (`refusePlacement`, `notePlacement`, `repaint`). On a map only NPCs block NPCs. The hover
+  preview (`PlacementPreview`) stays level scene only; the map grid draws its armed NPC or tile itself
+  (`kb/world-map-editor.md`, section 12).
 
 ## 9. Enemy placements (SMB3-84)
+
+**Shared with the world map (SMB3-104):** placing, selecting, removing and nudging a placement, the overlap and
+stamp rule refusals and the status notes live in `ui.editor.component.EnemyPlacementCapabilities`, which the level
+scene's `EnemyStampCapabilities` and `WorldMapEditorTab` both implement. Each tab says where its placements are
+(`findEnemyPlacements`), when its NPC layer is active, what is off its grid (`isOffTheGrid`) and which grid blinks;
+the level scene adds the stamp rules against the static environment (`allowsApplication`, the Goomba pipe below) and
+its layer-wide overlap rule (section 8). A map NPC is always placed on the cell and moves a cell at a time
+(`kb/world-map-editor.md`, section 12). The Enemies palette and the map NPC palette share `EnemyStampPalettePanel`,
+each listing the stamps of its context (`EnemyType.context`).
 
 An enemy is stored as an `EnemyPlacement`: its stamp id and the level pixel where the top-left of its rendering
 starter part is (`x`, `y`). Its cell is that pixel divided by 16 (`rendererCell`), and `offsetInCell` is how many

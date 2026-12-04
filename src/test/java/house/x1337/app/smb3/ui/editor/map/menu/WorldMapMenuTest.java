@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.map.menu;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
+import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.component.GridResizer;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -9,6 +10,7 @@ import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.map.browse.WorldMapCatalog;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
+import house.x1337.app.smb3.ui.editor.map.palette.WorldMapNpcPalettePanel;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
@@ -57,6 +59,7 @@ class WorldMapMenuTest {
     private SetWorldMapSizeMenuItem setSize;
     private WorldMapActiveLayerMenu activeLayer;
     private WorldMapLayerVisibilityMenu layerVisibility;
+    private final WorldMapNpcPalettePanel npcPalette = mock(WorldMapNpcPalettePanel.class);
 
     @BeforeEach
     void prepare() {
@@ -77,7 +80,7 @@ class WorldMapMenuTest {
         clearMap.init();
         setSize = new SetWorldMapSizeMenuItem(worldMapTabs, new WorldMapSizeRules(), new GridResizer());
         setSize.init();
-        activeLayer = new WorldMapActiveLayerMenu(worldMapTabs, mock(WorldMapTilePalettePanel.class));
+        activeLayer = new WorldMapActiveLayerMenu(worldMapTabs, mock(WorldMapTilePalettePanel.class), npcPalette);
         activeLayer.init();
         layerVisibility = new WorldMapLayerVisibilityMenu(worldMapTabs);
         layerVisibility.init();
@@ -142,9 +145,16 @@ class WorldMapMenuTest {
     }
 
     @Test
-    @DisplayName("Map holds New, Browse and Import, then Clear and Set Size, then the layer menus")
+    @DisplayName("Map holds New, Browse and Import, then Clear and Set Size, then the layer menus, then NPCs")
     void theMenuOrder() {
         // Prepare
+        final CreateWorldMapNpcFromImageMenuItem createNpc = new CreateWorldMapNpcFromImageMenuItem(
+            mock(PngFileImporter.class),
+            mock(TileService.class)
+        );
+        createNpc.init();
+        final WorldMapNpcsMenu npcs = new WorldMapNpcsMenu(createNpc);
+        npcs.init();
         final WorldMapMenu menu = new WorldMapMenu(
             newMap,
             browseMaps,
@@ -152,7 +162,8 @@ class WorldMapMenuTest {
             clearMap,
             setSize,
             activeLayer,
-            layerVisibility
+            layerVisibility,
+            npcs
         );
 
         // Execute
@@ -160,7 +171,7 @@ class WorldMapMenuTest {
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(9);
+        assertThat(menu.getItemCount()).isEqualTo(11);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
         assertThat(menu.getItem(2)).isSameAs(importFromPng);
@@ -170,6 +181,11 @@ class WorldMapMenuTest {
         assertThat(menu.getItem(6)).as("A separator").isNull();
         assertThat(menu.getItem(7)).isSameAs(activeLayer);
         assertThat(menu.getItem(8)).isSameAs(layerVisibility);
+        assertThat(menu.getItem(9)).as("A separator").isNull();
+        assertThat(menu.getItem(10)).isSameAs(npcs);
+        assertThat(npcs.getText()).isEqualTo("NPCs");
+        assertThat(npcs.getItemCount()).isEqualTo(1);
+        assertThat(npcs.getItem(0)).as("Create from Image...").isSameAs(createNpc);
     }
 
     @Test

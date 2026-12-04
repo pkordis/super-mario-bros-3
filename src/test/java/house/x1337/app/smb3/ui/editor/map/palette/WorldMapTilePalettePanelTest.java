@@ -34,6 +34,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.BUSH;
+import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
@@ -111,6 +112,17 @@ class WorldMapTilePalettePanelTest {
         assertThat(palette.getContext()).isEqualTo(WORLD_MAP);
         assertThat(palette.getButtons()).extracting(TileButton::getTile).containsExactly(mapTile);
         assertThat(palette.getButtons()).hasOnlyElementsOfType(WorldMapTileButton.class);
+    }
+
+    @Test
+    @DisplayName("A map NPC part never shows in the map Tiles palette: NPCs are placed from the NPC palette")
+    void mapNpcPartsStayOut() {
+        // Execute
+        palette.addTile(tile(2003, WORLD_MAP, ENEMY_PART));
+        palette.showTile(tile(2004, WORLD_MAP, ENEMY_PART));
+
+        // Verify
+        assertThat(palette.getButtons()).extracting(TileButton::getTile).containsExactly(mapTile);
     }
 
     @Test

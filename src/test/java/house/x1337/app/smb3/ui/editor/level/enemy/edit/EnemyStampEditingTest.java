@@ -5,10 +5,13 @@ import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.TileService;
-import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorGrid;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorGrid;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -60,7 +63,10 @@ class EnemyStampEditingTest {
     private final EnemyStampService enemyStampService = mock(EnemyStampService.class);
     private final TileService tileService = mock(TileService.class);
     private final LevelSceneTabs levelSceneTabs = mock(LevelSceneTabs.class);
-    private final EnemiesPalettePanel enemiesPalettePanel = mock(EnemiesPalettePanel.class);
+    private final WorldMapTabs worldMapTabs = mock(WorldMapTabs.class);
+    private final EnemyStampPalettes enemyStampPalettes = mock(EnemyStampPalettes.class);
+    private final WorldMapEditorTab mapTab = mock(WorldMapEditorTab.class);
+    private final WorldMapEditorGrid mapGrid = mock(WorldMapEditorGrid.class);
     private final EnemyWindows enemyWindows = mock(EnemyWindows.class);
     private final LevelSceneEditorTab tab = mock(LevelSceneEditorTab.class);
     private final LevelSceneEditorGrid grid = mock(LevelSceneEditorGrid.class);
@@ -69,7 +75,8 @@ class EnemyStampEditingTest {
         enemyStampService,
         tileService,
         levelSceneTabs,
-        enemiesPalettePanel,
+        worldMapTabs,
+        enemyStampPalettes,
         enemyWindows
     );
 
@@ -78,6 +85,8 @@ class EnemyStampEditingTest {
         when(enemyStampService.findAll()).thenReturn(List.of(greenTroopa, redTroopa));
         when(levelSceneTabs.getLevelSceneTabs()).thenReturn(List.of(tab));
         when(tab.getLevelSceneEditorGrid()).thenReturn(grid);
+        when(worldMapTabs.getWorldMapTabs()).thenReturn(List.of(mapTab));
+        when(mapTab.getGrid()).thenReturn(mapGrid);
     }
 
     @Test
@@ -109,7 +118,7 @@ class EnemyStampEditingTest {
         assertThat(edited.getRenderingStarter()).isEqualTo(of(0, 0));
         assertThat(edited.getId()).isEqualTo("red");
         assertThat(edited.getData()).containsEntry("speed", "slow");
-        verify(enemiesPalettePanel).addEnemy(edited);
+        verify(enemyStampPalettes).addEnemy(edited);
         verify(grid).repaint();
         verify(tileService, never()).updateTile(any());
         verify(enemyWindows, never()).confirmSharedParts(any(), anyString());
@@ -132,6 +141,8 @@ class EnemyStampEditingTest {
         assertThat(redBody.getOriginalArgbData()[5]).as("The imported pixels are kept").isEqualTo(RED);
         verify(tileService).updateTile(redBody);
         verify(tab).refreshTile(redBody);
+        verify(mapTab).refreshTile(redBody);
+        verify(mapGrid).repaint();
         verify(enemyWindows, never()).confirmSharedParts(any(), anyString());
     }
 
@@ -169,7 +180,7 @@ class EnemyStampEditingTest {
         assertThat(saved).isTrue();
         assertThat(head.getArgbData()[0]).isZero();
         verify(tileService).updateTile(head);
-        verify(enemiesPalettePanel).addEnemy(greenTroopa);
+        verify(enemyStampPalettes).addEnemy(greenTroopa);
     }
 
     @Test

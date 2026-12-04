@@ -164,8 +164,8 @@
     "label": "Enemy (Single or Multi-tiled)",
     "category": "ENEMY",
     "levelSceneLayerOwningType": "NON_PLAYABLE_CHARACTERS",
-    "context": ["LEVEL_SCENE"],
-    "worldMapLayerOwningType": null
+    "context": ["LEVEL_SCENE", "WORLD_MAP"],
+    "worldMapLayerOwningType": "ACTIVE_MAP_OBJECTS"
   },
   "WATER_SURFACE": {
     "label": "Water - Surface",

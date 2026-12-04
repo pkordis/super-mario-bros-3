@@ -5,11 +5,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
 import javax.swing.JPanel;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -17,6 +13,7 @@ import java.awt.image.BufferedImage;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Cursor.CROSSHAIR_CURSOR;
+import static java.awt.Cursor.DEFAULT_CURSOR;
 import static java.awt.Cursor.HAND_CURSOR;
 import static java.awt.Cursor.getPredefinedCursor;
 import static java.awt.RenderingHints.KEY_INTERPOLATION;
@@ -55,15 +52,16 @@ public final class EnemyTilesGridPanel extends JPanel {
     private Coordinates renderingStarter;
     @Getter
     private Tool tool = Tool.RENDERING_STARTER;
+    private boolean showsRenderingStarter = true;
 
     public EnemyTilesGridPanel() {
         final MouseAdapter mouse = new MouseAdapter() {
             @Override
             public void mousePressed(final MouseEvent event) {
-                if (tool == Tool.RENDERING_STARTER) {
-                    moveRenderingStarterTo(of(event.getX() / CELL_SIZE, event.getY() / CELL_SIZE));
-                } else {
+                if (tool == Tool.PIXEL_REMOVER) {
                     removePixelAt(event.getX(), event.getY());
+                } else if (showsRenderingStarter) {
+                    moveRenderingStarterTo(of(event.getX() / CELL_SIZE, event.getY() / CELL_SIZE));
                 }
             }
 
@@ -101,7 +99,25 @@ public final class EnemyTilesGridPanel extends JPanel {
 
     public void setTool(final Tool tool) {
         this.tool = tool;
-        setCursor(getPredefinedCursor(tool == Tool.RENDERING_STARTER ? HAND_CURSOR : CROSSHAIR_CURSOR));
+        setCursor(resolveCursor());
+    }
+
+    /** Neither shows nor moves the rendering starter, for a stamp that is always anchored by its only part. */
+    public void hideRenderingStarter() {
+        showsRenderingStarter = false;
+        setTool(tool);
+        repaint();
+    }
+
+    public boolean isShowingRenderingStarter() {
+        return showsRenderingStarter;
+    }
+
+    private Cursor resolveCursor() {
+        if (tool == Tool.PIXEL_REMOVER) {
+            return getPredefinedCursor(CROSSHAIR_CURSOR);
+        }
+        return getPredefinedCursor(showsRenderingStarter ? HAND_CURSOR : DEFAULT_CURSOR);
     }
 
     /** Clears the sprite pixel under the panel point ({@code x}, {@code y}) to fully transparent. */
@@ -150,7 +166,9 @@ public final class EnemyTilesGridPanel extends JPanel {
             drawCheckerboard(graphics2D);
             drawCells(graphics2D);
             drawGridLines(graphics2D);
-            drawRenderingStarter(graphics2D);
+            if (showsRenderingStarter) {
+                drawRenderingStarter(graphics2D);
+            }
         } finally {
             graphics2D.dispose();
         }

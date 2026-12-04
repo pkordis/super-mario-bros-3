@@ -1,14 +1,14 @@
 package house.x1337.app.smb3.ui.editor.level.enemy.create;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
-import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
-import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -34,6 +34,8 @@ import java.util.UUID;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -48,33 +50,45 @@ import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 import static javax.swing.JSplitPane.HORIZONTAL_SPLIT;
 
-@Slf4j
+/**
+ * Builds an enemy stamp of one {@link GameContext} from an image: a level scene enemy, whose rendering starter the
+ * author picks, or a world map NPC, a single tile always anchored by itself.
+ */
 @Prototype
 public final class CreateEnemyFromImageWindow extends JDialog {
     private final TileService tileService = getBean(TileService.class);
     private final EnemyStampService enemyStampService = getBean(EnemyStampService.class);
+    private final GameContext context;
 
     private int[][][] partPixels;
     private EnemyTilesGridPanel gridPanel;
     private CustomDataTablePanel dataPanel;
 
-    private final JComboBox<EnemyType> enemyTypeCombo = new JComboBox<>(EnemyType.values());
+    private final JComboBox<EnemyType> enemyTypeCombo;
     private final JTextField descriptionField = new JTextField(24);
     private final JButton saveButton = new JButton("Save");
     private final JButton cancelButton = new JButton("Cancel");
 
-    public CreateEnemyFromImageWindow(final JFrame parent) {
+    public CreateEnemyFromImageWindow(
+        final JFrame parent,
+        final GameContext context
+    ) {
         super(parent);
+        this.context = context;
+        enemyTypeCombo = new JComboBox<>(typesOf(context));
     }
 
     public void render(final BufferedImage image) {
         this.partPixels = splitIntoParts(image);
         this.gridPanel = getBean(EnemyTilesGridPanel.class);
         this.gridPanel.render(partPixels);
+        if (isWorldMapNpc()) {
+            this.gridPanel.hideRenderingStarter();
+        }
         this.dataPanel = getBean(CustomDataTablePanel.class);
         this.dataPanel.render("Custom Data");
 
-        setTitle("Create Enemy from Image");
+        setTitle(isWorldMapNpc() ? "Create Map NPC from Image" : "Create Enemy from Image");
         setModal(true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(true);
@@ -94,9 +108,17 @@ public final class CreateEnemyFromImageWindow extends JDialog {
         setLocationRelativeTo(getParent());
     }
 
+    private EnemyType[] typesOf(final GameContext gameContext) {
+        return Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(gameContext)).toArray(EnemyType[]::new);
+    }
+
+    private boolean isWorldMapNpc() {
+        return context == WORLD_MAP;
+    }
+
     private JPanel buildPropertiesPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(createTitledBorder("Enemy Properties"));
+        panel.setBorder(createTitledBorder(isWorldMapNpc() ? "NPC Properties" : "Enemy Properties"));
 
         final GridBagConstraints labelConstraints = new GridBagConstraints();
         labelConstraints.anchor = WEST;
@@ -112,7 +134,7 @@ public final class CreateEnemyFromImageWindow extends JDialog {
         fieldConstraints.gridx = 1;
         fieldConstraints.gridy = 0;
 
-        panel.add(new JLabel("Enemy Type:"), labelConstraints);
+        panel.add(new JLabel(isWorldMapNpc() ? "NPC Type:" : "Enemy Type:"), labelConstraints);
         enemyTypeCombo.setRenderer(getBean(EnemyTypeCellRenderer.class));
         panel.add(enemyTypeCombo, fieldConstraints);
 
@@ -126,7 +148,9 @@ public final class CreateEnemyFromImageWindow extends JDialog {
 
     private JPanel buildGridPanel() {
         final JPanel container = new JPanel(new BorderLayout());
-        container.setBorder(createTitledBorder("Tiles (click a tile to set the rendering starter)"));
+        container.setBorder(createTitledBorder(isWorldMapNpc()
+            ? "Tile"
+            : "Tiles (click a tile to set the rendering starter)"));
 
         final JPanel centered = new JPanel(new FlowLayout(FlowLayout.CENTER));
         centered.add(gridPanel);
@@ -156,7 +180,7 @@ public final class CreateEnemyFromImageWindow extends JDialog {
 
         final int rows = partPixels.length;
         final int columns = partPixels[0].length;
-        final int[] tileIds = tileService.createEnemyPartTiles(flattenParts(), description);
+        final int[] tileIds = tileService.createEnemyPartTiles(flattenParts(), description, context);
 
         final EnemyStamp enemy = EnemyStamp
             .builder()
@@ -170,27 +194,36 @@ public final class CreateEnemyFromImageWindow extends JDialog {
             .build();
 
         enemyStampService.upsert(enemy);
-        publishPartsToPalette(tileIds);
-        getBean(EnemiesPalettePanel.class).addEnemy(enemy);
+        if (context == LEVEL_SCENE) {
+            publishPartsToPalette(tileIds);
+        }
+        getBean(EnemyStampPalettes.class).addEnemy(enemy);
 
         assert enemyType != null;
         showMessageDialog(
             this,
-            "Enemy saved.\n\nType: %s\nTiles: %d x %d\nRendering starter: row %d, column %d (tile id %d)\n%s"
-                .formatted(
-                    enemyType.getLabel(),
-                    columns,
-                    rows,
-                    enemy.getRenderingStarter().y(),
-                    enemy.getRenderingStarter().x(),
-                    enemy.renderingStarterTileId(),
-                    describe(data)
-                ),
-            "Enemy Created",
+            summaryOf(enemy, data),
+            isWorldMapNpc() ? "NPC Created" : "Enemy Created",
             INFORMATION_MESSAGE
         );
 
         dispose();
+    }
+
+    private String summaryOf(final EnemyStamp enemy, final Map<String, Object> data) {
+        if (isWorldMapNpc()) {
+            return "NPC saved.\n\nType: %s\n%s".formatted(enemy.getEnemyType().getLabel(), describe(data));
+        }
+        return "Enemy saved.\n\nType: %s\nTiles: %d x %d\nRendering starter: row %d, column %d (tile id %d)\n%s"
+            .formatted(
+                enemy.getEnemyType().getLabel(),
+                enemy.getColumns(),
+                enemy.getRows(),
+                enemy.getRenderingStarter().y(),
+                enemy.getRenderingStarter().x(),
+                enemy.renderingStarterTileId(),
+                describe(data)
+            );
     }
 
     private boolean warnAboutModeEntry() {

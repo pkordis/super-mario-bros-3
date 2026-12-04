@@ -21,7 +21,7 @@ import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
  * one a placement rule refused. It knows nothing of why. During one press and drag, each box blinks at most once, and
  * an object placed in the same gesture never does. See kb/editor.md, "Overlapping objects are refused".
  */
-final class BlockerFlash implements GridBoxDrawing {
+public final class BlockerFlash implements GridBoxDrawing {
     static final int PHASE_MILLIS = 250;
     static final int DURATION_MILLIS = 2000;
     private static final int STRIPE_WIDTH = 4;
@@ -36,22 +36,22 @@ final class BlockerFlash implements GridBoxDrawing {
     private final Timer timer;
     private long startedAt;
 
-    BlockerFlash(final Consumer<Rectangle> repainter, final LongSupplier clock) {
+    public BlockerFlash(final Consumer<Rectangle> repainter, final LongSupplier clock) {
         this.repainter = repainter;
         this.clock = clock;
         timer = new Timer(PHASE_MILLIS, event -> update());
     }
 
-    void beginGesture() {
+    public void beginGesture() {
         settledThisGesture.clear();
     }
 
-    void notePlaced(final PixelArea placed) {
+    public void notePlaced(final PixelArea placed) {
         settledThisGesture.add(placed);
     }
 
     /** Blinks the blockers not yet refused or placed in this gesture, restarting the blink. */
-    void refuse(final Collection<PixelArea> blockers) {
+    public void refuse(final Collection<PixelArea> blockers) {
         boolean anyNew = false;
         for (final PixelArea blocker : blockers) {
             if (settledThisGesture.add(blocker)) {
@@ -84,7 +84,7 @@ final class BlockerFlash implements GridBoxDrawing {
         }
     }
 
-    void paint(final Graphics2D graphics) {
+    public void paint(final Graphics2D graphics) {
         if (!isOn()) {
             return;
         }
@@ -93,7 +93,7 @@ final class BlockerFlash implements GridBoxDrawing {
         }
     }
 
-    void stop() {
+    public void stop() {
         timer.stop();
         flashing.clear();
     }

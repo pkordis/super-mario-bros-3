@@ -23,7 +23,9 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
+import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
+import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_PART;
@@ -283,6 +285,7 @@ class TilePropertiesFormTest {
         assertThat(typeLabels()).containsExactlyElementsOf(expectedLabels(LEVEL_SCENE));
         assertThat(typeLabels())
             .contains(SOLID.getLabel(), OBJECT_INTERACTIVE_SINGLE.getLabel(), OBJECT_INTERACTIVE_PART.getLabel())
+            .contains(ENEMY_PART.getLabel())
             .doesNotContain(MAP_PATH.getLabel());
         assertThat(associationPanel.isVisible()).isTrue();
     }
@@ -298,6 +301,7 @@ class TilePropertiesFormTest {
         assertThat(typeLabels())
             .contains(MAP_PATH.getLabel(), OBJECT_INTERACTIVE_SINGLE.getLabel(), OBJECT_INTERACTIVE_PART.getLabel())
             .doesNotContain(SOLID.getLabel());
+        assertThat(typeLabels()).as("Map NPC parts are made from an image only").doesNotContain(ENEMY_PART.getLabel());
         assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(MAP_ROCK.getLabel());
         assertThat(associationPanel.isVisible()).isFalse();
         assertThat(form.isAssociating()).isFalse();
@@ -344,6 +348,7 @@ class TilePropertiesFormTest {
         final List<String> labels = new ArrayList<>(List.of(NO_TYPE_LABEL));
         TileType.getByExcludedCategory(VIRTUAL).stream()
             .filter(type -> type.belongsTo(context))
+            .filter(type -> context == LEVEL_SCENE || type.getCategory() != ENEMY)
             .map(TileType::getLabel)
             .sorted()
             .forEach(labels::add);

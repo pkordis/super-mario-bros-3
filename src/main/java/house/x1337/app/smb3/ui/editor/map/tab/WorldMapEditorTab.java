@@ -8,8 +8,12 @@ import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.ui.editor.component.EnemyPlacementCapabilities;
+import house.x1337.app.smb3.ui.editor.component.EnemyPlacementGrid;
 import house.x1337.app.smb3.ui.editor.component.GridSize;
 import house.x1337.app.smb3.ui.editor.component.ResizableGrid;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -38,6 +42,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.BorderLayout.CENTER;
@@ -48,14 +53,15 @@ import static java.util.Comparator.comparingInt;
 import static javax.swing.BorderFactory.createEmptyBorder;
 
 /**
- * A world map being edited: its four layers, the active one, and what is known of the stored map. A blank map of
+ * A world map being edited: its four layers, the NPCs placed on Active Map Objects, the active layer, and what is
+ * known of the stored map. A blank map of
  * {@value #DEFAULT_COLUMNS} by {@value #DEFAULT_ROWS} tiles until {@link #newMap}, {@link #load} or
  * {@link #loadImport} says otherwise. A map built from a PNG import keeps the import's tile grid, so its layers can be
  * routed again as its tiles get a type.
  */
 @Getter
 @Prototype
-public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
+public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid, EnemyPlacementCapabilities {
     static final int DEFAULT_COLUMNS = 64;
     static final int DEFAULT_ROWS = 9;
     private static final Comparator<Coordinates> TOP_TO_BOTTOM_LEFT_TO_RIGHT = comparingInt(Coordinates::y)
@@ -79,6 +85,8 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
     @Setter
     private MusicTrack backgroundMusic;
     private Tile[][] importGrid;
+    @Setter
+    private EnemyPlacement selectedEnemyPlacement;
 
     public WorldMapEditorTab(
         final PaletteSelectionService paletteSelectionService,
@@ -113,6 +121,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         mapDescription = null;
         backgroundMusic = null;
         importGrid = null;
+        selectedEnemyPlacement = null;
         refreshSize();
     }
 
@@ -132,6 +141,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         mapDescription = worldMap.getDescription();
         backgroundMusic = worldMap.getBackgroundMusic();
         importGrid = null;
+        selectedEnemyPlacement = null;
         refreshSize();
     }
 
@@ -196,6 +206,71 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         grid.repaintCell(cell);
     }
 
+    /** Removes the NPC whose box holds {@code levelPixel} on the active NPC layer, or else empties the cell. */
+    public void eraseAt(final Coordinates cell, final Coordinates levelPixel) {
+        if (removeEnemyAt(levelPixel)) {
+            grid.repaint();
+            return;
+        }
+        eraseAt(cell);
+    }
+
+    /** Places the armed NPC on {@code cell}. {@code false} when no NPC is armed. */
+    public boolean placeArmedEnemyAt(final Coordinates cell) {
+        final EnemyStamp armed = paletteSelectionService.getSelectedEnemy();
+        if (armed == null) {
+            return false;
+        }
+        if (!isOutsideTheMap(cell)) {
+            stampEnemy(armed, cell);
+        }
+        return true;
+    }
+
+    public boolean canPlaceSelectedEnemy() {
+        final EnemyStamp armed = paletteSelectionService.getSelectedEnemy();
+        return armed != null && armed.isWellFormed() && isNpcLayerActive();
+    }
+
+    @Override
+    public EnemyStampService getEnemyStampService() {
+        return getBean(EnemyStampService.class);
+    }
+
+    @Override
+    public EnemyPlacementGrid getEnemyPlacementGrid() {
+        return grid;
+    }
+
+    @Override
+    public boolean isNpcLayerActive() {
+        return activeLayerType == ACTIVE_MAP_OBJECTS && getActiveLayer().isVisible();
+    }
+
+    @Override
+    public List<EnemyPlacement> findEnemyPlacements() {
+        return layers.get(ACTIVE_MAP_OBJECTS).getEnemyPlacements();
+    }
+
+    @Override
+    public boolean isOffTheGrid(final EnemyPlacement placement) {
+        return isOutsideTheMap(placement.rendererCell());
+    }
+
+    @Override
+    public String enemyPlacementNote(final Coordinates enemyPixel) {
+        return "  |  click places it on the cell";
+    }
+
+    @Override
+    public String selectedEnemyNote() {
+        if (selectedEnemyPlacement == null) {
+            return "";
+        }
+        final Coordinates cell = selectedEnemyPlacement.rendererCell();
+        return "  |  selected NPC at col=" + cell.x() + " row=" + cell.y() + " (arrows: one cell)";
+    }
+
     /**
      * Empties every layer, placements included, and forgets the import the map came from. The map keeps its id, title,
      * description, music and size.
@@ -208,6 +283,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
             layer.getEnemyPlacements().clear();
         }
         importGrid = null;
+        selectedEnemyPlacement = null;
         grid.repaint();
         updateStatus(null);
     }
@@ -262,6 +338,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         if (importGrid != null) {
             importGrid = shiftedTiles(importGrid, newColumns, newRows, rowShift);
         }
+        selectedEnemyPlacement = null;
         dimensions = resized;
         refreshSize();
     }
@@ -355,6 +432,12 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
      */
     public void updateStatus(final Coordinates cell) {
         final String position = isOutsideTheMap(cell) ? "" : "  |  col=" + cell.x() + "  row=" + cell.y();
+        final EnemyStamp enemy = paletteSelectionService.getSelectedEnemy();
+        if (enemy != null) {
+            statusLabel.setText("NPC: " + enemy.getEnemyType().getLabel() + "  |  Layer: "
+                + activeLayerType.getLabel() + enemyPlacementNote(null) + position + selectedEnemyNote());
+            return;
+        }
         final Tile tile = paletteSelectionService.getSelectedTile();
         final String armed = tile == null || tile.getType() == null
             ? "No tile selected"
@@ -362,6 +445,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         statusLabel.setText(
             armed + "  |  Layer: " + activeLayerType.getLabel()
                 + "  |  " + dimensions.rows() + " rows × " + dimensions.columns() + " columns" + position
+                + selectedEnemyNote()
         );
     }
 
@@ -373,6 +457,7 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
     @Override
     public void onClose() {
         paletteSelectionService.removeSelectionListener(previewRefresher);
+        grid.dispose();
         getBean(WorldMapTabs.class).forget(this);
     }
 
