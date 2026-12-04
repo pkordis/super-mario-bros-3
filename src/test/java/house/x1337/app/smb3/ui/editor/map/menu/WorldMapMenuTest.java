@@ -9,10 +9,12 @@ import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.map.browse.WorldMapCatalog;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
+import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapWindow;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapNpcPalettePanel;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapStartTileCheck;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
 import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
@@ -38,9 +40,12 @@ import static java.awt.event.KeyEvent.VK_I;
 import static java.awt.event.KeyEvent.VK_N;
 import static java.awt.event.KeyEvent.VK_S;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -225,7 +230,7 @@ class WorldMapMenuTest {
     @DisplayName("File offers Save Map, on Ctrl+S, for a world map tab only")
     void saveMapIsForWorldMapTabs() {
         // Prepare
-        final SaveWorldMapMenuItem save = new SaveWorldMapMenuItem(worldMapTabs);
+        final SaveWorldMapMenuItem save = new SaveWorldMapMenuItem(worldMapTabs, mock(WorldMapStartTileCheck.class));
         save.init();
         final WorldMapFileMenuContribution contribution = new WorldMapFileMenuContribution(save);
         final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
@@ -238,6 +243,33 @@ class WorldMapMenuTest {
         assertThat(save.getAccelerator()).isEqualTo(KeyStroke.getKeyStroke(VK_S, CTRL_DOWN_MASK));
     }
 
+    @Test
+    @DisplayName("Save Map opens the save window only when the Start tile check passes")
+    void saveMapNeedsTheStartTileCheck() {
+        // Prepare
+        final WorldMapStartTileCheck startTileCheck = mock(WorldMapStartTileCheck.class);
+        final SaveWorldMapWindow window = mock(SaveWorldMapWindow.class);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(eq(SaveWorldMapWindow.class), any(), any()))
+            .thenReturn(window);
+        final SaveWorldMapMenuItem save = new SaveWorldMapMenuItem(worldMapTabs, startTileCheck);
+        save.init();
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
+        activate(tab);
+        when(startTileCheck.passes(any(), eq(tab))).thenReturn(false);
+
+        // Execute
+        save.doClick();
+
+        // Verify
+        verify(window, never()).setVisible(true);
+
+        // Execute
+        when(startTileCheck.passes(any(), eq(tab))).thenReturn(true);
+        save.doClick();
+
+        // Verify
+        verify(window).setVisible(true);
+    }
     private void activate(final WorldMapEditorTab tab) {
         when(editorTabSystem.getActiveTab(WorldMapEditorTab.class)).thenReturn(Optional.ofNullable(tab));
         final ArgumentCaptor<ChangeListener> listeners = ArgumentCaptor.forClass(ChangeListener.class);

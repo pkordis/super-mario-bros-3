@@ -42,6 +42,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_START;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -394,6 +395,22 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid, E
             }
         }
         return cells;
+    }
+
+    public List<Coordinates> findStartTileCells() {
+        final Set<Coordinates> cells = new TreeSet<>(TOP_TO_BOTTOM_LEFT_TO_RIGHT);
+        for (final WorldMapLayer layer : layers.values()) {
+            final Tile[][] tiles = layer.getTiles();
+            for (int row = 0; row < tiles.length; row++) {
+                for (int column = 0; column < tiles[row].length; column++) {
+                    final Tile tile = tiles[row][column];
+                    if (tile != null && tile.getType() == MAP_START) {
+                        cells.add(of(column, row));
+                    }
+                }
+            }
+        }
+        return List.copyOf(cells);
     }
 
     /**

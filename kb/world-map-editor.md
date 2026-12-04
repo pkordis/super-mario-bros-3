@@ -104,7 +104,7 @@ Package `ui.editor.map`.
   that tab's state).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
   `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping
-  `WORLD_MAP` track.
+  `WORLD_MAP` track. It opens only for a map with exactly one Start tile (section 13).
 - Not yet: NPC placements on the grid and the NPC palette (SMB3-104), Run Map (SMB3-107).
 
 ## 7. Browse, Clear and Set Size (SMB3-100)
@@ -269,7 +269,20 @@ Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's,
 - **Storage**: the Active Map Objects layer's `enemyPlacements` (section 3), saved and loaded with the map. Resize,
   Clear Map and the content cut of Set Size handle them (section 7), and drop the selection.
 
-## 13. Tests
+## 13. The Start tile (SMB3-105)
+The player starts a map, the first time it is run, on its `MAP_START` tile (Start, Paths and Levels layer). The map
+stores no separate start point: the tile is the start point, so saving, resizing and clearing need nothing extra.
+Where the player stands after coming back from a level is runtime state (SMB3-107), not part of the map.
+
+- **Exactly one per map.** `WorldMapEditorTab.findStartTileCells()` lists the cells holding a `MAP_START` tile, on any
+  layer, top to bottom then left to right. `tab.WorldMapStartTileCheck.passes(parent, tab)` accepts exactly one;
+  none or several show an error window, "Start Tile Required", that lists the cells (`col=  row=`, as the status bar).
+- **Where it applies.** File > Save Map runs the check before the save window opens, so a map with no Start tile or
+  several cannot be stored. Run Map (SMB3-107) runs the same check before starting.
+- Painting does not stop a second Start tile: the map may be invalid while it is being edited, only saving and running
+  refuse it.
+
+## 14. Tests
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules with the real map types, and
 the import: routing, re-routing a typed tile, Clear dropping the grid, Set Size shifting it),
@@ -289,7 +302,9 @@ tab's `moveTile` and `countTileCellsOutside`), `WorldMapTilePalettePanelTest.aWo
 `TileServiceGameContextTest` (map NPC parts are `WORLD_MAP`, the 16 x 16 check), `WorldMapNpcPalettePanelTest` (only
 world map stamps, each stamp to the palette of its context, greying and the layer switch), `WorldMapEditorTabNpcTest`
 (placing on the cell, layer and overlap refusals, selecting, moving by a cell, removing, Clear, save and load),
-`EnemyTilesGridPanelTest` (the hidden marker), `WorldMapTilePalettePanelTest.mapNpcPartsStayOut`. Shared with level
+`EnemyTilesGridPanelTest` (the hidden marker), `WorldMapTilePalettePanelTest.mapNpcPartsStayOut`. Start tile:
+`WorldMapEditorTabTest` (the Start tiles on every layer, in order), `WorldMapStartTileCheckTest` (one passes, none and
+several refused with the cells), `WorldMapMenuTest.saveMapNeedsTheStartTileCheck`. Shared with level
 scenes: `GridResizerTest` (apply,
 refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
 `EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).

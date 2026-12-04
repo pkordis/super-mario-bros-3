@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.map.menu.file;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapStartTileCheck;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
 import jakarta.annotation.PostConstruct;
@@ -19,13 +20,14 @@ import static javax.swing.KeyStroke.getKeyStroke;
 @RequiredArgsConstructor
 public class SaveWorldMapMenuItem extends GameEditorWindowMenuItem {
     private final WorldMapTabs worldMapTabs;
+    private final WorldMapStartTileCheck startTileCheck;
 
     @PostConstruct
     public void init() {
         setText("Save Map");
         setAccelerator(getKeyStroke(VK_S, CTRL_DOWN_MASK));
         addActionListener(e -> {
-            if (worldMapTabs.hasActiveTab()) {
+            if (worldMapTabs.hasActiveTab() && startTileCheck.passes(getParentFrame(), worldMapTabs.getActiveTab())) {
                 final SaveWorldMapWindow saveWorldMapWindow = getBean(
                     SaveWorldMapWindow.class,
                     getParentFrame(),
