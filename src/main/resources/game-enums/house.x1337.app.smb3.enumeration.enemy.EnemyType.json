@@ -2,66 +2,157 @@
   "GOOMBA_NORMAL": {
     "label": "Goomba - Normal",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL",
+    "context": ["LEVEL_SCENE"]
   },
   "GOOMBA_PIPE_RIGHT": {
     "label": "Goomba dispensed by pipe (from left to right)",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA_PIPE_RIGHT_NORMAL",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL",
+    "context": ["LEVEL_SCENE"]
   },
   "GOOMBA_RED": {
     "label": "Goomba - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED",
+    "context": ["LEVEL_SCENE"]
   },
   "KOOPA_PARATROOPA_GREEN": {
     "label": "Koopa Paratroopa - Green",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_PARATROOPA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN",
+    "context": ["LEVEL_SCENE"]
   },
   "KOOPA_PARATROOPA_RED": {
     "label": "Koopa Paratroopa - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_PARATROOPA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED",
+    "context": ["LEVEL_SCENE"]
   },
   "KOOPA_TROOPA_GREEN": {
     "label": "Koopa Troopa - Green",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_TROOPA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#GREEN",
+    "context": ["LEVEL_SCENE"]
   },
   "KOOPA_TROOPA_RED": {
     "label": "Koopa Troopa - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#KOOPA_TROOPA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode#RED",
+    "context": ["LEVEL_SCENE"]
   },
   "PARA_GOOMBA_NORMAL": {
     "label": "Para-Goomba - Normal",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PARA_GOOMBA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#NORMAL",
+    "context": ["LEVEL_SCENE"]
   },
   "PARA_GOOMBA_RED": {
     "label": "Para-Goomba - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PARA_GOOMBA",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.GoombaMode#RED",
+    "context": ["LEVEL_SCENE"]
   },
   "PIRANHA_PLANT_GREEN": {
     "label": "Piranha Plant - Green",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PIRANHA_PLANT",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN",
+    "context": ["LEVEL_SCENE"]
   },
   "PIRANHA_PLANT_RED": {
     "label": "Piranha Plant - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PIRANHA_PLANT",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED",
+    "context": ["LEVEL_SCENE"]
   },
   "VENUS_FIRE_TRAP_GREEN": {
     "label": "Venus Fire Trap - Green",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#VENUS_FIRE_TRAP",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#GREEN",
+    "context": ["LEVEL_SCENE"]
   },
   "VENUS_FIRE_TRAP_RED": {
     "label": "Venus Fire Trap - Red",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#VENUS_FIRE_TRAP",
-    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED"
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode#RED",
+    "context": ["LEVEL_SCENE"]
+  },
+  "AIRSHIP": {
+    "label": "Airship",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "BATTLESHIP": {
+    "label": "Battleship",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "BOOMERANG_BRO": {
+    "label": "Boomerang Bro",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "CANOE": {
+    "label": "Canoe",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "COIN_SHIP": {
+    "label": "Coin ship",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "FIRE_BRO": {
+    "label": "Fire Bro",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "HAMMER_BRO": {
+    "label": "Hammer Bro",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "HELP_BUBBLE": {
+    "label": "Help bubble",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "MAP_PIRANHA_PLANT": {
+    "label": "Piranha plant (map)",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "N_SPADE": {
+    "label": "N-Spade",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "SLEDGE_BRO": {
+    "label": "Sledge Bro",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "TANK": {
+    "label": "Tank",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
+  },
+  "WHITE_TOAD_HOUSE": {
+    "label": "White toad house",
+    "levelObjectType": null,
+    "mode": null,
+    "context": ["WORLD_MAP"]
   }
 }

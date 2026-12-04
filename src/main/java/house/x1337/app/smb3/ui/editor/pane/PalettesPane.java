@@ -36,4 +36,18 @@ public abstract class PalettesPane extends JTabbedPane {
         g2.dispose();
         return new ImageIcon(img);
     }
+
+    /** A small Goomba-brown silhouette, the enemy palettes' tab icon in every pane. */
+    protected ImageIcon createEnemyIcon() {
+        final int size = 12;
+        final BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        final Graphics2D g2 = img.createGraphics();
+        g2.setColor(new Color(173, 97, 34)); // goomba brown
+        g2.fillOval(1, 1, size - 2, size - 4);
+        g2.setColor(new Color(99, 55, 19)); // darker feet
+        g2.fillRect(1, size - 4, 4, 3);
+        g2.fillRect(size - 5, size - 4, 4, 3);
+        g2.dispose();
+        return new ImageIcon(img);
+    }
 }

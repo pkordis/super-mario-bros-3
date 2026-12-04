@@ -10,6 +10,7 @@ import java.util.Arrays;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
@@ -38,7 +39,7 @@ class TileTypeGameContextTest {
     }
 
     @Test
-    @DisplayName("The world map types per layer, the interactive objects and the lock among the active map objects")
+    @DisplayName("The world map types per layer, interactive objects, NPC parts and the lock on active map objects")
     void theWorldMapTypesPerLayer() {
         // Execute & Verify
         assertThat(worldMapTypesOn(BACKGROUND)).containsExactly(TileType.MAP_LAND, TileType.MAP_WATER);
@@ -62,8 +63,18 @@ class TileTypeGameContextTest {
         assertThat(worldMapTypesOn(ACTIVE_MAP_OBJECTS)).containsExactly(
             TileType.OBJECT_INTERACTIVE_SINGLE,
             TileType.OBJECT_INTERACTIVE_PART,
+            TileType.ENEMY_PART,
             TileType.MAP_LOCK_GATE
         );
+    }
+
+    @Test
+    @DisplayName("An enemy part is an NPC on a level scene and on a world map")
+    void anEnemyPartBelongsToBothContexts() {
+        // Execute & Verify
+        assertThat(TileType.ENEMY_PART.getContext()).containsExactly(LEVEL_SCENE, WORLD_MAP);
+        assertThat(TileType.ENEMY_PART.getLevelSceneLayerOwningType()).isEqualTo(NON_PLAYABLE_CHARACTERS);
+        assertThat(TileType.ENEMY_PART.getWorldMapLayerOwningType()).isEqualTo(ACTIVE_MAP_OBJECTS);
     }
 
     @Test

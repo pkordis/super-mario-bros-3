@@ -12,6 +12,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,7 +61,8 @@ class TileServiceEnemyPartsTest {
         final int[] blank = partFilledWith(0x00000000);
 
         // Execute
-        final int[] tileIds = tileService.createEnemyPartTiles(List.of(filled, blank, filled.clone()), "Goomba");
+        final List<int[]> parts = List.of(filled, blank, filled.clone());
+        final int[] tileIds = tileService.createEnemyPartTiles(parts, "Goomba", LEVEL_SCENE);
 
         // Verify
         assertThat(tileIds).hasSize(3);
@@ -89,7 +91,7 @@ class TileServiceEnemyPartsTest {
         final TileRecord existing = tileService.createCustomTile(TileType.SOLID, "ground", pixels, pixels);
 
         // Execute
-        final int[] tileIds = tileService.createEnemyPartTiles(List.of(pixels.clone()), "Goomba");
+        final int[] tileIds = tileService.createEnemyPartTiles(List.of(pixels.clone()), "Goomba", LEVEL_SCENE);
 
         // Verify
         assertThat(tileIds).containsExactly(existing.getId());

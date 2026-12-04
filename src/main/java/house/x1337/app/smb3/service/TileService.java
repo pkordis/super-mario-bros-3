@@ -107,16 +107,27 @@ public class TileService implements TilesProvider {
         }
     }
 
+    public void assertSingleTile(final BufferedImage image) {
+        final int s = TILE_SPRITE_SIZE;
+        if (image.getWidth() != s || image.getHeight() != s) {
+            throw new IllegalArgumentException(
+                "Image dimensions (" + image.getWidth() + "x" + image.getHeight() + ") are not " + s + "x" + s
+                    + ".\nA map NPC is a single tile of exactly " + s + "x" + s + " pixels."
+            );
+        }
+    }
+
     public int[] createEnemyPartTiles(
         final List<int[]> partPixels,
-        final String description
+        final String description,
+        final GameContext context
     ) {
         final int[] tileIds = new int[partPixels.size()];
         for (int index = 0; index < tileIds.length; index++) {
             final int[] pixels = partPixels.get(index);
-            final Tile existing = tilesByFingerprint.get(new TileFingerprint(LEVEL_SCENE, calculateSha256(pixels)));
+            final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, calculateSha256(pixels)));
             if (existing == null) {
-                tileIds[index] = createCustomTile(ENEMY_PART, description, pixels, pixels).getId();
+                tileIds[index] = createCustomTile(ENEMY_PART, description, pixels, pixels, context).getId();
                 continue;
             }
             tileIds[index] = existing.getId();
@@ -217,18 +228,26 @@ public class TileService implements TilesProvider {
         final int[] originalArgbData,
         final int[] editedArgbData
     ) {
-        final String sha256 = calculateSha256(originalArgbData);
+        return createCustomTile(type, description, originalArgbData, editedArgbData, LEVEL_SCENE);
+    }
 
+    public TileRecord createCustomTile(
+        final TileType type,
+        final String description,
+        final int[] originalArgbData,
+        final int[] editedArgbData,
+        final GameContext context
+    ) {
+        final String sha256 = calculateSha256(originalArgbData);
         final TileRecord record = TileRecord.builder()
             .id(nextTileId++)
             .sha256(sha256)
-            .context(LEVEL_SCENE)
+            .context(context)
             .type(type)
             .description(description)
             .originalArgbData(originalArgbData)
             .argbData(editedArgbData)
             .build();
-
         tileRepository.insert(record);
 
         final Tile tile = record.toTile();

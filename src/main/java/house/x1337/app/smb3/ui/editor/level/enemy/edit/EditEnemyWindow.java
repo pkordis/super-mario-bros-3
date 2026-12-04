@@ -18,6 +18,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
@@ -25,8 +26,8 @@ import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 
 /**
- * An enemy's parts, to pick a new rendering starter or clear pixels to transparent. Save stores the changes and closes
- * the window; Cancel leaves the enemy as it was.
+ * An enemy's parts, to pick a new rendering starter or clear pixels to transparent; a world map NPC only has its pixels
+ * cleared. Save stores the changes and closes the window; Cancel leaves the enemy as it was.
  */
 @Prototype
 public final class EditEnemyWindow extends JDialog {
@@ -46,12 +47,16 @@ public final class EditEnemyWindow extends JDialog {
 
     @PostConstruct
     void init() {
-        setTitle("Edit Enemy - " + enemy.getName());
+        final boolean worldMapNpc = enemy.getEnemyType().belongsTo(WORLD_MAP);
+        setTitle((worldMapNpc ? "Edit NPC - " : "Edit Enemy - ") + enemy.getName());
         setModal(true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         pixels = enemyStampEditing.editablePixelsOf(enemy);
         gridPanel.render(pixels, enemy.getRenderingStarter());
+        if (worldMapNpc) {
+            gridPanel.hideRenderingStarter();
+        }
 
         final JPanel tiles = new JPanel(new BorderLayout());
         tiles.setBorder(createTitledBorder("Tiles"));
@@ -61,7 +66,7 @@ public final class EditEnemyWindow extends JDialog {
 
         final JPanel root = new JPanel(new BorderLayout(8, 8));
         root.setBorder(createEmptyBorder(10, 10, 10, 10));
-        root.add(buildToolChoice(), NORTH);
+        root.add(worldMapNpc ? buildPixelRemoverHint() : buildToolChoice(), NORTH);
         root.add(tiles, CENTER);
         root.add(buildFooter(), SOUTH);
         setContentPane(root);
@@ -82,6 +87,13 @@ public final class EditEnemyWindow extends JDialog {
         final JPanel choice = new JPanel(new FlowLayout(FlowLayout.LEFT));
         choice.add(renderingStarter);
         choice.add(pixelRemover);
+        choice.add(hint);
+        return choice;
+    }
+
+    private JPanel buildPixelRemoverHint() {
+        use(Tool.PIXEL_REMOVER);
+        final JPanel choice = new JPanel(new FlowLayout(FlowLayout.LEFT));
         choice.add(hint);
         return choice;
     }

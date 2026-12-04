@@ -15,6 +15,7 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import javax.swing.event.ChangeListener;
 
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 
 /** The world map Tiles palette: the typed world map tiles, gated by the active map tab's active layer. */
 @Singleton
@@ -34,6 +35,14 @@ public class WorldMapTilePalettePanel extends TileTypePalettePanel {
     @Override
     public GameContext getContext() {
         return WORLD_MAP;
+    }
+
+    /** Map NPC parts are placed from the NPC palette only, so they never show here. */
+    @Override
+    public void addTile(final Tile tile) {
+        if (tile.getType() != ENEMY_PART) {
+            super.addTile(tile);
+        }
     }
 
     @Override

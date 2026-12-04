@@ -21,10 +21,13 @@ import java.util.List;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -126,11 +129,47 @@ class TileServiceGameContextTest {
     @DisplayName("Enemy parts are created with the level scene context and never reuse a world map tile")
     void enemyPartsAreLevelSceneTiles() {
         // Execute
-        final int[] tileIds = tileService.createEnemyPartTiles(List.of(pixelsOf(BLUE)), "Goomba");
+        final int[] tileIds = tileService.createEnemyPartTiles(List.of(pixelsOf(BLUE)), "Goomba", LEVEL_SCENE);
 
         // Verify
         assertThat(tileIds[0]).as("The world map tile with the same pixels is not reused").isNotEqualTo(1001);
         assertThat(tileService.findById(tileIds[0])).get().extracting(Tile::getContext).isEqualTo(LEVEL_SCENE);
+    }
+
+    @Test
+    @DisplayName("A map NPC part is created with the world map context and never reuses a level scene tile")
+    void mapNpcPartsAreWorldMapTiles() {
+        // Execute
+        final int[] tileIds = tileService.createEnemyPartTiles(List.of(pixelsOf(GREEN)), "Hammer Bro", WORLD_MAP);
+
+        // Verify
+        assertThat(tileIds[0]).as("The level scene tile with the same pixels is not reused").isNotEqualTo(1000);
+        assertThat(tileService.findById(tileIds[0])).get().satisfies(part -> {
+            assertThat(part.getContext()).isEqualTo(WORLD_MAP);
+            assertThat(part.getType()).isEqualTo(ENEMY_PART);
+        });
+        assertThat(tileService.getClassifiedTiles(WORLD_MAP))
+            .as("A part is not a classified tile of the map palette")
+            .extracting(Tile::getId)
+            .containsExactly(1001);
+    }
+
+    @Test
+    @DisplayName("Only an image of exactly one tile passes as a map NPC")
+    void onlyASingleTileImagePassesAsAMapNpc() {
+        // Prepare
+        final BufferedImage single = new BufferedImage(TILE_SPRITE_SIZE, TILE_SPRITE_SIZE, TYPE_INT_ARGB);
+        final BufferedImage wide = new BufferedImage(2 * TILE_SPRITE_SIZE, TILE_SPRITE_SIZE, TYPE_INT_ARGB);
+        final BufferedImage small = new BufferedImage(8, 8, TYPE_INT_ARGB);
+
+        // Execute & Verify
+        assertThatCode(() -> tileService.assertSingleTile(single)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> tileService.assertSingleTile(wide))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("32x16");
+        assertThatThrownBy(() -> tileService.assertSingleTile(small))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("exactly 16x16");
     }
 
     @Test

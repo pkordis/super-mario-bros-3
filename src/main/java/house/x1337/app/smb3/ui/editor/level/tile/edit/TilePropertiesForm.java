@@ -28,6 +28,7 @@ import java.awt.Insets;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.fromLabel;
 import static java.awt.BorderLayout.CENTER;
@@ -129,6 +130,8 @@ public class TilePropertiesForm extends JPanel {
         TileType.getByExcludedCategory(VIRTUAL)
             .stream()
             .filter(type -> type.belongsTo(context))
+            // Map NPC parts are made by Map > NPCs > Create from Image..., never typed by hand.
+            .filter(type -> context != WORLD_MAP || type.getCategory() != ENEMY)
             .sorted(comparing(TileType::getLabel))
             .forEach(type -> typeCombo.addItem(type.getLabel()));
     }

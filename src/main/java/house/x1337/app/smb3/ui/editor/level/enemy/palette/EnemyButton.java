@@ -37,7 +37,7 @@ public class EnemyButton extends LayerGatedToggleButton {
     public void show(final EnemyStamp enemy) {
         this.enemy = enemy;
         setThumbnail(enemyTilesAssembler.toIcon(enemy));
-        setBaseTooltip(buildTooltip(enemy));
+        setBaseTooltip(describe(enemy));
     }
 
     @Override
@@ -45,7 +45,7 @@ public class EnemyButton extends LayerGatedToggleButton {
         return OWNING_LAYER;
     }
 
-    private static String buildTooltip(final EnemyStamp enemy) {
+    protected String describe(final EnemyStamp enemy) {
         return "%s — %d x %d tiles, anchored at row %d, column %d".formatted(
             enemy.getEnemyType().getLabel(),
             enemy.getColumns(),

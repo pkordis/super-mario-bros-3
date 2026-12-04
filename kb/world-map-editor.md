@@ -2,7 +2,7 @@
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
 the persistence (SMB3-98), the editor tab (SMB3-99), Browse, Clear and Set Size (SMB3-100), the palettes (SMB3-101),
-the world map tile types and the import from PNG (SMB3-102), and editing world map tiles (SMB3-103).
+the world map tile types and the import from PNG (SMB3-102), editing world map tiles (SMB3-103) and map NPCs (SMB3-104).
 The editor shell the world map tabs plug into is described in `kb/editor.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
@@ -138,7 +138,7 @@ their classes rather than copying them.
 How the left side of the editor follows the active tab is in `kb/editor.md`, section 1.
 
 - **`map.pane.WorldMapPalettesPane`** shows for a `WorldMapEditorTab`, and only then. It has one tab so far, the
-  Tiles palette; the NPC palette joins it in SMB3-104. A map tab shows none of the level scene palettes, and
+  Tiles palette, and the NPC palette (section 12). A map tab shows none of the level scene palettes, and
   switching between a map tab and a level scene tab disarms the armed item.
 - **`map.palette.WorldMapTilePalettePanel`** is the shared `TileTypePalettePanel` for `WORLD_MAP`: the typed world
   map tiles (`TileService.getClassifiedTiles(WORLD_MAP)`) grouped by type. Level scene tiles are turned away. A tile
@@ -162,7 +162,9 @@ owns one `worldMapLayerOwningType`; a type outside it owns none. A type in `LEVE
 - **World map only types**: the constants with a `MAP_` prefix, context `[WORLD_MAP]`, category `NON_COLLIDING`
   except `MAP_LOCK_GATE` (`COLLIDING`).
 - **Both contexts**: `OBJECT_INTERACTIVE_SINGLE` and `OBJECT_INTERACTIVE_PART`, context `[LEVEL_SCENE, WORLD_MAP]`.
-  They own `INTERACTIVE_OBJECTS` in a level scene and `ACTIVE_MAP_OBJECTS` on a world map.
+  They own `INTERACTIVE_OBJECTS` in a level scene and `ACTIVE_MAP_OBJECTS` on a world map. Since SMB3-104, `ENEMY_PART`
+  too: `NON_PLAYABLE_CHARACTERS` in a level scene, `ACTIVE_MAP_OBJECTS` on a world map (the parts of map NPCs,
+  section 12).
 - **Every other type** is `[LEVEL_SCENE]`.
 
 A first list, to adjust while World 1 is imported:
@@ -172,10 +174,10 @@ A first list, to adjust while World 1 is imported:
 | Background | `MAP_LAND` (Land), `MAP_WATER` (Water) |
 | Decorations | `MAP_BUSH_TREE` (Bush / Tree), `MAP_ROCK` (Rock), `MAP_RIVER` (River), `MAP_BORDER` (Border) |
 | Paths and Levels | `MAP_PATH` (Path), `MAP_LEVEL` (Level Panel), `MAP_FORTRESS` (Fortress), `MAP_CASTLE` (Castle), `MAP_TOAD_HOUSE` (Toad House), `MAP_SPADE_PANEL` (Spade Panel), `MAP_START` (Start), `MAP_BRIDGE` (Bridge), `MAP_PIPE` (Pipe) |
-| Active Map Objects | `MAP_LOCK_GATE` (Lock / Gate), `OBJECT_INTERACTIVE_SINGLE`, `OBJECT_INTERACTIVE_PART` |
+| Active Map Objects | `MAP_LOCK_GATE` (Lock / Gate), `OBJECT_INTERACTIVE_SINGLE`, `OBJECT_INTERACTIVE_PART`, `ENEMY_PART` |
 
-- **No NPC type.** NPCs are stamps placed on the Active Map Objects layer (SMB3-104). NPC pixels in an imported image
-  stay untyped or are typed as background, and the import places no NPC.
+- **NPCs are stamps**, placed on the Active Map Objects layer (section 12). NPC pixels in an imported image stay
+  untyped or are typed as background, and the import places no NPC.
 - **The original game's map tiles** (dasm, `smb3.asm`, the `TILE_*` world map constants) cover the same ground: level
   panels and their cleared forms, horizontal and vertical paths (also over water), Toad houses, rocks that break into
   a path, mini-fortress locks that open into a path, mini-fortresses and their rubble, castles, the START panel,
@@ -229,8 +231,45 @@ it.
   confirmation as for scenes, which counts "saved map(s)". Re-typing Rock (Decorations) to Bridge (Paths and Levels)
   is such a move. The tile's context never changes, so it stays in the world map palette.
 
-## 12. Tests
+## 12. NPCs (SMB3-104)
 
+World map NPCs (Hammer Bros, airships, ...) are enemy stamps (`EnemyStamp`) of a world map `EnemyType`, placed on the
+Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's, shared (`kb/editor.md`, sections 8 and
+9); what differs is below.
+
+- **Types**: `EnemyType.context` (game enum JSON), as `TileType.context`. The level scene enemies are
+  `[LEVEL_SCENE]`; the world map NPCs are `[WORLD_MAP]` with no `levelObjectType` and no `mode`: Airship, Battleship,
+  Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Help bubble, Piranha plant (map), N-Spade, Sledge Bro, Tank,
+  White toad house. They match the original game's map objects (dasm, `smb3.asm`, `MAPOBJ_*`): Sledge Bro is its
+  "Heavy Bro", and one Airship type covers its regular and World 8 airships.
+- **One tile each.** The editor assumes a map NPC is a single 16 x 16 tile, as the original's map objects are.
+  Map > NPCs > Create from Image... (`menu.CreateWorldMapNpcFromImageMenuItem`, no shortcut) refuses any other image
+  size before the window opens (`TileService.assertSingleTile`, "Invalid NPC Image"). The 1 x 1 rule is a UI
+  assumption only: the stamp model and the services take any grid.
+- **No rendering starter.** A map NPC is anchored by its only tile, (0, 0). `CreateEnemyFromImageWindow` with
+  `WORLD_MAP` lists only the `WORLD_MAP` types and hides the marker (`EnemyTilesGridPanel.hideRenderingStarter`);
+  `EditEnemyWindow` for a map NPC offers the pixel remover only, without the tool choice.
+- **Part tiles**: `TileService.createEnemyPartTiles(parts, description, WORLD_MAP)` stores the part as an `ENEMY_PART`
+  tile with the `WORLD_MAP` context, and reuses only a `WORLD_MAP` tile with the same pixels. Map NPC parts never show
+  in the map Tiles palette (`WorldMapTilePalettePanel.addTile`, and `getClassifiedTiles` leaves parts out), and the
+  tile form does not offer the enemy type for a world map tile: an NPC is placed from the NPC palette only.
+- **The NPC palette** (`map.palette.WorldMapNpcPalettePanel`, second tab of `WorldMapPalettesPane`) and the level scene
+  Enemies palette share `EnemyStampPalettePanel`: each lists the stamps whose type belongs to its context
+  (`EnemyStampPalettes.addEnemy` sends a new or edited stamp to both, and each keeps its own). An entry
+  (`WorldMapEnemyButton`) is greyed while Active Map Objects is not the active layer; a click switches to it through
+  `WorldMapActiveLayerMenu.activate`, then arms the NPC. Without a map tab the entries are disabled. Edit is in the
+  entry's right click menu.
+- **Placing** (`WorldMapEditorTab`, `WorldMapEditorGrid`): with an NPC armed, a left press or drag places it exactly on
+  the cell (`placeArmedEnemyAt`, `EnemyCapabilities.placedAt`); there is no pixel placement and no Ctrl modifier.
+  Only on Active Map Objects, and only while that layer shows (`isNpcLayerActive`). Refused off the map and over
+  another NPC, which blinks (`BlockerFlash`). The preview is the NPC at half opacity on the hovered cell.
+- **Selecting and moving**: a left press selects the NPC under it (cyan border); the arrow keys move it one cell
+  (16 level pixels, no Shift step), refused over another NPC or off the map; Escape drops the selection. A right click
+  removes the NPC under it, or else empties the cell of the active layer.
+- **Storage**: the Active Map Objects layer's `enemyPlacements` (section 3), saved and loaded with the map. Resize,
+  Clear Map and the content cut of Set Size handle them (section 7), and drop the selection.
+
+## 13. Tests
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules with the real map types, and
 the import: routing, re-routing a typed tile, Clear dropping the grid, Set Size shifting it),
@@ -246,6 +285,11 @@ the 60% rule both ways, untyped and level scene only tiles left out), `WorldMapI
 for an imported map tile, the map layer move confirmed and cancelled, a map tile moving by its map layer),
 `TilePropertiesFormTest` (the dropdown per context, the hidden association section), `WorldMapEditorTabTest` (the
 tab's `moveTile` and `countTileCellsOutside`), `WorldMapTilePalettePanelTest.aWorldMapTileOffersEdit` and
-`TileServiceUnresolvedTilesTest.unresolvedTilesOfBothContexts`. Shared with level scenes: `GridResizerTest` (apply,
+`TileServiceUnresolvedTilesTest.unresolvedTilesOfBothContexts`. Map NPCs: `EnemyTypeGameContextTest` (the type split),
+`TileServiceGameContextTest` (map NPC parts are `WORLD_MAP`, the 16 x 16 check), `WorldMapNpcPalettePanelTest` (only
+world map stamps, each stamp to the palette of its context, greying and the layer switch), `WorldMapEditorTabNpcTest`
+(placing on the cell, layer and overlap refusals, selecting, moving by a cell, removing, Clear, save and load),
+`EnemyTilesGridPanelTest` (the hidden marker), `WorldMapTilePalettePanelTest.mapNpcPartsStayOut`. Shared with level
+scenes: `GridResizerTest` (apply,
 refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
 `EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).

@@ -6,9 +6,11 @@ import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.TileService;
-import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
@@ -25,9 +27,9 @@ import static java.lang.System.currentTimeMillis;
 
 /**
  * Saves an enemy edited in its edit window, a new rendering starter and pixels cleared in its parts, and brings
- * everything that shows it up to date: the tile and enemy stores, the Enemies palette and every open level scene
- * tab. A part is a tile other enemies may share, so clearing its pixels changes them too, after the author confirms.
- * See kb/editor.md, "Editing an enemy".
+ * everything that shows it up to date: the tile and enemy stores, the enemy palettes and every open level scene and
+ * world map tab. A part is a tile other enemies may share, so clearing its pixels changes them too, after the author
+ * confirms. See kb/editor.md, "Editing an enemy".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -35,7 +37,8 @@ public class EnemyStampEditing {
     private final EnemyStampService enemyStampService;
     private final TileService tileService;
     private final LevelSceneTabs levelSceneTabs;
-    private final EnemiesPalettePanel enemiesPalettePanel;
+    private final WorldMapTabs worldMapTabs;
+    private final EnemyStampPalettes enemyStampPalettes;
     private final EnemyWindows enemyWindows;
 
     /**
@@ -89,11 +92,15 @@ public class EnemyStampEditing {
             .data(enemy.getData())
             .build();
         enemyStampService.upsert(edited);
-        enemiesPalettePanel.addEnemy(edited);
-        sharing.forEach(enemiesPalettePanel::addEnemy);
+        enemyStampPalettes.addEnemy(edited);
+        sharing.forEach(enemyStampPalettes::addEnemy);
         for (final LevelSceneEditorTab tab : levelSceneTabs.getLevelSceneTabs()) {
             changedParts.keySet().forEach(tab::refreshTile);
             tab.getLevelSceneEditorGrid().repaint();
+        }
+        for (final WorldMapEditorTab tab : worldMapTabs.getWorldMapTabs()) {
+            changedParts.keySet().forEach(tab::refreshTile);
+            tab.getGrid().repaint();
         }
         return true;
     }
