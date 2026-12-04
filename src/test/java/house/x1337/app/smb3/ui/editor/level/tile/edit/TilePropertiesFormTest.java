@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -12,12 +13,20 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
+import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
+import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.ui.editor.level.tile.edit.TilePropertiesForm.NO_TYPE_LABEL;
@@ -264,9 +273,92 @@ class TilePropertiesFormTest {
         verify(tileEditing, never()).save(any(), any(), any());
     }
 
+    @Test
+    @DisplayName("A level scene tile's Type dropdown lists the level scene types, the interactive objects included")
+    void aLevelSceneTileListsTheLevelSceneTypes() {
+        // Execute
+        form.load(tile(null, null));
+
+        // Verify
+        assertThat(typeLabels()).containsExactlyElementsOf(expectedLabels(LEVEL_SCENE));
+        assertThat(typeLabels())
+            .contains(SOLID.getLabel(), OBJECT_INTERACTIVE_SINGLE.getLabel(), OBJECT_INTERACTIVE_PART.getLabel())
+            .doesNotContain(MAP_PATH.getLabel());
+        assertThat(associationPanel.isVisible()).isTrue();
+    }
+
+    @Test
+    @DisplayName("A world map tile's Type dropdown lists the world map types, and the association section is hidden")
+    void aWorldMapTileListsTheWorldMapTypes() {
+        // Execute
+        form.load(mapTile(MAP_ROCK));
+
+        // Verify
+        assertThat(typeLabels()).containsExactlyElementsOf(expectedLabels(WORLD_MAP));
+        assertThat(typeLabels())
+            .contains(MAP_PATH.getLabel(), OBJECT_INTERACTIVE_SINGLE.getLabel(), OBJECT_INTERACTIVE_PART.getLabel())
+            .doesNotContain(SOLID.getLabel());
+        assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(MAP_ROCK.getLabel());
+        assertThat(associationPanel.isVisible()).isFalse();
+        assertThat(form.isAssociating()).isFalse();
+        assertThat(form.isSettable()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Moving from a world map tile to a level scene tile lists the level scene types again")
+    void theDropdownFollowsEachTile() {
+        // Prepare
+        form.load(mapTile(MAP_PATH));
+
+        // Execute
+        form.load(tile(SOLID, null));
+
+        // Verify
+        assertThat(typeLabels()).containsExactlyElementsOf(expectedLabels(LEVEL_SCENE));
+        assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(SOLID.getLabel());
+        assertThat(associationPanel.isVisible()).isTrue();
+    }
+
+    @Test
+    @DisplayName("A world map tile with a link still opens on the tile properties")
+    void aLinkedWorldMapTileOpensOnTheProperties() {
+        // Prepare
+        final Tile tile = mapTile(OBJECT_INTERACTIVE_SINGLE);
+        tile.setLevelObjectId(OBJECT_ID);
+
+        // Execute
+        form.load(tile);
+
+        // Verify
+        assertThat(form.isAssociating()).isFalse();
+        assertThat(form.getTypeCombo().isEnabled()).isTrue();
+    }
+
+    private List<String> typeLabels() {
+        return IntStream.range(0, form.getTypeCombo().getItemCount())
+            .mapToObj(index -> form.getTypeCombo().getItemAt(index))
+            .toList();
+    }
+
+    private List<String> expectedLabels(final GameContext context) {
+        final List<String> labels = new ArrayList<>(List.of(NO_TYPE_LABEL));
+        TileType.getByExcludedCategory(VIRTUAL).stream()
+            .filter(type -> type.belongsTo(context))
+            .map(TileType::getLabel)
+            .sorted()
+            .forEach(labels::add);
+        return labels;
+    }
+
     private Tile tile(final TileType type, final String description) {
         final int[] pixels = new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE];
         Arrays.fill(pixels, RED);
         return Tile.builder().id(1001).type(type).description(description).argbData(pixels).build();
+    }
+
+    private Tile mapTile(final TileType type) {
+        final Tile tile = tile(type, null);
+        tile.setContext(WORLD_MAP);
+        return tile;
     }
 }

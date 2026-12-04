@@ -3,12 +3,14 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Copy;
@@ -20,15 +22,15 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
-import java.util.List;
 
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 
 /**
  * Saves a tile edited in either tile window and brings everything that shows it up to date: the tile store, the
- * Tiles palette and every open level scene and world map tab. A type whose level scene layer differs from the old one
- * also moves the tile to its new layer in every stored scene and every open scene tab, after the author confirms. See
- * {@code kb/editor.md}, "Editing tiles".
+ * Tiles palettes and the open tabs of the tile's context, level scenes or world maps. A type whose layer in that
+ * context differs from the old one also moves the tile to its new layer in every stored scene or map and every open
+ * tab of that kind, after the author confirms. See {@code kb/editor.md}, "Editing tiles".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class TileEditing {
     private final TilePalettes tilePalettes;
     private final TileWindows tileWindows;
     private final WorldMapTabs worldMapTabs;
+    private final WorldMapService worldMapService;
 
     /**
      * @param parent  the window the confirmation is centred on
@@ -82,14 +85,15 @@ public class TileEditing {
     }
 
     String layerMoveMessage(
-        final LevelSceneLayerType from,
-        final LevelSceneLayerType to,
+        final String from,
+        final String to,
+        final String storedKind,
         final TileMoveSummary stored,
         final int openCells
     ) {
-        return "<html>The new type moves this tile from the <b>" + from.getLabel() + "</b> layer to the <b>"
-            + to.getLabel() + "</b> layer:<br>"
-            + stored.cells() + " cell(s) in " + stored.scenes() + " saved scene(s), and " + openCells
+        return "<html>The new type moves this tile from the <b>" + from + "</b> layer to the <b>" + to
+            + "</b> layer:<br>"
+            + stored.cells() + " cell(s) in " + stored.scenes() + " saved " + storedKind + "(s), and " + openCells
             + " cell(s) in the open tabs.<br>"
             + "A cell of the new layer that already holds a tile gets this one instead.<br><br>"
             + "Move it?</html>";
@@ -107,35 +111,87 @@ public class TileEditing {
         final TileChanges changes,
         final Runnable onConfirmed
     ) {
-        final LevelSceneLayerType from = owningLayerOf(tile.getType());
-        final LevelSceneLayerType to = owningLayerOf(changes.type());
-        final boolean moves = from != null && to != null && from != to;
-        if (moves && !confirmMove(parent, tile.getId(), from, to)) {
+        final boolean worldMapTile = tile.getContext() == WORLD_MAP;
+        final LayerMove move = worldMapTile
+            ? worldMapMove(tile, changes.type())
+            : levelSceneMove(tile, changes.type());
+        if (move != null && !confirmMove(parent, move)) {
             return false;
         }
         onConfirmed.run();
         changes.applyTo(tile);
         tileService.updateTile(tile);
-        final List<LevelSceneEditorTab> tabs = levelSceneTabs.getLevelSceneTabs();
-        if (moves) {
-            levelSceneService.moveTile(tile.getId(), to);
-            tabs.forEach(tab -> tab.moveTile(tile, to));
+        if (move != null) {
+            move.apply().run();
         }
         tilePalettes.showTile(tile);
-        for (final LevelSceneEditorTab tab : tabs) {
+        if (worldMapTile) {
+            refreshWorldMapTabs(tile);
+        } else {
+            refreshLevelSceneTabs(tile);
+        }
+        return true;
+    }
+
+    private void refreshLevelSceneTabs(final Tile tile) {
+        for (final LevelSceneEditorTab tab : levelSceneTabs.getLevelSceneTabs()) {
             tab.refreshTile(tile);
             // Re-routing rebuilds a tab's layers from its import grid, so only the tabs whose import holds the tile
             if (tab.importsTile(tile.getId())) {
                 tab.reRouteImportedLayers();
             }
         }
+    }
+
+    private void refreshWorldMapTabs(final Tile tile) {
         for (final WorldMapEditorTab tab : worldMapTabs.getWorldMapTabs()) {
             tab.refreshTile(tile);
             if (tab.importsTile(tile.getId())) {
                 tab.reRouteImportedLayers();
             }
         }
-        return true;
+    }
+
+    /** The move a level scene tile's new type makes, or {@code null} when it stays on its layer or had none. */
+    private LayerMove levelSceneMove(final Tile tile, final TileType newType) {
+        final LevelSceneLayerType from = tile.getType() == null ? null : tile.getType().getLevelSceneLayerOwningType();
+        final LevelSceneLayerType to = newType == null ? null : newType.getLevelSceneLayerOwningType();
+        if (from == null || to == null || from == to) {
+            return null;
+        }
+        final int tileId = tile.getId();
+        return new LayerMove(
+            from.getLabel(),
+            to.getLabel(),
+            "scene",
+            levelSceneService.countTileCellsOutside(tileId, to),
+            levelSceneTabs.getLevelSceneTabs().stream().mapToInt(tab -> tab.countTileCellsOutside(tileId, to)).sum(),
+            () -> {
+                levelSceneService.moveTile(tileId, to);
+                levelSceneTabs.getLevelSceneTabs().forEach(tab -> tab.moveTile(tile, to));
+            }
+        );
+    }
+
+    /** The move a world map tile's new type makes, or {@code null} when it stays on its layer or had none. */
+    private LayerMove worldMapMove(final Tile tile, final TileType newType) {
+        final WorldMapLayerType from = tile.getType() == null ? null : tile.getType().getWorldMapLayerOwningType();
+        final WorldMapLayerType to = newType == null ? null : newType.getWorldMapLayerOwningType();
+        if (from == null || to == null || from == to) {
+            return null;
+        }
+        final int tileId = tile.getId();
+        return new LayerMove(
+            from.getLabel(),
+            to.getLabel(),
+            "map",
+            worldMapService.countTileCellsOutside(tileId, to),
+            worldMapTabs.getWorldMapTabs().stream().mapToInt(tab -> tab.countTileCellsOutside(tileId, to)).sum(),
+            () -> {
+                worldMapService.moveTile(tileId, to);
+                worldMapTabs.getWorldMapTabs().forEach(tab -> tab.moveTile(tile, to));
+            }
+        );
     }
 
     private TileType linkedTileType(final LevelObjectRecord levelObject) {
@@ -152,23 +208,27 @@ public class TileEditing {
         return otherTiles == 0 || tileWindows.confirmLevelObjectReplacement(parent, replacementMessage(otherTiles));
     }
 
-    private boolean confirmMove(
-        final Component parent,
-        final int tileId,
-        final LevelSceneLayerType from,
-        final LevelSceneLayerType to
-    ) {
-        final TileMoveSummary stored = levelSceneService.countTileCellsOutside(tileId, to);
-        final int openCells = levelSceneTabs.getLevelSceneTabs().stream()
-            .mapToInt(tab -> tab.countTileCellsOutside(tileId, to))
-            .sum();
-        if (stored.cells() == 0 && openCells == 0) {
+    private boolean confirmMove(final Component parent, final LayerMove move) {
+        if (move.stored().cells() == 0 && move.openCells() == 0) {
             return true;
         }
-        return tileWindows.confirmLayerMove(parent, layerMoveMessage(from, to, stored, openCells));
+        return tileWindows.confirmLayerMove(
+            parent,
+            layerMoveMessage(move.from(), move.to(), move.storedKind(), move.stored(), move.openCells())
+        );
     }
 
-    private LevelSceneLayerType owningLayerOf(final TileType type) {
-        return type == null ? null : type.getLevelSceneLayerOwningType();
+    /**
+     * A tile's move between the layers of one context: the layer labels, what the stored scenes or maps are called in
+     * the confirmation, the cells it changes there and in the open tabs, and the move itself.
+     */
+    private record LayerMove(
+        String from,
+        String to,
+        String storedKind,
+        TileMoveSummary stored,
+        int openCells,
+        Runnable apply
+    ) {
     }
 }

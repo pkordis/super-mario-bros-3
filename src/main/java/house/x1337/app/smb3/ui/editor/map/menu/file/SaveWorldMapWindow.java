@@ -27,6 +27,7 @@ import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.ui.model.MusicChoicesComboBoxModel.forContext;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
+import static java.awt.GridBagConstraints.BOTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
 import static java.awt.GridBagConstraints.NORTHWEST;
 import static java.awt.GridBagConstraints.WEST;
@@ -45,12 +46,11 @@ public final class SaveWorldMapWindow extends JDialog {
 
     public SaveWorldMapWindow(
         final Frame owner,
-        final WorldMapTabs worldMapTabs,
-        final WorldMapEditorTab tab
+        final WorldMapTabs worldMapTabs
     ) {
         super(owner);
         this.worldMapTabs = worldMapTabs;
-        this.tab = tab;
+        this.tab = worldMapTabs.getActiveTab();
     }
 
     @PostConstruct
@@ -68,6 +68,7 @@ public final class SaveWorldMapWindow extends JDialog {
         setResizable(false);
         setContentPane(buildContent());
         pack();
+        setMinimumSize(getSize());
         setLocationRelativeTo(getOwner());
     }
 
@@ -95,10 +96,14 @@ public final class SaveWorldMapWindow extends JDialog {
         form.add(new JLabel("Description:"), label);
         final JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
         descriptionScroll.setPreferredSize(new Dimension(260, 80));
+        field.fill = BOTH;
+        field.weighty = 1.0;
         form.add(descriptionScroll, field);
 
         label.gridy = 2;
         field.gridy = 2;
+        field.fill = HORIZONTAL;
+        field.weighty = 0.0;
         label.anchor = WEST;
         form.add(new JLabel("Background music:"), label);
         form.add(musicCombo, field);

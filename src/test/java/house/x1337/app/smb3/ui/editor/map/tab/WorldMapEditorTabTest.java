@@ -80,6 +80,31 @@ class WorldMapEditorTabTest {
     }
 
     @Test
+    @DisplayName("A tile moved to a layer leaves every other layer, overwriting the cell it lands on")
+    void aTileMovesToItsNewLayer() {
+        // Prepare
+        final Tile rock = Tile.builder().id(2005).type(MAP_ROCK).build();
+        final Tile path = Tile.builder().id(2006).type(PATH_TYPE).build();
+        tab.getLayer(DECORATIONS).getTiles()[1][2] = rock;
+        tab.getLayer(BACKGROUND).getTiles()[3][4] = rock;
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[3][4] = path;
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[5][6] = rock;
+        final int outside = tab.countTileCellsOutside(rock.getId(), PATHS_AND_LEVELS);
+
+        // Execute
+        tab.moveTile(rock, PATHS_AND_LEVELS);
+
+        // Verify
+        assertThat(outside).as("The cells of the other layers").isEqualTo(2);
+        assertThat(tab.getLayer(PATHS_AND_LEVELS).getTiles()[1][2]).isSameAs(rock);
+        assertThat(tab.getLayer(PATHS_AND_LEVELS).getTiles()[3][4]).as("The path is overwritten").isSameAs(rock);
+        assertThat(tab.getLayer(PATHS_AND_LEVELS).getTiles()[5][6]).isSameAs(rock);
+        assertThat(tab.getLayer(DECORATIONS).getTiles()[1][2]).isSameAs(NULL_TILE);
+        assertThat(tab.getLayer(BACKGROUND).getTiles()[3][4]).isSameAs(NULL_TILE);
+        assertThat(tab.countTileCellsOutside(rock.getId(), PATHS_AND_LEVELS)).isZero();
+    }
+
+    @Test
     @DisplayName("A tile paints on the layer its type owns")
     void aTilePaintsOnItsLayer() {
         // Prepare

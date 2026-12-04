@@ -8,8 +8,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,6 +37,24 @@ class TileServiceUnresolvedTilesTest {
 
         // Verify
         assertThat(unresolved).extracting(Tile::getId).containsExactly(1002, 1003);
+    }
+
+    @Test
+    @DisplayName("The unresolved tiles of level scenes and world maps come in one list")
+    void unresolvedTilesOfBothContexts() {
+        // Prepare
+        when(repository.findAll()).thenReturn(List.of(
+            TileRecord.builder().id(2001).context(WORLD_MAP).build(),
+            TileRecord.builder().id(1001).context(LEVEL_SCENE).build()
+        ));
+        tileService.initCache();
+
+        // Execute
+        final List<Tile> unresolved = tileService.getUnresolvedTiles();
+
+        // Verify
+        assertThat(unresolved).extracting(Tile::getId, Tile::getContext)
+            .containsExactly(tuple(1001, LEVEL_SCENE), tuple(2001, WORLD_MAP));
     }
 
     @Test

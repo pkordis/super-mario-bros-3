@@ -302,6 +302,46 @@ public class WorldMapEditorTab extends BaseEditorTab implements ResizableGrid {
         grid.invalidateTile(tile.getId());
     }
 
+    public int countTileCellsOutside(final int tileId, final WorldMapLayerType target) {
+        int cells = 0;
+        for (final WorldMapLayer layer : layers.values()) {
+            if (layer.getType() == target) {
+                continue;
+            }
+            for (final Tile[] row : layer.getTiles()) {
+                for (final Tile cell : row) {
+                    if (cell != null && cell.getId() == tileId) {
+                        cells++;
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Moves each cell holding the tile in a layer other than {@code target} into the same cell of {@code target},
+     * overwriting what that cell held, and clears it where it was.
+     */
+    public void moveTile(final Tile tile, final WorldMapLayerType target) {
+        final Tile[][] targetTiles = layers.get(target).getTiles();
+        for (final WorldMapLayer layer : layers.values()) {
+            if (layer.getType() == target) {
+                continue;
+            }
+            final Tile[][] tiles = layer.getTiles();
+            for (int row = 0; row < tiles.length; row++) {
+                for (int column = 0; column < tiles[row].length; column++) {
+                    if (tiles[row][column] != null && tiles[row][column].getId() == tile.getId()) {
+                        tiles[row][column] = NULL_TILE;
+                        targetTiles[row][column] = tile;
+                    }
+                }
+            }
+        }
+        grid.repaint();
+    }
+
     public boolean isOutsideTheMap(final Coordinates cell) {
         return cell == null || !isInside(cell, dimensions);
     }

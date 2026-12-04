@@ -7,6 +7,7 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Copy;
@@ -25,13 +26,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_BRIDGE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_STEEP_RISING;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.DECORATIONS;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,8 +51,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Saving a tile from either tile window: the tile store, the palette and the open tabs follow, and a type of another
- * layer moves the tile in every stored scene and open tab once the author confirms.
+ * Saving a tile from either tile window: the tile store, the palette and the open tabs of the tile's context follow,
+ * and a type of another layer moves the tile in every stored scene or map and open tab once the author confirms.
  */
 class TileEditingTest {
     private static final int TILE_ID = 1042;
@@ -62,6 +69,7 @@ class TileEditingTest {
     private final WorldMapTabs worldMapTabs = mock(WorldMapTabs.class);
     private final WorldMapEditorTab importedMapTab = mock(WorldMapEditorTab.class);
     private final WorldMapEditorTab storedMapTab = mock(WorldMapEditorTab.class);
+    private final WorldMapService worldMapService = mock(WorldMapService.class);
     private final TileEditing tileEditing = new TileEditing(
         tileService,
         levelObjectService,
@@ -69,7 +77,8 @@ class TileEditingTest {
         levelSceneTabs,
         tilePalettes,
         tileWindows,
-        worldMapTabs
+        worldMapTabs,
+        worldMapService
     );
 
     @BeforeEach
@@ -79,10 +88,11 @@ class TileEditingTest {
         when(worldMapTabs.getWorldMapTabs()).thenReturn(List.of(importedMapTab, storedMapTab));
         when(importedMapTab.importsTile(TILE_ID)).thenReturn(true);
         when(levelSceneService.countTileCellsOutside(anyInt(), any())).thenReturn(new TileMoveSummary(0, 0));
+        when(worldMapService.countTileCellsOutside(anyInt(), any())).thenReturn(new TileMoveSummary(0, 0));
     }
 
     @Test
-    @DisplayName("A save stores the tile, shows it in the palette and refreshes every open tab")
+    @DisplayName("A save stores the tile, shows it in the palettes and refreshes the open level scene tabs only")
     void aSaveReachesEverything() {
         // Prepare
         final Tile tile = tile(SOLID);
@@ -100,13 +110,14 @@ class TileEditingTest {
         verify(storedTab).refreshTile(tile);
         verify(importedTab).reRouteImportedLayers();
         verify(storedTab, never()).reRouteImportedLayers();
+        verifyNoInteractions(importedMapTab, storedMapTab);
     }
 
     @Test
-    @DisplayName("Typing an imported world map tile re-routes the open map tabs whose import holds it")
+    @DisplayName("Typing an imported world map tile re-routes the map tabs whose import holds it, and no scene tab")
     void typingAnImportedMapTileReRoutesTheMapTabs() {
         // Prepare
-        final Tile tile = tile(null);
+        final Tile tile = mapTile(null);
 
         // Execute
         final boolean saved = tileEditing.save(null, tile, new TileChanges(MAP_PATH, null, null));
@@ -114,11 +125,75 @@ class TileEditingTest {
         // Verify
         assertThat(saved).isTrue();
         assertThat(tile.getType()).isEqualTo(MAP_PATH);
+        assertThat(tile.getContext()).as("Editing never changes the context").isEqualTo(WORLD_MAP);
+        verify(tilePalettes).showTile(tile);
         verify(importedMapTab).refreshTile(tile);
         verify(storedMapTab).refreshTile(tile);
         verify(importedMapTab).reRouteImportedLayers();
         verify(storedMapTab, never()).reRouteImportedLayers();
-        verify(levelSceneService, never()).moveTile(anyInt(), any());
+        verifyNoInteractions(levelSceneService, importedTab, storedTab, tileWindows);
+        verify(worldMapService, never()).moveTile(anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("A world map type of another map layer asks first, then moves the tile in the stored and open maps")
+    void anotherMapLayerMovesTheTileOnceConfirmed() {
+        // Prepare
+        final Tile tile = mapTile(MAP_ROCK);
+        when(worldMapService.countTileCellsOutside(TILE_ID, PATHS_AND_LEVELS)).thenReturn(new TileMoveSummary(1, 4));
+        when(storedMapTab.countTileCellsOutside(TILE_ID, PATHS_AND_LEVELS)).thenReturn(2);
+        when(tileWindows.confirmLayerMove(any(), anyString())).thenReturn(true);
+
+        // Execute
+        final boolean saved = tileEditing.save(null, tile, new TileChanges(MAP_BRIDGE, null, null));
+
+        // Verify
+        assertThat(saved).isTrue();
+        verify(tileWindows).confirmLayerMove(null, tileEditing.layerMoveMessage(
+            DECORATIONS.getLabel(),
+            PATHS_AND_LEVELS.getLabel(),
+            "map",
+            new TileMoveSummary(1, 4),
+            2
+        ));
+        verify(tileService).updateTile(tile);
+        verify(worldMapService).moveTile(TILE_ID, PATHS_AND_LEVELS);
+        verify(importedMapTab).moveTile(tile, PATHS_AND_LEVELS);
+        verify(storedMapTab).moveTile(tile, PATHS_AND_LEVELS);
+        verifyNoInteractions(levelSceneService);
+    }
+
+    @Test
+    @DisplayName("Cancelling a world map move changes nothing at all")
+    void cancellingAMapMoveChangesNothing() {
+        // Prepare
+        final Tile tile = mapTile(MAP_ROCK);
+        when(storedMapTab.countTileCellsOutside(TILE_ID, PATHS_AND_LEVELS)).thenReturn(1);
+        when(tileWindows.confirmLayerMove(any(), anyString())).thenReturn(false);
+
+        // Execute
+        final boolean saved = tileEditing.save(null, tile, new TileChanges(MAP_BRIDGE, "Bridge", null));
+
+        // Verify
+        assertThat(saved).isFalse();
+        assertThat(tile.getType()).isEqualTo(MAP_ROCK);
+        verifyNoInteractions(tileService, tilePalettes);
+        verify(worldMapService, never()).moveTile(anyInt(), any());
+        verify(storedMapTab, never()).moveTile(any(), any());
+    }
+
+    @Test
+    @DisplayName("An interactive object on a world map moves by its world map layer, not its level scene one")
+    void aWorldMapTileMovesByItsMapLayer() {
+        // Prepare
+        final Tile tile = mapTile(OBJECT_INTERACTIVE_SINGLE);
+
+        // Execute
+        tileEditing.save(null, tile, new TileChanges(SOLID, null, null));
+
+        // Verify
+        verifyNoInteractions(levelSceneService, tileWindows);
+        verify(worldMapService, never()).moveTile(anyInt(), any());
     }
 
     @Test
@@ -148,10 +223,13 @@ class TileEditingTest {
 
         // Verify
         assertThat(saved).isTrue();
-        verify(tileWindows).confirmLayerMove(
-            null,
-            tileEditing.layerMoveMessage(STATIC_ENVIRONMENT, INTERACTIVE_OBJECTS, new TileMoveSummary(2, 7), 3)
-        );
+        verify(tileWindows).confirmLayerMove(null, tileEditing.layerMoveMessage(
+            STATIC_ENVIRONMENT.getLabel(),
+            INTERACTIVE_OBJECTS.getLabel(),
+            "scene",
+            new TileMoveSummary(2, 7),
+            3
+        ));
         verify(tileService).updateTile(tile);
         verify(levelSceneService).moveTile(TILE_ID, INTERACTIVE_OBJECTS);
         verify(importedTab).moveTile(tile, INTERACTIVE_OBJECTS);
@@ -211,8 +289,9 @@ class TileEditingTest {
     void theConfirmationExplainsTheMove() {
         // Execute
         final String message = tileEditing.layerMoveMessage(
-            STATIC_ENVIRONMENT,
-            INTERACTIVE_OBJECTS,
+            STATIC_ENVIRONMENT.getLabel(),
+            INTERACTIVE_OBJECTS.getLabel(),
+            "scene",
             new TileMoveSummary(2, 7),
             3
         );
@@ -355,7 +434,11 @@ class TileEditingTest {
     }
 
     private Tile tile(final TileType type) {
-        return Tile.builder().id(TILE_ID).type(type).build();
+        return Tile.builder().id(TILE_ID).type(type).context(LEVEL_SCENE).build();
+    }
+
+    private Tile mapTile(final TileType type) {
+        return Tile.builder().id(TILE_ID).type(type).context(WORLD_MAP).build();
     }
 
     private Tile linkedTile() {
