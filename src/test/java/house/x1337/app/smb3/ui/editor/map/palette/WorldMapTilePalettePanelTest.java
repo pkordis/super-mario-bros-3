@@ -25,6 +25,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import java.lang.reflect.Field;
 import java.util.List;
 
@@ -159,6 +161,17 @@ class WorldMapTilePalettePanelTest {
         // Verify
         assertThat(palette.getButtons()).extracting(TileButton::getTile).containsExactly(mapTile, newMapTile);
         assertThat(levelScenePalette.getButtons()).extracting(TileButton::getTile).containsExactly(levelTile);
+    }
+
+    @Test
+    @DisplayName("A world map tile offers Edit on a right click, as a level scene tile does")
+    void aWorldMapTileOffersEdit() {
+        // Execute
+        final JPopupMenu menu = onlyButton().getComponentPopupMenu();
+
+        // Verify
+        assertThat(menu).isNotNull();
+        assertThat(((JMenuItem) menu.getComponent(0)).getText()).isEqualTo("Edit");
     }
 
     private TileButton onlyButton() {

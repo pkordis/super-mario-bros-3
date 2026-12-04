@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import jakarta.annotation.PostConstruct;
@@ -25,6 +26,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.fromLabel;
 import static java.awt.BorderLayout.CENTER;
@@ -46,9 +49,9 @@ import static javax.swing.border.TitledBorder.TOP;
 
 /**
  * The tile form shared by the tile windows: the tile's id and pixels, then two sections a radio button switches
- * between. Tile Properties sets the tile's type and description and clears any link; Associate with Existing Level
- * Object links the tile to a level object (see {@link LevelObjectAssociationPanel}). A linked tile opens on the
- * second section.
+ * between. Tile Properties sets the tile's type and description and clears any link; its Type dropdown lists the
+ * types of the tile's context. Associate with Existing Level Object links the tile to a level object (see
+ * {@link LevelObjectAssociationPanel}); a linked tile opens on it, and a world map tile does not show it.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -64,15 +67,13 @@ public class TilePropertiesForm extends JPanel {
     private final JComboBox<String> typeCombo = new JComboBox<>();
     private final JTextField descriptionField = new JTextField(22);
     private final JButton setButton = new JButton("Set");
+    private final JLabel orLabel = new JLabel("or");
+    private GameContext typesContext;
     private boolean showingTile;
 
     @PostConstruct
     void init() {
-        typeCombo.addItem(NO_TYPE_LABEL);
-        TileType.getByExcludedCategory(VIRTUAL)
-            .stream()
-            .sorted(comparing(TileType::getLabel))
-            .forEach(type -> typeCombo.addItem(type.getLabel()));
+        listTypesOf(LEVEL_SCENE);
         typeCombo.addItemListener(event -> {
             if (event.getStateChange() == SELECTED) {
                 updateSetButton();
@@ -106,11 +107,30 @@ public class TilePropertiesForm extends JPanel {
         final String id = sha256 != null ? sha256 : String.valueOf(tile.getId());
         idValueLabel.setText(id.length() > 28 ? id.substring(0, 12) + "..." + id.substring(id.length() - 8) : id);
         idValueLabel.setToolTipText(id);
+        final boolean worldMapTile = tile.getContext() == WORLD_MAP;
+        listTypesOf(worldMapTile ? WORLD_MAP : LEVEL_SCENE);
         typeCombo.setSelectedItem(tile.getType() == null ? NO_TYPE_LABEL : tile.getType().getLabel());
         descriptionField.setText(tile.getDescription() != null ? tile.getDescription() : "");
         processingPanel.loadTile(tile);
-        (tile.getLevelObjectId() == null ? propertiesRadio : associationPanel.getRadio()).setSelected(true);
+        associationPanel.setVisible(!worldMapTile);
+        orLabel.setVisible(!worldMapTile);
+        final boolean linked = !worldMapTile && tile.getLevelObjectId() != null;
+        (linked ? associationPanel.getRadio() : propertiesRadio).setSelected(true);
         updateSections();
+    }
+
+    private void listTypesOf(final GameContext context) {
+        if (context == typesContext) {
+            return;
+        }
+        typesContext = context;
+        typeCombo.removeAllItems();
+        typeCombo.addItem(NO_TYPE_LABEL);
+        TileType.getByExcludedCategory(VIRTUAL)
+            .stream()
+            .filter(type -> type.belongsTo(context))
+            .sorted(comparing(TileType::getLabel))
+            .forEach(type -> typeCombo.addItem(type.getLabel()));
     }
 
     /** Runs {@code action} on Set and on Save. */
@@ -204,7 +224,6 @@ public class TilePropertiesForm extends JPanel {
         cell.fill = NONE;
         cell.weightx = 0;
         cell.anchor = GridBagConstraints.CENTER;
-        final JLabel orLabel = new JLabel("or");
         orLabel.setFont(orLabel.getFont().deriveFont(BOLD));
         add(orLabel, cell);
 

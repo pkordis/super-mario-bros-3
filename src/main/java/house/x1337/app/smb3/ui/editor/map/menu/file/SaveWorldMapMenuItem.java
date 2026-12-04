@@ -6,6 +6,7 @@ import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
 import static java.awt.event.KeyEvent.VK_S;
 import static javax.swing.KeyStroke.getKeyStroke;
@@ -25,7 +26,12 @@ public class SaveWorldMapMenuItem extends GameEditorWindowMenuItem {
         setAccelerator(getKeyStroke(VK_S, CTRL_DOWN_MASK));
         addActionListener(e -> {
             if (worldMapTabs.hasActiveTab()) {
-                new SaveWorldMapWindow(getParentFrame(), worldMapTabs, worldMapTabs.getActiveTab()).setVisible(true);
+                final SaveWorldMapWindow saveWorldMapWindow = getBean(
+                    SaveWorldMapWindow.class,
+                    getParentFrame(),
+                    worldMapTabs
+                );
+                saveWorldMapWindow.setVisible(true);
             }
         });
     }

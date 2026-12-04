@@ -241,34 +241,45 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   and a record whose type no longer exists cannot be read. `dev-toolbox/db/delete_virtual_tile_records.py`
   deletes them from Mongo; run it once before starting the editor on this code (see `kb/dev-toolbox.md`).
 
-## 7. Editing tiles (SMB3-79)
+## 7. Editing tiles (SMB3-79, SMB3-103)
 
 - **Where.** Right click on a Tiles palette tile opens its context menu (`TileContextMenu.forTile`, set on each
   `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose one item, Edit, opens
   `EditTileWindow` for that tile. Left click still arms the tile. Tiles > Handle Unresolved... opens
-  `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, or says there is
-  none.
+  `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, level scene and
+  world map tiles in one list, or says there is none.
 - **One form.** `TilePropertiesForm` (ID, Type, Description, the `TileProcessingPanel` pixel editor, Set) serves both
-  windows. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type, description, the
-  edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and closes once the list is
-  empty; the edit window shows the form alone, is modal, and closes on Set.
-- **One save.** `TileEditing.save` applies the changes, stores the tile (`TileService.updateTile`), shows it in the
-  palette of its context as it now is (`TilePalettes.showTile`, then `TileTypePalettePanel.showTile` in each: out of
-  its old group, which goes if it empties, back in with a
-  fresh button under its type) and refreshes every open level scene tab: `refreshTile`, plus `reRouteImportedLayers`
-  for the tabs whose PNG import holds the tile (re-routing rebuilds a tab's layers from its import, so it is not run
-  on the others). Open world map tabs get the same: `WorldMapEditorTab.refreshTile`, and `reRouteImportedLayers` for
-  those whose import holds the tile (`kb/world-map-editor.md`, section 10). The review window no longer needs the tab
-  it was opened for. `TileWindows` opens every window and
-  dialog of tile editing, so the rest can be tested without them.
-- **The layer move.** When the new type's owning layer (`TileType.getLevelSceneLayerOwningType()`) differs from the
-  old type's, each cell holding the tile in any other layer is cleared to `NULL_TILE` and the same cell of the new
-  layer gets the tile, overwriting what it held. It runs on every stored scene (`LevelSceneService.moveTile`: each
-  record normalized, rewritten and upserted with its `updatedAt` kept, so the scene reopened at start does not change)
-  and on every open tab (`LevelSceneEditorTab.moveTile`). Before anything changes, the author confirms a message with
-  both layers and the cells changed in saved scenes and in open tabs (`countTileCellsOutside`); cancelling changes
-  nothing, not even the type. No confirmation when no cell would move. A type within the same layer moves nothing; a
-  tile getting its first type moves nothing either, as unresolved tiles are never stored in a scene's layers.
+  windows and both contexts. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type,
+  description, the edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and
+  closes once the list is empty; the edit window shows the form alone, is modal, and closes on Set.
+- **The Type dropdown follows the tile's context.** A tile's context is set when it is imported or created and
+  stored with it, so the form needs no choice of its own: `load(tile)` lists `- (none)` and then, by label, the
+  non-virtual types whose `context` holds the tile's (`TileType.belongsTo`). A `LEVEL_SCENE` tile (or one with no
+  context) gets the level scene types, a `WORLD_MAP` tile the world map types; `OBJECT_INTERACTIVE_SINGLE` and
+  `OBJECT_INTERACTIVE_PART` are in both lists. The list is rebuilt only when the context changes from the previous
+  tile, which matters in the review window, where tiles of both contexts follow each other. A `WORLD_MAP` tile hides
+  the level object association section and its "or" and always opens on Tile properties.
+- **One save, dispatched by context.** `TileEditing.save` applies the changes, stores the tile
+  (`TileService.updateTile`) and shows it in the palette of its context as it now is (`TilePalettes.showTile`, then
+  `TileTypePalettePanel.showTile` in each: out of its old group, which goes if it empties, back in with a fresh button
+  under its type). Then it refreshes the open tabs of the tile's context only. A level scene tile refreshes every open
+  level scene tab (`refreshTile`, plus `reRouteImportedLayers` for the tabs whose PNG import holds the tile:
+  re-routing rebuilds a tab's layers from its import, so it is not run on the others). A world map tile does the same
+  on the open world map tabs (`WorldMapEditorTab.refreshTile` and `reRouteImportedLayers`, `kb/world-map-editor.md`,
+  section 10). Editing never changes a tile's context. The review window no longer needs the tab it was opened for.
+  `TileWindows` opens every window and dialog of tile editing, so the rest can be tested without them.
+- **The layer move.** When the new type's owning layer in the tile's context differs from the old type's, each cell
+  holding the tile in any other layer is cleared to `NULL_TILE` and the same cell of the new layer gets the tile,
+  overwriting what it held. For a level scene tile the layers are `TileType.getLevelSceneLayerOwningType()`, and the
+  move runs on every stored scene (`LevelSceneService.moveTile`: each record normalized, rewritten and upserted with
+  its `updatedAt` kept, so the scene reopened at start does not change) and on every open scene tab
+  (`LevelSceneEditorTab.moveTile`). For a world map tile they are `getWorldMapLayerOwningType()`, and the move runs on
+  every stored map (`WorldMapService.moveTile`, same rules) and every open map tab (`WorldMapEditorTab.moveTile`).
+  An interactive object on a world map therefore moves by its map layer, never its scene one. Before anything
+  changes, the author confirms a message with both layers and the cells changed in saved scenes (or maps) and in open
+  tabs (`countTileCellsOutside`); cancelling changes nothing, not even the type. No confirmation when no cell would
+  move. A type within the same layer moves nothing; a tile getting its first type moves nothing either, as unresolved
+  tiles are never stored in a layer. `TileEditing.LayerMove` holds one move whatever the context.
 
 ### Tile context (SMB3-97)
 
@@ -284,13 +295,11 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   level scene tile is a separate tile, so typing one never changes the other.
 - **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `WORLD_MAP`)
   and its `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
-  reverse. `getInteractiveSingleTiles()` only returns level scene tiles. Handle Unresolved still lists every untyped
-  tile.
+  reverse. `getInteractiveSingleTiles()` only returns level scene tiles. Handle Unresolved lists every untyped tile,
+  of both contexts. The tile form lists the types of the tile's context (section 7).
 - **`TileType.context`.** Each type lists the `GameContext`s it is used in (`belongsTo(context)`): `[LEVEL_SCENE]`,
   `[WORLD_MAP]` for the `MAP_` types, or both for `OBJECT_INTERACTIVE_SINGLE` and `OBJECT_INTERACTIVE_PART`
-  (`kb/world-map-editor.md`, section 9). A type outside `LEVEL_SCENE` paints on no level scene layer. In the tile
-  form (SMB3-103) the Level Scene dropdown will list the types in `LEVEL_SCENE` and the World Map dropdown those in
-  `WORLD_MAP`; until then the form lists every non-virtual type.
+  (`kb/world-map-editor.md`, section 9). A type outside `LEVEL_SCENE` paints on no level scene layer.
 
 ### Linking tiles to level objects (SMB3-80)
 
@@ -308,7 +317,8 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 - **The form.** `TilePropertiesForm` shows the id and the pixel editor, then two sections separated by "or", each
   with a radio button heading it: Tile properties (type, description, Set) and Associate with existing level object
   (`LevelObjectAssociationPanel`: dropdown, description, data table, Save). Only the selected section is enabled. A
-  linked tile opens on the second one. `TilePropertiesForm.save` saves from whichever is active.
+  linked tile opens on the second one. A world map tile does not show the second section. `TilePropertiesForm.save`
+  saves from whichever is active.
 - **The dropdown.** `- (none)`, then every single-tiled level object once (`getSingleTiledLevelObjects`, by type
   label, then id). Choosing one shows its description and data, both editable. Left as they are, the button reads
   Link; once either differs (`LevelObjectAssociationPanel.isModified`, data compared as the table's trimmed text), it
