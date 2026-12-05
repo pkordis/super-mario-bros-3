@@ -283,7 +283,11 @@ sweep included. This follows the original game as observed by the developer; das
 go on over the jingle until the meter drained.
 
 Not played: the skid (no file), the Venus Fire Trap's spit and picking up a shell (silent on
-purpose), and everything belonging to features not built yet (pause, fireballs, vines, map, ...). A tail strike on
+purpose), and everything belonging to features not built yet (pause, fireballs, vines, most of the map, ...). The
+world map's first sounds (SMB3-107): `WorldMapPlayer` plays `MOVE_CURSOR` as a step starts and `BLOCK` for a direction
+pressed where no step can be taken (the original's `SND_MAPPATHMOVE` and `SND_PLAYERBUMP`), and
+`WorldMapTesterSession` plays `LEVEL_START` (`SND_MAPENTERLEVEL`) on entering a Level; see
+`kb/world-map-runtime.md`, section 5. A tail strike on
 a block plays no bump (only `TAIL_WAG` at the swing's start), unlike the head; so a leaf or a P-switch knocked out
 by the tail is silent. Adding a bump there must not go through `Block.onTailAttack`, which the kicked shell also reaches (through
 `resolveTailAttack`) after playing its own `BLOCK`.
@@ -304,7 +308,7 @@ types that play sounds, so nothing declares it directly any more:
 - `GameEngineAware`: every level object (blocks, coins, the P-switch, every enemy), `LevelScenePlayer` and
   `LevelCompletion`.
 - `MotionManager`: `CoinRewardMotionManager` and the enemy motion managers.
-- `Player`: `MapPlayer`, which reaches neither of the other two.
+- `Player`: `WorldMapPlayer`, which reaches neither of the other two.
 
 `LevelMusic` and `PowerMeterSound` are the exception: they are built with their `SoundPlayer` (constructor
 injection), which their tests hand a mock.

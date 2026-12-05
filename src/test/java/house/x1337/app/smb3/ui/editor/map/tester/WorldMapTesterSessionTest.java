@@ -1,0 +1,237 @@
+package house.x1337.app.smb3.ui.editor.map.tester;
+
+import com.jme3.scene.Node;
+import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.engine.LevelRunStart;
+import house.x1337.app.smb3.game.engine.fade.FadingEngine;
+import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.game.map.Level;
+import house.x1337.app.smb3.game.map.WorldMap;
+import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
+import house.x1337.app.smb3.game.map.run.WorldMapRun;
+import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.game.player.Player;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
+import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
+import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
+import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
+import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
+import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_START;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
+import static house.x1337.app.smb3.model.game.Coordinates.of;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * The round trip from the map into a Level's scene and back: entering fades into the scene with the player's
+ * power-up, and finishing or dying fades back to the map on the Level's cell. A missing scene, and R on the map, do
+ * nothing.
+ */
+class WorldMapTesterSessionTest {
+    private static final Coordinates LEVEL_CELL = of(4, 2);
+    private static final int FADE_TICKS = 20;
+
+    private final GameEngine gameEngine = mock(GameEngine.class);
+    private final FadingEngine fadingEngine = new FadingEngine();
+    private final SoundPlayer soundPlayer = mock(SoundPlayer.class);
+    private final LevelSceneService levelSceneService = mock(LevelSceneService.class);
+    private final LevelScene levelScene = mock(LevelScene.class);
+    private final Player player = mock(Player.class);
+    private final Node rootNode = new Node("Root");
+    private final Level level = Level.builder()
+        .id("level-1")
+        .anchor(TILE)
+        .cell(LEVEL_CELL)
+        .number(1)
+        .levelSceneId("scene-1")
+        .build();
+
+    private MockedStatic<StaticBeanFactory> staticBeanFactory;
+    private WorldMapRun run;
+    private WorldMapTesterSession session;
+
+    @BeforeEach
+    void prepare() {
+        staticBeanFactory = mockStatic(StaticBeanFactory.class);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(soundPlayer);
+        when(gameEngine.getFadingEngine()).thenReturn(fadingEngine);
+        when(gameEngine.getRootNode()).thenReturn(rootNode);
+        when(gameEngine.getAllPlayers()).thenReturn(List.of(player));
+        doAnswer(invocation -> {
+            invocation.<Runnable>getArgument(0).run();
+            return null;
+        }).when(gameEngine).enqueue(any(Runnable.class));
+        when(levelSceneService.findById(anyString())).thenReturn(Optional.empty());
+        when(levelSceneService.findById("scene-1")).thenReturn(Optional.of(levelScene));
+        final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
+        when(mockTab.toWorldMap()).thenReturn(mapWithALevelTile());
+        when(mockTab.getLevels()).thenReturn(List.of(level));
+        when(mockTab.findStartTileCells()).thenReturn(List.of(of(2, 2)));
+        run = new WorldMapRun(mockTab, List.of());
+        session = new WorldMapTesterSession(
+            gameEngine,
+            mock(DebuggerPanel.class),
+            mock(LevelSceneTabs.class),
+            mock(MiddlePane.class),
+            run,
+            levelSceneService
+        );
+        rootNode.attachChild(new Node(WorldMapScene.NODE_NAME));
+    }
+
+    @AfterEach
+    void tearDown() {
+        staticBeanFactory.close();
+    }
+
+    @Test
+    @DisplayName("Entering a Level plays its sound, fades out, then runs its scene with the player's power-up")
+    void enteringALevelRunsItsScene() {
+        // Execute
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(level));
+        runTheFades();
+
+        // Verify
+        verify(soundPlayer).stopMusic();
+        verify(soundPlayer).play(LEVEL_START);
+        verify(gameEngine).setLevelScene(levelScene);
+        verify(gameEngine).buildLevel(new LevelRunStart(SHRUNK, true));
+        assertThat(run.isInLevel()).isTrue();
+        assertThat(rootNode.getChild(WorldMapScene.NODE_NAME)).as("The map is taken down").isNull();
+        assertThat(fadingEngine.isHaltingGameplay()).as("Faded back in").isFalse();
+    }
+
+    @Test
+    @DisplayName("Finishing the level comes back to the map with the Level cleared and the power-up kept")
+    void finishingComesBackCleared() {
+        // Prepare
+        enterTheLevel();
+        when(player.getMode()).thenReturn(NORMAL);
+
+        // Execute
+        session.onLevelCompleted();
+        runTheFades();
+
+        // Verify
+        verify(gameEngine).buildWorldMap();
+        assertThat(run.isInLevel()).isFalse();
+        assertThat(run.blocksPassage(LEVEL_CELL)).isFalse();
+        assertThat(run.getMode()).isEqualTo(NORMAL);
+        assertThat(run.getWalk().cell()).as("Where the player stood").isEqualTo(of(2, 2));
+    }
+
+    @Test
+    @DisplayName("Dying comes back to the map small, with the Level still to clear")
+    void dyingComesBackSmall() {
+        // Prepare
+        enterTheLevel();
+        when(player.getMode()).thenReturn(NORMAL);
+
+        // Execute
+        session.onPlayerDied();
+        runTheFades();
+
+        // Verify
+        verify(gameEngine).buildWorldMap();
+        assertThat(run.blocksPassage(LEVEL_CELL)).isTrue();
+        assertThat(run.getMode()).isEqualTo(SHRUNK);
+    }
+
+    @Test
+    @DisplayName("A Level whose scene is gone is not entered")
+    void aMissingSceneDoesNothing() {
+        // Prepare
+        final Level orphan = level.toBuilder().levelSceneId("deleted").build();
+
+        // Execute
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(orphan));
+        runTheFades();
+
+        // Verify
+        verify(soundPlayer, never()).play(LEVEL_START);
+        verify(gameEngine, never()).buildLevel(any());
+        assertThat(run.isInLevel()).isFalse();
+    }
+
+    @Test
+    @DisplayName("R on the map does nothing, and nothing brings the map back while it shows")
+    void theMapIgnoresRestartsAndLevelEnds() {
+        // Execute
+        session.requestLevelSceneRestart();
+        session.onLevelCompleted();
+        runTheFades();
+
+        // Verify
+        verify(gameEngine, never()).enqueue(any(Runnable.class));
+        verify(gameEngine, never()).buildWorldMap();
+    }
+
+    @Test
+    @DisplayName("The tester tab is titled World Map Tester")
+    void theTesterTitle() {
+        // Execute & Verify
+        assertThat(session.getTesterTitle()).isEqualTo("World Map Tester");
+    }
+
+    private void enterTheLevel() {
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(level));
+        runTheFades();
+    }
+
+    private void runTheFades() {
+        for (int tick = 0; tick < FADE_TICKS * 2; tick++) {
+            fadingEngine.tick();
+        }
+    }
+
+    private WorldMap mapWithALevelTile() {
+        final Map<WorldMapLayerType, WorldMapLayer> layers = new EnumMap<>(WorldMapLayerType.class);
+        for (final WorldMapLayerType type : WorldMapLayerType.values()) {
+            final Tile[][] tiles = new Tile[5][8];
+            for (final Tile[] row : tiles) {
+                Arrays.fill(row, NULL_TILE);
+            }
+            layers.put(
+                type,
+                WorldMapLayer.builder().type(type).tiles(tiles).enemyPlacements(new ArrayList<>()).build()
+            );
+        }
+        layers.get(PATHS_AND_LEVELS).getTiles()[LEVEL_CELL.y()][LEVEL_CELL.x()] = Tile.builder()
+            .id(2001)
+            .type(MAP_LEVEL)
+            .build();
+        return WorldMap.builder().dimensions(new WorldMapDimensions(8, 5)).layers(layers).build();
+    }
+}

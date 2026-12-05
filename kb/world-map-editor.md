@@ -2,8 +2,9 @@
 
 How world maps are stored and edited (epic SMB3-96). This file grows with each ticket of the epic; so far it holds
 the persistence (SMB3-98), the editor tab (SMB3-99), Browse, Clear and Set Size (SMB3-100), the palettes (SMB3-101),
-the world map tile types and the import from PNG (SMB3-102), editing world map tiles (SMB3-103) and map NPCs (SMB3-104).
-The editor shell the world map tabs plug into is described in `kb/editor.md`.
+the world map tile types and the import from PNG (SMB3-102), editing world map tiles (SMB3-103), map NPCs (SMB3-104),
+the Start tile (SMB3-105), Levels (SMB3-106) and Run Map (SMB3-107, section 16). The editor shell the world map tabs
+plug into is described in `kb/editor.md`; the map runtime in `kb/world-map-runtime.md`.
 
 Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.util.Map`. Menus and titles say "Map".
 
@@ -106,11 +107,11 @@ Package `ui.editor.map`.
 - **Map menu** (`menu.WorldMapMenu`, after Level): New Map... (Ctrl+Alt+N, the size dialog with 64 x 9 filled in and
   `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Browse Maps..., Import from PNG... (section 10), Clear Map
   and Set Size... (section 7), Active Layer > and Layer Visibility > (disabled without an active map tab, and showing
-  that tab's state), NPCs > (section 12) and Levels... (section 14).
+  that tab's state), NPCs > (section 12), Levels... (section 14) and Test World Map (section 16).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
   `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping
   `WORLD_MAP` track. It opens only for a map with exactly one Start tile (section 13).
-- Not yet: Run Map (SMB3-107).
+- **Run Map** (the toolbar, F9, or Map > Test World Map, Ctrl+Alt+F9): section 16.
 
 ## 7. Browse, Clear and Set Size (SMB3-100)
 
@@ -128,16 +129,19 @@ their classes rather than copying them.
   confirmation): `WorldMapEditorTab.clearMap()` empties the 4 layers to `NULL_TILE` and clears their placements. The
   tab keeps its id, title, description, music, size and tracking, so the next Save Map overwrites the same stored map.
 - **Set Size...** (`menu.SetWorldMapSizeMenuItem`, disabled without an active map tab): `GridSizeDialog` titled "Set
-  Map Size" with the map's size and `WorldMapSizeRules`, then `GridResizer.resize` with the refusal titled "Cannot
-  Resize Map". `WorldMapEditorTab` is a `ResizableGrid`:
-  - `resizeGrid(columns, rows)`: the bottom-left corner stays fixed. Rows are added or removed at the top, columns
-    at the right. Every layer's grid gets `shiftedTiles`, and each placement moves down by the rows added times 16
-    pixels (up by the rows removed); a placement whose rendering starter cell ends outside is dropped.
-  - `findContentCutBy(columns, rows)`: per layer label, bottom to top, the non-empty cells and the placements'
-    rendering starter cells in the area that would go, top to bottom then left to right. Example: shrinking 64 x 9 to
-    60 x 7 cuts rows 0 and 1 and columns 60 to 63. Any entry refuses the resize, listed in the same error window as
-    for scenes.
-
+  Map Size" with the map's size, `WorldMapSizeRules` and two radio buttons for where rows and columns are added or
+  removed (`GridResizeEdge`, "At the end" selected first), then `GridResizer.resize` with that edge and the refusal
+  titled "Cannot Resize Map". The level scene dialog shows no radio buttons. `WorldMapEditorTab` is a `ResizableGrid`:
+  - `resizeGrid(columns, rows, edge)`: `START` adds or removes rows at the top and columns at the left, so what stays
+    moves down and right by the rows and columns added (up and left by those removed); `END` adds or removes them at
+    the bottom and the right, and nothing moves. Every layer's grid gets `shiftedTiles` with both shifts, placements
+    move by the shifts times 16 pixels, Levels move by the shifts, and what ends outside is dropped. Without an edge,
+    `resizeGrid(columns, rows)` keeps the bottom-left corner fixed (rows at the top, columns at the right), as for
+    level scenes.
+  - `findContentCutBy(columns, rows, edge)`: per layer label, bottom to top, the non-empty cells and the placements'
+    rendering starter cells that would end outside, top to bottom then left to right, then the Levels. Example:
+    shrinking 64 x 9 to 60 x 7 cuts rows 0 and 1 and columns 0 to 3 at the start, rows 7 and 8 and columns 60 to 63
+    at the end. Any entry refuses the resize, listed in the same error window as for scenes.
 ## 8. Palettes (SMB3-101)
 
 How the left side of the editor follows the active tab is in `kb/editor.md`, section 1.
@@ -277,13 +281,14 @@ Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's,
 ## 13. The Start tile (SMB3-105)
 The player starts a map, the first time it is run, on its `MAP_START` tile (Start, Paths and Levels layer). The map
 stores no separate start point: the tile is the start point, so saving, resizing and clearing need nothing extra.
-Where the player stands after coming back from a level is runtime state (SMB3-107), not part of the map.
+Where the player stands after coming back from a level is runtime state (`kb/world-map-runtime.md`), not part of
+the map.
 
 - **Exactly one per map.** `WorldMapEditorTab.findStartTileCells()` lists the cells holding a `MAP_START` tile, on any
   layer, top to bottom then left to right. `tab.WorldMapStartTileCheck.passes(parent, tab)` accepts exactly one;
   none or several show an error window, "Start Tile Required", that lists the cells (`col=  row=`, as the status bar).
 - **Where it applies.** File > Save Map runs the check before the save window opens, so a map with no Start tile or
-  several cannot be stored. Run Map (SMB3-107) runs the same check before starting.
+  several cannot be stored. Run Map runs the same check before starting (section 16).
 - Painting does not stop a second Start tile: the map may be invalid while it is being edited, only saving and running
   refuse it.
 
@@ -296,7 +301,7 @@ A **Level** links a place on a world map to the stored level scene it starts (it
 
 A Level on a `MAP_LEVEL` tile (`TileType.isNumberedLevelTile`) has a number from 1 to 99, unique on its map; every
 other Level has 0, shown read-only and never drawn. A level tile or NPC without a Level is allowed: the map saves and
-runs, and entering it on the map does nothing (SMB3-107).
+runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
 
 - **Model and storage.** `game.map.Level` (id, world map id, `LevelAnchor` `TILE` or `NPC`, cell, number, level scene
   id), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
@@ -352,7 +357,7 @@ grid draws it over each `MAP_LEVEL` cell of Paths and Levels whose Level has a n
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules with the real map types, and
 the import: routing, re-routing a typed tile, Clear dropping the grid, Set Size shifting it),
-`WorldMapEditorTabResizeTest` (the shift, the cut content, placements, Clear), `WorldMapTabsTest` (including a save
+`WorldMapEditorTabResizeTest` (the shift, the cut content, placements, Clear, the start and end edges), `WorldMapTabsTest` (including a save
 after Clear keeping the id, and an import opening untracked), `WorldMapMenuTest` (enablement, Ctrl+Alt+Shift+C,
 Ctrl+Alt+I, the menu order), `WorldMapSizeRulesTest`, `WorldMapCatalogTest`, `WorldMapPreviewPanelTest`,
 `WorldMapTilePalettePanelTest` (only `WORLD_MAP` tiles, greying, the layer switch on click, each tile to the palette
@@ -376,7 +381,20 @@ the outline, the range), `WorldMapEditorGridLevelNumberTest` (the number over a 
 and NPCs hold a Level, the number rules, erasing, painting over, declining, NPC moves, Set Size, Clear, the status
 note), `WorldMapTabsTest` (Levels loaded on open, stored on save), `WorldMapLevelsTableModelTest` (the list rows and
 the deletion warning), `WorldMapMenuTest.clearMapWarnsAboutLevels`, `WorldMapServiceTest` (deleting a map deletes its
-Levels). Shared with level
-scenes: `GridResizerTest` (apply,
+Levels). Run Map: `WorldMapTestRunTargetTest`, `WorldMapMenuTest.testWorldMapRunsTheActiveMap`, and the runtime's
+tests in `kb/world-map-runtime.md`. Shared with level
+scenes: `GridResizerTest` (apply, the edge passed on,
 refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
 `EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).
+
+## 16. Run Map (SMB3-107)
+`map.toolbar.WorldMapTestRunTarget` (label "Run Map") is the Run button's target for a map tab, and Map > Test World
+Map (`menu.TestWorldMapMenuItem`, Ctrl+Alt+F9, disabled without a map tab) calls it too.
+
+- **The check first.** `WorldMapStartTileCheck` (section 13): no Start tile, or several, shows the error and nothing
+  starts.
+- **What runs** is the map as the tab holds it, saved or not (`toWorldMap()`), with the tab's Levels and the NPCs
+  whose stamp is still stored (`findStampOf`). The player starts on the Start tile. The run does not change the tab,
+  and nothing of the run is stored.
+- **The session**, `map.tester.WorldMapTesterSession`, opens a "World Map Tester" tab and the debugger panel, as Run
+  Level does. Walking, entering Levels and coming back are in `kb/world-map-runtime.md`.

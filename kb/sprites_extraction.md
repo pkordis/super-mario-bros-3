@@ -200,6 +200,7 @@ index 5 in the score table = 100 pts.
 | Plain brick         | `sprites/object/brick/plain/frame_0..3.png`           | 4 frames + fragment                   |
 | Brick poof          | `sprites/object/brick/poof_1..4.png`                  | 4-frame destruction anim              |
 | Small Mario (level) | `sprites/player/mario/level/shrunk/`                  | Multiple frames                       |
+| Mario (map)         | `sprites/player/mario/map/<shrunk,normal,raccoon,tanooki>/frame_0..1.png` | chr032/034/035; see `kb/world-map-runtime.md`, "The sprites' source" |
 
 ### Loading frames: the path pattern
 

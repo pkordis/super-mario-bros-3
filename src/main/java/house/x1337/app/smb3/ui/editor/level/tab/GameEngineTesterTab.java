@@ -26,7 +26,7 @@ public class GameEngineTesterTab extends BaseEditorTab {
 
     @Override
     public String resolveTitle() {
-        return "Level Scene Tester";
+        return session.getTesterTitle();
     }
 
     @Override

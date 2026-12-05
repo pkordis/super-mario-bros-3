@@ -3,10 +3,12 @@ package house.x1337.app.smb3.ui.editor.component;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import java.awt.BorderLayout;
@@ -17,6 +19,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.text.ParseException;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -28,18 +32,35 @@ import static javax.swing.BorderFactory.createEmptyBorder;
 
 /**
  * Asks for a grid's size in tiles, a level scene's or a world map's, refusing what its {@link GridSizeRules} do not
- * allow with the reason shown in the dialog.
+ * allow with the reason shown in the dialog. Configured with a {@link GridResizeEdge}, it also asks, with radio
+ * buttons, where the rows and columns are added or removed.
  */
 @Prototype
 public final class GridSizeDialog extends JDialog {
     private final JLabel errorLabel = new JLabel(" ");
+    private final Map<GridResizeEdge, JRadioButton> edgeButtons = new EnumMap<>(GridResizeEdge.class);
     private GridSizeRules sizeRules;
     private JSpinner columnsSpinner;
     private JSpinner rowsSpinner;
     private GridSize chosenSize;
+    private GridResizeEdge chosenEdge;
 
     public GridSizeDialog(final Frame owner) {
         super(owner, true);
+    }
+
+    public GridSizeDialog configure(
+        final GridSize size,
+        final GridSizeRules sizeRules,
+        final GridResizeEdge initialEdge
+    ) {
+        final ButtonGroup group = new ButtonGroup();
+        for (final GridResizeEdge edge : GridResizeEdge.values()) {
+            final JRadioButton button = new JRadioButton(edge.getLabel(), edge == initialEdge);
+            group.add(button);
+            edgeButtons.put(edge, button);
+        }
+        return configure(size, sizeRules);
     }
 
     public GridSizeDialog configure(
@@ -67,6 +88,10 @@ public final class GridSizeDialog extends JDialog {
     public Optional<GridSize> ask() {
         setVisible(true);
         return Optional.ofNullable(chosenSize);
+    }
+
+    public Optional<GridResizeEdge> getChosenEdge() {
+        return Optional.ofNullable(chosenEdge);
     }
 
     private JSpinner buildSpinner(final int value) {
@@ -109,7 +134,16 @@ public final class GridSizeDialog extends JDialog {
         constraints.gridwidth = 2;
         form.add(new JLabel(sizeRules.describe()), constraints);
 
-        constraints.gridy = 3;
+        if (!edgeButtons.isEmpty()) {
+            constraints.gridy++;
+            form.add(new JLabel("Add or remove rows and columns:"), constraints);
+            for (final JRadioButton button : edgeButtons.values()) {
+                constraints.gridy++;
+                form.add(button, constraints);
+            }
+        }
+
+        constraints.gridy++;
         errorLabel.setForeground(new Color(200, 40, 40));
         form.add(errorLabel, constraints);
         return form;
@@ -146,6 +180,11 @@ public final class GridSizeDialog extends JDialog {
             return;
         }
         chosenSize = new GridSize(columns, rows);
+        chosenEdge = edgeButtons.entrySet().stream()
+            .filter(entry -> entry.getValue().isSelected())
+            .map(Map.Entry::getKey)
+            .findFirst()
+            .orElse(null);
         dispose();
     }
 

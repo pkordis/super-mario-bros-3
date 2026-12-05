@@ -13,6 +13,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -31,15 +32,50 @@ public class GridResizer {
         final GridSize size,
         final String refusalTitle
     ) {
+        resize(
+            parent,
+            grid,
+            size,
+            () -> grid.findContentCutBy(size.columns(), size.rows()),
+            () -> grid.resizeGrid(size.columns(), size.rows()),
+            refusalTitle
+        );
+    }
+
+    public void resize(
+        final Component parent,
+        final ResizableGrid grid,
+        final GridSize size,
+        final GridResizeEdge edge,
+        final String refusalTitle
+    ) {
+        resize(
+            parent,
+            grid,
+            size,
+            () -> grid.findContentCutBy(size.columns(), size.rows(), edge),
+            () -> grid.resizeGrid(size.columns(), size.rows(), edge),
+            refusalTitle
+        );
+    }
+
+    private void resize(
+        final Component parent,
+        final ResizableGrid grid,
+        final GridSize size,
+        final Supplier<Map<String, List<Coordinates>>> contentCut,
+        final Runnable resizing,
+        final String refusalTitle
+    ) {
         if (size.equals(grid.getGridSize())) {
             return;
         }
-        final Map<String, List<Coordinates>> cutContent = grid.findContentCutBy(size.columns(), size.rows());
+        final Map<String, List<Coordinates>> cutContent = contentCut.get();
         if (!cutContent.isEmpty()) {
             showRefusal(parent, refusalTitle, cutContent);
             return;
         }
-        grid.resizeGrid(size.columns(), size.rows());
+        resizing.run();
     }
 
     void showRefusal(

@@ -1,0 +1,156 @@
+package house.x1337.app.smb3.game.player.map;
+
+import com.jme3.asset.AssetManager;
+import com.jme3.scene.Geometry;
+import com.jme3.scene.Node;
+import com.jme3.scene.Spatial;
+import com.jme3.texture.Texture;
+import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.PlayerMode;
+import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.map.run.WorldMapDirection;
+import house.x1337.app.smb3.game.map.run.WorldMapPad;
+import house.x1337.app.smb3.game.map.run.WorldMapRun;
+import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.game.map.run.WorldMapWalk;
+import house.x1337.app.smb3.game.player.Player;
+import house.x1337.app.smb3.input.PlayerInputHandler;
+import house.x1337.app.smb3.jme3.core.CameraState;
+import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.Dimensions;
+import house.x1337.app.smb3.model.game.player.PlayerPosition;
+import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
+import house.x1337.app.smb3.util.GameRenderer;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
+import static house.x1337.app.smb3.game.map.run.WorldMapDirection.DOWN;
+import static house.x1337.app.smb3.game.map.run.WorldMapDirection.LEFT;
+import static house.x1337.app.smb3.game.map.run.WorldMapDirection.RIGHT;
+import static house.x1337.app.smb3.game.map.run.WorldMapDirection.UP;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_JUMP;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
+
+/**
+ * The player on a world map: walks the run's paths with the D-pad, and asks to enter the Level under it on an A
+ * press. A large player's sprite is two cells high, standing on the cell walked.
+ */
+@Getter
+@Prototype
+@RequiredArgsConstructor
+public class WorldMapPlayer implements Player, GameRenderer {
+    static final int FRAME_TICKS = 8;
+    static final float PLAYER_Z = 0.05f;
+    static final String NODE_NAME = "MapPlayerNode";
+    static final String SPRITE_PATH = "sprites/player/mario/map/%s/frame_%d.png";
+    static final Map<WorldMapDirection, String> DIRECTION_KEYS = Map.of(
+        RIGHT, HANDLER_RIGHT,
+        LEFT, HANDLER_LEFT,
+        DOWN, HANDLER_DOWN,
+        UP, HANDLER_UP
+    );
+
+    private final PlayerRuntimeState runtimeState = new PlayerRuntimeState();
+    private final PlayerPosition position = new PlayerPosition();
+    private final Node node = new Node(NODE_NAME);
+    private final Node cameraTarget = new Node("MapCameraTarget");
+    private final GameEngine gameEngine;
+    private final WorldMapRun worldMapRun;
+
+    private PlayerInputHandler inputHandler;
+    private PlayerMode mode = SHRUNK;
+    private Geometry sprite;
+    private Texture[] frames;
+    private int ticks;
+
+    @Override
+    public void renderPlayer() {
+        inputHandler = getBean(PlayerInputHandler.class, gameEngine);
+        final AssetManager assetManager = gameEngine.getAssetManager();
+        final String folder = mode.name().toLowerCase(Locale.ROOT);
+        frames = new Texture[] {
+            loadTexture(assetManager, SPRITE_PATH.formatted(folder, 0)),
+            loadTexture(assetManager, SPRITE_PATH.formatted(folder, 1))
+        };
+        sprite = fromTexture(assetManager, frames[0], new Dimensions(NODE_NAME, 1, mode.isLarge() ? 2 : 1));
+        node.attachChild(sprite);
+        final Spatial map = gameEngine.getRootNode().getChild(WorldMapScene.NODE_NAME);
+        (map instanceof final Node mapNode ? mapNode : gameEngine.getRootNode()).attachChild(node);
+        updateVisualPosition();
+    }
+
+    @Override
+    public void setMode(final PlayerMode playerMode) {
+        mode = playerMode;
+    }
+
+    @Override
+    public void updateFrame() {
+        ticks++;
+        if (gameEngine.getFadingEngine().isHaltingGameplay()) {
+            return;
+        }
+        final WorldMapPad pad = readPad();
+        final boolean enterPressed = inputHandler.consumePress(HANDLER_JUMP);
+        final WorldMapWalk walk = worldMapRun.getWalk();
+        walk.tick(pad, worldMapRun).ifPresent(getSoundPlayer()::play);
+        if (enterPressed && !walk.isMoving()) {
+            worldMapRun.findLevelAt(walk.cell())
+                .ifPresent(level -> gameEngine.publish(new WorldMapLevelEntryRequested(level)));
+        }
+        updateVisualPosition();
+    }
+
+    @Override
+    public void updateVisualPosition() {
+        final Coordinates walk = worldMapRun.getWalk().getCoordinates();
+        position.setX(walk.x());
+        position.setY(walk.y());
+        final int rows = worldMapRun.getWorldMap().getDimensions().rows();
+        final float x = (float) walk.x() / TILE_SPRITE_SIZE;
+        final float y = rows - (float) (walk.y() + TILE_SPRITE_SIZE) / TILE_SPRITE_SIZE;
+        node.setLocalTranslation(x, y, PLAYER_Z);
+        cameraTarget.setLocalTranslation(x + 0.5f, y + 0.5f, 0);
+        if (sprite != null) {
+            sprite.getMaterial().setTexture("ColorMap", frames[(ticks / FRAME_TICKS) % 2]);
+        }
+    }
+
+    @Override
+    public void interpolateVisualPosition(final double alpha) {
+        updateVisualPosition();
+    }
+
+    @Override
+    public void updateInCameraState(final CameraState cameraState) {
+        cameraState.setVerticalScrollProvider(null);
+        cameraState.setHorizontalScroll(null);
+        cameraState.setTarget(cameraTarget);
+    }
+
+    private WorldMapPad readPad() {
+        final Set<WorldMapDirection> held = EnumSet.noneOf(WorldMapDirection.class);
+        boolean pressed = false;
+        for (final Map.Entry<WorldMapDirection, String> entry : DIRECTION_KEYS.entrySet()) {
+            if (inputHandler.isActive(entry.getValue())) {
+                held.add(entry.getKey());
+            }
+            if (inputHandler.consumePress(entry.getValue())) {
+                pressed = true;
+            }
+        }
+        return new WorldMapPad(held, pressed);
+    }
+}

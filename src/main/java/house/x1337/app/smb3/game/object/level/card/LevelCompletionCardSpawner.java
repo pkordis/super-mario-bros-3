@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.game.object.level.card;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_LEFT_PIXELS;
 import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_RIGHT_PIXELS;
 import static java.lang.Math.floor;
@@ -24,8 +26,9 @@ public final class LevelCompletionCardSpawner {
     private boolean spawned;
 
     public void reset() {
-        final Coordinates placed = gameEngine.getLevelScene().getLevelCompletionCard();
-        cell = placed == null || placed.x() < 0 || placed.y() < 0 ? null : placed;
+        final GameContext gameContext = gameEngine.getGameContext();
+        final Coordinates xy = gameContext == WORLD_MAP ? null : gameEngine.getLevelScene().getLevelCompletionCard();
+        cell = xy == null || xy.x() < 0 || xy.y() < 0 ? null : xy;
         spawned = false;
     }
 
