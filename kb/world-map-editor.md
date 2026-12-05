@@ -91,6 +91,11 @@ Package `ui.editor.map`.
   `TileType.isPaintableOnWorldMapLayer` reads the type's `worldMapLayerOwningType`, set only for the world map tile
   types (section 9), so a level scene tile paints nowhere on a map. The armed tile comes from
   the world map Tiles palette (section 8), the only palette shown while a map tab is active.
+- **The tab's behaviour is split by area** into interfaces with default methods, which the tab implements:
+  `WorldMapLayerCapabilities` (the layers and the queries over all their tiles: Start tiles, tile moves, the import
+  grid), `WorldMapNpcCapabilities` (NPC placement on Active Map Objects), `WorldMapLevelCapabilities` (Levels,
+  section 14), `WorldMapPaintingCapabilities` (painting and erasing) and `WorldMapResizeCapabilities` (Set Size).
+  The tab keeps the state, loading, the status bar and the import re-routing.
 - **`tab.WorldMapEditorGrid`**: the visible layers bottom to top, only the cells in the clip, grid lines, and the armed
   tile at half opacity on the hovered cell when it could go there. The status bar shows the armed tile, the active
   layer, the size and the hovered cell.
@@ -101,11 +106,11 @@ Package `ui.editor.map`.
 - **Map menu** (`menu.WorldMapMenu`, after Level): New Map... (Ctrl+Alt+N, the size dialog with 64 x 9 filled in and
   `WorldMapSizeRules`: 64 to 256 columns, 9 to 256 rows), Browse Maps..., Import from PNG... (section 10), Clear Map
   and Set Size... (section 7), Active Layer > and Layer Visibility > (disabled without an active map tab, and showing
-  that tab's state).
+  that tab's state), NPCs > (section 12) and Levels... (section 14).
 - **File > Save Map** (Ctrl+S, `menu.file.WorldMapFileMenuContribution`, only while a map tab is active):
   `SaveWorldMapWindow` asks a title (required), a description and the background music, None or a looping
   `WORLD_MAP` track. It opens only for a map with exactly one Start tile (section 13).
-- Not yet: NPC placements on the grid and the NPC palette (SMB3-104), Run Map (SMB3-107).
+- Not yet: Run Map (SMB3-107).
 
 ## 7. Browse, Clear and Set Size (SMB3-100)
 
@@ -282,7 +287,68 @@ Where the player stands after coming back from a level is runtime state (SMB3-10
 - Painting does not stop a second Start tile: the map may be invalid while it is being edited, only saving and running
   refuse it.
 
-## 14. Tests
+## 14. Levels (SMB3-106)
+A **Level** links a place on a world map to the stored level scene it starts (its entry point). It sits on one of:
+
+- the cell of a level tile on Paths and Levels: `MAP_LEVEL`, `MAP_CASTLE`, `MAP_FORTRESS`, `MAP_TOAD_HOUSE` or
+  `MAP_PIPE` (`TileType.isLevelTile`). The spade panel is not a level; it is left for later.
+- the cell of any NPC on Active Map Objects. Which NPCs get a Level is up to the author.
+
+A Level on a `MAP_LEVEL` tile (`TileType.isNumberedLevelTile`) has a number from 1 to 99, unique on its map; every
+other Level has 0, shown read-only and never drawn. A level tile or NPC without a Level is allowed: the map saves and
+runs, and entering it on the map does nothing (SMB3-107).
+
+- **Model and storage.** `game.map.Level` (id, world map id, `LevelAnchor` `TILE` or `NPC`, cell, number, level scene
+  id), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
+  `LevelService` (`findByWorldMapId`, `save`, `delete`, `replaceAll`, `deleteByWorldMapId`). `game.map.LevelSpot` is a
+  place that can hold a Level (anchor, cell, numbered).
+- **When it is written.** Confirming the Level window stores the Level at once, and every deletion below deletes it
+  at once; neither waits for Save Map. A map needs an id first, so the window refuses a map that was never saved.
+  Moves (an NPC nudged with the arrow keys, Set Size) change the Levels in the tab only; Save Map stores the tab's
+  Levels where they now stand (`replaceAll`), so the stored Levels always match the stored map. Opening a map loads
+  its Levels and the scene titles (`WorldMapTabs.open`).
+- **The Level window** (`ui.editor.map.level.LevelWindow`): a double click on a level tile with Paths and Levels
+  active, or on an NPC with Active Map Objects active (`WorldMapEditorTab.findLevelSpotAt`, `openLevelAt`). It shows
+  what the Level sits on, a dropdown of stored scenes by title (required), and the number: a 1 to 99 spinner starting
+  at the lowest free number for a `MAP_LEVEL` tile, a read-only 0 otherwise. Save checks the rules
+  (`findLevelProblem`); Delete Level asks first. The first click of the double click acts as a single click, so with
+  a different tile armed it paints and asks about the Level first.
+- **Erasing.** A right click or right drag on a level tile with a Level, painting another tile over it, or removing an
+  NPC with a Level asks: "This will also delete Level N: scene title from the database." OK deletes the Level and
+  removes the tile or NPC; Cancel keeps both, and that cell is not asked about again until the next press
+  (`WorldMapEditorTab.beginGesture`). Painting the same tile again asks nothing. `WorldMapLevelEditing` holds the
+  confirmation and the database calls.
+- **Clear Map** warns that the map's Levels go too, then deletes them with the tiles. **Deleting a map** (Browse
+  Maps) deletes its Levels (`WorldMapService.delete`). **Deleting a level scene** leaves its Levels, which then show a
+  missing scene.
+- **Set Size** moves the Levels with their cells, and the shrink refusal lists them under "Levels".
+- **Map > Levels...** (`WorldMapLevelsWindow`, `WorldMapLevelsTableModel`): the active map's Levels, top to bottom,
+  with the cell, what they sit on, the number, the scene and a problem ("Missing scene", "No level tile on its cell",
+  "No NPC on its cell"); Open Scene opens the scene in a level scene tab, Delete asks first.
+- **Status bar**: hovering a cell names its Levels, the tile's first ("Level 3: World 1-3", "Level: Airship").
+
+### The level number
+`game.map.LevelNumberOverlay` draws a number as a transparent 16 x 16 image laid over the tile when the cell is
+drawn; the tile's own pixels never change, since one `MAP_LEVEL` tile is shared by every cell that uses it. The editor
+grid draws it over each `MAP_LEVEL` cell of Paths and Levels whose Level has a number, under the NPCs; the map runtime
+(SMB3-107) uses the same class.
+
+- **Font**: `WorldMapLevelFont`, one constant per digit 0 to 9, each a 4 x 6 glyph in its JSON file (`#` lit).
+- **Where**: one digit at x 9 to 12, y 8 to 13 of the tile, where the original single-digit panels have it; two digits
+  side by side with a 1 pixel gap, tens at x 4 to 7 and ones at x 9 to 12.
+- **Colour**: white digits with a 1 pixel black outline (the 8 pixels around each lit pixel). Over the original's
+  black panel body the outline cannot be seen, so a black tile looks as in the original, and the digits still read on
+  a light tile.
+- **Origin of the glyphs.** The original level panels are map tiles $03 to $0C (`TILE_PANEL1`, PRG012
+  `Tile_Layout_TS0`). Their upper-left, lower-left and upper-right 8x8 patterns are shared ($8C, $8E, $8D); only the
+  lower-right one changes per number: $8F (1), $A4 to $A7 (2 to 5), $C8 to $CB (6 to 9) and $BF (10). The map loads
+  BG patterns $80 to $FF from CHR bank $16 (PRG030, the world map graphics load), so those patterns are in `CHR/chr022`
+  and `chr023`. In that quadrant each digit is a 4 x 6 glyph at columns 1 to 4, rows 0 to 5, in colour 2 of map
+  palette 0 ($30, white; PRG027 `PalSet_Maps`) over colour 1 ($0F, black); column 7 and row 7 are the panel border.
+  The 10 panel squeezes a 2-wide 1 and a 3-wide 0 into the quadrant. No panel shows a single 0, so the 0 glyph is
+  the 8 without its middle bar.
+
+## 15. Tests
 `NitriteWorldMapRepositoryTest`, `WorldMapConverterTest` (the converter and the normalizer), `WorldMapServiceTest`,
 `WorldMapLayerType` in `GameEnumHydratorTest`; `WorldMapEditorTabTest` (painting rules with the real map types, and
 the import: routing, re-routing a typed tile, Clear dropping the grid, Set Size shifting it),
@@ -304,7 +370,13 @@ world map stamps, each stamp to the palette of its context, greying and the laye
 (placing on the cell, layer and overlap refusals, selecting, moving by a cell, removing, Clear, save and load),
 `EnemyTilesGridPanelTest` (the hidden marker), `WorldMapTilePalettePanelTest.mapNpcPartsStayOut`. Start tile:
 `WorldMapEditorTabTest` (the Start tiles on every layer, in order), `WorldMapStartTileCheckTest` (one passes, none and
-several refused with the cells), `WorldMapMenuTest.saveMapNeedsTheStartTileCheck`. Shared with level
+several refused with the cells), `WorldMapMenuTest.saveMapNeedsTheStartTileCheck`. Levels: `LevelNumberOverlayTest` (the font, one and two digits,
+the outline, the range), `WorldMapEditorGridLevelNumberTest` (the number over a numbered level tile only),
+`NitriteLevelRepositoryTest`, `LevelServiceTest` (round trip, `replaceAll`), `WorldMapEditorTabLevelTest` (which tiles
+and NPCs hold a Level, the number rules, erasing, painting over, declining, NPC moves, Set Size, Clear, the status
+note), `WorldMapTabsTest` (Levels loaded on open, stored on save), `WorldMapLevelsTableModelTest` (the list rows and
+the deletion warning), `WorldMapMenuTest.clearMapWarnsAboutLevels`, `WorldMapServiceTest` (deleting a map deletes its
+Levels). Shared with level
 scenes: `GridResizerTest` (apply,
 refuse, same size, the refusal text, the cut area), `BrowseWindowTest` (needs a display; skipped headless) and
 `EditorContentPaneTest` (the palettes per kind of active tab, none for the tester or no tab, the disarm).

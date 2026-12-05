@@ -4,6 +4,8 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.model.service.TileImportResult;
+import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.service.LevelService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.EditorStartup;
 import house.x1337.app.smb3.ui.editor.LastEdited;
@@ -30,6 +32,8 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 public class WorldMapTabs implements EditorStartup {
     private final EditorTabSystem editorTabSystem;
     private final WorldMapService worldMapService;
+    private final LevelService levelService;
+    private final LevelSceneService levelSceneService;
     private final Map<String, WorldMapEditorTab> trackedTabs = new HashMap<>();
 
     @Override
@@ -78,6 +82,8 @@ public class WorldMapTabs implements EditorStartup {
         }
         final WorldMapEditorTab tab = getBean(WorldMapEditorTab.class);
         tab.load(worldMap);
+        tab.setLevels(levelService.findByWorldMapId(worldMap.getId()));
+        tab.setLevelSceneTitles(levelSceneService.findTitlesById());
         editorTabSystem.addTab(tab);
         track(tab);
         return tab;
@@ -101,8 +107,8 @@ public class WorldMapTabs implements EditorStartup {
     }
 
     /**
-     * Stores the tab's map with the given properties, and from then on tracks the tab under the map's id. Its title
-     * shows on the tab.
+     * Stores the tab's map with the given properties, and its Levels where they now stand, and from then on tracks the
+     * tab under the map's id. Its title shows on the tab.
      */
     public void save(
         final WorldMapEditorTab tab,
@@ -115,6 +121,7 @@ public class WorldMapTabs implements EditorStartup {
         tab.setBackgroundMusic(backgroundMusic);
         final WorldMap worldMap = tab.toWorldMap();
         worldMapService.save(worldMap);
+        levelService.replaceAll(worldMap.getId(), tab.getLevels());
         tab.setMapId(worldMap.getId());
         track(tab);
     }

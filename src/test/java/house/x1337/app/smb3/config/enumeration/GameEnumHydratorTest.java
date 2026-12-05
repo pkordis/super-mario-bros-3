@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.config.enumeration;
 
+import house.x1337.app.smb3.enumeration.LevelAnchor;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
@@ -11,6 +12,7 @@ import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.enumeration.WorldMapLevelFont;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.enumeration.enemy.GoombaMode;
 import house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode;
@@ -181,6 +183,7 @@ class GameEnumHydratorTest {
             EnemyType.class,
             FadeProfile.class,
             FireworksFade.class,
+            LevelAnchor.class,
             LevelCompletionCardType.class,
             LevelObjectTypeMultiTiled.class,
             LevelObjectTypeSingleTiled.class,
@@ -194,7 +197,8 @@ class GameEnumHydratorTest {
             TileType.class,
             VirtualLevelObjectType.class,
             VirtualObjectType.class,
-            WorldMapLayerType.class
+            WorldMapLayerType.class,
+            WorldMapLevelFont.class
         );
     }
 

@@ -231,7 +231,7 @@
     "worldMapLayerOwningType": "PATHS_AND_LEVELS"
   },
   "MAP_LEVEL": {
-    "label": "Level Panel",
+    "label": "Level (Numbered)",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": null,
     "context": ["WORLD_MAP"],

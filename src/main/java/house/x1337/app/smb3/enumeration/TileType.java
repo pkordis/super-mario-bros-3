@@ -127,6 +127,15 @@ public enum TileType {
         return this == OBJECT_INTERACTIVE_SINGLE || this == OBJECT_INTERACTIVE_PART;
     }
 
+    public boolean isLevelTile() {
+        return this == MAP_LEVEL || this == MAP_CASTLE || this == MAP_FORTRESS || this == MAP_TOAD_HOUSE
+            || this == MAP_PIPE;
+    }
+
+    public boolean isNumberedLevelTile() {
+        return this == MAP_LEVEL;
+    }
+
     public static TileType fromLabel(final String label) {
         for (final TileType t : TileType.values()) {
             if (t.getLabel().equals(label)) return t;

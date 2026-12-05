@@ -1,5 +1,7 @@
 package house.x1337.app.smb3.ui.editor.map.tab;
 
+import house.x1337.app.smb3.game.map.Level;
+import house.x1337.app.smb3.game.map.LevelNumberOverlay;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.PixelArea;
@@ -35,10 +37,11 @@ import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLACK;
-import static java.awt.Color.WHITE;
 import static java.awt.RenderingHints.KEY_INTERPOLATION;
 import static java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
 import static java.awt.event.KeyEvent.VK_DOWN;
@@ -55,7 +58,8 @@ import static javax.swing.SwingUtilities.isRightMouseButton;
  * Draws a world map tab's visible layers, bottom to top, the NPCs over Active Map Objects, grid lines, and the armed
  * tile or NPC at half opacity under the pointer. A left press or drag paints or places an NPC on the cell, a right one
  * removes the NPC there or else erases. A left press selects the NPC under it, which the arrow keys move a cell at a
- * time. Only the cells inside the clip are drawn.
+ * time. A double click opens the Level window for a level tile or an NPC, and each numbered level tile with a Level
+ * shows its number. Only the cells inside the clip are drawn.
  */
 public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing, EnemyPlacementGrid {
     private static final Color GRID_LINES = new Color(0, 0, 0, 40);
@@ -64,6 +68,7 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
     private final WorldMapEditorTab tab;
     private final Map<Integer, BufferedImage> tileImageCache = new HashMap<>();
     private final BlockerFlash blockerFlash = new BlockerFlash(this::repaint, System::currentTimeMillis);
+    private final LevelNumberOverlay levelNumberOverlay = new LevelNumberOverlay();
     private EnemyImages enemyImages;
     private Coordinates hoveredCell;
 
@@ -77,7 +82,12 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
             public void mousePressed(final MouseEvent event) {
                 requestFocusInWindow();
                 blockerFlash.beginGesture();
+                tab.beginGesture();
                 hover(cellUnder(event));
+                if (isLeftMouseButton(event) && event.getClickCount() == 2) {
+                    tab.openLevelAt(cellUnder(event), levelPixelUnder(event));
+                    return;
+                }
                 if (isLeftMouseButton(event)) {
                     tab.selectEnemyAt(levelPixelUnder(event));
                 }
@@ -221,9 +231,9 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
     }
 
     @Override
-    protected void paintComponent(final Graphics g) {
-        super.paintComponent(g);
-        final Graphics2D graphics = (Graphics2D) g.create();
+    protected void paintComponent(final Graphics theseGraphics) {
+        super.paintComponent(theseGraphics);
+        final Graphics2D graphics = (Graphics2D) theseGraphics.create();
         graphics.setRenderingHint(KEY_INTERPOLATION, VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         final Rectangle clip = graphics.getClipBounds() != null
             ? graphics.getClipBounds()
@@ -243,6 +253,9 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
                 for (int column = firstVisibleColumn; column <= lastVisibleColumn; column++) {
                     drawTile(graphics, layer.getTiles()[row][column], column, row);
                 }
+            }
+            if (layer.getType() == PATHS_AND_LEVELS) {
+                drawLevelNumbers(graphics, layer, clip);
             }
             if (layer.getType() == ACTIVE_MAP_OBJECTS && !layer.getEnemyPlacements().isEmpty()) {
                 drawEnemies(graphics, layer.getEnemyPlacements(), tab, enemyImages());
@@ -292,7 +305,37 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
         graphics.setComposite(opaque);
     }
 
-    private void drawTile(final Graphics2D graphics, final Tile tile, final int column, final int row) {
+    private void drawLevelNumbers(
+        final Graphics2D graphics,
+        final WorldMapLayer layer,
+        final Rectangle clip
+    ) {
+        for (final Level level : tab.getLevels()) {
+            final Coordinates cell = level.getCell();
+            if (level.getAnchor() != TILE || !levelNumberOverlay.isDrawable(level.getNumber())
+                || tab.isOutsideTheMap(cell) || !clip.intersects(cellBox(cell))) {
+                continue;
+            }
+            final Tile tile = layer.getTiles()[cell.y()][cell.x()];
+            if (tile != null && tile.getType() != null && tile.getType().isNumberedLevelTile()) {
+                graphics.drawImage(
+                    levelNumberOverlay.imageOf(level.getNumber()),
+                    cell.x() * TILE_SIZE,
+                    cell.y() * TILE_SIZE,
+                    TILE_SIZE,
+                    TILE_SIZE,
+                    null
+                );
+            }
+        }
+    }
+
+    private void drawTile(
+        final Graphics2D graphics,
+        final Tile tile,
+        final int column,
+        final int row
+    ) {
         if (tile == null || tile == NULL_TILE || tile.getDisplayArgbData() == null) {
             return;
         }
