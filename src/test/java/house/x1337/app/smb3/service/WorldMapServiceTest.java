@@ -37,7 +37,8 @@ class WorldMapServiceTest {
     private static final long UPDATED_AT = 123_456L;
 
     private final WorldMapRepository repository = mock(WorldMapRepository.class);
-    private final WorldMapService service = new WorldMapService(repository, mock(TileService.class));
+    private final LevelService levelService = mock(LevelService.class);
+    private final WorldMapService service = new WorldMapService(repository, mock(TileService.class), levelService);
 
     @Test
     @DisplayName("Saving stores a normalized record and stamps when it was edited")
@@ -98,13 +99,14 @@ class WorldMapServiceTest {
     }
 
     @Test
-    @DisplayName("Deleting goes to the repository")
+    @DisplayName("Deleting goes to the repository and takes the map's Levels with it")
     void deletingGoesToTheRepository() {
         // Execute
         service.delete("world-1");
 
         // Verify
         verify(repository).delete("world-1");
+        verify(levelService).deleteByWorldMapId("world-1");
     }
 
     @Test

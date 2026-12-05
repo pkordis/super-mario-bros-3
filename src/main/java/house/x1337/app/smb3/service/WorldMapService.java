@@ -26,6 +26,7 @@ import static java.lang.System.currentTimeMillis;
 public class WorldMapService implements WorldMapConverter, TileDependentService {
     private final WorldMapRepository worldMapRepository;
     private final TileService tileService;
+    private final LevelService levelService;
 
     public void save(final WorldMap worldMap) {
         if (!isWorldMapMusic(worldMap.getBackgroundMusic())) {
@@ -67,6 +68,7 @@ public class WorldMapService implements WorldMapConverter, TileDependentService 
 
     public void delete(final String id) {
         worldMapRepository.delete(id);
+        levelService.deleteByWorldMapId(id);
         log.info("Deleted world map: id={}", id);
     }
 

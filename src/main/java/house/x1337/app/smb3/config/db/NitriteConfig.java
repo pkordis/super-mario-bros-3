@@ -2,6 +2,7 @@ package house.x1337.app.smb3.config.db;
 
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.PipePortalRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
@@ -67,5 +68,10 @@ public class NitriteConfig {
     @Bean
     ObjectRepository<WorldMapRecord> worldMapObjectRepository(final Nitrite nitrite) {
         return nitrite.getRepository(WorldMapRecord.class);
+    }
+
+    @Bean
+    ObjectRepository<LevelRecord> worldMapLevelObjectRepository(final Nitrite nitrite) {
+        return nitrite.getRepository(LevelRecord.class);
     }
 }

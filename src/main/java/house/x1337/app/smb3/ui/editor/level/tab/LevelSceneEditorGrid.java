@@ -62,7 +62,10 @@ import static javax.swing.KeyStroke.getKeyStroke;
 @Setter
 @Prototype
 public class LevelSceneEditorGrid extends JPanel
-        implements FontCapabilities, EnemyPlacementDrawing, EnemyPlacementGrid {
+    implements
+        EnemyPlacementDrawing,
+        EnemyPlacementGrid,
+        FontCapabilities {
     static final Font PIPE_PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
     static final int COARSE_NUDGE_PIXELS = 4;
 

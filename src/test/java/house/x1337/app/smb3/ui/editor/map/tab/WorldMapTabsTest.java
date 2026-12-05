@@ -1,10 +1,13 @@
 package house.x1337.app.smb3.ui.editor.map.tab;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.service.LevelService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -19,12 +22,15 @@ import org.mockito.MockedStatic;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.WORLD_1_GRASS_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
+import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -40,7 +46,14 @@ import static org.mockito.Mockito.when;
 class WorldMapTabsTest {
     private final EditorTabSystem editorTabSystem = mock(EditorTabSystem.class);
     private final WorldMapService worldMapService = mock(WorldMapService.class);
-    private final WorldMapTabs worldMapTabs = new WorldMapTabs(editorTabSystem, worldMapService);
+    private final LevelService levelService = mock(LevelService.class);
+    private final LevelSceneService levelSceneService = mock(LevelSceneService.class);
+    private final WorldMapTabs worldMapTabs = new WorldMapTabs(
+        editorTabSystem,
+        worldMapService,
+        levelService,
+        levelSceneService
+    );
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
     @BeforeEach
@@ -192,6 +205,37 @@ class WorldMapTabsTest {
         assertThat(saved.getValue().getTitle()).isEqualTo("World 1");
         assertThat(saved.getValue().getLayer(BACKGROUND).getTiles()[3][5]).isSameAs(NULL_TILE);
         assertThat(worldMapTabs.getTrackedTab("world-1")).contains(tab);
+    }
+
+    @Test
+    @DisplayName("Opening a stored map loads its Levels and the scene titles they show")
+    void openingAMapLoadsItsLevels() {
+        // Prepare
+        final Level level = Level.builder().worldMapId("world-1").anchor(TILE).cell(of(1, 2)).number(1).build();
+        when(levelService.findByWorldMapId("world-1")).thenReturn(List.of(level));
+        when(levelSceneService.findTitlesById()).thenReturn(Map.of("scene-1", "World 1-1"));
+
+        // Execute
+        final WorldMapEditorTab tab = worldMapTabs.open(storedMap("world-1"));
+
+        // Verify
+        assertThat(tab.getLevels()).containsExactly(level);
+        assertThat(tab.getLevelSceneTitles()).containsEntry("scene-1", "World 1-1");
+    }
+
+    @Test
+    @DisplayName("Saving a map stores its Levels where they now stand, under the map's id")
+    void savingStoresTheLevels() {
+        // Prepare
+        final WorldMapEditorTab tab = worldMapTabs.open(storedMap("world-1"));
+        final Level level = Level.builder().worldMapId("world-1").anchor(TILE).cell(of(1, 2)).number(1).build();
+        tab.putLevel(level);
+
+        // Execute
+        worldMapTabs.save(tab, "World 1", null, null);
+
+        // Verify
+        verify(levelService).replaceAll("world-1", List.of(level));
     }
 
     @Test

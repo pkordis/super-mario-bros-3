@@ -1,13 +1,20 @@
 package house.x1337.app.smb3.ui.editor.map.menu;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.enumeration.LevelAnchor;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
+import house.x1337.app.smb3.game.map.Level;
+import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.service.LevelService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.component.GridResizer;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.map.browse.WorldMapCatalog;
+import house.x1337.app.smb3.ui.editor.map.level.WorldMapLevelEditing;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapWindow;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
@@ -55,7 +62,12 @@ import static org.mockito.Mockito.when;
  */
 class WorldMapMenuTest {
     private final EditorTabSystem editorTabSystem = mock(EditorTabSystem.class);
-    private final WorldMapTabs worldMapTabs = new WorldMapTabs(editorTabSystem, mock(WorldMapService.class));
+    private final WorldMapTabs worldMapTabs = new WorldMapTabs(
+        editorTabSystem,
+        mock(WorldMapService.class),
+        mock(LevelService.class),
+        mock(LevelSceneService.class)
+    );
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private NewWorldMapMenuItem newMap;
     private BrowseWorldMapsMenuItem browseMaps;
@@ -81,7 +93,7 @@ class WorldMapMenuTest {
             worldMapTabs
         );
         importFromPng.init();
-        clearMap = new ClearWorldMapMenuItem(worldMapTabs);
+        clearMap = new ClearWorldMapMenuItem(worldMapTabs, mock(WorldMapLevelEditing.class));
         clearMap.init();
         setSize = new SetWorldMapSizeMenuItem(worldMapTabs, new WorldMapSizeRules(), new GridResizer());
         setSize.init();
@@ -150,7 +162,7 @@ class WorldMapMenuTest {
     }
 
     @Test
-    @DisplayName("Map holds New, Browse and Import, then Clear and Set Size, then the layer menus, then NPCs")
+    @DisplayName("Map holds New, Browse and Import, Clear and Set Size, the layer menus, then NPCs and Levels")
     void theMenuOrder() {
         // Prepare
         final CreateWorldMapNpcFromImageMenuItem createNpc = new CreateWorldMapNpcFromImageMenuItem(
@@ -160,6 +172,13 @@ class WorldMapMenuTest {
         createNpc.init();
         final WorldMapNpcsMenu npcs = new WorldMapNpcsMenu(createNpc);
         npcs.init();
+        final WorldMapLevelsMenuItem levels = new WorldMapLevelsMenuItem(
+            worldMapTabs,
+            mock(WorldMapLevelEditing.class),
+            mock(LevelSceneService.class),
+            mock(LevelSceneTabs.class)
+        );
+        levels.init();
         final WorldMapMenu menu = new WorldMapMenu(
             newMap,
             browseMaps,
@@ -168,7 +187,8 @@ class WorldMapMenuTest {
             setSize,
             activeLayer,
             layerVisibility,
-            npcs
+            npcs,
+            levels
         );
 
         // Execute
@@ -176,7 +196,7 @@ class WorldMapMenuTest {
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(11);
+        assertThat(menu.getItemCount()).isEqualTo(12);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
         assertThat(menu.getItem(2)).isSameAs(importFromPng);
@@ -188,6 +208,9 @@ class WorldMapMenuTest {
         assertThat(menu.getItem(8)).isSameAs(layerVisibility);
         assertThat(menu.getItem(9)).as("A separator").isNull();
         assertThat(menu.getItem(10)).isSameAs(npcs);
+        assertThat(menu.getItem(11)).isSameAs(levels);
+        assertThat(levels.getText()).isEqualTo("Levels...");
+        assertThat(levels.isEnabled()).as("Only with a world map tab").isFalse();
         assertThat(npcs.getText()).isEqualTo("NPCs");
         assertThat(npcs.getItemCount()).isEqualTo(1);
         assertThat(npcs.getItem(0)).as("Create from Image...").isSameAs(createNpc);
@@ -270,6 +293,25 @@ class WorldMapMenuTest {
         // Verify
         verify(window).setVisible(true);
     }
+    @Test
+    @DisplayName("Clear Map warns that the map's Levels go from the database too")
+    void clearMapWarnsAboutLevels() {
+        // Prepare
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
+        final String none = clearMap.confirmation(tab);
+        tab.putLevel(Level.builder().anchor(LevelAnchor.TILE).cell(Coordinates.of(1, 1)).number(1).build());
+        final String one = clearMap.confirmation(tab);
+        tab.putLevel(Level.builder().anchor(LevelAnchor.NPC).cell(Coordinates.of(2, 1)).build());
+
+        // Execute
+        final String two = clearMap.confirmation(tab);
+
+        // Verify
+        assertThat(none).isEqualTo("Clear all tiles?");
+        assertThat(one).isEqualTo("Clear all tiles? This will also delete the map's 1 Level from the database.");
+        assertThat(two).isEqualTo("Clear all tiles? This will also delete the map's 2 Levels from the database.");
+    }
+
     private void activate(final WorldMapEditorTab tab) {
         when(editorTabSystem.getActiveTab(WorldMapEditorTab.class)).thenReturn(Optional.ofNullable(tab));
         final ArgumentCaptor<ChangeListener> listeners = ArgumentCaptor.forClass(ChangeListener.class);

@@ -13,6 +13,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.PipePortalRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
@@ -69,6 +70,9 @@ public class MongoDBConfig {
     @Value("${spring.data.mongodb.collection.world-maps:worldMaps}")
     private String worldMapsCollection;
 
+    @Value("${spring.data.mongodb.collection.levels:levels}")
+    private String levelsCollection;
+
     @Value("${spring.data.mongodb.collection.configuration:configuration}")
     private String configurationCollection;
 
@@ -119,6 +123,7 @@ public class MongoDBConfig {
                     .register(PipePortalRecord.class)
                     .register(WorldMapRecord.class)
                     .register(WorldMapRecord.WorldMapLayerData.class)
+                    .register(LevelRecord.class)
                     .build()
             )
         );
@@ -175,6 +180,11 @@ public class MongoDBConfig {
     @Bean
     MongoCollection<WorldMapRecord> worldMapMongoCollection(final MongoDatabase mongoDatabase) {
         return mongoDatabase.getCollection(worldMapsCollection, WorldMapRecord.class);
+    }
+
+    @Bean
+    MongoCollection<LevelRecord> worldMapLevelMongoCollection(final MongoDatabase mongoDatabase) {
+        return mongoDatabase.getCollection(levelsCollection, LevelRecord.class);
     }
 
     @Bean
