@@ -115,6 +115,11 @@ Map
   ---
   Active Layer >                     disabled without an active world map tab
   Layer Visibility >                 disabled without an active world map tab
+  ---
+  NPCs > Create from Image...
+  Levels...                          disabled without an active world map tab
+  ---
+  Test World Map        Ctrl+Alt+F9  disabled without an active world map tab; also the toolbar's Run Map (F9)
 ```
 
 - **Rule:** only what the active tab can use is available. File *hides* items that do not apply; Level > Scene
@@ -137,13 +142,16 @@ A bar under the menu bar for the items used most, split into sections by intenti
 - **Test Run** (`TestRunSection`, order 0) holds `RunButton`, the only section so far. Planned follow-ups: File
   (Save), Scene (New, Browse, Set Size), Layers (an active-layer selector).
 - **Run button:** runs the active tab through the first `TestRunTarget` bean that `handles` it, and takes that
-  target's label ("Run Level") and a tooltip with the shortcut ("Run Level (F9)"). With no target for the active
-  tab (no tab, the Level Scene Tester tab, any other kind) it reads "Run" and is disabled. It follows every
+  target's label ("Run Level", "Run Map") and a tooltip with the shortcut ("Run Level (F9)"). With no target for the
+  active tab (no tab, a tester tab, any other kind) it reads "Run" and is disabled. It follows every
   active-tab change through `EditorTabSystem.addChangeListener`.
 - **Run targets:** `TestRunTarget` (`handles(activeTab)`, `getLabel()`, `run(activeTab)`). The level scene one is
   `level.toolbar.LevelSceneTestRunTarget`, which holds what used to be in `TestLevelSceneMenuItem`: it refuses a
   scene without a rendering starter or a spawn point with a warning, otherwise starts a `LevelSceneTesterSession`.
-  Level > Scene > Test Level Scene calls the same target. A world map editor adds a target labelled "Run Map".
+  Level > Scene > Test Level Scene calls the same target. The world map one is map.toolbar.WorldMapTestRunTarget,
+  labelled "Run Map" (SMB3-107): it runs the Start tile check (kb/world-map-editor.md, section 13), then starts a
+  WorldMapTesterSession on the map as the tab holds it, saved or not. Map > Test World Map (Ctrl+Alt+F9) calls
+  the same target. The run itself is in kb/world-map-runtime.md.
 - **F9** (`RunButton.SHORTCUT`) is bound on the Run button with `WHEN_IN_FOCUSED_WINDOW`, so it works anywhere in
   the window. Test Level Scene has it as its accelerator too, which shows it in the menu. Swing hands a window-wide
   key to component bindings before menu bar accelerators, so the button takes F9 and the menu item never runs a

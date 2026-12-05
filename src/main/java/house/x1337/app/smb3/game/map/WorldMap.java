@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.map;
 
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
@@ -16,6 +17,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 @Data
 @Builder
@@ -34,6 +37,14 @@ public final class WorldMap implements TitledEntry {
 
     public WorldMapLayer getLayer(final WorldMapLayerType type) {
         return layers.get(type);
+    }
+
+    public void playBackgroundMusic() {
+        if (backgroundMusic != null) {
+            getBean(SoundPlayer.class).play(backgroundMusic);
+        } else {
+            getBean(SoundPlayer.class).stopMusic();
+        }
     }
 
     @Data

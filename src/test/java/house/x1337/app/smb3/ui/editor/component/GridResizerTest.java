@@ -68,6 +68,20 @@ class GridResizerTest {
     }
 
     @Test
+    @DisplayName("A chosen edge is passed to the check and to the resize")
+    void theEdgeIsPassedOn() {
+        // Prepare
+        when(grid.findContentCutBy(70, 12, GridResizeEdge.START)).thenReturn(Map.of());
+
+        // Execute
+        resizer.resize(parent, grid, new GridSize(70, 12), GridResizeEdge.START, "Cannot Resize Map");
+
+        // Verify
+        verify(grid).resizeGrid(70, 12, GridResizeEdge.START);
+        verify(grid, never()).resizeGrid(70, 12);
+    }
+
+    @Test
     @DisplayName("Keeping the current size changes nothing")
     void sameSizeDoesNothing() {
         // Execute

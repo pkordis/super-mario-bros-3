@@ -46,13 +46,32 @@ public class Coordinates implements Serializable {
         final PlayerPosition position = player.getPosition();
         final int sx = (int) floor(position.getX()) + offset.x();
         final int sy = (int) floor(position.getY()) + offset.y();
-        return of(
-            floorDiv(sx, TILE_SPRITE_SIZE),
-            floorDiv(sy, TILE_SPRITE_SIZE)
-        );
+        return of(sx, sy).fromTileSpriteSize();
     }
 
     public Coordinates getOneBelow() {
         return of(x(), y() + 1);
+    }
+
+    public Coordinates fromTileSpriteSize() {
+        return of(
+            floorDiv(x, TILE_SPRITE_SIZE),
+            floorDiv(y, TILE_SPRITE_SIZE)
+        );
+    }
+
+    public Coordinates toTileSpriteSize() {
+        return of(
+            x * TILE_SPRITE_SIZE,
+            y * TILE_SPRITE_SIZE
+        );
+    }
+
+    public void add(
+        final int dx,
+        final int dy
+    ) {
+        x += dx;
+        y += dy;
     }
 }

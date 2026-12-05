@@ -12,6 +12,7 @@ import house.x1337.app.smb3.ui.editor.map.menu.ImportFromPngWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.ClearWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.NewWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.SetWorldMapSizeMenuItem;
+import house.x1337.app.smb3.ui.editor.map.menu.TestWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.WorldMapActiveLayerMenu;
 import house.x1337.app.smb3.ui.editor.map.menu.WorldMapLayerVisibilityMenu;
 import house.x1337.app.smb3.ui.editor.map.menu.WorldMapMenu;
@@ -61,7 +62,8 @@ class EditorMenuBarTest {
             mock(WorldMapActiveLayerMenu.class),
             mock(WorldMapLayerVisibilityMenu.class),
             mock(WorldMapNpcsMenu.class),
-            mock(WorldMapLevelsMenuItem.class)
+            mock(WorldMapLevelsMenuItem.class),
+            mock(TestWorldMapMenuItem.class)
         );
         final EditorMenuBar menuBar = new EditorMenuBar(fileMenu, tilesMenu, levelMenu, worldMapMenu);
 

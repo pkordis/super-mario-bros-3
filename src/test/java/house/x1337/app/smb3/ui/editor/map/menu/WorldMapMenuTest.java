@@ -23,6 +23,7 @@ import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapStartTileCheck;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
+import house.x1337.app.smb3.ui.editor.map.toolbar.WorldMapTestRunTarget;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
 import house.x1337.app.smb3.util.factory.WorldMapImportRouter;
 import org.junit.jupiter.api.AfterEach;
@@ -43,6 +44,7 @@ import static java.awt.event.InputEvent.ALT_DOWN_MASK;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
 import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
 import static java.awt.event.KeyEvent.VK_C;
+import static java.awt.event.KeyEvent.VK_F9;
 import static java.awt.event.KeyEvent.VK_I;
 import static java.awt.event.KeyEvent.VK_N;
 import static java.awt.event.KeyEvent.VK_S;
@@ -162,7 +164,7 @@ class WorldMapMenuTest {
     }
 
     @Test
-    @DisplayName("Map holds New, Browse and Import, Clear and Set Size, the layer menus, then NPCs and Levels")
+    @DisplayName("Map holds New, Browse and Import, Clear and Set Size, the layer menus, NPCs and Levels, then Test")
     void theMenuOrder() {
         // Prepare
         final CreateWorldMapNpcFromImageMenuItem createNpc = new CreateWorldMapNpcFromImageMenuItem(
@@ -179,6 +181,11 @@ class WorldMapMenuTest {
             mock(LevelSceneTabs.class)
         );
         levels.init();
+        final TestWorldMapMenuItem testWorldMap = new TestWorldMapMenuItem(
+            worldMapTabs,
+            mock(WorldMapTestRunTarget.class)
+        );
+        testWorldMap.init();
         final WorldMapMenu menu = new WorldMapMenu(
             newMap,
             browseMaps,
@@ -188,7 +195,8 @@ class WorldMapMenuTest {
             activeLayer,
             layerVisibility,
             npcs,
-            levels
+            levels,
+            testWorldMap
         );
 
         // Execute
@@ -196,7 +204,7 @@ class WorldMapMenuTest {
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(12);
+        assertThat(menu.getItemCount()).isEqualTo(14);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
         assertThat(menu.getItem(2)).isSameAs(importFromPng);
@@ -209,6 +217,12 @@ class WorldMapMenuTest {
         assertThat(menu.getItem(9)).as("A separator").isNull();
         assertThat(menu.getItem(10)).isSameAs(npcs);
         assertThat(menu.getItem(11)).isSameAs(levels);
+        assertThat(menu.getItem(12)).as("A separator").isNull();
+        assertThat(menu.getItem(13)).isSameAs(testWorldMap);
+        assertThat(testWorldMap.getText()).isEqualTo("Test World Map");
+        assertThat(testWorldMap.getAccelerator())
+            .isEqualTo(KeyStroke.getKeyStroke(VK_F9, CTRL_DOWN_MASK | ALT_DOWN_MASK));
+        assertThat(testWorldMap.isEnabled()).as("Only with a world map tab").isFalse();
         assertThat(levels.getText()).isEqualTo("Levels...");
         assertThat(levels.isEnabled()).as("Only with a world map tab").isFalse();
         assertThat(npcs.getText()).isEqualTo("NPCs");
@@ -293,6 +307,24 @@ class WorldMapMenuTest {
         // Verify
         verify(window).setVisible(true);
     }
+    @Test
+    @DisplayName("Test World Map runs the active map through the Run Map target")
+    void testWorldMapRunsTheActiveMap() {
+        // Prepare
+        final WorldMapTestRunTarget target = mock(WorldMapTestRunTarget.class);
+        final TestWorldMapMenuItem testWorldMap = new TestWorldMapMenuItem(worldMapTabs, target);
+        testWorldMap.init();
+        final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
+        activate(tab);
+
+        // Execute
+        testWorldMap.doClick();
+
+        // Verify
+        assertThat(testWorldMap.isEnabled()).isTrue();
+        verify(target).run(tab);
+    }
+
     @Test
     @DisplayName("Clear Map warns that the map's Levels go from the database too")
     void clearMapWarnsAboutLevels() {

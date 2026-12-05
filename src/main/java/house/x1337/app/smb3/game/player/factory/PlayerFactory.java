@@ -4,7 +4,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.game.player.map.MapPlayer;
+import house.x1337.app.smb3.game.player.map.WorldMapPlayer;
 
 import java.util.function.Consumer;
 
@@ -22,7 +22,7 @@ public interface PlayerFactory {
                 gameEngine,
                 playerData
             );
-            case WORLD_MAP -> getBean(MapPlayer.class);
+            case WORLD_MAP -> getBean(WorldMapPlayer.class, gameEngine, gameEngine.getWorldMapRun());
         };
         onSpawn.accept(player);
         return player;

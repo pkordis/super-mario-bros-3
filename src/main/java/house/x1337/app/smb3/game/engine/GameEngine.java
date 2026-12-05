@@ -15,6 +15,8 @@ import house.x1337.app.smb3.game.hud.HeadsUpDisplay;
 import house.x1337.app.smb3.game.hud.factory.HeadsUpDisplayFactory;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
+import house.x1337.app.smb3.game.map.run.WorldMapRun;
+import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.player.Player;
@@ -22,6 +24,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.factory.PlayerFactory;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.player.level.death.PlayerDeathSequence;
+import house.x1337.app.smb3.game.player.map.WorldMapPlayer;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.sound.LevelMusic;
 import house.x1337.app.smb3.game.sound.OpenAlSoftConfiguration;
@@ -35,11 +38,12 @@ import house.x1337.app.smb3.model.event.GameEngineStopped;
 import house.x1337.app.smb3.model.event.GameplayHalted;
 import house.x1337.app.smb3.model.event.GameplayResumed;
 import house.x1337.app.smb3.model.event.PlayerPowerLost;
+import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.service.GameSettingsService;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,14 +57,15 @@ import static house.x1337.app.smb3.GameConstants.VIEWPORT_HEIGHT;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_WIDTH;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CAPTURE_TOGGLE;
 import static lombok.AccessLevel.PRIVATE;
 
-@Slf4j
-@Getter
+@Data
 @Prototype
 @RequiredArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public final class GameEngine extends GameEngineCapabilities {
     private final List<? extends MotionManager> motionManagers = getBean(MotionManager.Registry.class).getAll();
     private final FadingEngine fadingEngine = getBean(FadingEngine.class);
@@ -73,8 +78,8 @@ public final class GameEngine extends GameEngineCapabilities {
     private final PlayerData playerData;
     private final List<Player> allPlayers = new ArrayList<>();
 
-    @Setter
     private LevelScene levelScene;
+    private WorldMapRun worldMapRun;
     private StaticEnvironmentCollisionGrid collisionGrid;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
 
@@ -118,16 +123,10 @@ public final class GameEngine extends GameEngineCapabilities {
     @Override
     public void start() {
         final AppSettings settings = new AppSettings(true);
-//        final GraphicsDevice device = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
-//        final DisplayMode displayMode = device.getDisplayMode();
-//        settings.setResolution(displayMode.getWidth(), displayMode.getHeight());
-//        settings.setFullscreen(true);
         settings.setResolution(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
         settings.setFullscreen(false);
         settings.setGammaCorrection(false);
         settings.setVSync(false);
-        // Disable jme3's Sync throttler so our FixedRateTimer is the sole rate limiter.
-        // Sync.sync(fps) is a no-op when fps <= 0.
         settings.setFrameRate(-1);
         setSettings(settings);
         setShowSettings(false);
@@ -193,10 +192,14 @@ public final class GameEngine extends GameEngineCapabilities {
         // leaving the bottom strip for the fixed HUD region.
         viewPort.getCamera().setViewPort(0f, 1f, HUD_VIEWPORT_BOTTOM, 1f);
 
-        // Build the level, player, HUD and timer. Extracted so the death-restart can replay exactly
-        // this sequence from scratch (a player death re-enters the level fresh: the engine stays up and
-        // the level is rebuilt in place).
-        buildLevel();
+        // Build the level (or the world map of a map run), player, HUD and timer. Extracted so the death-restart can
+        // replay exactly this sequence from scratch (a player death re-enters the level fresh: the engine stays up
+        // and the level is rebuilt in place).
+        if (worldMapRun != null) {
+            buildWorldMap();
+        } else {
+            buildLevel();
+        }
 
         // Post views render in the order they are created, and four are stacked over the finished frame: the
         // foremost sprites, then the level completion's messages, then the fade (which must darken them both), then
@@ -235,6 +238,7 @@ public final class GameEngine extends GameEngineCapabilities {
      * @param start the player's power-up and whether the timer starts over
      */
     public void buildLevel(final LevelRunStart start) {
+        gameContext = LEVEL_SCENE;
         // Camera target node - the camera follows the player
         final Node cameraTarget = new Node("CameraTarget");
         rootNode.attachChild(cameraTarget);
@@ -278,12 +282,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // mappings are shared and stay (PlayerInputHandler.init registers them once per engine); only
         // the per-player listener must be swapped, or a dead player's handler keeps receiving input.
         // Input events are dispatched on this thread, between frames, so none can arrive mid-swap.
-        final PlayerInputHandler previousInput = playerOne instanceof final LevelScenePlayer previousLevelPlayer
-            ? previousLevelPlayer.getInputHandler()
-            : null;
-        if (previousInput != null) {
-            previousInput.detachInput();
-        }
+        final PlayerInputHandler previousInput = retireInputOfPlayerOne();
 
         // Create and attach the player at its spawn. A fresh LevelScenePlayer re-reads the spawn point
         // and builds a fresh vertical scroll, so the camera returns to the level start.
@@ -308,11 +307,7 @@ public final class GameEngine extends GameEngineCapabilities {
         if (previousInput != null && playerOne instanceof final LevelScenePlayer spawnedLevelPlayer) {
             spawnedLevelPlayer.getInputHandler().carryOverFrom(previousInput);
         }
-        // Each HUD has its own viewport, so the one it replaces must stop rendering
-        if (headsUpDisplay != null) {
-            headsUpDisplay.dispose();
-        }
-        headsUpDisplay = HeadsUpDisplayFactory.create(this);
+        replaceHeadsUpDisplay();
         if (start.restartTimer()) {
             playerData.getPlayerTimer().clear();
             playerData.getPlayerTimer().setInitialTime(300);
@@ -323,6 +318,64 @@ public final class GameEngine extends GameEngineCapabilities {
 
         // After the window has been closed or carried over, as the music follows it
         getBean(LevelMusic.class).start(levelScene, start);
+    }
+
+    /**
+     * Builds the world map of the map run in place of a level, with the player where the run left them: the layers
+     * and NPCs, the map player, the HUD without a timer, and the map's music.
+     */
+    public void buildWorldMap() {
+        gameContext = WORLD_MAP;
+        motionManagers.forEach(MotionManager::reset);
+        powerSwitchTimeWindow.reset();
+        levelCompletion.reset();
+        getBean(SoundPlayer.class).unmuteEffects();
+
+        final WorldMapDimensions dimensions = worldMapRun.getWorldMap().getDimensions();
+        rootNode.attachChild(new WorldMapScene().build(assetManager, worldMapRun));
+        cameraState.setLevelSceneBounds(dimensions.columns(), dimensions.rows());
+
+        final PlayerInputHandler previousInput = retireInputOfPlayerOne();
+        playerData.setIdentity(MARIO.identity());
+        playerOne = PlayerFactory.spawn(
+            playerData,
+            onSpawn -> {
+                onSpawn.setMode(worldMapRun.getMode());
+                onSpawn.renderPlayer();
+                onSpawn.updateInCameraState(cameraState);
+            },
+            this
+        );
+        allPlayers.clear();
+        allPlayers.add(playerOne);
+        if (previousInput != null && playerOne instanceof final WorldMapPlayer worldMapPlayer) {
+            worldMapPlayer.getInputHandler().carryOverFrom(previousInput);
+        }
+        replaceHeadsUpDisplay();
+        playerData.getPlayerTimer().clear();
+
+        worldMapRun.getWorldMap().playBackgroundMusic();
+    }
+
+    /** Detaches the current player's input listener, so a retired player no longer receives input. */
+    private PlayerInputHandler retireInputOfPlayerOne() {
+        final PlayerInputHandler previousInput = switch (playerOne) {
+            case final LevelScenePlayer levelPlayer -> levelPlayer.getInputHandler();
+            case final WorldMapPlayer mapPlayer -> mapPlayer.getInputHandler();
+            case null, default -> null;
+        };
+        if (previousInput != null) {
+            previousInput.detachInput();
+        }
+        return previousInput;
+    }
+
+    /** Each HUD has its own viewport, so the one it replaces must stop rendering. */
+    private void replaceHeadsUpDisplay() {
+        if (headsUpDisplay != null) {
+            headsUpDisplay.dispose();
+        }
+        headsUpDisplay = HeadsUpDisplayFactory.create(this);
     }
 
     private void registerCaptureTrigger() {
@@ -349,8 +402,8 @@ public final class GameEngine extends GameEngineCapabilities {
         // jME3 fully runs simpleInitApp() — which spawns the player, builds its
         // node and loads its assets — before it ever calls simpleUpdate(). So
         // the player (and, for a level, its position/node/assets) is guaranteed
-        // present here; no null checks are needed. MapPlayer's update methods
-        // are no-ops and it snapshots nothing, so the same path serves both.
+        // present here; no null checks are needed. On a world map only the players,
+        // the fade and the HUD run, as the level branch below is skipped.
         while (simulationAccumulator >= SIMULATION_DT) {
             simulationAccumulator -= SIMULATION_DT;
             // The level frame counter counts every frame, halted or not.

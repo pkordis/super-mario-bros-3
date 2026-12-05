@@ -40,6 +40,10 @@ public class LevelSceneTesterSession implements TestSessionEventListener, LevelS
     private PipePortalTransit pipePortalTransit;
     private boolean stopping;
 
+    public String getTesterTitle() {
+        return "Level Scene Tester";
+    }
+
     public void start() {
         middlePane.setRightComponent(debuggerPanel);
         middlePane.setDividerSize(6);
@@ -99,9 +103,7 @@ public class LevelSceneTesterSession implements TestSessionEventListener, LevelS
 
     @Override
     public void onLevelSceneRestart() {
-        if (pipePortalTransit != null) {
-            pipePortalTransit.cancel();
-        }
+        cancelPipePortalTransit();
         detachLevelRun();
         if (originalLevelScene != null) {
             gameEngine.setLevelScene(originalLevelScene);
@@ -122,6 +124,28 @@ public class LevelSceneTesterSession implements TestSessionEventListener, LevelS
         detachLevelRun();
         gameEngine.setLevelScene(levelScene);
         gameEngine.buildLevel(start);
+    }
+
+    /** Runs {@code levelScene} from its start, which a restart then returns to, in place of whatever runs now. */
+    protected void runLevelScene(final LevelScene levelScene, final LevelRunStart start) {
+        cancelPipePortalTransit();
+        detachLevelRun();
+        originalLevelScene = levelScene;
+        gameEngine.setLevelScene(levelScene);
+        gameEngine.buildLevel(start);
+    }
+
+    /** Takes the running level scene down, and any pipe trip through it. */
+    protected void leaveLevelScene() {
+        cancelPipePortalTransit();
+        detachLevelRun();
+        originalLevelScene = null;
+    }
+
+    private void cancelPipePortalTransit() {
+        if (pipePortalTransit != null) {
+            pipePortalTransit.cancel();
+        }
     }
 
     private PipePortalTransit pipePortalTransit() {
