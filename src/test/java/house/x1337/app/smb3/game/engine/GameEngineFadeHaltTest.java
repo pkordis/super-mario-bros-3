@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.engine;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
+import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.jme3.core.CameraState;
@@ -37,6 +38,9 @@ class GameEngineFadeHaltTest {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(MotionManager.Registry.class)).thenReturn(registry);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(FadingEngine.class)).thenReturn(fadingEngine);
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(Animator.Registry.class))
+            .thenReturn(mock(Animator.Registry.class));
         gameEngine = new GameEngine(mock(CameraState.class), mock(PlayerData.class));
     }
 

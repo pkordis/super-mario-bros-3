@@ -13,7 +13,7 @@ import com.jme3.util.BufferUtils;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
-import house.x1337.app.smb3.game.object.GameObjectAnimator;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -46,8 +46,8 @@ public interface GameEngineRenderer extends Application, GameRenderer {
             gameEngine.getRootNode().attachChild(layerGeometry);
         }
 
-        final List<GameObjectAnimator<AnimatableLevelObject>> animators = getBean(Animator.Registry.class)
-            .getTileBoundAnimators();
+        final List<LevelSceneObjectAnimator<AnimatableLevelObject>> animators = getBean(Animator.Registry.class)
+            .getLevelSceneObjectAnimators();
         final Geometry interactiveObjectlayerGeometry = getLayerGeometry(INTERACTIVE_OBJECTS);
         gameEngine
             .enqueue(() -> animators.forEach(animator ->

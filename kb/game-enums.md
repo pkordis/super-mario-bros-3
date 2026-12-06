@@ -10,7 +10,8 @@ Every enum whose constants had more than one constructor property:
 
 `BrowseTableOwner.Field`, `EnemyType`, `FadeProfile`, `FireworksFade`, `LevelCompletionCardType`,
 `LevelObjectTypeMultiTiled`, `LevelObjectTypeSingleTiled`, `LevelSceneLayerType`, `MusicTrack`, `PipePortalType`,
-`PiranhaPlantMode`, `SlopeProfile`, `SoundEffect`, `TileType`, `VirtualLevelObjectType`, `VirtualObjectType`, `WorldMapLayerType`.
+`PiranhaPlantMode`, `SlopeProfile`, `SoundEffect`, `TileType`, `VirtualLevelObjectType`, `VirtualObjectType`, `WorldMapLayerType`,
+`WorldMapObjectTypeSingleTiled`.
 
 Enums with one property or none keep their constructors.
 

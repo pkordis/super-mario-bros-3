@@ -92,6 +92,33 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         return summary;
     }
 
+    /**
+     * In the stored scene {@code id}, puts the tile {@code toId} in every cell holding {@code fromId}, and saves the
+     * scene if it changed, with its {@code updatedAt} untouched.
+     *
+     * @return the cells changed
+     */
+    public int replaceTile(
+        final String id,
+        final int fromId,
+        final int toId
+    ) {
+        final Optional<LevelSceneRecord> stored = levelSceneRepository.findById(id);
+        if (stored.isEmpty()) {
+            return 0;
+        }
+        final LevelSceneRecord record = normalize(stored.get());
+        int replaced = 0;
+        for (final LevelSceneLayerData layer : record.getLayers().values()) {
+            replaced += replaceTileIds(fromId, toId, layer.getTileIds());
+        }
+        if (replaced > 0) {
+            levelSceneRepository.upsert(record);
+            log.info("Replaced tile {} with {} in scene {}: {} cell(s)", fromId, toId, id, replaced);
+        }
+        return replaced;
+    }
+
     private TileMoveSummary relocateTile(final int tileId, final LevelSceneLayerType target, final boolean save) {
         int scenes = 0;
         int cells = 0;

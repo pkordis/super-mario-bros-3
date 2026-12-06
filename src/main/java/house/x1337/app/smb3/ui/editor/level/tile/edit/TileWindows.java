@@ -4,17 +4,35 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.SwingWorker;
+import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Window;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.util.factory.NewTilesReviewWindowFactory.fromTiles;
+import static java.awt.BorderLayout.CENTER;
+import static java.awt.BorderLayout.NORTH;
+import static java.awt.Dialog.ModalityType.APPLICATION_MODAL;
+import static java.lang.Math.max;
+import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.JOptionPane.INFORMATION_MESSAGE;
 import static javax.swing.JOptionPane.OK_CANCEL_OPTION;
 import static javax.swing.JOptionPane.OK_OPTION;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showConfirmDialog;
 import static javax.swing.JOptionPane.showMessageDialog;
+import static javax.swing.SwingUtilities.getWindowAncestor;
+import static javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE;
 
 /**
  * The windows and dialogs of tile editing, kept behind one bean so the code that opens them can be exercised
@@ -31,18 +49,108 @@ public class TileWindows {
     }
 
     /** @return whether the author chose to go ahead */
-    public boolean confirmLayerMove(final Component parent, final String message) {
+    public boolean confirmLayerMove(
+        final Component parent,
+        final String message
+    ) {
         return showConfirmDialog(parent, message, "Move Tile to Another Layer", OK_CANCEL_OPTION, WARNING_MESSAGE)
             == OK_OPTION;
     }
 
     /** @return whether the author chose to go ahead */
-    public boolean confirmLevelObjectReplacement(final Component parent, final String message) {
-        return showConfirmDialog(parent, message, "Replace Level Object", OK_CANCEL_OPTION, WARNING_MESSAGE)
-            == OK_OPTION;
+    public boolean confirmLevelObjectReplacement(
+        final Component parent,
+        final String message
+    ) {
+        return showConfirmDialog(
+            parent,
+            message,
+            "Replace Level Object",
+            OK_CANCEL_OPTION,
+            WARNING_MESSAGE
+        ) == OK_OPTION;
+    }
+
+    /** @return whether the author chose to go ahead */
+    public boolean confirmReferenceUpdate(
+        final Component parent,
+        final String message
+    ) {
+        return showConfirmDialog(
+            parent,
+            message,
+            "Update All References",
+            OK_CANCEL_OPTION,
+            INFORMATION_MESSAGE
+        ) == OK_OPTION;
+    }
+
+    /**
+     * Runs {@code task} away from the event thread while a window that cannot be closed shows how many of the
+     * {@code areas} level scenes and world maps it has updated, and returns once it is done.
+     *
+     * @param task given what to tell after each level scene or world map, the number done so far
+     */
+    public void showReferenceUpdate(
+        final Component parent,
+        final int areas,
+        final Consumer<IntConsumer> task
+    ) {
+        final Window owner = parent == null || parent instanceof Window ? (Window) parent : getWindowAncestor(parent);
+        final JDialog dialog = new JDialog(owner, "Updating References", APPLICATION_MODAL);
+        final JProgressBar bar = new JProgressBar(0, max(areas, 1));
+        bar.setStringPainted(true);
+        bar.setString(progressText(0, areas));
+        bar.setPreferredSize(new Dimension(360, 24));
+        final JPanel content = new JPanel(new BorderLayout(8, 8));
+        content.setBorder(createEmptyBorder(12, 12, 12, 12));
+        content.add(new JLabel("Replacing the tile in every level scene and world map..."), NORTH);
+        content.add(bar, CENTER);
+        dialog.setContentPane(content);
+        dialog.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        dialog.pack();
+        dialog.setLocationRelativeTo(parent);
+
+        final SwingWorker<Void, Integer> worker = new SwingWorker<>() {
+            @Override
+            protected Void doInBackground() {
+                task.accept(this::publish);
+                return null;
+            }
+
+            @Override
+            protected void process(final List<Integer> chunks) {
+                final int done = chunks.getLast();
+                bar.setValue(done);
+                bar.setString(progressText(done, areas));
+            }
+
+            @Override
+            protected void done() {
+                dialog.dispose();
+            }
+        };
+        worker.execute();
+        // Modal: this returns once done() has closed the window
+        dialog.setVisible(true);
+        try {
+            worker.get();
+        } catch (final InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("The reference update was interrupted.", exception);
+        } catch (final ExecutionException exception) {
+            throw new IllegalStateException("The reference update failed.", exception.getCause());
+        }
     }
 
     public void sayNoUnresolvedTiles(final Component parent) {
         showMessageDialog(parent, "Every tile has a type.", "No Unresolved Tiles", INFORMATION_MESSAGE);
+    }
+
+    String progressText(
+        final int done,
+        final int areas
+    ) {
+        return done + " of " + areas + " level scenes and world maps updated";
     }
 }

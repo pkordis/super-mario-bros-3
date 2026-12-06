@@ -11,7 +11,7 @@ import house.x1337.app.smb3.enumeration.RewardDispenseSide;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.RewardDispensingLevelObject;
@@ -419,7 +419,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
      * @return the animator this block is registered with
      */
     @Override
-    public GameObjectAnimatorSingleTiled<Block> getAnimator() {
+    public LevelSceneObjectAnimatorSingleTiled<Block> getAnimator() {
         return switch (blockType) {
             case QUESTION_BLOCK, QUESTION_SWITCH_BLOCK_SPAWNER -> questionBlockAnimator;
             case NOTE_BLOCK_NO_REWARD, NOTE_BLOCK_WITH_REWARD -> noteBlockAnimator;

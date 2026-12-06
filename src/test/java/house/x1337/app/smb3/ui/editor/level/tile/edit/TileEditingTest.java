@@ -1,11 +1,14 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.service.TileReferenceReplacement;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
@@ -20,11 +23,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
@@ -39,11 +45,15 @@ import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_STEEP_RISING;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.DECORATIONS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
+import static house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled.DANCING_BUSH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -70,6 +80,7 @@ class TileEditingTest {
     private final WorldMapEditorTab importedMapTab = mock(WorldMapEditorTab.class);
     private final WorldMapEditorTab storedMapTab = mock(WorldMapEditorTab.class);
     private final WorldMapService worldMapService = mock(WorldMapService.class);
+    private final TileReferenceReplacement tileReferenceReplacement = mock(TileReferenceReplacement.class);
     private final TileEditing tileEditing = new TileEditing(
         tileService,
         levelObjectService,
@@ -78,7 +89,8 @@ class TileEditingTest {
         tilePalettes,
         tileWindows,
         worldMapTabs,
-        worldMapService
+        worldMapService,
+        tileReferenceReplacement
     );
 
     @BeforeEach
@@ -431,6 +443,130 @@ class TileEditingTest {
 
         // Verify
         assertThat(tile.getLevelObjectId()).isNull();
+    }
+
+    @Test
+    @DisplayName("Linking to another tile's object asks first, and a cancel leaves everything as it was")
+    void aMergeCancelledChangesNothing() {
+        // Prepare
+        final Tile tile = tile(SOLID);
+        final Tile target = objectTile(LEVEL_SCENE, OBJECT_INTERACTIVE_SINGLE);
+        when(tileService.findById(OBJECT_ID)).thenReturn(Optional.of(target));
+        when(tileReferenceReplacement.countAreas()).thenReturn(5);
+        when(tileWindows.confirmReferenceUpdate(any(), anyString())).thenReturn(false);
+
+        // Execute
+        final boolean saved = tileEditing.associate(null, tile, null, new Link(levelObject()));
+
+        // Verify
+        assertThat(saved).as("The Edit Tile window stays open").isFalse();
+        assertThat(tile.getType()).isEqualTo(SOLID);
+        assertThat(tile.getLevelObjectId()).isNull();
+        verify(tileService, never()).updateTile(any());
+        verify(tileWindows, never()).showReferenceUpdate(any(), anyInt(), any());
+        verify(tileReferenceReplacement, never()).replace(anyInt(), anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("A confirmed merge links the tile, replaces it everywhere and moves the tiles linked to it over")
+    void aConfirmedMergeReplacesTheTileEverywhere() {
+        // Prepare
+        final Tile tile = tile(SOLID);
+        final Tile target = objectTile(LEVEL_SCENE, OBJECT_INTERACTIVE_SINGLE);
+        final Tile linkedToTile = Tile.builder().id(TILE_ID + 1).context(LEVEL_SCENE).levelObjectId(TILE_ID).build();
+        when(tileService.findById(OBJECT_ID)).thenReturn(Optional.of(target));
+        when(tileService.getTilesLinkedTo(TILE_ID)).thenReturn(List.of(tile, linkedToTile));
+        when(tileReferenceReplacement.countAreas()).thenReturn(5);
+        when(tileWindows.confirmReferenceUpdate(any(), anyString())).thenReturn(true);
+        runTheReferenceUpdate();
+
+        // Execute
+        final boolean saved = tileEditing.associate(null, tile, null, new Link(levelObject()));
+
+        // Verify
+        assertThat(saved).isTrue();
+        assertThat(tile.getType()).isEqualTo(OBJECT_INTERACTIVE_SINGLE);
+        assertThat(tile.getLevelObjectId()).isEqualTo(OBJECT_ID);
+        final InOrder order = inOrder(tileService, tileWindows, tileReferenceReplacement, importedTab);
+        order.verify(tileService).updateTile(tile);
+        order.verify(tileWindows).showReferenceUpdate(any(), eq(5), any());
+        order.verify(tileReferenceReplacement).replace(eq(TILE_ID), eq(OBJECT_ID), any());
+        order.verify(importedTab).replaceTile(tile, target);
+        verify(storedTab).replaceTile(tile, target);
+        verify(storedMapTab, never()).replaceTile(any(), any());
+        assertThat(linkedToTile.getLevelObjectId()).isEqualTo(OBJECT_ID);
+        verify(tileService).updateTile(linkedToTile);
+    }
+
+    @Test
+    @DisplayName("A world map tile linked to another tile's map object takes its type and is replaced in the maps")
+    void aWorldMapMergeReplacesTheTileInTheMaps() {
+        // Prepare
+        final Tile tile = mapTile(MAP_ROCK);
+        final Tile target = objectTile(WORLD_MAP, MAP_BRIDGE);
+        when(tileService.findById(OBJECT_ID)).thenReturn(Optional.of(target));
+        when(tileWindows.confirmReferenceUpdate(any(), anyString())).thenReturn(true);
+        when(tileWindows.confirmLayerMove(any(), anyString())).thenReturn(true);
+        runTheReferenceUpdate();
+
+        // Execute
+        final boolean saved = tileEditing.associateWorldMapObject(null, tile, null, mapObject());
+
+        // Verify
+        assertThat(saved).isTrue();
+        assertThat(tile.getType()).isEqualTo(MAP_BRIDGE);
+        assertThat(tile.getLevelObjectId()).isEqualTo(OBJECT_ID);
+        verify(tileReferenceReplacement).replace(eq(TILE_ID), eq(OBJECT_ID), any());
+        verify(storedMapTab).replaceTile(tile, target);
+        verify(storedTab, never()).replaceTile(any(), any());
+    }
+
+    @Test
+    @DisplayName("Linking a world map tile to its own map object merges nothing, and None unlinks it")
+    void aWorldMapLinkToItsOwnObject() {
+        // Prepare
+        final Tile tile = mapTile(MAP_ROCK);
+        when(tileService.findById(TILE_ID)).thenReturn(Optional.of(tile));
+        final WorldMapObjectRecord own = WorldMapObjectRecord.builder().id(TILE_ID).type(DANCING_BUSH.name()).build();
+
+        // Execute
+        final boolean linked = tileEditing.associateWorldMapObject(null, tile, null, own);
+        final Integer link = tile.getLevelObjectId();
+        final boolean unlinked = tileEditing.associateWorldMapObject(null, tile, null, null);
+
+        // Verify
+        assertThat(linked).isTrue();
+        assertThat(link).isEqualTo(TILE_ID);
+        assertThat(unlinked).isTrue();
+        assertThat(tile.getLevelObjectId()).isNull();
+        assertThat(tile.getType()).isEqualTo(MAP_ROCK);
+        verify(tileWindows, never()).confirmReferenceUpdate(any(), anyString());
+    }
+
+    @Test
+    @DisplayName("The reference update message names both tiles and the areas it updates")
+    void theReferenceUpdateMessage() {
+        // Execute
+        final String message = tileEditing.referenceUpdateMessage(tile(SOLID), objectTile(LEVEL_SCENE, SOLID), 7);
+
+        // Verify
+        assertThat(message)
+            .contains("#" + TILE_ID, "#" + OBJECT_ID, "7 saved level scene(s) and world map(s)", "leaves the palette");
+    }
+
+    private void runTheReferenceUpdate() {
+        doAnswer(invocation -> {
+            invocation.<Consumer<IntConsumer>>getArgument(2).accept(done -> { });
+            return null;
+        }).when(tileWindows).showReferenceUpdate(any(), anyInt(), any());
+    }
+
+    private Tile objectTile(final GameContext context, final TileType type) {
+        return Tile.builder().id(OBJECT_ID).type(type).context(context).build();
+    }
+
+    private WorldMapObjectRecord mapObject() {
+        return WorldMapObjectRecord.builder().id(OBJECT_ID).type(DANCING_BUSH.name()).build();
     }
 
     private Tile tile(final TileType type) {

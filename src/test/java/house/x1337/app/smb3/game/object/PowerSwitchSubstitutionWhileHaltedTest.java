@@ -9,6 +9,8 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.Block;
 import house.x1337.app.smb3.game.object.level.block.animator.BrickBlockAnimator;
 import house.x1337.app.smb3.game.object.level.reward.Coin;
@@ -112,7 +114,7 @@ class PowerSwitchSubstitutionWhileHaltedTest {
         assertThat(paintedRed()).isEqualTo(SUBSTITUTE_RED);
     }
 
-    private void assertTheLookSwapsWhileHalted(final GameObjectAnimator<?> animator) {
+    private void assertTheLookSwapsWhileHalted(final LevelSceneObjectAnimator<?> animator) {
         assertThat(paintedRed()).as("First frame once registered").isEqualTo(FIRST_FRAME_RED);
 
         for (int tick = 0; tick < 16; tick++) {
@@ -130,7 +132,7 @@ class PowerSwitchSubstitutionWhileHaltedTest {
     }
 
     private <A extends AnimatableLevelObject> void register(
-        final GameObjectAnimatorSingleTiled<A> animator,
+        final LevelSceneObjectAnimatorSingleTiled<A> animator,
         final A object,
         final LevelObjectType type
     ) {

@@ -74,6 +74,35 @@ public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilitie
         getLevelSceneEditorGrid().repaint();
     }
 
+    /** Puts {@code to} in every cell of every layer, and of the import grid, holding {@code from}. */
+    default void replaceTile(
+        final Tile from,
+        final Tile to
+    ) {
+        for (final LevelScene.LevelSceneLayer layer : getLayers()) {
+            replaceTileIn(layer.getTiles(), from, to);
+        }
+        if (getImportGrid() != null) {
+            replaceTileIn(getImportGrid(), from, to);
+        }
+        getLevelSceneEditorGrid().invalidateTile(to.getId());
+        getLevelSceneEditorGrid().repaint();
+    }
+
+    private void replaceTileIn(
+        final Tile[][] tiles,
+        final Tile from,
+        final Tile to
+    ) {
+        for (final Tile[] row : tiles) {
+            for (int column = 0; column < row.length; column++) {
+                if (row[column] != null && row[column].getId() == from.getId()) {
+                    row[column] = to;
+                }
+            }
+        }
+    }
+
     default void eraseTile(final Coordinates cell) {
         final int half = TILE_SPRITE_SIZE / 2;
         eraseAt(cell, of(cell.x() * TILE_SPRITE_SIZE + half, cell.y() * TILE_SPRITE_SIZE + half));

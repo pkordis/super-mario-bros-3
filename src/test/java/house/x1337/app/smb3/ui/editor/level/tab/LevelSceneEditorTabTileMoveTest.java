@@ -91,6 +91,21 @@ class LevelSceneEditorTabTileMoveTest {
     }
 
     @Test
+    @DisplayName("Replacing puts the other tile in every layer's cells of the tile, and in the import grid")
+    void replacingRewritesEveryLayerAndTheImport() {
+        // Prepare
+        tab.setImportGrid(new Tile[][] {{tile, ground}});
+
+        // Execute
+        tab.replaceTile(tile, brick);
+
+        // Verify
+        assertThat(layers.get(STATIC_ENVIRONMENT).getTiles()[0]).containsExactly(brick, ground, brick, NULL_TILE);
+        assertThat(layers.get(INTERACTIVE_OBJECTS).getTiles()[0]).containsExactly(NULL_TILE, NULL_TILE, brick, brick);
+        assertThat(tab.getImportGrid()[0]).containsExactly(brick, ground);
+    }
+
+    @Test
     @DisplayName("A tab tells whether its PNG import holds a tile")
     void knowsWhatItsImportHolds() {
         // Prepare

@@ -13,6 +13,7 @@ import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.WorldMapLevelFont;
+import house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.enumeration.enemy.GoombaMode;
 import house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode;
@@ -198,7 +199,8 @@ class GameEnumHydratorTest {
             VirtualLevelObjectType.class,
             VirtualObjectType.class,
             WorldMapLayerType.class,
-            WorldMapLevelFont.class
+            WorldMapLevelFont.class,
+            WorldMapObjectTypeSingleTiled.class
         );
     }
 

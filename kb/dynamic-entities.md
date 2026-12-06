@@ -693,26 +693,28 @@ scene's `AssetManager` and must not leak into the next scene. That now lives in:
 
 - **`Animator`** (`game/object/Animator.java`) — a supertype **above both animator families** holding the
   one member they share: `reset()`. Its nested `@Singleton Registry` is now the **single** animator
-  registry (`GameObjectAnimator.Registry` and `EnemyAnimator.Registry` are both gone) and offers:
+  registry (the tile-bound family's and `EnemyAnimator.Registry` are both gone; SMB3-108 renamed the
+  tile-bound family `GameObjectAnimator` to `LevelSceneObjectAnimator`, its methods to the names below, and added
+  the `WorldMapObjectAnimator` family, `kb/world-map-runtime.md` section 8) and offers:
   - `resetAll(Class<? extends Animator> family)` — reset one family by subtype;
   - `getAll(Class<A> family)` — that family's members (animator counterpart of `getMotionManagers(Class)`);
-  - `getTileBoundAnimators()` — the `GameObjectAnimator`s, typed for `add` / `registerLevel`;
-  - `findSuitableAnimator(LevelObjectType)` — scoped to the tile-bound family, since only it declares
+  - `getLevelSceneObjectAnimators()` — the `LevelSceneObjectAnimator`s, typed for `add` / `registerLevel`;
+  - `findSuitableLevelSceneObjectAnimator(LevelObjectType)` — scoped to the tile-bound family, since only it declares
     `getSupportedTypes()` (an enemy animator is chosen by its entity and keyed by `EnemyMode`).
-- **`GameObjectAnimator extends MotionManager<A>, Animator`** and
-  **`EnemyAnimator extends Animator, GameRenderer`**. `GameObjectAnimator` re-declares `void reset()`
+- **`LevelSceneObjectAnimator extends MotionManager<A>, Animator`** and
+  **`EnemyAnimator extends Animator, GameRenderer`**. `LevelSceneObjectAnimator` re-declares `void reset()`
   abstract to resolve the Java clash between `Animator.reset()` (abstract) and `MotionManager.reset()`
   (no-op default) — otherwise the two interfaces are "incompatible" and it will not compile.
 - **Call sites select the family:** `StaticEnvironmentCollisionGridCapabilities.toCollisionGrid` calls
-  `resetAll(GameObjectAnimator.class)` then `findSuitableAnimator(...)`; `GameEngineRenderer` uses
-  `getTileBoundAnimators()`; `EnemySpawner.resetEnemies()` calls `resetAll(EnemyAnimator.class)`
+  `resetAll(LevelSceneObjectAnimator.class)` then `findSuitableLevelSceneObjectAnimator(...)`; `GameEngineRenderer` uses
+  `getLevelSceneObjectAnimators()`; `EnemySpawner.resetEnemies()` calls `resetAll(EnemyAnimator.class)`
   alongside clearing the enemy populations.
 
-### Why `EnemyAnimator` must NOT extend `GameObjectAnimator` (asked 2026-09)
+### Why `EnemyAnimator` must NOT extend `LevelSceneObjectAnimator` (asked 2026-09)
 
 Tempting, since it would give one registry — but the two are unrelated beyond `reset()`:
 
-| | `GameObjectAnimator` | `EnemyAnimator` |
+| | `LevelSceneObjectAnimator` | `EnemyAnimator` |
 |---|---|---|
 | ticked? | **yes** — it is a `MotionManager`, `update()`-ed every sim step | **no** — the entity calls `applyCurrentFrame` only on the tick its frame changes |
 | population | holds a `List<A>` and animates all cells **in lockstep** | holds **none**; each enemy owns its frame index + `Geometry` |
@@ -730,7 +732,7 @@ override. Guarded by `EnemySpawnerTest.levelSetupResetsAnimatorsAndPopulation`, 
 `resetAll(EnemyAnimator.class)` — i.e. by family, leaving the tile-bound animators' registration intact.
 
 **Note on `resetEnemies()`'s scoping comment:** it says resetting *all* motion managers here would undo
-the collision-grid build's registration — that refers to the tile-bound `GameObjectAnimator`s, which
+the collision-grid build's registration — that refers to the tile-bound `LevelSceneObjectAnimator`s, which
 *are* `MotionManager`s. Enemy animators are not, so resetting them here is safe.
 
 ---

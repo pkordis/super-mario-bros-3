@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.object.level.block.motion;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.BrickBlockBounceAnimation;
 import house.x1337.app.smb3.game.object.level.block.animation.BrickBlockBreakAnimation;
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
@@ -65,7 +65,7 @@ public final class BrickBlockMotionManager implements BlockMotionManager {
     public void spawnBounce(
         final GameEngine gameEngine,
         final Coordinates offset,
-        final GameObjectAnimatorSingleTiled<?> animator
+        final LevelSceneObjectAnimatorSingleTiled<?> animator
     ) {
         // Don't spawn if a bounce is already active at this tile
         for (final BrickBlockBounceAnimation existing : activeBounces) {

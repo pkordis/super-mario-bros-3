@@ -123,4 +123,33 @@ public interface WorldMapLayerCapabilities {
         }
         getGrid().repaint();
     }
+
+    /** Puts {@code to} in every cell of every layer, and of the import grid, holding {@code from}. */
+    default void replaceTile(
+        final Tile from,
+        final Tile to
+    ) {
+        for (final WorldMapLayer layer : getLayers().values()) {
+            replaceTileIn(layer.getTiles(), from, to);
+        }
+        if (getImportGrid() != null) {
+            replaceTileIn(getImportGrid(), from, to);
+        }
+        getGrid().invalidateTile(to.getId());
+        getGrid().repaint();
+    }
+
+    private void replaceTileIn(
+        final Tile[][] tiles,
+        final Tile from,
+        final Tile to
+    ) {
+        for (final Tile[] row : tiles) {
+            for (int column = 0; column < row.length; column++) {
+                if (row[column] != null && row[column].getId() == from.getId()) {
+                    row[column] = to;
+                }
+            }
+        }
+    }
 }

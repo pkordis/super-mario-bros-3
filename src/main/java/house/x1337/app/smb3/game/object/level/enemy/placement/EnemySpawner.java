@@ -212,8 +212,8 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
 
     /**
      * Drops every enemy and dispenser manager's population, so no level's enemies survive into the next one. Scoped
-     * to those managers on purpose: the tile-bound {@code GameObjectAnimator}s are motion managers too, and resetting
-     * those here would undo the registration the collision-grid build has just done.
+     * to those managers on purpose: the tile-bound {@code LevelSceneObjectAnimator}s are motion managers too, and
+     * resetting those here would undo the registration the collision-grid build has just done.
      */
     private void resetPlacedObjects() {
         enemyManagers().forEach(EnemyMotionManager::reset);
@@ -223,8 +223,8 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
 
     /**
      * Hands a freshly placed enemy to the manager that owns its type — the enemy equivalent of
-     * {@code Animator.Registry#findSuitableAnimator}. Called each time a placement spawns or an enemy
-     * comes into being mid-level, so a linear scan over the handful of managers is ample.
+     * {@code Animator.Registry#findSuitableLevelSceneObjectAnimator}. Called each time a placement spawns or an
+     * enemy comes into being mid-level, so a linear scan over the handful of managers is ample.
      *
      * @param enemy the enemy to hand over
      * @throws IllegalStateException if no manager claims the enemy's type

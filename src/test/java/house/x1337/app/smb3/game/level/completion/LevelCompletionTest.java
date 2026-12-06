@@ -13,7 +13,7 @@ import house.x1337.app.smb3.game.level.completion.LevelCompletion.Message;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionScreen.FireworksPicture;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionScreen.LivesBonusPicture;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.game.object.GameObjectAnimator;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager;
 import house.x1337.app.smb3.game.object.level.CarriableLevelObject;
@@ -120,7 +120,7 @@ class LevelCompletionTest {
     private final PlayerPosition position = new PlayerPosition();
     private final PlayerRuntimeState runtimeState = mock(PlayerRuntimeState.class);
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = new PowerSwitchTimeWindow();
-    private final GameObjectAnimator<?> tileAnimator = mock(GameObjectAnimator.class);
+    private final LevelSceneObjectAnimator<?> tileAnimator = mock(LevelSceneObjectAnimator.class);
     private final MotionManager otherManager = mock(MotionManager.class);
     private final LevelScenePlayer player = mock(LevelScenePlayer.class);
     private final SoundPlayer soundPlayer = mock(SoundPlayer.class);

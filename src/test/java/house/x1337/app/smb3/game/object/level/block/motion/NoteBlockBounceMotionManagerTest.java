@@ -12,7 +12,7 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -59,7 +59,7 @@ class NoteBlockBounceMotionManagerTest {
     private static final int[] SINKING_HEIGHTS = {0, 0, -4, -7, -9, -10, -10, -9, -7, -4, 0};
 
     private final NoteBlockBounceMotionManager manager = new NoteBlockBounceMotionManager();
-    private final GameObjectAnimatorSingleTiled<?> animator = mock(GameObjectAnimatorSingleTiled.class);
+    private final LevelSceneObjectAnimatorSingleTiled<?> animator = mock(LevelSceneObjectAnimatorSingleTiled.class);
     private final PlayerPosition position = new PlayerPosition();
     private final PlayerRuntimeState runtimeState = new PlayerRuntimeState();
 

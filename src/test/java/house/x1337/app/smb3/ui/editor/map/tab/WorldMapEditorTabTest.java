@@ -82,6 +82,24 @@ class WorldMapEditorTabTest {
     }
 
     @Test
+    @DisplayName("A tile replaced by another leaves every layer's cells and the import grid to it")
+    void aTileIsReplacedEverywhere() {
+        // Prepare
+        final Tile rock = Tile.builder().id(2005).type(MAP_ROCK).build();
+        final Tile path = Tile.builder().id(2006).type(PATH_TYPE).build();
+        tab.getLayer(DECORATIONS).getTiles()[1][2] = rock;
+        tab.getLayer(PATHS_AND_LEVELS).getTiles()[5][6] = rock;
+
+        // Execute
+        tab.replaceTile(rock, path);
+
+        // Verify
+        assertThat(tab.getLayer(DECORATIONS).getTiles()[1][2]).isSameAs(path);
+        assertThat(tab.getLayer(PATHS_AND_LEVELS).getTiles()[5][6]).isSameAs(path);
+        assertThat(tab.countTileCellsOutside(rock.getId(), BACKGROUND)).isZero();
+    }
+
+    @Test
     @DisplayName("A tile moved to a layer leaves every other layer, overwriting the cell it lands on")
     void aTileMovesToItsNewLayer() {
         // Prepare

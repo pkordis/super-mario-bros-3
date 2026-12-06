@@ -101,6 +101,24 @@ class LevelSceneServiceTileMoveTest {
             .isEqualTo(new TileMoveSummary(2, 3));
     }
 
+    @Test
+    @DisplayName("Replacing puts the other tile in every layer's cells of the tile, keeping the last edited time")
+    void replacingRewritesEveryLayer() {
+        // Execute
+        final int replaced = service.replaceTile("with", OTHER, TILE);
+        final int untouched = service.replaceTile("with", 9999, TILE);
+
+        // Verify
+        final ArgumentCaptor<LevelSceneRecord> saved = ArgumentCaptor.forClass(LevelSceneRecord.class);
+        verify(repository, times(1)).upsert(saved.capture());
+        assertThat(replaced).isEqualTo(2);
+        assertThat(untouched).as("A tile the scene does not hold saves nothing").isZero();
+        assertThat(tileIds(saved.getValue(), STATIC_ENVIRONMENT)).containsExactly(TILE, 0, TILE, TILE);
+        assertThat(tileIds(saved.getValue(), INTERACTIVE_OBJECTS)).containsExactly(0, 0, TILE, 0);
+        assertThat(saved.getValue().getUpdatedAt()).isEqualTo(UPDATED_AT);
+        assertThat(service.replaceTile("gone", OTHER, TILE)).as("A scene no longer stored").isZero();
+    }
+
     private LevelSceneRecord record(final String id, final LevelSceneLayerData... layers) {
         final LevelSceneRecord.LevelSceneRecordBuilder builder = LevelSceneRecord.builder()
             .id(id)

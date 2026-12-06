@@ -52,7 +52,8 @@ import static javax.swing.border.TitledBorder.TOP;
  * The tile form shared by the tile windows: the tile's id and pixels, then two sections a radio button switches
  * between. Tile Properties sets the tile's type and description and clears any link; its Type dropdown lists the
  * types of the tile's context. Associate with Existing Level Object links the tile to a level object (see
- * {@link LevelObjectAssociationPanel}); a linked tile opens on it, and a world map tile does not show it.
+ * {@link LevelObjectAssociationPanel}); a linked tile opens on it. A world map tile shows Associate with Existing Map
+ * Object instead (see {@link WorldMapObjectAssociationPanel}), and only when its type can be a map object.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -62,6 +63,7 @@ public class TilePropertiesForm extends JPanel {
 
     private final TileProcessingPanel processingPanel;
     private final LevelObjectAssociationPanel associationPanel;
+    private final WorldMapObjectAssociationPanel worldMapObjectAssociationPanel;
     private final TileEditing tileEditing;
     private final JLabel idValueLabel = new JLabel();
     private final JRadioButton propertiesRadio = new JRadioButton("Tile properties");
@@ -83,9 +85,12 @@ public class TilePropertiesForm extends JPanel {
         final ButtonGroup sections = new ButtonGroup();
         sections.add(propertiesRadio);
         sections.add(associationPanel.getRadio());
+        sections.add(worldMapObjectAssociationPanel.getRadio());
         propertiesRadio.addActionListener(event -> updateSections());
         associationPanel.getRadio().addActionListener(event -> updateSections());
+        worldMapObjectAssociationPanel.getRadio().addActionListener(event -> updateSections());
         layOut();
+        worldMapObjectAssociationPanel.setVisible(false);
         load(null);
     }
 
@@ -93,6 +98,7 @@ public class TilePropertiesForm extends JPanel {
     public void load(final Tile tile) {
         showingTile = tile != null;
         associationPanel.load(tile);
+        worldMapObjectAssociationPanel.load(tile);
         if (tile == null) {
             idValueLabel.setText("");
             idValueLabel.setToolTipText(null);
@@ -113,10 +119,16 @@ public class TilePropertiesForm extends JPanel {
         typeCombo.setSelectedItem(tile.getType() == null ? NO_TYPE_LABEL : tile.getType().getLabel());
         descriptionField.setText(tile.getDescription() != null ? tile.getDescription() : "");
         processingPanel.loadTile(tile);
-        associationPanel.setVisible(!worldMapTile);
-        orLabel.setVisible(!worldMapTile);
-        final boolean linked = !worldMapTile && tile.getLevelObjectId() != null;
-        (linked ? associationPanel.getRadio() : propertiesRadio).setSelected(true);
+        final boolean worldMapObjectTile = worldMapTile && tile.getType() != null
+            && tile.getType().canBeWorldMapObject();
+        // An enemy or NPC part is never linked to an object
+        final boolean levelObjectTile = !worldMapTile
+            && (tile.getType() == null || tile.getType().getCategory() != ENEMY);
+        associationPanel.setVisible(levelObjectTile);
+        worldMapObjectAssociationPanel.setVisible(worldMapObjectTile);
+        orLabel.setVisible(levelObjectTile || worldMapObjectTile);
+        final boolean linked = tile.getLevelObjectId() != null && (levelObjectTile || worldMapObjectTile);
+        (linked ? visibleAssociationRadio(worldMapTile) : propertiesRadio).setSelected(true);
         updateSections();
     }
 
@@ -140,6 +152,7 @@ public class TilePropertiesForm extends JPanel {
     public void onSet(final Runnable action) {
         setButton.addActionListener(event -> action.run());
         associationPanel.onSave(action);
+        worldMapObjectAssociationPanel.onSave(action);
     }
 
     public boolean isSettable() {
@@ -147,7 +160,7 @@ public class TilePropertiesForm extends JPanel {
     }
 
     public boolean isAssociating() {
-        return associationPanel.getRadio().isSelected();
+        return associationPanel.getRadio().isSelected() || worldMapObjectAssociationPanel.getRadio().isSelected();
     }
 
     public TileChanges changes() {
@@ -169,6 +182,14 @@ public class TilePropertiesForm extends JPanel {
         if (!isAssociating()) {
             return tileEditing.save(parent, tile, changes());
         }
+        if (worldMapObjectAssociationPanel.getRadio().isSelected()) {
+            return tileEditing.associateWorldMapObject(
+                parent,
+                tile,
+                processingPanel.getWorkingPixels(),
+                worldMapObjectAssociationPanel.association()
+            );
+        }
         if (associationPanel.warnAboutDuplicateKeys(parent)) {
             return false;
         }
@@ -179,10 +200,12 @@ public class TilePropertiesForm extends JPanel {
         final boolean properties = showingTile && propertiesRadio.isSelected();
         propertiesRadio.setEnabled(showingTile);
         associationPanel.getRadio().setEnabled(showingTile);
+        worldMapObjectAssociationPanel.getRadio().setEnabled(showingTile);
         typeCombo.setEnabled(properties);
         descriptionField.setEnabled(properties);
         processingPanel.setEnabled(showingTile);
-        associationPanel.setActive(showingTile && isAssociating());
+        associationPanel.setActive(showingTile && associationPanel.getRadio().isSelected());
+        worldMapObjectAssociationPanel.setActive(showingTile && worldMapObjectAssociationPanel.getRadio().isSelected());
         updateSetButton();
     }
 
@@ -235,6 +258,11 @@ public class TilePropertiesForm extends JPanel {
         cell.weightx = 0.5;
         cell.anchor = GridBagConstraints.NORTH;
         add(associationPanel, cell);
+        add(worldMapObjectAssociationPanel, cell);
+    }
+
+    private JRadioButton visibleAssociationRadio(final boolean worldMapTile) {
+        return worldMapTile ? worldMapObjectAssociationPanel.getRadio() : associationPanel.getRadio();
     }
 
     private JPanel buildPropertiesSection() {
