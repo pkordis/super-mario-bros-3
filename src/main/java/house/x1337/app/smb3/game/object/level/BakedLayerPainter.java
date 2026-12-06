@@ -29,7 +29,7 @@ public interface BakedLayerPainter {
      * permanently changes appearance outside of any animator — e.g. a spent block, or a P-Switch
      * repainted as its static pressed sprite.
      *
-     * <p>The row mapping is the same Y-flip as {@code GameObjectAnimatorSingleTiled#writeTile}:
+     * <p>The row mapping is the same Y-flip as {@code LevelSceneObjectAnimatorSingleTiled#writeTile}:
      * jme3's {@link ByteBuffer} row 0 is the <em>bottom</em> of the level image, so the top sprite row
      * lands at the highest buffer row.
      *

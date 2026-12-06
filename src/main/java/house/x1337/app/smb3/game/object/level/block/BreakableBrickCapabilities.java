@@ -3,7 +3,7 @@ package house.x1337.app.smb3.game.object.level.block;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.game.object.level.block.motion.BrickBlockMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
@@ -14,7 +14,7 @@ import static house.x1337.app.smb3.enumeration.Reward.SCORE_10;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
 
 public interface BreakableBrickCapabilities extends AnimatableLevelObject, GameEngineAware {
-    GameObjectAnimatorSingleTiled<?> getAnimator();
+    LevelSceneObjectAnimatorSingleTiled<?> getAnimator();
 
     default void hitBrickFromBelow(final LevelScenePlayer levelScenePlayer) {
         if (levelScenePlayer.isLarge()) {

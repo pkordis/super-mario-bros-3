@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.game.object.level.block.animator;
 
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.Block;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
@@ -21,7 +21,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.NOTE_B
  */
 @Getter
 @Singleton
-public final class NoteBlockAnimator extends GameObjectAnimatorSingleTiled<Block> {
+public final class NoteBlockAnimator extends LevelSceneObjectAnimatorSingleTiled<Block> {
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final List<LevelObjectType> supportedTypes = List.of(
         NOTE_BLOCK_NO_REWARD,

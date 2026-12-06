@@ -5,10 +5,12 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.LevelSceneService;
+import house.x1337.app.smb3.service.TileReferenceReplacement;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
@@ -22,6 +24,7 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
+import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
@@ -31,6 +34,10 @@ import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGL
  * Tiles palettes and the open tabs of the tile's context, level scenes or world maps. A type whose layer in that
  * context differs from the old one also moves the tile to its new layer in every stored scene or map and every open
  * tab of that kind, after the author confirms. See {@code kb/editor.md}, "Editing tiles".
+ *
+ * <p>Linking a tile to the object of another tile merges it into that tile: once the author confirms, every stored
+ * level scene and world map, and every open tab, gets the object's tile in its cells, and the linked tile leaves the
+ * palette. See {@code kb/editor.md}, "Linking merges the tile".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -43,6 +50,7 @@ public class TileEditing {
     private final TileWindows tileWindows;
     private final WorldMapTabs worldMapTabs;
     private final WorldMapService worldMapService;
+    private final TileReferenceReplacement tileReferenceReplacement;
 
     /**
      * @param parent  the window the confirmation is centred on
@@ -56,7 +64,8 @@ public class TileEditing {
 
     /**
      * Links {@code tile} to a level object, to a new one made from a changed level object, or to none. A linked tile
-     * takes the type of the level object's own tile and keeps its own description.
+     * takes the type of the level object's own tile and keeps its own description; linked to another tile's object,
+     * it is merged into that tile.
      *
      * @param argbData the tile's pixels, {@code null} to keep its own
      * @return {@code false} when the author cancelled, in which case nothing changed
@@ -69,12 +78,7 @@ public class TileEditing {
     ) {
         return switch (association) {
             case Unlink _ -> save(parent, tile, new TileChanges(tile.getType(), tile.getDescription(), argbData));
-            case Link link -> save(parent, tile, new TileChanges(
-                linkedTileType(link.target()),
-                tile.getDescription(),
-                argbData,
-                link.target().getId()
-            ));
+            case Link link -> link(parent, tile, argbData, link.target().getId(), OBJECT_INTERACTIVE_SINGLE);
             case Copy copy -> confirmReplacement(parent, tile) && save(
                 parent,
                 tile,
@@ -82,6 +86,45 @@ public class TileEditing {
                 () -> levelObjectService.upsert(copy.toRecord(tile.getId()))
             );
         };
+    }
+
+    /**
+     * Links a world map tile to a map object, or to none when {@code worldMapObject} is {@code null}. A linked tile
+     * takes the type of the map object's own tile and keeps its own description; linked to another tile's object, it
+     * is merged into that tile.
+     *
+     * @param argbData the tile's pixels, {@code null} to keep its own
+     */
+    public boolean associateWorldMapObject(
+        final Component parent,
+        final Tile tile,
+        final int[] argbData,
+        final WorldMapObjectRecord worldMapObject
+    ) {
+        if (worldMapObject == null) {
+            return save(
+                parent,
+                tile,
+                new TileChanges(
+                    tile.getType(),
+                    tile.getDescription(),
+                    argbData
+                )
+            );
+        }
+        return link(parent, tile, argbData, worldMapObject.getId(), tile.getType());
+    }
+
+    String referenceUpdateMessage(
+        final Tile tile,
+        final Tile target,
+        final int areas
+    ) {
+        return "<html>Linking merges tile #" + tile.getId() + " into the object's tile #" + target.getId() + ":<br>"
+            + "every reference to it is replaced, in the " + areas + " saved level scene(s) and world map(s) and in "
+            + "the open tabs.<br>"
+            + "The database is updated now, and tile #" + tile.getId() + " leaves the palette.<br><br>"
+            + "Update all references?</html>";
     }
 
     String layerMoveMessage(
@@ -192,6 +235,59 @@ public class TileEditing {
                 worldMapTabs.getWorldMapTabs().forEach(tab -> tab.moveTile(tile, to));
             }
         );
+    }
+
+    /**
+     * Links {@code tile} to the object {@code objectId}, taking the type of the object's own tile, or
+     * {@code fallbackType} when it has none. When that tile is another one, {@code tile} is merged into it.
+     */
+    private boolean link(
+        final Component parent,
+        final Tile tile,
+        final int[] argbData,
+        final int objectId,
+        final TileType fallbackType
+    ) {
+        final Optional<Tile> objectTile = tileService.findById(objectId);
+        final Optional<Tile> target = objectTile
+            .filter(other -> other.getId() != tile.getId() && other.getContext() == tile.getContext());
+        final TileChanges changes = new TileChanges(
+            objectTile.map(Tile::getType).orElse(fallbackType),
+            tile.getDescription(),
+            argbData,
+            objectId
+        );
+        if (target.isEmpty()) {
+            return save(parent, tile, changes);
+        }
+        final int areas = tileReferenceReplacement.countAreas();
+        if (!tileWindows.confirmReferenceUpdate(parent, referenceUpdateMessage(tile, target.get(), areas))
+            || !save(parent, tile, changes)) {
+            return false;
+        }
+        mergeInto(parent, tile, target.get(), areas);
+        return true;
+    }
+
+    /** Replaces {@code tile} with {@code target} everywhere, and moves the tiles linked to it over to the target. */
+    private void mergeInto(final Component parent, final Tile tile, final Tile target, final int areas) {
+        tileWindows.showReferenceUpdate(
+            parent,
+            areas,
+            progress -> tileReferenceReplacement.replace(tile.getId(), target.getId(), progress)
+        );
+        if (tile.getContext() == WORLD_MAP) {
+            worldMapTabs.getWorldMapTabs().forEach(tab -> tab.replaceTile(tile, target));
+        } else {
+            levelSceneTabs.getLevelSceneTabs().forEach(tab -> tab.replaceTile(tile, target));
+        }
+        for (final Tile other : tileService.getTilesLinkedTo(tile.getId())) {
+            if (other.getId() != tile.getId()) {
+                other.setLevelObjectId(target.getId());
+                tileService.updateTile(other);
+                tilePalettes.showTile(other);
+            }
+        }
     }
 
     private TileType linkedTileType(final LevelObjectRecord levelObject) {

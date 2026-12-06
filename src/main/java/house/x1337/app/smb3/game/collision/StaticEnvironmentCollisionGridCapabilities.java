@@ -5,7 +5,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.level.scene.LevelSceneCapabilities.ConsolidatedLayers;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.Animator;
-import house.x1337.app.smb3.game.object.GameObjectAnimator;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObject;
@@ -84,13 +84,13 @@ public interface StaticEnvironmentCollisionGridCapabilities {
         // Only the surface view registers: an underlay object is a stand-in that may never be exposed, and
         // registering it would have its animator paint over the tile that currently covers it.
         final Animator.Registry animatorRegistry = getBean(Animator.Registry.class);
-        animatorRegistry.resetAll(GameObjectAnimator.class);
+        animatorRegistry.resetAll(LevelSceneObjectAnimator.class);
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
                 if (objects[row][col] instanceof final AnimatableLevelObject animatableLevelObject
                     && !animatableLevelObject.isHidden()) {
-                    final GameObjectAnimator<AnimatableLevelObject> animator = animatorRegistry
-                        .findSuitableAnimator(animatableLevelObject.getType());
+                    final LevelSceneObjectAnimator<AnimatableLevelObject> animator = animatorRegistry
+                        .findSuitableLevelSceneObjectAnimator(animatableLevelObject.getType());
                     animator.add(animatableLevelObject);
                 }
             }

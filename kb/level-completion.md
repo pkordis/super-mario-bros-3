@@ -110,7 +110,7 @@ the collected card spinning away (SMB3-64): face-on, narrow and edge-on for each
   - `LevelCompletionCardMotionManager` turns, hit-tests (inserts into the broadphase) and deletes the card off
     screen with the shared delete edges; `postCollision` detaches a collected card and starts its spin-away (SMB3-64).
     `updateWhileHalted` is the default no-op, as in the ROM.
-  - The touch: `PlayerData.addCard`, `PlayerTimer.pause()`, `GameObjectAnimator.freeze()` on every tile animator
+  - The touch: `PlayerData.addCard`, `PlayerTimer.pause()`, `LevelSceneObjectAnimator.freeze()` on every tile animator
     (undone by the next `buildLevel`), `PowerSwitchTimeWindow.reset()`, the kill tally to 0, the player's DY to 0.
   - A paused timer stays on the status bar with its value (`PlayerTimer.isShown`, used by the HUD), as the ROM's
     stopped clock does. Before SMB3-44 the HUD hid any timer that was not counting.

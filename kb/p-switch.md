@@ -299,7 +299,7 @@ other block's reward — `Block.configure` reads it, nothing is hardcoded per fl
   counterpart throws at configure time.
 - **`Block.getAnimator()` duplicates the type→animator mapping.** It is a `switch` on
   `blockType` (the note block has its own, `NoteBlockAnimator`, see `kb/note-block.md`), while registration at level load goes through
-  `GameObjectAnimator.Registry.findSuitableAnimator(type)` driven by each animator's own
+  `Animator.Registry.findSuitableLevelSceneObjectAnimator(type)` driven by each animator's own
   `getSupportedTypes()`. If the two disagree, `hit()`'s `unregisterAt` reaches an
   animator that never held the block and the real one keeps repainting the tile forever
   — the tile appears to animate after being spent. Keep both sides in sync when adding a

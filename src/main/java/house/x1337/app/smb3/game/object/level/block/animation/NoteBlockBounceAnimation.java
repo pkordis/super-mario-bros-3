@@ -3,7 +3,7 @@ package house.x1337.app.smb3.game.object.level.block.animation;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.base.BlockBounceAnimation;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
@@ -19,7 +19,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 public final class NoteBlockBounceAnimation extends BlockBounceAnimation {
     private static final String SPRITE_ASSET_PATH = "sprites/object/block/note/frame_1.png";
 
-    private GameObjectAnimatorSingleTiled<?> animator;
+    private LevelSceneObjectAnimatorSingleTiled<?> animator;
     private boolean sinking;
 
     public NoteBlockBounceAnimation(
@@ -33,7 +33,7 @@ public final class NoteBlockBounceAnimation extends BlockBounceAnimation {
     }
 
     public void configure(
-        final GameObjectAnimatorSingleTiled<?> animator,
+        final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final boolean sinking
     ) {
         this.animator = animator;

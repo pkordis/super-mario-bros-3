@@ -15,8 +15,11 @@ import house.x1337.app.smb3.game.hud.HeadsUpDisplay;
 import house.x1337.app.smb3.game.hud.factory.HeadsUpDisplayFactory;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
+import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
+import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.player.Player;
@@ -68,6 +71,8 @@ import static lombok.AccessLevel.PRIVATE;
 @EqualsAndHashCode(callSuper = true)
 public final class GameEngine extends GameEngineCapabilities {
     private final List<? extends MotionManager> motionManagers = getBean(MotionManager.Registry.class).getAll();
+    private final List<WorldMapObjectAnimator> worldMapObjectAnimators = getBean(Animator.Registry.class)
+        .getWorldMapObjectAnimators();
     private final FadingEngine fadingEngine = getBean(FadingEngine.class);
     private final LevelFrameCounter levelFrameCounter = new LevelFrameCounter();
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
@@ -332,7 +337,9 @@ public final class GameEngine extends GameEngineCapabilities {
         getBean(SoundPlayer.class).unmuteEffects();
 
         final WorldMapDimensions dimensions = worldMapRun.getWorldMap().getDimensions();
-        rootNode.attachChild(new WorldMapScene().build(assetManager, worldMapRun));
+        final Node worldMapNode = new WorldMapScene().build(assetManager, worldMapRun);
+        rootNode.attachChild(worldMapNode);
+        getBean(WorldMapObjectLoader.class).load(worldMapNode, worldMapRun.getWorldMap());
         cameraState.setLevelSceneBounds(dimensions.columns(), dimensions.rows());
 
         final PlayerInputHandler previousInput = retireInputOfPlayerOne();
@@ -403,7 +410,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // node and loads its assets — before it ever calls simpleUpdate(). So
         // the player (and, for a level, its position/node/assets) is guaranteed
         // present here; no null checks are needed. On a world map only the players,
-        // the fade and the HUD run, as the level branch below is skipped.
+        // the fade, the map objects' animators and the HUD run, as the level branch below is skipped.
         while (simulationAccumulator >= SIMULATION_DT) {
             simulationAccumulator -= SIMULATION_DT;
             // The level frame counter counts every frame, halted or not.
@@ -413,6 +420,9 @@ public final class GameEngine extends GameEngineCapabilities {
             fadingEngine.tick();
             allPlayers.forEach(Player::updateFrame);
 
+            if (gameContext == WORLD_MAP) {
+                worldMapObjectAnimators.forEach(WorldMapObjectAnimator::update);
+            }
             if (gameContext == LEVEL_SCENE) {
                 // While any player is halting gameplay (e.g. the small→Super grow
                 // transition), freeze the countdown timer and the whole active-object

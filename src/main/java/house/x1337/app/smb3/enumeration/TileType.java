@@ -127,6 +127,17 @@ public enum TileType {
         return this == OBJECT_INTERACTIVE_SINGLE || this == OBJECT_INTERACTIVE_PART;
     }
 
+    /**
+     * Whether a tile of this type can be a world map object: a world map type on any layer but Background, other than
+     * an NPC part.
+     */
+    public boolean canBeWorldMapObject() {
+        return belongsTo(GameContext.WORLD_MAP)
+            && category != Category.ENEMY
+            && worldMapLayerOwningType != null
+            && worldMapLayerOwningType != WorldMapLayerType.BACKGROUND;
+    }
+
     public boolean isLevelTile() {
         return this == MAP_LEVEL || this == MAP_CASTLE || this == MAP_FORTRESS || this == MAP_TOAD_HOUSE
             || this == MAP_PIPE;

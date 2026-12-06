@@ -26,4 +26,24 @@ public interface TileDependentService {
         }
         return moved;
     }
+
+    /**
+     * Puts {@code toId} in every cell of {@code tileIds} holding {@code fromId}.
+     *
+     * @return the cells changed
+     */
+    default int replaceTileIds(
+        final int fromId,
+        final int toId,
+        final int[] tileIds
+    ) {
+        int replaced = 0;
+        for (int index = 0; index < tileIds.length; index++) {
+            if (tileIds[index] == fromId) {
+                tileIds[index] = toId;
+                replaced++;
+            }
+        }
+        return replaced;
+    }
 }

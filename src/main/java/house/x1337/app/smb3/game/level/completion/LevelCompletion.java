@@ -7,7 +7,7 @@ import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionScreen.FireworksPicture;
-import house.x1337.app.smb3.game.object.GameObjectAnimator;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
@@ -204,7 +204,7 @@ public final class LevelCompletion implements GameEngineAware {
         fanfareCard = fanfare ? FanfareCard.FLYING : FanfareCard.GONE;
         playerData.getPlayerTimer().pause();
         if (!fanfare) {
-            getMotionManagers(GameObjectAnimator.class).forEach(GameObjectAnimator::freeze);
+            getMotionManagers(LevelSceneObjectAnimator.class).forEach(LevelSceneObjectAnimator::freeze);
         }
         getCollisionGrid().getPowerSwitchTimeWindow().reset();
         player.getRuntimeState().setKillTally(0);

@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.game.object;
+package house.x1337.app.smb3.game.object.level;
 
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
@@ -17,7 +17,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 
 @Data
-public abstract class GameObjectAnimationSingleTiled implements GameRenderer {
+public abstract class LevelSceneObjectAnimationSingleTiled implements GameRenderer {
     private final LevelSceneDimensions dimensions;
     private final Coordinates offset;
     private final WorldOffset worldOffset;
@@ -31,7 +31,7 @@ public abstract class GameObjectAnimationSingleTiled implements GameRenderer {
         WorldOffset currentWorldOffset
     );
 
-    public GameObjectAnimationSingleTiled(
+    public LevelSceneObjectAnimationSingleTiled(
         final GameEngine gameEngine,
         final Coordinates offset
     ) {

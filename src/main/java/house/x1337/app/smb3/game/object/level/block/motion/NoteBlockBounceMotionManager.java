@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.object.level.block.motion;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.Bounce;
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
@@ -56,7 +56,7 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBounceUp(
         final GameEngine gameEngine,
         final Coordinates offset,
-        final GameObjectAnimatorSingleTiled<?> animator
+        final LevelSceneObjectAnimatorSingleTiled<?> animator
     ) {
         if (isBounceActiveAt(offset)) {
             return;
@@ -72,7 +72,7 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBounceDown(
         final GameEngine gameEngine,
         final Coordinates offset,
-        final GameObjectAnimatorSingleTiled<?> animator,
+        final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final LevelScenePlayer rider
     ) {
         if (isBounceActiveAt(offset)) {

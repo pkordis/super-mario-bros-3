@@ -3,8 +3,10 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
+import house.x1337.app.smb3.service.WorldMapObjectService;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,9 +25,11 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
+import static house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled.DANCING_BUSH;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_PART;
@@ -45,6 +49,7 @@ class TilePropertiesFormTest {
     private static final int RED = Color.RED.getRGB();
 
     private static final int OBJECT_ID = 1500;
+    private static final int MAP_OBJECT_ID = 2500;
 
     private final LevelObjectService levelObjectService = mock(LevelObjectService.class);
     private final TileEditing tileEditing = mock(TileEditing.class);
@@ -53,7 +58,19 @@ class TilePropertiesFormTest {
         levelObjectService,
         new CustomDataTablePanel()
     );
-    private final TilePropertiesForm form = new TilePropertiesForm(processingPanel, associationPanel, tileEditing);
+    private final WorldMapObjectService worldMapObjectService = mock(WorldMapObjectService.class);
+    private final WorldMapObjectAssociationPanel worldMapObjectPanel =
+        new WorldMapObjectAssociationPanel(worldMapObjectService);
+    private final TilePropertiesForm form = new TilePropertiesForm(
+        processingPanel,
+        associationPanel,
+        worldMapObjectPanel,
+        tileEditing
+    );
+    private final WorldMapObjectRecord dancingBush = WorldMapObjectRecord.builder()
+        .id(MAP_OBJECT_ID)
+        .type(DANCING_BUSH.name())
+        .build();
     private final LevelObjectRecord questionBlock = LevelObjectRecord.builder()
         .id(OBJECT_ID)
         .type(QUESTION_BLOCK.name())
@@ -64,6 +81,8 @@ class TilePropertiesFormTest {
         when(levelObjectService.getSingleTiledLevelObjects()).thenReturn(List.of(questionBlock));
         processingPanel.init();
         associationPanel.init();
+        when(worldMapObjectService.getWorldMapObjects()).thenReturn(List.of(dancingBush));
+        worldMapObjectPanel.init();
         form.init();
     }
 
@@ -291,7 +310,7 @@ class TilePropertiesFormTest {
     }
 
     @Test
-    @DisplayName("A world map tile's Type dropdown lists the world map types, and the association section is hidden")
+    @DisplayName("A world map tile lists the world map types and shows the map object section, not the level one")
     void aWorldMapTileListsTheWorldMapTypes() {
         // Execute
         form.load(mapTile(MAP_ROCK));
@@ -304,6 +323,7 @@ class TilePropertiesFormTest {
         assertThat(typeLabels()).as("Map NPC parts are made from an image only").doesNotContain(ENEMY_PART.getLabel());
         assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(MAP_ROCK.getLabel());
         assertThat(associationPanel.isVisible()).isFalse();
+        assertThat(worldMapObjectPanel.isVisible()).as("A Rock can be a map object").isTrue();
         assertThat(form.isAssociating()).isFalse();
         assertThat(form.isSettable()).isTrue();
     }
@@ -321,25 +341,75 @@ class TilePropertiesFormTest {
         assertThat(typeLabels()).containsExactlyElementsOf(expectedLabels(LEVEL_SCENE));
         assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(SOLID.getLabel());
         assertThat(associationPanel.isVisible()).isTrue();
+        assertThat(worldMapObjectPanel.isVisible()).isFalse();
     }
 
     @Test
-    @DisplayName("A world map tile with a link still opens on the tile properties")
-    void aLinkedWorldMapTileOpensOnTheProperties() {
+    @DisplayName("A world map tile linked to a map object opens on the map object section, showing it")
+    void aLinkedWorldMapTileOpensOnTheMapObject() {
         // Prepare
-        final Tile tile = mapTile(OBJECT_INTERACTIVE_SINGLE);
-        tile.setLevelObjectId(OBJECT_ID);
+        final Tile tile = mapTile(MAP_ROCK);
+        tile.setLevelObjectId(MAP_OBJECT_ID);
 
         // Execute
         form.load(tile);
 
         // Verify
+        assertThat(worldMapObjectPanel.isVisible()).isTrue();
+        assertThat(form.isAssociating()).isTrue();
+        assertThat(form.getTypeCombo().isEnabled()).isFalse();
+        assertThat(worldMapObjectPanel.association()).isEqualTo(dancingBush);
+    }
+
+    @Test
+    @DisplayName("A Background tile cannot be a map object, so the map object section is hidden")
+    void aBackgroundTileHidesTheMapObjectSection() {
+        // Prepare
+        final Tile tile = mapTile(MAP_LAND);
+        tile.setLevelObjectId(MAP_OBJECT_ID);
+
+        // Execute
+        form.load(tile);
+
+        // Verify
+        assertThat(worldMapObjectPanel.isVisible()).isFalse();
         assertThat(form.isAssociating()).isFalse();
         assertThat(form.getTypeCombo().isEnabled()).isTrue();
     }
 
-    private List<String> typeLabels() {
-        return IntStream.range(0, form.getTypeCombo().getItemCount())
+    @Test
+    @DisplayName("Saving the map object section links the tile to the chosen map object")
+    void savingLinksTheMapObject() {
+        // Prepare
+        final Tile tile = mapTile(MAP_ROCK);
+        form.load(tile);
+        worldMapObjectPanel.getRadio().doClick();
+        worldMapObjectPanel.getWorldMapObjectCombo().setSelectedIndex(1);
+
+        // Execute
+        form.save(null, tile);
+
+        // Verify
+        verify(tileEditing).associateWorldMapObject(eq(null), eq(tile), any(), eq(dancingBush));
+        assertThat(worldMapObjectPanel.getSaveButton().getText()).isEqualTo(WorldMapObjectAssociationPanel.LINK_LABEL);
+    }
+
+    @Test
+    @DisplayName("An enemy or NPC part tile shows neither object section, in either context")
+    void partTilesAreNeverLinked() {
+        // Execute
+        form.load(tile(ENEMY_PART, null));
+        final boolean levelSection = associationPanel.isVisible();
+        form.load(mapTile(ENEMY_PART));
+
+        // Verify
+        assertThat(levelSection).isFalse();
+        assertThat(associationPanel.isVisible()).isFalse();
+        assertThat(worldMapObjectPanel.isVisible()).isFalse();
+        assertThat(form.isAssociating()).isFalse();
+    }
+
+    private List<String> typeLabels() {        return IntStream.range(0, form.getTypeCombo().getItemCount())
             .mapToObj(index -> form.getTypeCombo().getItemAt(index))
             .toList();
     }

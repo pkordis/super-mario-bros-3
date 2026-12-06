@@ -87,6 +87,33 @@ public class WorldMapService implements WorldMapConverter, TileDependentService 
         return summary;
     }
 
+    /**
+     * In the stored map {@code id}, puts the tile {@code toId} in every cell holding {@code fromId}, and saves the
+     * map if it changed, with its {@code updatedAt} untouched.
+     *
+     * @return the cells changed
+     */
+    public int replaceTile(
+        final String id,
+        final int fromId,
+        final int toId
+    ) {
+        final Optional<WorldMapRecord> stored = worldMapRepository.findById(id);
+        if (stored.isEmpty()) {
+            return 0;
+        }
+        final WorldMapRecord record = normalize(stored.get());
+        int replaced = 0;
+        for (final WorldMapLayerData layer : record.getLayers().values()) {
+            replaced += replaceTileIds(fromId, toId, layer.getTileIds());
+        }
+        if (replaced > 0) {
+            worldMapRepository.upsert(record);
+            log.info("Replaced tile {} with {} in world map {}: {} cell(s)", fromId, toId, id, replaced);
+        }
+        return replaced;
+    }
+
     @Override
     public TilesProvider getTilesProvider() {
         return tileService;

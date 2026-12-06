@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.game.object.level.block.animator;
 
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.SwitchBlock;
 import house.x1337.app.smb3.model.AnimationImageResource;
@@ -27,7 +27,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.SWITCH
  */
 @Getter
 @Singleton
-public final class SwitchBlockAnimator extends GameObjectAnimatorSingleTiled<SwitchBlock> {
+public final class SwitchBlockAnimator extends LevelSceneObjectAnimatorSingleTiled<SwitchBlock> {
     private final List<LevelObjectType> supportedTypes = List.of(SWITCH_BLOCK);
     private final int ticksPerFrame = 8;
 

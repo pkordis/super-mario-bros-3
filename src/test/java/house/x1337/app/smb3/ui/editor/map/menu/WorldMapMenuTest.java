@@ -164,7 +164,7 @@ class WorldMapMenuTest {
     }
 
     @Test
-    @DisplayName("Map holds New, Browse and Import, Clear and Set Size, the layer menus, NPCs and Levels, then Test")
+    @DisplayName("Map holds New, Browse, Import, Clear, Set Size, the layers, NPCs, map objects and Levels, then Test")
     void theMenuOrder() {
         // Prepare
         final CreateWorldMapNpcFromImageMenuItem createNpc = new CreateWorldMapNpcFromImageMenuItem(
@@ -174,6 +174,11 @@ class WorldMapMenuTest {
         createNpc.init();
         final WorldMapNpcsMenu npcs = new WorldMapNpcsMenu(createNpc);
         npcs.init();
+        final CreateCustomWorldMapObjectMenuItem createMapObject = new CreateCustomWorldMapObjectMenuItem(
+            mock(PngFileImporter.class),
+            mock(TileService.class)
+        );
+        createMapObject.init();
         final WorldMapLevelsMenuItem levels = new WorldMapLevelsMenuItem(
             worldMapTabs,
             mock(WorldMapLevelEditing.class),
@@ -195,6 +200,7 @@ class WorldMapMenuTest {
             activeLayer,
             layerVisibility,
             npcs,
+            createMapObject,
             levels,
             testWorldMap
         );
@@ -204,7 +210,7 @@ class WorldMapMenuTest {
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(14);
+        assertThat(menu.getItemCount()).isEqualTo(15);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
         assertThat(menu.getItem(2)).isSameAs(importFromPng);
@@ -216,9 +222,10 @@ class WorldMapMenuTest {
         assertThat(menu.getItem(8)).isSameAs(layerVisibility);
         assertThat(menu.getItem(9)).as("A separator").isNull();
         assertThat(menu.getItem(10)).isSameAs(npcs);
-        assertThat(menu.getItem(11)).isSameAs(levels);
-        assertThat(menu.getItem(12)).as("A separator").isNull();
-        assertThat(menu.getItem(13)).isSameAs(testWorldMap);
+        assertThat(menu.getItem(11)).isSameAs(createMapObject);
+        assertThat(menu.getItem(12)).isSameAs(levels);
+        assertThat(menu.getItem(13)).as("A separator").isNull();
+        assertThat(menu.getItem(14)).isSameAs(testWorldMap);
         assertThat(testWorldMap.getText()).isEqualTo("Test World Map");
         assertThat(testWorldMap.getAccelerator())
             .isEqualTo(KeyStroke.getKeyStroke(VK_F9, CTRL_DOWN_MASK | ALT_DOWN_MASK));

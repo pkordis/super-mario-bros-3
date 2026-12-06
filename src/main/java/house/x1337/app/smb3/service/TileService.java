@@ -77,7 +77,7 @@ public class TileService implements TilesProvider {
 
                 final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, sha256));
                 if (existing != null) {
-                    grid[row][col] = existing;
+                    grid[row][col] = findMergeTarget(existing).orElse(existing);
                 } else {
                     final Tile tile = fromPixels(sha256, pixels, context);
                     tileRepository.insert(tile.toRecord());
@@ -173,8 +173,25 @@ public class TileService implements TilesProvider {
             .stream()
             .filter(t -> t.getContext() == context)
             .filter(t -> t.getType() != null && !t.isVirtual() && t.getType() != ENEMY_PART)
+            .filter(t -> findMergeTarget(t).isEmpty())
             .sorted(comparing(Tile::getType).thenComparing(Tile::getId))
             .toList();
+    }
+
+    /**
+     * The tile {@code tile} was merged into: linking a tile to another tile's object replaces it with that tile
+     * everywhere, and the link is kept so a later import of the same pixels gets that tile too.
+     *
+     * @return the tile of the object {@code tile} is linked to, when it is another tile of the same context
+     */
+    public Optional<Tile> findMergeTarget(final Tile tile) {
+        final Integer linkedId = tile.getLevelObjectId();
+        if (linkedId == null || linkedId == tile.getId()) {
+            return Optional.empty();
+        }
+        return Optional
+            .ofNullable(tileCache.get(linkedId))
+            .filter(target -> target.getContext() == tile.getContext());
     }
 
     public List<Tile> getUnresolvedTiles() {

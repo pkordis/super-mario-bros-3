@@ -146,6 +146,24 @@ class WorldMapServiceTest {
         assertThat(record.getUpdatedAt()).as("The last edited time is kept").isEqualTo(UPDATED_AT);
     }
 
+    @Test
+    @DisplayName("Replacing a tile in a map rewrites every layer's cells of it and keeps the last edited time")
+    void replacingRewritesEveryLayer() {
+        // Prepare
+        storeMapsForTheMove();
+
+        // Execute
+        final int replaced = service.replaceTile("with", OTHER, TILE);
+
+        // Verify
+        final ArgumentCaptor<WorldMapRecord> saved = ArgumentCaptor.forClass(WorldMapRecord.class);
+        verify(repository, times(1)).upsert(saved.capture());
+        assertThat(replaced).isEqualTo(2);
+        assertThat(tileIds(saved.getValue(), DECORATIONS)).containsExactly(TILE, 0, TILE, TILE);
+        assertThat(tileIds(saved.getValue(), PATHS_AND_LEVELS)).containsExactly(0, 0, TILE, 0);
+        assertThat(saved.getValue().getUpdatedAt()).isEqualTo(UPDATED_AT);
+    }
+
     private void storeMapsForTheMove() {
         final Map<String, String> titles = new LinkedHashMap<>();
         titles.put("with", "With the tile");

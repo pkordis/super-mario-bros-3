@@ -317,15 +317,16 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 - **Lookup.** `LevelObjectService.findByTile` returns the linked record, and falls back to the record with the
   tile's own id when there is no link or the link names a missing record. `findAllByTiles` (used by the collision
   grid) and `getUnclassifiedIds` go through it. A single-tiled object is drawn with the pixels of the tile painted in
-  its cell (`LevelObjectRecordCapabilities.toLevelObject(gameEngine, offset, tile)`), so each linked tile keeps its
-  look.
+  its cell (`LevelObjectRecordCapabilities.toLevelObject(gameEngine, offset, tile)`). Since a link to another tile's
+  object merges the tile into that tile (below), the cells show the object's own tile.
 - **Resolved.** A tile is unresolved (`Tile.isUnresolved`) when it has neither a type nor a link. A re-import of
   exactly the same pixels reuses the tile by `sha256`, so a linked tile never reaches the review window again, and
   Handle Unresolved skips it.
 - **The form.** `TilePropertiesForm` shows the id and the pixel editor, then two sections separated by "or", each
   with a radio button heading it: Tile properties (type, description, Set) and Associate with existing level object
   (`LevelObjectAssociationPanel`: dropdown, description, data table, Save). Only the selected section is enabled. A
-  linked tile opens on the second one. A world map tile does not show the second section. `TilePropertiesForm.save`
+  linked tile opens on the second one. A world map tile shows Associate with existing map object instead, when its
+  type can be a map object (`kb/world-map-editor.md`, section 17). `TilePropertiesForm.save`
   saves from whichever is active.
 - **The dropdown.** `- (none)`, then every single-tiled level object once (`getSingleTiledLevelObjects`, by type
   label, then id). Choosing one shows its description and data, both editable. Left as they are, the button reads
@@ -337,6 +338,41 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   and data) and links the tile to it; the chosen object is left as it was. If other tiles are linked to the record
   the new one would replace, the author confirms first. The layer move confirmation and everything after it work as
   for Set, and the new level object is only stored once both are confirmed. Set in Tile properties clears a link.
+
+### Linking merges the tile (SMB3-108)
+
+A link to the object of **another** tile (a level object, or a world map object, whose id is that tile's id) merges
+the linked tile into the object's tile, in both contexts: the object then has one entry in the Tiles palette, and its
+tile is the one every level scene and world map holds. Linking a tile to its own object, Create New and Link (the new
+object takes the tile's own id) and Unlink merge nothing. Enemy and NPC part tiles (`ENEMY_PART`) are never linked:
+the tile form shows them no object section, in either context (`TileType.canBeWorldMapObject` leaves them out too).
+
+- **The order** (`TileEditing.link`): the info window "Update All References" (`TileWindows.confirmReferenceUpdate`)
+  names both tiles and the number of stored level scenes and world maps. Cancel changes nothing and leaves the Edit
+  Tile window open. OK saves the link as before: the tile takes the type of the object's tile, and the layer move
+  confirmation runs when that type is on another layer (cancelling it also changes nothing). Then `mergeInto`:
+  1. `TileWindows.showReferenceUpdate` runs `TileReferenceReplacement.replace` off the event thread, behind a modal
+     window that cannot be closed, with a progress bar "N of M level scenes and world maps updated". `replace` goes
+     through every stored level scene, then every stored world map (`LevelSceneService.replaceTile`,
+     `WorldMapService.replaceTile`), puts the object's tile in every cell of every layer holding the merged tile,
+     and saves each one that changed at once, with its `updatedAt` kept.
+  2. Every open tab of the tile's context gets the same replacement, its import grid included (`replaceTile` on
+     `LevelSceneEditorCapabilities` and `WorldMapLayerCapabilities`), so a later save of the tab does not bring the
+     merged tile back.
+  3. Tiles linked to the merged tile are linked to the object's tile instead.
+- **The merged tile is kept, hidden.** Its record stays, linked to the object (`TileService.findMergeTarget`: a link to
+  another tile of the same context). It leaves the Tiles palettes (`getClassifiedTiles`, `TileTypePalettePanel.addTile`),
+  and an import whose cell has its pixels gets the object's tile (`importFromImage`), so a new import of the same art
+  lands on the object straight away. Deleting it instead would have made that import create a fresh untyped tile.
+- **The look.** Cells that showed the merged tile show the object's tile, with its pixels; the merged tile's own
+  pixels, and edits made to them in the Edit Tile window, are no longer shown anywhere.
+- **Links made before.** `dev-toolbox/db/merge_linked_tiles.py` merged them once in the Mongo database (SMB3-108: tile
+  1132 into 1095, no cell to change; tile 1170 into the Dancing Bush tile 1223, 47 cells of "World 1 Map: Grass
+  Land"). The backup is `~/smb3-db-backups/worldMaps-merge-20261206-191005.json`.
+- **Tests**: `TileEditingTest` (cancel, the confirmed merge and its order, a world map merge taking the object tile's
+  type, a link to the tile's own object, the message), `TileServiceMergeTest`, `TileReferenceReplacementTest`,
+  `LevelSceneServiceTileMoveTest.replacingRewritesEveryLayer`, `WorldMapServiceTest.replacingRewritesEveryLayer`,
+  `LevelSceneEditorTabTileMoveTest.replacingRewritesEveryLayerAndTheImport`, `WorldMapEditorTabTest.aTileIsReplacedEverywhere`.
 
 ## 8. Enemies and objects on the grid (SMB3-83, SMB3-84)
 

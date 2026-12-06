@@ -1,22 +1,20 @@
-package house.x1337.app.smb3.game.object;
+package house.x1337.app.smb3.game.object.level;
 
 import com.jme3.scene.Geometry;
-import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
-import house.x1337.app.smb3.game.object.level.LevelObjectType;
-import house.x1337.app.smb3.game.object.level.MotionManager;
+import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 
 import java.util.List;
 
 /**
- * A tile-bound animator: it holds a population of {@link AnimatableLevelObject}s sharing one animation
- * and paints their frames into the baked interactive-objects layer texture, advancing once per
+ * A level scene's tile-bound animator: it holds a population of {@link AnimatableLevelObject}s sharing one
+ * animation and paints their frames into the baked interactive-objects layer texture, advancing once per
  * simulation tick (hence {@link MotionManager}).
  *
  * <p>Discovery, per-family reset and the {@link LevelObjectType} lookup all live in
  * {@code Animator.Registry}.
  */
-public interface GameObjectAnimator<A extends AnimatableLevelObject> extends MotionManager, Animator {
+public interface LevelSceneObjectAnimator<A extends AnimatableLevelObject> extends MotionManager, Animator {
     void add(A animatableLevelObject);
     List<LevelObjectType> getSupportedTypes();
 

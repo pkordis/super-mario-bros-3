@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.game.object.level.reward.animation;
 
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.game.object.GameObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.reward.Coin;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
@@ -31,7 +31,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_F
  */
 @Getter
 @Singleton
-public final class CoinAnimator extends GameObjectAnimatorSingleTiled<Coin> {
+public final class CoinAnimator extends LevelSceneObjectAnimatorSingleTiled<Coin> {
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final List<LevelObjectType> supportedTypes = List.of(COIN_FLIPPING);
     private final int ticksPerFrame = 8;
@@ -54,7 +54,7 @@ public final class CoinAnimator extends GameObjectAnimatorSingleTiled<Coin> {
         if (substituting) {
             return;
         }
-        for (final Coin coin : getAnimatableLevelObjects()) {
+        for (final Coin coin : getAnimatableObjects()) {
             coin.getGameEngine().getActiveObjectGrid().insert(coin);
         }
     }
