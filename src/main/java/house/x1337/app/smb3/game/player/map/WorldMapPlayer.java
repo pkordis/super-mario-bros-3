@@ -8,6 +8,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.run.WorldMapDirection;
 import house.x1337.app.smb3.game.map.run.WorldMapPad;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
@@ -44,8 +45,9 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
 
 /**
- * The player on a world map: walks the run's paths with the D-pad, and asks to enter the Level under it on an A
- * press. A large player's sprite is two cells high, standing on the cell walked.
+ * The player on a world map: walks the run's paths with the D-pad, asks to enter the Level under it on an A press,
+ * and asks to fight a brother on meeting him. While the brothers march, the player waits. A large player's sprite is
+ * two cells high, standing on the cell walked.
  */
 @Getter
 @Prototype
@@ -74,6 +76,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
     private Geometry sprite;
     private Texture[] frames;
     private int ticks;
+    private Level brotherLevelMet;
 
     @Override
     public void renderPlayer() {
@@ -104,13 +107,32 @@ public class WorldMapPlayer implements Player, GameRenderer {
         }
         final WorldMapPad pad = readPad();
         final boolean enterPressed = inputHandler.consumePress(HANDLER_JUMP);
+        if (!worldMapRun.getPatrol().holdsThePlayer()) {
+            walk(pad, enterPressed);
+        }
+        updateVisualPosition();
+    }
+
+    private void walk(
+        final WorldMapPad pad,
+        final boolean enterPressed
+    ) {
         final WorldMapWalk walk = worldMapRun.getWalk();
         walk.tick(pad, worldMapRun).ifPresent(getSoundPlayer()::play);
         if (enterPressed && !walk.isMoving()) {
             worldMapRun.findLevelAt(walk.cell())
                 .ifPresent(level -> gameEngine.publish(new WorldMapLevelEntryRequested(level)));
         }
-        updateVisualPosition();
+        worldMapRun.findBrotherLevelMet()
+            .ifPresentOrElse(
+                level -> {
+                    if (!level.equals(brotherLevelMet)) {
+                        gameEngine.publish(new WorldMapLevelEntryRequested(level));
+                    }
+                    brotherLevelMet = level;
+                },
+                () -> brotherLevelMet = null
+            );
     }
 
     @Override

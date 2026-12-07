@@ -53,6 +53,11 @@ public enum EnemyType {
         return this == GOOMBA_PIPE_RIGHT;
     }
 
+    /** A Hammer Bro. or one of his brothers, which patrol the world map's paths. */
+    public boolean isMapBrother() {
+        return this == HAMMER_BRO || this == BOOMERANG_BRO || this == FIRE_BRO || this == SLEDGE_BRO;
+    }
+
     public boolean belongsTo(final GameContext gameContext) {
         return context.contains(gameContext);
     }

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.map.run;
 
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
@@ -27,15 +29,24 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_BRIDGE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_FORTRESS;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LOCK_GATE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_PIPE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_SPADE_PANEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_START;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.N_SPADE;
+import static house.x1337.app.smb3.game.map.run.BrotherLanding.FORBIDDEN;
+import static house.x1337.app.smb3.game.map.run.BrotherLanding.MARCH_OVER;
+import static house.x1337.app.smb3.game.map.run.BrotherLanding.STOP;
+import static house.x1337.app.smb3.game.map.run.WorldMapDirection.RIGHT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -43,9 +54,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * Paths and bridges can be walked, a lock cannot. A Level is entered on its cell while its tile or NPC is there and it
- * has a scene; an NPC's comes first. A Level holds the player until it is cleared, and a death sends them back small.
+ * has a scene; an NPC's comes first, and a brother's is entered by meeting him. A Level holds the player until it is
+ * cleared, and a death sends them back small. A lost turn sets the brothers marching; a beaten one leaves the map.
  */
 class WorldMapRunTest {
+    private static final Coordinates START = of(2, 2);
     private static final Coordinates LEVEL_CELL = of(4, 2);
 
     private final WorldMap worldMap = blankMap(8, 5);
@@ -61,7 +74,7 @@ class WorldMapRunTest {
 
     @BeforeEach
     void prepare() {
-        put(PATHS_AND_LEVELS, of(2, 2), MAP_START);
+        put(PATHS_AND_LEVELS, START, MAP_START);
         put(PATHS_AND_LEVELS, of(3, 2), MAP_PATH);
         put(PATHS_AND_LEVELS, LEVEL_CELL, MAP_LEVEL);
         put(PATHS_AND_LEVELS, of(5, 2), MAP_BRIDGE);
@@ -115,10 +128,10 @@ class WorldMapRunTest {
     @DisplayName("An NPC's Level comes before the tile's under it, and needs the NPC")
     void anNpcLevelComesFirst() {
         // Prepare
-        final Level npcLevel = Level.builder().id("npc-level").anchor(NPC).cell(LEVEL_CELL).levelSceneId("s").build();
+        final Level npcLevel = npcLevelAt(LEVEL_CELL);
         levels.add(npcLevel);
         final WorldMapRun withoutTheNpc = run();
-        npcs.add(npcAt(LEVEL_CELL));
+        npcs.add(npcAt(LEVEL_CELL, N_SPADE));
 
         // Execute
         final WorldMapRun withTheNpc = run();
@@ -142,7 +155,7 @@ class WorldMapRunTest {
         assertThat(run.isInLevel()).isFalse();
         assertThat(run.blocksPassage(LEVEL_CELL)).isFalse();
         assertThat(run.getMode()).isEqualTo(RACCOON);
-        assertThat(run.getWalk().cell()).as("Still on the start").isEqualTo(of(2, 2));
+        assertThat(run.getWalk().cell()).as("Still on the start").isEqualTo(START);
     }
 
     @Test
@@ -161,18 +174,144 @@ class WorldMapRunTest {
         assertThat(run.isInLevel()).isFalse();
     }
 
+    @Test
+    @DisplayName("A brother avoids the Start, pipes, spade panels and cleared Levels, and marches over level tiles")
+    void whereABrotherLands() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(0, 0), MAP_PIPE);
+        put(PATHS_AND_LEVELS, of(1, 0), MAP_SPADE_PANEL);
+        put(PATHS_AND_LEVELS, of(2, 0), MAP_FORTRESS);
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_TOAD_HOUSE);
+        final WorldMapRun run = run();
+
+        // Execute & Verify
+        assertThat(run.brotherLandingOn(START)).isEqualTo(FORBIDDEN);
+        assertThat(run.brotherLandingOn(of(0, 0))).isEqualTo(FORBIDDEN);
+        assertThat(run.brotherLandingOn(of(1, 0))).isEqualTo(FORBIDDEN);
+        assertThat(run.brotherLandingOn(of(-1, 0))).as("Off the map").isEqualTo(FORBIDDEN);
+        assertThat(run.brotherLandingOn(of(2, 0))).isEqualTo(MARCH_OVER);
+        assertThat(run.brotherLandingOn(of(3, 0))).isEqualTo(MARCH_OVER);
+        assertThat(run.brotherLandingOn(LEVEL_CELL)).isEqualTo(MARCH_OVER);
+        assertThat(run.brotherLandingOn(of(3, 2))).isEqualTo(STOP);
+        assertThat(run.brotherLandingOn(of(6, 2))).as("Land").isEqualTo(STOP);
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK);
+        assertThat(run.brotherLandingOn(LEVEL_CELL)).as("Cleared").isEqualTo(FORBIDDEN);
+    }
+
+    @Test
+    @DisplayName("A brother's Level is not entered with A on his cell, but on meeting him there")
+    void aBrothersLevelIsEnteredByMeetingHim() {
+        // Prepare
+        final Level brotherLevel = npcLevelAt(START);
+        levels.add(brotherLevel);
+        npcs.add(npcAt(START, HAMMER_BRO));
+        npcs.add(npcAt(of(6, 4), N_SPADE));
+
+        // Execute
+        final WorldMapRun run = run();
+
+        // Verify
+        assertThat(run.findLevelAt(START)).isEmpty();
+        assertThat(run.blocksPassage(START)).isFalse();
+        assertThat(run.findBrotherLevelMet()).contains(brotherLevel);
+        assertThat(run.getStillNonPlayableCharacters()).extracting(npc -> npc.stamp().getEnemyType())
+            .containsExactly(N_SPADE);
+    }
+
+    @Test
+    @DisplayName("A beaten brother leaves the map, and the others march")
+    void aBeatenBrotherLeaves() {
+        // Prepare
+        final Level brotherLevel = npcLevelAt(START);
+        levels.add(brotherLevel);
+        npcs.add(npcAt(START, HAMMER_BRO));
+        npcs.add(npcAt(of(6, 4), HAMMER_BRO));
+        final WorldMapRun run = run();
+        run.enter(brotherLevel);
+
+        // Execute
+        run.returnFromLevel(true, RACCOON);
+
+        // Verify
+        assertThat(run.getPatrol().activeBrothers()).hasSize(1);
+        assertThat(run.getPatrol().holdsThePlayer()).isTrue();
+        assertThat(run.findBrotherLevelMet()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Losing to a brother sends the player back to the cell their last step set off from")
+    void losingToABrotherStepsBack() {
+        // Prepare
+        final Level brotherLevel = npcLevelAt(LEVEL_CELL);
+        levels.add(brotherLevel);
+        npcs.add(npcAt(LEVEL_CELL, HAMMER_BRO));
+        final WorldMapRun run = run();
+        run.getWalk().tick(new WorldMapPad(Set.of(RIGHT), true), run);
+        for (int tick = 1; tick < 16; tick++) {
+            run.getWalk().tick(WorldMapPad.RELEASED, run);
+        }
+        final Coordinates metOn = run.getWalk().cell();
+        run.enter(run.findBrotherLevelMet().orElseThrow());
+
+        // Execute
+        run.returnFromLevel(false, RACCOON);
+
+        // Verify
+        assertThat(metOn).isEqualTo(LEVEL_CELL);
+        assertThat(run.getWalk().cell()).isEqualTo(START);
+        assertThat(run.getPatrol().getBrothers().getFirst().isDefeated()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Entering a Level stops the player where they are, even halfway through a step")
+    void enteringStopsTheWalk() {
+        // Prepare
+        final WorldMapRun run = run();
+        run.getWalk().tick(new WorldMapPad(Set.of(RIGHT), true), run);
+
+        // Execute
+        run.enter(tileLevel);
+
+        // Verify
+        assertThat(run.getWalk().isMoving()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Clearing a Toad House keeps the turn, so the brothers stay; a death always costs the turn")
+    void whatCostsTheTurn() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(0, 0), MAP_TOAD_HOUSE);
+        final Level toadHouse = Level.builder().id("toad").anchor(TILE).cell(of(0, 0)).levelSceneId("t").build();
+        levels.add(toadHouse);
+        npcs.add(npcAt(of(6, 4), HAMMER_BRO));
+        final WorldMapRun run = run();
+
+        // Execute & Verify
+        run.enter(toadHouse);
+        run.returnFromLevel(true, SHRUNK);
+        assertThat(run.getPatrol().holdsThePlayer()).isFalse();
+        run.enter(tileLevel);
+        run.returnFromLevel(false, SHRUNK);
+        assertThat(run.getPatrol().holdsThePlayer()).isTrue();
+    }
+
     private WorldMapRun run() {
         final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
         when(mockTab.toWorldMap()).thenReturn(worldMap);
         when(mockTab.getLevels()).thenReturn(levels);
-        when(mockTab.findStartTileCells()).thenReturn(List.of(of(2, 2)));
+        when(mockTab.findStartTileCells()).thenReturn(List.of(START));
         return new WorldMapRun(mockTab, npcs);
     }
 
-    private WorldMapNpc npcAt(final Coordinates cell) {
+    private Level npcLevelAt(final Coordinates cell) {
+        return Level.builder().id("npc-level-" + cell).anchor(NPC).cell(cell).levelSceneId("s").build();
+    }
+
+    private WorldMapNpc npcAt(final Coordinates cell, final EnemyType type) {
         final EnemyStamp stamp = EnemyStamp.builder()
-            .id("hammer")
-            .enemyType(HAMMER_BRO)
+            .id(type.name())
+            .enemyType(type)
             .tiles(new Tile[][] {{Tile.builder().id(3000).type(ENEMY_PART).build()}})
             .renderingStarter(of(0, 0))
             .build();

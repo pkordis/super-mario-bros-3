@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
+import house.x1337.app.smb3.game.map.run.WorldMapBrotherSprites;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.object.Animator;
@@ -85,6 +86,7 @@ public final class GameEngine extends GameEngineCapabilities {
 
     private LevelScene levelScene;
     private WorldMapRun worldMapRun;
+    private WorldMapBrotherSprites worldMapBrotherSprites;
     private StaticEnvironmentCollisionGrid collisionGrid;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
 
@@ -337,7 +339,9 @@ public final class GameEngine extends GameEngineCapabilities {
         getBean(SoundPlayer.class).unmuteEffects();
 
         final WorldMapDimensions dimensions = worldMapRun.getWorldMap().getDimensions();
-        final Node worldMapNode = new WorldMapScene().build(assetManager, worldMapRun);
+        final WorldMapScene worldMapScene = new WorldMapScene();
+        final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun);
+        worldMapBrotherSprites = worldMapScene.getBrotherSprites();
         rootNode.attachChild(worldMapNode);
         getBean(WorldMapObjectLoader.class).load(worldMapNode, worldMapRun.getWorldMap());
         cameraState.setLevelSceneBounds(dimensions.columns(), dimensions.rows());
@@ -362,6 +366,19 @@ public final class GameEngine extends GameEngineCapabilities {
         playerData.getPlayerTimer().clear();
 
         worldMapRun.getWorldMap().playBackgroundMusic();
+    }
+
+    /** The brothers wait while a blocking fade halts the map, as the player does. */
+    private void tickTheBrothers() {
+        if (worldMapBrotherSprites == null) {
+            return;
+        }
+        if (!fadingEngine.isHaltingGameplay()) {
+            worldMapRun.getPatrol()
+                .tick(worldMapRun.getWalk().cell())
+                .ifPresent(getBean(SoundPlayer.class)::play);
+        }
+        worldMapBrotherSprites.update();
     }
 
     /** Detaches the current player's input listener, so a retired player no longer receives input. */
@@ -422,6 +439,7 @@ public final class GameEngine extends GameEngineCapabilities {
 
             if (gameContext == WORLD_MAP) {
                 worldMapObjectAnimators.forEach(WorldMapObjectAnimator::update);
+                tickTheBrothers();
             }
             if (gameContext == LEVEL_SCENE) {
                 // While any player is halting gameplay (e.g. the small→Super grow
