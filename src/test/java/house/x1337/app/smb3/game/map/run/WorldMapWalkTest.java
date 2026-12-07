@@ -212,6 +212,38 @@ class WorldMapWalkTest {
         assertThat(walk.tick(hold(RIGHT), ground)).contains(MOVE_CURSOR);
     }
 
+    @Test
+    @DisplayName("Sent back halfway through a step, the player stands on the cell it set off from")
+    void backToTheStepStart() {
+        // Prepare
+        ground.walkable.add(of(3, 4));
+        final WorldMapWalk walk = new WorldMapWalk(START.toTileSpriteSize());
+        walk.tick(press(RIGHT), ground);
+        for (int tick = 1; tick < 8; tick++) {
+            walk.tick(RELEASED, ground);
+        }
+
+        // Execute
+        walk.returnToStepStart();
+
+        // Verify
+        assertThat(walk.isMoving()).isFalse();
+        assertThat(walk.getCoordinates()).isEqualTo(START.toTileSpriteSize());
+    }
+
+    @Test
+    @DisplayName("Sent back before any step, the player stays where they are")
+    void backWithoutAStep() {
+        // Prepare
+        final WorldMapWalk walk = new WorldMapWalk(START.toTileSpriteSize());
+
+        // Execute
+        walk.returnToStepStart();
+
+        // Verify
+        assertThat(walk.cell()).isEqualTo(START);
+    }
+
     private WorldMapPad press(final WorldMapDirection direction) {
         return new WorldMapPad(Set.of(direction), true);
     }

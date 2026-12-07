@@ -21,7 +21,10 @@ import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVEL
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 
-/** Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, and the NPCs. */
+/**
+ * Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, and the NPCs that
+ * never move.
+ */
 public final class WorldMapPicture {
     private final LevelNumberOverlay levelNumberOverlay = new LevelNumberOverlay();
     private final Map<Integer, BufferedImage> tileImages = new HashMap<>();
@@ -52,7 +55,7 @@ public final class WorldMapPicture {
         final BufferedImage image = blankImage(run.getWorldMap().getDimensions());
         final Graphics2D graphics = image.createGraphics();
         try {
-            for (final WorldMapNpc npc : run.getNonPlayableCharacters()) {
+            for (final WorldMapNpc npc : run.getStillNonPlayableCharacters()) {
                 final EnemyStamp stamp = npc.stamp();
                 final PixelArea bounds = stamp.boundsOf(npc.placement());
                 for (int row = 0; row < stamp.getRows(); row++) {

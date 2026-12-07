@@ -27,6 +27,7 @@ import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.N_SPADE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -71,21 +72,28 @@ class WorldMapPictureTest {
     }
 
     @Test
-    @DisplayName("The NPCs are drawn on their cells")
+    @DisplayName("The NPCs that never move are drawn on their cells, and the brothers are not")
     void theNpcsAreDrawnOnTheirCells() {
         // Prepare
         final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
         final EnemyStamp stamp = EnemyStamp.builder()
+            .id("spade")
+            .enemyType(N_SPADE)
+            .tiles(new Tile[][] {{tile(ENEMY_PART, NPC)}})
+            .renderingStarter(of(0, 0))
+            .build();
+        final WorldMapNpc npc = new WorldMapNpc(stamp.placedAt(of(3, 1)), stamp);
+        final EnemyStamp brotherStamp = EnemyStamp.builder()
             .id("hammer")
             .enemyType(HAMMER_BRO)
             .tiles(new Tile[][] {{tile(ENEMY_PART, NPC)}})
             .renderingStarter(of(0, 0))
             .build();
-        final WorldMapNpc npc = new WorldMapNpc(stamp.placedAt(of(3, 1)), stamp);
+        final WorldMapNpc brother = new WorldMapNpc(brotherStamp.placedAt(of(1, 1)), brotherStamp);
         when(mockTab.toWorldMap()).thenReturn(blankMap());
         when(mockTab.getLevels()).thenReturn(List.of());
         when(mockTab.findStartTileCells()).thenReturn(List.of(of(0, 0)));
-        final WorldMapRun run = new WorldMapRun(mockTab, List.of(npc));
+        final WorldMapRun run = new WorldMapRun(mockTab, List.of(npc, brother));
 
         // Execute
         final BufferedImage image = picture.drawNonPlayableCharacters(run);
@@ -94,6 +102,7 @@ class WorldMapPictureTest {
         assertThat(image.getRGB(3 * TILE_SPRITE_SIZE, TILE_SPRITE_SIZE)).isEqualTo(NPC);
         assertThat(image.getRGB(4 * TILE_SPRITE_SIZE - 1, 2 * TILE_SPRITE_SIZE - 1)).isEqualTo(NPC);
         assertThat(image.getRGB(2 * TILE_SPRITE_SIZE, TILE_SPRITE_SIZE) >>> 24).isZero();
+        assertThat(image.getRGB(TILE_SPRITE_SIZE, TILE_SPRITE_SIZE) >>> 24).as("The brother").isZero();
     }
 
     private void put(final WorldMap worldMap, final int column, final int row, final TileType type, final int argb) {

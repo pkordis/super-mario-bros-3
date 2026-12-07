@@ -8,6 +8,7 @@ import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.util.GameRenderer;
+import lombok.Getter;
 
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
@@ -17,14 +18,17 @@ import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_LAYERS;
 import static java.lang.Math.max;
 
 /**
- * The world map's layers and NPCs as one node, each layer a single map-sized quad. The NPCs sit half a layer step
- * above Active Map Objects, under the player.
+ * The world map's layers and NPCs as one node, each layer a single map-sized quad. The NPCs that never move, and the
+ * brothers' sprites, sit half a layer step above Active Map Objects, under the player.
  */
 public final class WorldMapScene implements GameRenderer {
     public static final String NODE_NAME = "WorldMap";
     static final String NPC_GEOMETRY_NAME = "WorldMapNonPlayableCharacters";
 
     private final WorldMapPicture picture = new WorldMapPicture();
+
+    @Getter
+    private WorldMapBrotherSprites brotherSprites;
 
     public Node build(final AssetManager assetManager, final WorldMapRun run) {
         final Node node = new Node(NODE_NAME);
@@ -47,6 +51,8 @@ public final class WorldMapScene implements GameRenderer {
             assetManager, picture.drawNonPlayableCharacters(run), NPC_GEOMETRY_NAME, dimensions);
         npcs.setLocalTranslation(0, 0, topZ + Z_STEP_BETWEEN_LAYERS / 2);
         node.attachChild(npcs);
+        brotherSprites = new WorldMapBrotherSprites(assetManager, run, topZ + Z_STEP_BETWEEN_LAYERS / 2);
+        node.attachChild(brotherSprites.getNode());
         return node;
     }
 

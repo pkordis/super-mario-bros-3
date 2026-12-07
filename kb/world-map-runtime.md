@@ -12,14 +12,16 @@ Package `game.map.run`, plus the map player and the session:
 
 | Class | Role |
 |---|---|
-| `WorldMapRun` | One run: the map, its Levels and NPCs, the walk, the Levels cleared so far and the player's power-up between levels. It is the `WorldMapGround` the walk asks. Never stored. |
+| `WorldMapRun` | One run: the map, its Levels and NPCs, the brothers' patrol, the walk, the Levels cleared so far and the player's power-up between levels. It is the `WorldMapGround` the walk asks and the `WorldMapPatrolGround` the patrol asks. Never stored. |
 | `WorldMapWalk` | The walk rules, tick by tick, with no jME types (section 2). |
 | `WorldMapPad` | The D-pad on one tick: the directions held, and whether one was pressed on it. |
 | `WorldMapDirection` | Right, left, down, up. |
 | `WorldMapNpc` | An NPC placement with its stamp. |
+| `WorldMapPatrol`, `WorldMapBrother`, `BrotherLanding` | The Hammer Bros. and their patrol, tick by tick, with no jME types (section 9). |
+| `WorldMapBrotherSprites` | One sprite per brother, moved and animated from the patrol (section 9). |
 | `WorldMapPicture` | Draws a layer, or the NPCs, as one `BufferedImage` (section 4). |
-| `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer and one for the NPCs. |
-| `game.player.map.MapPlayer` | The player on the map: reads the keys, ticks the walk, plays its sounds, draws the sprite and asks to enter a Level. |
+| `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer, one for the NPCs that never move, and the brothers' sprites. |
+| `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while the brothers march), plays its sounds, draws the sprite and asks to enter a Level, on A or on meeting a brother. |
 | `game.map.object.WorldMapObjectLoader`, `WorldMapObjectAnimator` | The map objects and their animation (section 8). |
 | `ui.editor.map.tester.WorldMapTesterSession` | A `LevelSceneTesterSession` that starts on the map and swaps between the map and the levels (section 3). |
 
@@ -29,7 +31,8 @@ the P-switch window, the level completion, muted effects), attaches the map node
 spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`) in the run's power-up, replaces the HUD, clears the
 timer and plays the map's music (none stops the music). It also loads the map objects into their animators (section 8).
 `buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the players, the map
-object animators and the HUD only.
+object animators, the brothers' patrol (`tickTheBrothers`, not while a blocking fade halts the map) and their sprites,
+and the HUD only.
 
 ## 2. Walking the paths
 
@@ -66,7 +69,8 @@ connect; keep a cell between parallel paths. Locks block until opening them is b
 ## 3. Entering a level and coming back
 
 - **A** (the jump key, X) while the player stands asks to enter the Level on the cell
-  (`WorldMapRun.findLevelAt`): an NPC's Level first, then the level tile's. A Level counts only while its level
+  (`WorldMapRun.findLevelAt`): an NPC's Level first, then the level tile's. A brother's Level is not entered with A:
+  meeting him enters it (section 9). A Level counts only while its level
   tile or NPC is still on its cell and it has a level scene. No Level there: nothing happens. `WorldMapPlayer` publishes
   `WorldMapLevelEntryRequested`; the session handles it.
 - **Entering** (`WorldMapTesterSession.onLevelEntryRequested`): the scene is read with `LevelSceneService.findById`.
@@ -88,8 +92,8 @@ connect; keep a cell between parallel paths. Locks block until opening them is b
 - **Layers**: every layer, bottom to top, shown or hidden in the editor, each baked once into a map-sized texture at
   its layer's z. Paths and Levels has the Level numbers drawn over its numbered level tiles with
   `LevelNumberOverlay`, as the editor grid does (`kb/world-map-editor.md`, "The level number").
-- **NPCs**: their stamp tiles drawn at their placements into one more texture, half a layer step above Active Map
-  Objects. They do not move yet.
+- **NPCs**: the stamp tiles of the NPCs that never move drawn at their placements into one more texture, half a layer
+  step above Active Map Objects. The brothers are not in it; each has a sprite of its own at the same height (section 9).
 - **The camera** follows a target at the centre of the player's cell on both axes (no scroll window, `kb/camera.md`),
   clamped to the map. A map 9 rows high is shorter than the 12 visible rows, so it is centred and does not scroll
   vertically. `WorldMapPlayer.updateInCameraState` clears the level's scroll models, which a level leaves set.
@@ -123,11 +127,13 @@ level Mario sprites: `$16` (181, 49, 32), `$36` (255, 204, 197), `$0F` black; `$
 | `MOVE_CURSOR` | A step starts. |
 | `BLOCK` | A direction is pressed where no step can be taken. |
 | `LEVEL_START` | A Level is entered, with the map music stopped. |
+| `HAMMER_BRO_MOVEMENT` | Every 16 ticks while the brothers march (section 9). |
 | The map's music | `buildWorldMap`, each time the map is shown; a map without music is silent. |
 
 ## 6. Not built yet
 
-NPC animation, movement and battles (SMB3-109) (the original enters a Hammer Bros. fight when the player walks into them), cleared panels
+The other NPCs' animation and movement (airships, the Coin Ship, canoes, the HELP bubble, the World 7 plant, the music box
+sleep; section 9), the original's skid back after any death, cleared panels
 drawn as such, locks opening, rocks, canoes, draw bridges, the hand traps, pipes between maps, the inventory (B), the
 world intro box with `WORLD_START`, lives, game over, the 2P mode, and the entry border effect. Cleared Levels are
 kept for the run only.
@@ -135,11 +141,12 @@ kept for the run only.
 ## 7. Tests
 
 `WorldMapWalkTest` (a step and its timing, the bump, two directions, the hold pause and repeat, a new press, the way
-back off a blocking cell, the map edge, standing), `WorldMapRunTest` (what can be walked, which Level is entered,
-clearing and dying), `WorldMapPictureTest` (a layer with the Level number, the NPCs), `WorldMapTesterSessionTest` (the
+back off a blocking cell, the map edge, standing, back to the step start), `WorldMapRunTest` (what can be walked, which
+Level is entered, clearing and dying, where a brother lands, meeting, beating and losing to a brother, what costs the
+turn), `WorldMapPatrolTest` (section 9), `WorldMapPictureTest` (a layer with the Level number, the NPCs), `WorldMapTesterSessionTest` (the
 round trip: entering with the sound and the power-up, finishing, dying, a missing scene, R and level ends on the map,
 the tab title), `WorldMapTestRunTargetTest` (the label, the Start tile check, what the run gets). Nothing tests the
-jME side (`WorldMapScene`, `WorldMapPlayer`, `GameEngine.buildWorldMap`); try it in the editor.
+jME side (`WorldMapScene`, `WorldMapBrotherSprites`, `WorldMapPlayer`, `GameEngine.buildWorldMap`); try it in the editor.
 
 ## 8. Map objects (SMB3-108)
 
@@ -185,3 +192,81 @@ layer only, the cycle and its loop, a paused cell, a freeze, a reset, a type not
 (the objects of every layer but Background, unknown records and empty cells skipped, the reset, the hand-over and the
 registration with the layer geometries). The level side of the shared animator stays covered by
 `PowerSwitchSubstitutionWhileHaltedTest`, `NoteBlockAnimatorTest` and the block bounce tests.
+
+## 9. Hammer Bros. on the map
+
+SMB3-109. The Hammer Bro., Boomerang Bro., Fire Bro. and Sledge Bro. NPCs (`EnemyType.isMapBrother`) patrol the map.
+Their bounds are not data: they are the same rules on every map, built into `WorldMapPatrol` and
+`WorldMapRun.brotherLandingOn`, so the editor has nothing to set. A brother is a 1 x 1 NPC placed on Active Map Objects
+as before; a Level anchored on his cell (`LevelAnchor.NPC`) becomes his and follows him.
+
+Ported from dasm `prg011.asm`: `Map_Object_Do_All`, `Map_Object_March`, `Map_Object_March_NonNormal`,
+`Map_MarchValidateTravel`, `Map_Object_March_PickTravel`, `Map_Object_Forbid_LandingTiles`, `Map_MarchXtraForbidTiles`,
+`MapObjects_UpdateDrawEnter`, `MapObj_DrawAndEnter` (frames, mirroring, entry), `MapObject_Pat1/2`, `MapObject_Attr1/2`;
+`prg010.asm`: `MO_HammerBroMarch` (the snap to the grid), `MO_Wait8Proceed`, `Map_Object_Valid_Left .. _Up`, the
+`Map_Operation` table; `prg011.asm` `Map_NoLoseTurnTiles` and `MO_DoLevelClear` (which Levels keep the turn).
+
+### The sway
+
+While the player walks, every brother walks back and forth about his cell. One counter, shared by all, moves on every
+4 ticks through 32 positions; position `p` puts the brother `p - 8` pixels right of his cell for `p` 0 to 15, then
+`24 - p` for 16 to 31, so he goes from 8 left to 8 right and back in 128 ticks. He faces the way he walks. Every other
+brother (in placement order, the 2nd, 4th, ...) is the mirror: half a cycle on, walking the other way. Only `x` moves.
+
+### The march
+
+After a turn the player loses (`WorldMapRun.returnFromLevel` calls `WorldMapPatrol.marchAfterTheTurn`), the brothers
+march on the next tick the map runs (after the fade in). A turn is lost on every death, and on every clear except of a
+Toad House, a spade panel or a pipe tile, or of an N-Spade or White Toad House NPC's Level.
+
+- **A leg is two cells**, 1 pixel a tick, 32 ticks. The cell crossed must be walkable as for the player (a path or a
+  bridge, no lock); the cell landed on must not be avoided.
+- **Picking the way**: three random picks among the three ways other than back (back is the reverse of the way he
+  last went: the way he swayed at the start, then the way of the last leg), then back, then he stays. A brother on the
+  player's cell does not march.
+- **Landing** (`BrotherLanding`): `FORBIDDEN` for the Start tile, pipes, spade panels, a Level cleared in this run and
+  off the map; `MARCH_OVER` for the other level tiles (Levels not cleared, fortresses, castles, Toad Houses): he takes
+  another leg from there, not back; `STOP` anywhere else. With no leg to take he stays on the level tile.
+- **On the player**: a brother landing on the player's cell stops there; the fight follows once the march is over.
+- **On another**: landing on a brother who stands still sends both on another leg; landing on an NPC that never moves
+  sends him on another.
+- **The end**: when no brother marches, all stand exactly on their cells, the sway restarts at position 8 (offset 0,
+  so there is no jump) and the player waits 8 more ticks. `holdsThePlayer` is true from the lost turn to then: the
+  player can neither walk nor enter.
+- **Sound**: `HAMMER_BRO_MOVEMENT` on every 16th tick of the patrol's counter while they march.
+
+The original starts the march from the swayed position, so with the brother left of his cell it checks the tiles of the
+cell to the left. This project checks from the cell.
+
+### Meeting a brother
+
+The player meets a brother when the walk's pixel position is exactly his cell's, which also happens halfway through a
+step crossing his cell, and not while the patrol holds the player (`WorldMapPatrol.findMetBy`,
+`WorldMapRun.findBrotherLevelMet`). With a Level that has a scene, `WorldMapPlayer` asks to enter it at once (once per
+meeting, so a missing scene does not ask every tick), and entering stops the walk where it is (`WorldMapRun.enter`).
+
+- **Beaten** (the Level cleared): the brother leaves the map for the rest of the run. The player stays on his cell.
+- **Lost** (the player died): the player goes back to the cell the last step set off from
+  (`WorldMapWalk.returnToStepStart`), so he is not met again at once. The brothers then march. Other Levels still bring
+  the player back on their cell.
+- A brother without a Level is never fought; the player walks through him.
+
+### Drawing
+
+`WorldMapBrotherSprites`, built by `WorldMapScene`, ticked by `GameEngine`: one 16 x 16 quad per brother still on the
+map, at the brother's pixel, half a layer step above Active Map Objects. Two frames,
+`sprites/map/brother/frame_0..1.png` (`kb/sprites_extraction.md`, section 11), the same for the four kinds; the frame
+changes every 8 ticks, every 4 while that brother marches. The frames face left; facing right the quad is mirrored by a
+negative `x` scale (face culling off). A brother faces right only swaying or marching right.
+
+### Not built
+
+The music box (brothers asleep), the other moving NPCs (the airship's flight after a death, the Coin Ship, the canoe),
+the brothers' item reward, and 2P turns.
+
+### Tests
+
+`WorldMapPatrolTest`: the sway (start, a pixel per 4 ticks, the turn halfway, the full cycle, the mirrored brother), a
+leg's 32 ticks, the 8-tick wait, the way back as last resort, no way to go, an avoided landing, marching over a level
+tile, a brother on or marching onto the player, landing on an NPC or on another brother, the sound, the frames, meeting
+and a beaten brother. `WorldMapRunTest` covers the landing rules on real tiles and the round trip with a brother.

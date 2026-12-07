@@ -27,6 +27,7 @@ public final class WorldMapWalk {
     private int pixelsLeft;
     private WorldMapDirection heading;
     private WorldMapDirection lastStep;
+    private Coordinates stepStart;
     private int holdTicks = RELEASED;
 
     public WorldMapWalk(final Coordinates startPixel) {
@@ -34,7 +35,10 @@ public final class WorldMapWalk {
     }
 
     /** @return the sound this tick asks for: a step starting, or a bump against a way that cannot be taken */
-    public Optional<SoundEffect> tick(final WorldMapPad pad, final WorldMapGround ground) {
+    public Optional<SoundEffect> tick(
+        final WorldMapPad pad,
+        final WorldMapGround ground
+    ) {
         if (isMoving()) {
             advance();
             return Optional.empty();
@@ -64,6 +68,13 @@ public final class WorldMapWalk {
         holdTicks = RELEASED;
     }
 
+    public void returnToStepStart() {
+        if (stepStart != null) {
+            coordinates.add(stepStart.x() - coordinates.x(), stepStart.y() - coordinates.y());
+        }
+        stand();
+    }
+
     private void countHold(final WorldMapPad pad) {
         if (holdTicks != HOLD_REPEAT_TICKS) {
             holdTicks++;
@@ -77,7 +88,10 @@ public final class WorldMapWalk {
         return lastStep != null && direction == lastStep.reverse();
     }
 
-    private boolean tryToStep(final WorldMapPad pad, final WorldMapGround ground) {
+    private boolean tryToStep(
+        final WorldMapPad pad,
+        final WorldMapGround ground
+    ) {
         if (holdTicks != 0 && holdTicks != HOLD_REPEAT_TICKS) {
             return false;
         }
@@ -91,6 +105,7 @@ public final class WorldMapWalk {
         }
         heading = direction.get();
         lastStep = heading;
+        stepStart = cell().toTileSpriteSize();
         pixelsLeft = STEP_CELLS * TILE_SPRITE_SIZE;
         return true;
     }
