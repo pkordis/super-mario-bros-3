@@ -1,6 +1,9 @@
 ### AI ###
 .kiro
 
+### Python ###
+*.pyc
+
 HELP.md
 smb3.db
 target/
