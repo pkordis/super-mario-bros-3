@@ -89,6 +89,11 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
     int FIRST_CARD_X = 168;
     int CARD_SPACING = 3 * CELL_WIDTH;
 
+    /** @return whether the timer is drawn even while no level clock runs, as on the world map */
+    default boolean isTimerAlwaysShown() {
+        return false;
+    }
+
     /** @return whether the slot is drawn empty whatever card it holds, as the level completion asks */
     default boolean isCardSlotHidden(final int slot) {
         return false;
@@ -116,7 +121,7 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
         renderLives(clonedBaseImagePixels, data.getLives());
         renderDigits(clonedBaseImagePixels, data.getScore(), SCORE_DIGITS, SCORE_X);
 
-        if (data.isTimerShown()) {
+        if (data.isTimerShown() || isTimerAlwaysShown()) {
             renderDigits(clonedBaseImagePixels, data.getTimer(), TIMER_DIGITS, TIMER_X);
         }
 

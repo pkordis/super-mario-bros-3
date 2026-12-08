@@ -4,6 +4,7 @@ import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import com.jme3.scene.Node;
+import com.jme3.scene.Spatial.CullHint;
 import com.jme3.system.AppSettings;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
@@ -18,8 +19,10 @@ import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayS
 import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
 import house.x1337.app.smb3.game.map.run.WorldMapBrotherSprites;
+import house.x1337.app.smb3.game.map.run.WorldMapPanelFlipSprite;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.game.map.run.WorldMapScreen;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
@@ -38,10 +41,12 @@ import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.jme3.core.DepthOrderedGeometryComparator;
+import house.x1337.app.smb3.jme3.core.ViewMargins;
 import house.x1337.app.smb3.model.event.GameEngineStopped;
 import house.x1337.app.smb3.model.event.GameplayHalted;
 import house.x1337.app.smb3.model.event.GameplayResumed;
 import house.x1337.app.smb3.model.event.PlayerPowerLost;
+import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.service.GameSettingsService;
 import lombok.Data;
@@ -57,6 +62,7 @@ import static com.jme3.renderer.queue.RenderQueue.Bucket.Transparent;
 import static house.x1337.app.smb3.GameConstants.BLACK;
 import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.SIMULATION_DT;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_HEIGHT;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_WIDTH;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -71,6 +77,12 @@ import static lombok.AccessLevel.PRIVATE;
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public final class GameEngine extends GameEngineCapabilities {
+    private static final ViewMargins WORLD_MAP_MARGINS = new ViewMargins(
+        (float) WorldMapScreen.WINDOW_LEFT / TILE_SPRITE_SIZE,
+        (float) WorldMapScreen.WINDOW_RIGHT_MARGIN / TILE_SPRITE_SIZE,
+        (float) WorldMapScreen.WINDOW_TOP / TILE_SPRITE_SIZE
+    );
+
     private final List<? extends MotionManager> motionManagers = getBean(MotionManager.Registry.class).getAll();
     private final List<WorldMapObjectAnimator> worldMapObjectAnimators = getBean(Animator.Registry.class)
         .getWorldMapObjectAnimators();
@@ -87,6 +99,8 @@ public final class GameEngine extends GameEngineCapabilities {
     private LevelScene levelScene;
     private WorldMapRun worldMapRun;
     private WorldMapBrotherSprites worldMapBrotherSprites;
+    private WorldMapPanelFlipSprite worldMapPanelFlipSprite;
+    private WorldMapScreen worldMapScreen;
     private StaticEnvironmentCollisionGrid collisionGrid;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
 
@@ -342,12 +356,24 @@ public final class GameEngine extends GameEngineCapabilities {
         final WorldMapScene worldMapScene = new WorldMapScene();
         final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun);
         worldMapBrotherSprites = worldMapScene.getBrotherSprites();
+        worldMapPanelFlipSprite = worldMapScene.getPanelFlipSprite();
         rootNode.attachChild(worldMapNode);
         getBean(WorldMapObjectLoader.class).load(worldMapNode, worldMapRun.getWorldMap());
-        cameraState.setLevelSceneBounds(dimensions.columns(), dimensions.rows());
+        cameraState.setFramedBounds(dimensions.columns(), dimensions.rows(), WORLD_MAP_MARGINS);
 
         final PlayerInputHandler previousInput = retireInputOfPlayerOne();
         playerData.setIdentity(MARIO.identity());
+        // The map's status bar shows an empty P-meter, whatever the level ended with
+        if (playerData.resetPowerMeter()) {
+            publish(new PlayerPowerLost());
+        }
+        worldMapScreen = new WorldMapScreen(assetManager, worldMapRun.getIntro(), new WorldMapScreen.CardText(
+            playerData.getIdentity().getName(),
+            playerData.getWorld(),
+            playerData.getLives(),
+            worldMapRun.getMode()
+        ));
+        worldMapNode.attachChild(worldMapScreen.getNode());
         playerOne = PlayerFactory.spawn(
             playerData,
             onSpawn -> {
@@ -368,17 +394,28 @@ public final class GameEngine extends GameEngineCapabilities {
         worldMapRun.getWorldMap().playBackgroundMusic();
     }
 
-    /** The brothers wait while a blocking fade halts the map, as the player does. */
-    private void tickTheBrothers() {
+    /**
+     * The map's own sequence (the world intro, a panel flip, the brothers) waits while a blocking fade halts the map,
+     * as the player does. The brothers are not shown during the intro.
+     */
+    private void tickTheMap() {
         if (worldMapBrotherSprites == null) {
             return;
         }
         if (!fadingEngine.isHaltingGameplay()) {
-            worldMapRun.getPatrol()
-                .tick(worldMapRun.getWalk().cell())
-                .ifPresent(getBean(SoundPlayer.class)::play);
+            final Coordinates playerOnScreen = worldMapScreen.toScreen(
+                worldMapRun.getWalk().getCoordinates(),
+                cameraState.getPosition(),
+                worldMapRun.getWorldMap().getDimensions().rows()
+            );
+            worldMapRun.tick(playerOnScreen).ifPresent(getBean(SoundPlayer.class)::play);
         }
         worldMapBrotherSprites.update();
+        worldMapBrotherSprites.getNode()
+            .setCullHint(worldMapRun.getIntro().isUnderway() ? CullHint.Always : CullHint.Inherit);
+        if (worldMapPanelFlipSprite != null) {
+            worldMapPanelFlipSprite.update();
+        }
     }
 
     /** Detaches the current player's input listener, so a retired player no longer receives input. */
@@ -439,7 +476,7 @@ public final class GameEngine extends GameEngineCapabilities {
 
             if (gameContext == WORLD_MAP) {
                 worldMapObjectAnimators.forEach(WorldMapObjectAnimator::update);
-                tickTheBrothers();
+                tickTheMap();
             }
             if (gameContext == LEVEL_SCENE) {
                 // While any player is halting gameplay (e.g. the small→Super grow
@@ -495,6 +532,9 @@ public final class GameEngine extends GameEngineCapabilities {
         // produces smooth, jitter-free movement.
         final double alpha = simulationAccumulator / SIMULATION_DT;
         allPlayers.forEach(player -> player.interpolateVisualPosition(alpha));
+        if (gameContext == WORLD_MAP && worldMapScreen != null) {
+            worldMapScreen.follow(cameraState.getPosition());
+        }
 
         headsUpDisplay.update(timePerFrame);
     }

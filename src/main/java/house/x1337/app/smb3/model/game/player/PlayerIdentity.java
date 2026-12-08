@@ -19,6 +19,10 @@ public class PlayerIdentity {
         return playerIdentity;
     }
 
+    public String getName() {
+        return type.name();
+    }
+
     public String getAnimationFramesPath() {
         return switch (type) {
             case MARIO -> "mario";

@@ -10,10 +10,13 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
+import house.x1337.app.smb3.game.map.run.ClearedPanel;
+import house.x1337.app.smb3.game.map.run.WorldMapPanelFlip;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
+import house.x1337.app.smb3.model.event.LevelCompleted;
 import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
@@ -38,6 +41,7 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.PlayerIdentityType.LUIGI;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_START;
@@ -55,13 +59,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The round trip from the map into a Level's scene and back: entering fades into the scene with the player's
- * power-up, and finishing or dying fades back to the map on the Level's cell. A missing scene, and R on the map, do
- * nothing.
+ * The round trip from the map into a Level's scene and back: entering closes the border and fades into the scene with
+ * the player's power-up, and finishing or dying fades back to the map on the Level's cell, the card's taker kept as
+ * the Level's clearer. A missing scene, and R on the map, do nothing.
  */
 class WorldMapTesterSessionTest {
     private static final Coordinates LEVEL_CELL = of(4, 2);
-    private static final int FADE_TICKS = 20;
+    private static final int FADE_TICKS = 60;
 
     private final GameEngine gameEngine = mock(GameEngine.class);
     private final FadingEngine fadingEngine = new FadingEngine();
@@ -117,7 +121,7 @@ class WorldMapTesterSessionTest {
     }
 
     @Test
-    @DisplayName("Entering a Level plays its sound, fades out, then runs its scene with the player's power-up")
+    @DisplayName("Entering a Level plays its sound, closes the border, then runs its scene with the player's power-up")
     void enteringALevelRunsItsScene() {
         // Execute
         session.onLevelEntryRequested(new WorldMapLevelEntryRequested(level));
@@ -150,6 +154,23 @@ class WorldMapTesterSessionTest {
         assertThat(run.blocksPassage(LEVEL_CELL)).isFalse();
         assertThat(run.getMode()).isEqualTo(NORMAL);
         assertThat(run.getWalk().cell()).as("Where the player stood").isEqualTo(of(2, 2));
+    }
+
+    @Test
+    @DisplayName("The player who took the card is the one the Level's panel flips over to")
+    void theCollectorClearsThePanel() {
+        // Prepare
+        enterTheLevel();
+        when(player.getMode()).thenReturn(NORMAL);
+
+        // Execute
+        session.onLevelCompleted(new LevelCompleted(LUIGI));
+        runTheFades();
+
+        // Verify
+        assertThat(run.getPanelFlip())
+            .map(WorldMapPanelFlip::getClearedPanel)
+            .contains(new ClearedPanel(LUIGI));
     }
 
     @Test

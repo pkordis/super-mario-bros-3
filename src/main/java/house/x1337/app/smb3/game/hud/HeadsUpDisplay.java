@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.PMETER_LEVELS;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.game.player.PlayerData.CARD_SLOTS;
 
 /**
@@ -89,6 +90,11 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
      */
     public void dispose() {
         gameEngine.getRenderManager().removeMainView(hudViewPort);
+    }
+
+    @Override
+    public boolean isTimerAlwaysShown() {
+        return gameEngine.getGameContext() == WORLD_MAP;
     }
 
     @Override

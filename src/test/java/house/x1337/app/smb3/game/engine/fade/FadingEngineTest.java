@@ -224,6 +224,45 @@ class FadingEngineTest {
         assertThat(calls.get()).isZero();
     }
 
+    @Test
+    @DisplayName("A closing border halts gameplay, shows no darkness, and completes on tick 50 held black")
+    void closingBorderCompletesHeldBlack() {
+        // Prepare
+        final AtomicInteger completedOnTick = new AtomicInteger();
+        final AtomicInteger tick = new AtomicInteger();
+        fadingEngine.closeTheBorder(() -> completedOnTick.set(tick.get()));
+
+        // Execute
+        final List<Float> darkness = run(tick, 49);
+        final boolean closingAtTheEnd = fadingEngine.getClosingBorder().filter(ClosingBorder::isClosed).isPresent();
+        run(tick, 1);
+
+        // Verify
+        assertThat(darkness).as("While the border closes").containsOnly(0f);
+        assertThat(closingAtTheEnd).as("Closed after 49 ticks").isTrue();
+        assertThat(completedOnTick.get()).as("The tick the callback ran on").isEqualTo(50);
+        assertThat(fadingEngine.getClosingBorder()).isEmpty();
+        assertThat(fadingEngine.getDarkness()).as("Held black").isEqualTo(1f);
+        assertThat(fadingEngine.isHaltingGameplay()).isTrue();
+    }
+
+    @Test
+    @DisplayName("A fade-in after a closing border brings the colours back and stops halting")
+    void fadeInAfterAClosingBorder() {
+        // Prepare
+        final AtomicInteger tick = new AtomicInteger();
+        fadingEngine.closeTheBorder(null);
+        run(tick, 50);
+
+        // Execute
+        fadingEngine.fadeIn(STANDARD, null);
+        run(tick, 16);
+
+        // Verify
+        assertThat(fadingEngine.getDarkness()).isZero();
+        assertThat(fadingEngine.isHaltingGameplay()).isFalse();
+    }
+
     /** Ticks {@code count} times, counting in {@code tick}, and records the darkness after each tick. */
     private List<Float> run(final AtomicInteger tick, final int count) {
         final List<Float> darkness = new ArrayList<>();

@@ -27,6 +27,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
+import house.x1337.app.smb3.model.game.player.PlayerIdentity;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -386,7 +387,8 @@ public final class LevelCompletion implements GameEngineAware {
             playerData.clearCards();
         }
         phase = Phase.COMPLETED;
-        gameEngine.publish(new LevelCompleted());
+        final PlayerIdentity identity = playerData.getIdentity();
+        gameEngine.publish(new LevelCompleted(identity == null ? null : identity.getType()));
     }
 
     private int livesForThreeOf(final LevelCompletionCardType card) {

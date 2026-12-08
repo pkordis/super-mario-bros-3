@@ -24,6 +24,7 @@ import static house.x1337.app.smb3.GameConstants.FRUSTUM;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.lang.Math.max;
+import static java.lang.Math.min;
 import static java.lang.Math.round;
 
 @Slf4j
@@ -39,6 +40,7 @@ public class CameraState extends BaseAppState {
     private Camera camera3D;
     private int pendingColumns;
     private int pendingRows;
+    private ViewMargins pendingMargins;
     private float lastAspect;
 
     @Setter
@@ -59,9 +61,7 @@ public class CameraState extends BaseAppState {
             throw new IllegalStateException("CameraState requires GameEngine instances");
         }
 
-        if (pendingColumns > 0 && pendingRows > 0) {
-            setLevelSceneBounds(pendingColumns, pendingRows);
-        }
+        applyPendingBounds();
     }
 
     @Override
@@ -84,9 +84,7 @@ public class CameraState extends BaseAppState {
                 FRUSTUM,
                 -FRUSTUM
             );
-            if (pendingColumns > 0 && pendingRows > 0) {
-                setLevelSceneBounds(pendingColumns, pendingRows);
-            }
+            applyPendingBounds();
         }
 
         final Vector3f translation = target.getLocalTranslation();
@@ -167,6 +165,7 @@ public class CameraState extends BaseAppState {
     ) {
         pendingColumns = columns;
         pendingRows = rows;
+        pendingMargins = null;
         if (camera3D == null) {
             return;
         }
@@ -208,6 +207,57 @@ public class CameraState extends BaseAppState {
             [ SET ] :ClippingMax     >> ({}, {})""",
             columns, rows, minX, minY, maxX, maxY
         );
+    }
+
+    /**
+     * Constrains the camera to a scene widened by margins on its left, right and top, which a frame drawn over the
+     * screen's edges covers. A scene that, with its margins, is narrower or shorter than the view is held at its left
+     * or top edge rather than centred, so it always starts at the frame's inner corner.
+     *
+     * @param columns scene width in game-units (tile columns)
+     * @param rows    scene height in game-units (tile rows)
+     * @param margins how far past the scene the camera may look
+     */
+    public void setFramedBounds(
+        final int columns,
+        final int rows,
+        final ViewMargins margins
+    ) {
+        pendingColumns = columns;
+        pendingRows = rows;
+        pendingMargins = margins;
+        if (camera3D == null) {
+            return;
+        }
+        final float vpWidth = (camera3D.getViewPortRight() - camera3D.getViewPortLeft()) * camera3D.getWidth();
+        final float vpHeight = (camera3D.getViewPortTop() - camera3D.getViewPortBottom()) * camera3D.getHeight();
+        final float halfViewWidth = vpWidth / vpHeight * FRUSTUM;
+        final float minX = halfViewWidth - margins.left();
+        final float maxX = max(minX, columns + margins.right() - halfViewWidth);
+        final float maxY = rows + margins.top() - FRUSTUM;
+        final float minY = min(FRUSTUM, maxY);
+        clipping.setMinimum(new Vector2f(minX, minY));
+        clipping.setMaximum(new Vector2f(maxX, maxY));
+        log.info(
+            "Camera bounds set to a framed {} x {} scene: ({}, {}) to ({}, {})",
+            columns,
+            rows,
+            minX,
+            minY,
+            maxX,
+            maxY
+        );
+    }
+
+    private void applyPendingBounds() {
+        if (pendingColumns <= 0 || pendingRows <= 0) {
+            return;
+        }
+        if (pendingMargins != null) {
+            setFramedBounds(pendingColumns, pendingRows, pendingMargins);
+        } else {
+            setLevelSceneBounds(pendingColumns, pendingRows);
+        }
     }
 
     /**

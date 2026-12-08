@@ -12,27 +12,32 @@ Package `game.map.run`, plus the map player and the session:
 
 | Class | Role |
 |---|---|
-| `WorldMapRun` | One run: the map, its Levels and NPCs, the brothers' patrol, the walk, the Levels cleared so far and the player's power-up between levels. It is the `WorldMapGround` the walk asks and the `WorldMapPatrolGround` the patrol asks. Never stored. |
+| `WorldMapRun` | One run: the map, its Levels and NPCs, the world intro, the brothers' patrol, the walk, the Levels cleared so far and who cleared each, a panel flipping over, and the player's power-up between levels. It is the `WorldMapGround` the walk asks and the `WorldMapPatrolGround` the patrol asks; `tick` runs the intro, then the flip, then the patrol. Never stored. |
 | `WorldMapWalk` | The walk rules, tick by tick, with no jME types (section 2). |
 | `WorldMapPad` | The D-pad on one tick: the directions held, and whether one was pressed on it. |
 | `WorldMapDirection` | Right, left, down, up. |
 | `WorldMapNpc` | An NPC placement with its stamp. |
 | `WorldMapPatrol`, `WorldMapBrother`, `BrotherLanding` | The Hammer Bros. and their patrol, tick by tick, with no jME types (section 9). |
 | `WorldMapBrotherSprites` | One sprite per brother, moved and animated from the patrol (section 9). |
+| `WorldMapIntro`, `WorldMapStars`, `WorldMapIntroCard` | The world intro, tick by tick and as pixels, with no jME types (section 11). |
+| `WorldMapPanelFlip`, `ClearedPanel`, `WorldMapPanelFlipSprite` | A cleared panel flipping over to its clearer's initial (section 12). |
+| `WorldMapScreen` | What is fixed to the screen over the map: the frame, the intro's card and stars (sections 10 and 11). |
 | `WorldMapPicture` | Draws a layer, or the NPCs, as one `BufferedImage` (section 4). |
-| `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer, one for the NPCs that never move, and the brothers' sprites. |
-| `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while the brothers march), plays its sounds, draws the sprite and asks to enter a Level, on A or on meeting a brother. |
+| `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer, one for the NPCs that never move, the brothers' sprites and a flipping panel. `GameEngine` attaches the `WorldMapScreen` node to it, so both come down together when a Level is entered. |
+| `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while `WorldMapRun.holdsThePlayer`: the intro, a flip, the brothers' march), plays its sounds, draws the sprite (not during the intro) and asks to enter a Level, on A or on meeting a brother. |
 | `game.map.object.WorldMapObjectLoader`, `WorldMapObjectAnimator` | The map objects and their animation (section 8). |
 | `ui.editor.map.tester.WorldMapTesterSession` | A `LevelSceneTesterSession` that starts on the map and swaps between the map and the levels (section 3). |
 
 `GameEngine` holds the run (`setWorldMapRun`). With a run set, `simpleInitApp` calls `buildWorldMap()` instead of
 `buildLevel()`. `buildWorldMap` sets the context to `WORLD_MAP`, clears the level's leftovers (the motion managers,
-the P-switch window, the level completion, muted effects), attaches the map node, sets the camera bounds to the map,
-spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`) in the run's power-up, replaces the HUD, clears the
-timer and plays the map's music (none stops the music). It also loads the map objects into their animators (section 8).
-`buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the players, the map
-object animators, the brothers' patrol (`tickTheBrothers`, not while a blocking fade halts the map) and their sprites,
-and the HUD only.
+the P-switch window, the level completion, muted effects), attaches the map node, sets the camera's framed bounds
+(section 10), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`) in the run's power-up, empties the
+P-meter (publishing `PlayerPowerLost` if it was full, section 13), builds the `WorldMapScreen`, replaces the HUD,
+clears the timer and plays the map's music (none stops the music). It also loads the map objects into their animators
+(section 8). `buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the
+players, the map object animators, the run's own sequence (`tickTheMap` calls `WorldMapRun.tick`: the intro, a panel
+flip, the brothers' patrol; not while a blocking fade halts the map) and the sprites, and the HUD only. After the ticks,
+each render frame moves the screen node onto the camera (`WorldMapScreen.follow`).
 
 ## 2. Walking the paths
 
@@ -75,28 +80,33 @@ connect; keep a cell between parallel paths. Locks block until opening them is b
   `WorldMapLevelEntryRequested`; the session handles it.
 - **Entering** (`WorldMapTesterSession.onLevelEntryRequested`): the scene is read with `LevelSceneService.findById`.
   A scene no longer stored does nothing. Otherwise the map music stops, `LEVEL_START` plays (`SND_MAPENTERLEVEL`),
-  the screen fades out (`STANDARD`), the map node is taken down, and the scene runs from its start in the run's
-  power-up with a fresh timer (`LevelRunStart(mode, true)`, `runLevelScene`). Then it fades in.
+  the border closes in (`FadingEngine.closeTheBorder`, 49 ticks, `kb/screen-fades.md`, "The closing border"), the map
+  node is taken down, and the scene runs from its start in the run's power-up with a fresh timer
+  (`LevelRunStart(mode, true)`, `runLevelScene`). Then it fades in (`STANDARD`).
 - **In the level** everything is as in Run Level: pipes, R to restart the level (from its own start, small).
 - **Coming back**: `LevelCompleted` (the card taken and the exit played) or `PlayerDied` (the death music over) fades
   out, takes the level down (`leaveLevelScene`), returns the run from the level and builds the map again
   (`buildWorldMap`), then fades in. The player stands on the Level's cell, which never changed. A completed Level is
   cleared for the rest of the run, so it lets the player pass, and the player keeps the power-up the level ended with;
   a death brings the player back small and the Level still holds them. `TestSessionEventListener` sends both events to
-  `onLevelCompleted` / `onPlayerDied`, which restart the level by default, so Run Level is unchanged.
+  `onLevelCompleted(LevelCompleted)` / `onPlayerDied`, which restart the level by default, so Run Level is unchanged.
+- **Who cleared it**: `LevelCompleted.collector` is the identity of the player who took the card
+  (`LevelCompletion.tickExiting` reads the collecting player's `PlayerData`). The session hands it to
+  `WorldMapRun.returnFromLevel(cleared, mode, clearer)`, which keeps it per Level (`levelClearers`; `null` when it is
+  not known). A cleared numbered panel then flips over to that player's initial (section 12).
 - **R on the map** does nothing; so does a level end that arrives while the map shows or a swap is under way.
-- The original's entry effect (`Map_EnterLevel_Effect`, the closing border) is not ported; a fade stands in for it.
 
 ## 4. Drawing
 
 - **Layers**: every layer, bottom to top, shown or hidden in the editor, each baked once into a map-sized texture at
   its layer's z. Paths and Levels has the Level numbers drawn over its numbered level tiles with
-  `LevelNumberOverlay`, as the editor grid does (`kb/world-map-editor.md`, "The level number").
+  `LevelNumberOverlay`, as the editor grid does (`kb/world-map-editor.md`, "The level number"); a cleared numbered
+  panel that has flipped gets its `ClearedPanel` picture instead (section 12).
 - **NPCs**: the stamp tiles of the NPCs that never move drawn at their placements into one more texture, half a layer
   step above Active Map Objects. The brothers are not in it; each has a sprite of its own at the same height (section 9).
 - **The camera** follows a target at the centre of the player's cell on both axes (no scroll window, `kb/camera.md`),
-  clamped to the map. A map 9 rows high is shorter than the 12 visible rows, so it is centred and does not scroll
-  vertically. `WorldMapPlayer.updateInCameraState` clears the level's scroll models, which a level leaves set.
+  clamped to the map widened by the frame's margins (section 10). `WorldMapPlayer.updateInCameraState` clears the
+  level's scroll models, which a level leaves set.
 - **The player sprite** (`WorldMapPlayer`): `sprites/player/mario/map/<shrunk,normal,raccoon,tanooki>/frame_0..1.png`,
   picked by the power-up. Small is 16 x 16; the others are 16 x 32 and stand on the cell with their upper half on the
   cell above. The frame flips every 8 ticks (the original uses `Counter_1 & 8`).
@@ -128,25 +138,33 @@ level Mario sprites: `$16` (181, 49, 32), `$36` (255, 204, 197), `$0F` black; `$
 | `BLOCK` | A direction is pressed where no step can be taken. |
 | `LEVEL_START` | A Level is entered, with the map music stopped. |
 | `HAMMER_BRO_MOVEMENT` | Every 16 ticks while the brothers march (section 9). |
+| `WORLD_START` | The intro's stars come out (`SND_MAPENTERWORLD`, section 11). |
+| `LEVEL_CLEAR` | A cleared panel starts flipping over (section 12). The original plays its inventory-flip sound there, which has no file; `LEVEL_CLEAR` stands in. |
 | The map's music | `buildWorldMap`, each time the map is shown; a map without music is silent. |
 
 ## 6. Not built yet
 
 The other NPCs' animation and movement (airships, the Coin Ship, canoes, the HELP bubble, the World 7 plant, the music box
-sleep; section 9), the original's skid back after any death, cleared panels
-drawn as such, locks opening, rocks, canoes, draw bridges, the hand traps, pipes between maps, the inventory (B), the
-world intro box with `WORLD_START`, lives, game over, the 2P mode, and the entry border effect. Cleared Levels are
-kept for the run only.
+sleep; section 9), the original's skid back after any death, the poof that clears Toad Houses and spade panels, fortress
+rubble, locks opening, rocks, canoes, draw bridges, the hand traps, pipes between maps, the inventory (B), game over,
+the 2P mode (an intro per player), a world number stored on the map (the intro uses the status bar's), and the status
+bar going black at the end of the closing border. Cleared Levels are kept for the run only.
 
 ## 7. Tests
 
 `WorldMapWalkTest` (a step and its timing, the bump, two directions, the hold pause and repeat, a new press, the way
 back off a blocking cell, the map edge, standing, back to the step start), `WorldMapRunTest` (what can be walked, which
-Level is entered, clearing and dying, where a brother lands, meeting, beating and losing to a brother, what costs the
-turn), `WorldMapPatrolTest` (section 9), `WorldMapPictureTest` (a layer with the Level number, the NPCs), `WorldMapTesterSessionTest` (the
-round trip: entering with the sound and the power-up, finishing, dying, a missing scene, R and level ends on the map,
-the tab title), `WorldMapTestRunTargetTest` (the label, the Start tile check, what the run gets). Nothing tests the
-jME side (`WorldMapScene`, `WorldMapBrotherSprites`, `WorldMapPlayer`, `GameEngine.buildWorldMap`); try it in the editor.
+Level is entered, clearing and dying, a cleared panel's flip and its clearer, the intro holding the player, where a
+brother lands, meeting, beating and losing to a brother, what costs the turn), `WorldMapPatrolTest` (section 9),
+`WorldMapIntroTest` (the card's 128 ticks, the wipe, the stars' start, widest circle, twinkle and landing, the end on
+tick 175), `WorldMapIntroCardTest` (the text, the lives, the icon, the wiped strips, an unknown character),
+`WorldMapPanelFlipTest` (the frames, the sound, the initial's picture), `WorldMapPictureTest` (a layer with the Level
+number, a cleared panel, the NPCs), `WorldMapTesterSessionTest` (the round trip: entering with the sound and the
+power-up, finishing, the card's taker as clearer, dying, a missing scene, R and level ends on the map, the tab title),
+`WorldMapTestRunTargetTest` (the label, the Start tile check, what the run gets), `HeadsUpDisplayTimerRenderingTest`
+(000 on the map). Nothing tests the jME side (`WorldMapScene`, `WorldMapScreen`, `WorldMapBrotherSprites`,
+`WorldMapPanelFlipSprite`, `WorldMapPlayer`, `CameraState.setFramedBounds`, `GameEngine.buildWorldMap`); try it in
+the editor.
 
 ## 8. Map objects (SMB3-108)
 
@@ -270,3 +288,114 @@ the brothers' item reward, and 2P turns.
 leg's 32 ticks, the 8-tick wait, the way back as last resort, no way to go, an avoided landing, marching over a level
 tile, a brother on or marching onto the player, landing on an NPC or on another brother, the sound, the frames, meeting
 and a beaten brother. `WorldMapRunTest` covers the landing rules on real tiles and the round trip with a brother.
+
+## 10. The frame and the half bottom row (SMB3-110)
+
+The same on every map, so nothing is set in the editor.
+
+- **What the original shows.** The map screen is 256 x 192 above the status bar (the split is at line 192). The map's
+  rows sit at y = 32 + 16r; the row of the tile memory above them is the top border (`$4E`: black over a frame line),
+  the one under them is the bottom border, `Map_Bottom_Tiles` (prg012: `TILE_BORDER1` = `$4F` on most worlds,
+  `TILE_BORDER2` on World 5, `TILE_BORDER3` on World 8). `$4F` is plain land in its upper half (pattern `$FE`, colour
+  3 of the land palette) and the frame line in its lower half (`$CE`), so the land seems to end in a half row 8 pixels
+  high. The map's own columns 0 and 15 are black (`$02`), and `Scroll_Map_SpriteBorder` / `Map_BorderSprites`
+  (prg010) draw the frame's sides and rounded corners as sprites (patterns `$01`, `$03`, `$05`, `$07`, `$09`, `$0B`,
+  sprite palette 1). So the map shows through a window from x 16 to 239 and y 32 to 183.
+- **This project.** The half row is the map's own last row: a map is drawn 10 rows for the 9 of the original, and the
+  frame's bottom edge covers the lower half of row 10. `sprites/map/border/frame.png` (256 x 192, section 12 of
+  `kb/sprites_extraction.md`) is black with the window transparent and a 2 pixel line (255, 204, 197) 3 pixels out of
+  it, at x 11-12 and 243-244 and y 27-28 and 187-188, rounded at the corners. `WorldMapScreen` holds it at its z of
+  0.4, over everything on the map but the player: the player's sprite (`WorldMapPlayer.PLAYER_Z`) sits a layer step above
+  the frame, so a large player on the window's top row, whose upper half reaches into the frame, is not cut. The
+  original's sprite border covers the player there; this project shows the whole sprite on purpose.
+- **The camera.** `CameraState.setFramedBounds(columns, rows, margins)` with `GameEngine.WORLD_MAP_MARGINS` (left and
+  right one cell, top two, from `WorldMapScreen.WINDOW_*`): the camera may look that far past the map's left, right
+  and top, and no further than its bottom. A 14 x 10 map fills the window exactly and does not scroll; a larger one
+  scrolls inside it; a smaller one is held at the window's top left corner rather than centred.
+- **Fixed to the screen.** `WorldMapScreen`'s node is a child of the map node, moved every render frame to the
+  camera's snapped position (`CameraState.getPosition`, the camera's centre, less half the view), so its children are
+  placed in screen pixels (`place`, y down). `toScreen` turns a point of the map into screen pixels the same way.
+
+## 11. The world intro (SMB3-110)
+
+The first time the map shows in a run, a card names the world, the player and their lives; then stars come out and
+land on the player. Coming back from a level skips it (`returnFromLevel` calls `WorldMapIntro.skip`).
+
+Ported from dasm prg010: `MO_WorldXIntro`, `WorldIntro_BoxTimer` (`Map_Intro_Tick` = `$80`),
+`Map_WorldIntro_DrawPlayer` (`Map_WorldIntro_PSpr`, `Map_WorldIntro_PSPat`), `WorldIntro_EraseAndStars`,
+`Map_Intro_Erase1Strip`, `WorldIntro_CompleteStars`, `Video_DoWXMario00` / `Video_DoWXLuigi00` (the card's tiles,
+queued from prg030) and `Map_ConfigWorldIntro` (the world digit and the lives); prg011 `MapStarsIntro_DoStarFX`,
+`MapStarsIntro_Init`, `MapStarsIntro_Do`, `MSI_DefaultRadii`, `MSI_RadSize`, `MSI_CalcStarsXY`, `MSI_CalcXOffset`,
+`MSI_CalcDeltaAndSteps`, `MSI_DrawStar`, `MapStarsIntro_Patterns`; prg026 `StatusBar_UpdateValues` (a blank tens
+digit for fewer than 10 lives).
+
+### The timeline (`WorldMapIntro`)
+
+| Tick | What happens |
+|---|---|
+| 1-128 | The card shows. The player is not drawn, the brothers are hidden and nothing moves; the map's music and its animated tiles run. |
+| 129 | The first 16 pixel strip of the card is wiped; the stars start and `WORLD_START` plays (the original's init frame draws no star). |
+| 130-136 | One more strip a tick, left to right; the card is gone after tick 136. |
+| 130-152 | The stars widen, radius +4 a tick, 4 to 92. |
+| 153-174 | They shrink, radius -4 a tick, 88 to 4, while their centre slides to the player. |
+| 175 | The last slide, radius 0: the stars are gone, the player shows and the map runs. |
+
+`WorldMapRun.holdsThePlayer` is true throughout, and `WorldMapRun.tick` gives the intro the tick before anything else.
+
+### The stars (`WorldMapStars`)
+
+- **Eight stars on a circle.** Each has an angle of 0 to 31 (0 at the top, clockwise), starting at 20, 16, 12, 8, 4,
+  0, 28 and 24. A star sits at `x = cx ± SINE[a % 16] * r >> 7` (minus for angles 16-31) and
+  `y = cy ± SINE[(a + 8) % 16] * r >> 7` (minus for 24-31 and 0-7), where `SINE` is 0, 24, 48, 71, 90, 106, 118, 125,
+  128, 125, ... (sin(k pi / 16) x 128) and `r` the radius; that is the original's 9-step shift-and-add multiply. The
+  position is the star's top left corner; a star whose 16 pixels would leave the screen is not drawn (the original
+  hides a star whose coordinate wraps).
+- **Turning and twinkling.** Every drawn tick a counter adds 112 and, on passing 256, every angle goes up by 1 (about
+  one step in 2.3 ticks); another adds 32 and swaps the picture every 8 ticks.
+- **The slide.** The centre starts at (136, 92) and goes to the top left of the player's cell on the screen. Each axis
+  splits its distance `d` into 23 moves of `d / 23`, the first `d % 23` of them a pixel longer, so it lands exactly.
+  The original aims at `World_Map_X + Horz_Scroll`; this project uses the cell's screen position.
+- **Drawn** by `WorldMapScreen`: 8 quads at z 0.35, under the frame (in the original the border sprites come first in
+  sprite memory and cover the stars) and over the card.
+
+### The card (`WorldMapIntroCard`)
+
+- 128 x 64 at (64, 64) on the screen, `sprites/map/intro/card.png`: the box (`$A0-$A2`, `$E3-$E7`, inside `$FE`),
+  "WORLD" and the times sign, from BG palette 0 (black, black, white, cyan (181, 235, 242)).
+- Written in at runtime with the outlined font (`font/outlined/<glyph>.png`, 8 x 8, opaque): the world digit at (80,
+  16), the name at (16, 40), at most 8 characters, the lives at (96, 40) as two cells (a blank tens below 10, capped
+  at 99). The font holds only the letters of MARIO and LUIGI, the digits (the "0" is the letter O) and the blank; any
+  other character is refused.
+- The name is `PlayerIdentity.getName()`, the world `PlayerData.getWorld()` (the status bar's) and the lives
+  `PlayerData.getLives()`, read when the map is built.
+- The player's icon at (68, 32): `sprites/player/mario/map/icon/normal.png` (patterns `$2D` and `$2F`, also small,
+  Super and Raccoon) or `tanooki.png` (`$79`, `$7B`, colour 1 `$17`). Frog and Hammer have their own in the original
+  (`$89`, `$4B`); the project has no such map power-ups.
+- A wiped strip is left transparent; `WorldMapScreen` redraws the card's texture when the count changes, at z 0.3.
+
+## 12. Cleared panels by player (SMB3-110)
+
+- **The original** (`MO_DoLevelClear`, prg011): on a quadrant-0 tile (the numbered panels) `Map_ClearLevelFXCnt` is
+  set to 7 and `SND_MAPINVENTORYFLIP` plays; every fourth tick (`Counter_1 & 3`) the count goes up, and while it is 7
+  to 9 two sprites (the right one mirrored, sprite palette 3) draw `Map_ClearLevelFXPatterns` `$B5`, `$A1`, `$B5`
+  over the panel: a card face-on, edge-on, face-on. At 10 the tile becomes `Map_CompleteTile` (`TILE_MARIOCOMP_P` for
+  Mario, `TILE_LUIGICOMP_P` for Luigi; patterns `Map_PanelCompletePats` `$88-$8B` and `$DC-$DF`). Other tiles poof
+  (Toad Houses, spade panels) or crumble (fortresses); not built.
+- **This project.** `WorldMapRun.returnFromLevel` starts a `WorldMapPanelFlip` when a TILE-anchored Level on a
+  numbered level tile is cleared by a known player. `tick` gives it the ticks after the intro and before the brothers:
+  frame 0 on ticks 1-4, frame 1 on 5-8, frame 0 on 9-12 (the original's first frame lasts 1 to 4 ticks, by the frame
+  counter's phase), `LEVEL_CLEAR` on tick 1; it is over on tick 13, and only then may the brothers march. The player
+  waits meanwhile.
+- `WorldMapPanelFlipSprite` (built by `WorldMapScene` while a flip is pending, a quarter of a layer step above the top
+  layer) shows `sprites/map/level/flip/frame_0..1.png`, then the panel's `ClearedPanel` picture,
+  `sprites/map/level/cleared/<initial>.png` (`m.png`, `l.png`: the first letter of the clearer's `PlayerIdentityType`
+  name). Once the flip is over, every later build draws that picture into Paths and Levels instead of the number
+  (`WorldMapRun.findClearedPanelOf`, `WorldMapPicture`).
+
+## 13. The status bar on the map (SMB3-110)
+
+- The P-meter is emptied each time the map is built (`PlayerData.resetPowerMeter`, with `PlayerPowerLost` if it was
+  full, which stops the [P] sound): the level completion freezes the meter until the level ends (`kb/level-completion.md`,
+  SMB3-49), and the map always shows it empty.
+- The timer is cleared as before, and the HUD draws it as 000 on the map: `HeadsUpDisplay.isTimerAlwaysShown` is true
+  in `WORLD_MAP`, so `HeadsUpDisplayRenderer` draws the (zero) time even though no clock runs.

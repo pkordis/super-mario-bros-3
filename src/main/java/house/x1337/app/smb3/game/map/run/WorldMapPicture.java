@@ -8,9 +8,15 @@ import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import org.springframework.core.io.DefaultResourceLoader;
+
+import javax.imageio.ImageIO;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,12 +28,13 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 
 /**
- * Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, and the NPCs that
- * never move.
+ * Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, a cleared panel's
+ * initial instead, and the NPCs that never move.
  */
 public final class WorldMapPicture {
     private final LevelNumberOverlay levelNumberOverlay = new LevelNumberOverlay();
     private final Map<Integer, BufferedImage> tileImages = new HashMap<>();
+    private final Map<String, BufferedImage> panelImages = new HashMap<>();
 
     public BufferedImage drawLayer(
         final WorldMapRun run,
@@ -79,18 +86,16 @@ public final class WorldMapPicture {
     ) {
         for (final Level level : run.getLevels()) {
             final Coordinates cell = level.getCell();
-            if (level.getAnchor() != TILE || !levelNumberOverlay.isDrawable(level.getNumber())
-                || !run.isOnTheMap(cell)) {
+            if (level.getAnchor() != TILE || !run.isOnTheMap(cell)
+                || !levelNumberOverlay.isDrawable(level.getNumber()) && run.findClearedPanelOf(level).isEmpty()) {
                 continue;
             }
             final Tile tile = tiles[cell.y()][cell.x()];
             if (tile != null && tile.getType() != null && tile.getType().isNumberedLevelTile()) {
-                graphics.drawImage(
-                    levelNumberOverlay.imageOf(level.getNumber()),
-                    cell.x() * TILE_SPRITE_SIZE,
-                    cell.y() * TILE_SPRITE_SIZE,
-                    null
-                );
+                final BufferedImage overlay = run.findClearedPanelOf(level)
+                    .map(panel -> panelImages.computeIfAbsent(panel.path(), this::readImage))
+                    .orElseGet(() -> levelNumberOverlay.imageOf(level.getNumber()));
+                graphics.drawImage(overlay, cell.x() * TILE_SPRITE_SIZE, cell.y() * TILE_SPRITE_SIZE, null);
             }
         }
     }
@@ -105,6 +110,14 @@ public final class WorldMapPicture {
             return;
         }
         graphics.drawImage(tileImages.computeIfAbsent(tile.getId(), id -> tile.toImage()), x, y, null);
+    }
+
+    private BufferedImage readImage(final String path) {
+        try (final InputStream input = new DefaultResourceLoader().getResource("classpath:/" + path).getInputStream()) {
+            return ImageIO.read(input);
+        } catch (final IOException e) {
+            throw new UncheckedIOException("Cannot read " + path, e);
+        }
     }
 
     private BufferedImage blankImage(final WorldMapDimensions dimensions) {
