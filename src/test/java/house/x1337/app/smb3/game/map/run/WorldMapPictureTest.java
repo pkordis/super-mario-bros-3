@@ -13,7 +13,11 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
@@ -22,6 +26,8 @@ import java.util.Map;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
+import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
@@ -33,7 +39,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** The run draws each layer as the editor does: the tiles, the Level numbers over Paths and Levels, and the NPCs. */
+/**
+ * The run draws each layer as the editor does: the tiles, the Level numbers over Paths and Levels (a cleared panel's
+ * initial instead), and the NPCs.
+ */
 class WorldMapPictureTest {
     private static final int PANEL = 0xFF000000;
     private static final int PATH = 0xFFC08040;
@@ -67,6 +76,45 @@ class WorldMapPictureTest {
             for (int x = 0; x < TILE_SPRITE_SIZE; x++) {
                 final int expected = (seven.getRGB(x, y) >>> 24) == 0 ? PANEL : seven.getRGB(x, y);
                 assertThat(image.getRGB(2 * TILE_SPRITE_SIZE + x, y)).as("Pixel %d,%d", x, y).isEqualTo(expected);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("A cleared numbered panel shows its clearer's initial once it has flipped, instead of its number")
+    void aClearedPanelShowsItsClearersInitial() throws IOException {
+        // Prepare
+        final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
+        final WorldMap worldMap = blankMap();
+        put(worldMap, 2, 0, MAP_LEVEL, PANEL);
+        final Level level = Level.builder().id("l").anchor(TILE).cell(of(2, 0)).number(7).levelSceneId("s").build();
+        when(mockTab.toWorldMap()).thenReturn(worldMap);
+        when(mockTab.getLevels()).thenReturn(List.of(level));
+        when(mockTab.findStartTileCells()).thenReturn(List.of(of(0, 0)));
+        final WorldMapRun run = new WorldMapRun(mockTab, List.of());
+        run.enter(level);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        final BufferedImage whileFlipping = picture.drawLayer(run, PATHS_AND_LEVELS);
+        for (int tick = 0; tick < 13; tick++) {
+            run.tick(of(0, 0));
+        }
+
+        // Execute
+        final BufferedImage image = picture.drawLayer(run, PATHS_AND_LEVELS);
+
+        // Verify
+        final BufferedImage seven = overlay.imageOf(7);
+        final BufferedImage initial;
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream("sprites/map/level/cleared/m.png")) {
+            initial = ImageIO.read(input);
+        }
+        for (int y = 0; y < TILE_SPRITE_SIZE; y++) {
+            for (int x = 0; x < TILE_SPRITE_SIZE; x++) {
+                final int number = (seven.getRGB(x, y) >>> 24) == 0 ? PANEL : seven.getRGB(x, y);
+                assertThat(whileFlipping.getRGB(2 * TILE_SPRITE_SIZE + x, y)).as("Flipping, %d,%d", x, y)
+                    .isEqualTo(number);
+                assertThat(image.getRGB(2 * TILE_SPRITE_SIZE + x, y)).as("Flipped, %d,%d", x, y)
+                    .isEqualTo(initial.getRGB(x, y));
             }
         }
     }

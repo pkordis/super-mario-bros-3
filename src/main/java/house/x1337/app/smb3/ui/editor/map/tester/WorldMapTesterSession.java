@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.map.tester;
 
 import com.jme3.scene.Spatial;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.PlayerIdentityType;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelRunStart;
@@ -10,6 +11,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.model.event.LevelCompleted;
 import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
@@ -17,6 +19,7 @@ import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
 import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
 import jakarta.annotation.PostConstruct;
+import lombok.Getter;
 
 import java.util.Optional;
 
@@ -28,8 +31,10 @@ import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
  * cell once the level is finished or the player has died. A level restarts on R as in Run Level; R on the map does
  * nothing. See kb/world-map-runtime.md, "Entering a level and coming back".
  */
+@Getter
 @Prototype
 public class WorldMapTesterSession extends LevelSceneTesterSession {
+    private final String testerTitle = "World Map Tester";
     private final WorldMapRun worldMapRun;
     private final LevelSceneService levelSceneService;
     private boolean travelling;
@@ -53,11 +58,6 @@ public class WorldMapTesterSession extends LevelSceneTesterSession {
     }
 
     @Override
-    public String getTesterTitle() {
-        return "World Map Tester";
-    }
-
-    @Override
     public void requestLevelSceneRestart() {
         if (worldMapRun.isInLevel() && !travelling) {
             super.requestLevelSceneRestart();
@@ -66,15 +66,22 @@ public class WorldMapTesterSession extends LevelSceneTesterSession {
 
     @Override
     public void onPlayerDied() {
-        returnToTheMap(false);
+        returnToTheMap(false, null);
     }
 
     @Override
     public void onLevelCompleted() {
-        returnToTheMap(true);
+        returnToTheMap(true, null);
     }
 
-    /** Enters the Level's scene behind a fade; a Level whose scene is no longer stored does nothing. */
+    @Override
+    public void onLevelCompleted(final LevelCompleted event) {
+        returnToTheMap(true, event.getCollector());
+    }
+
+    /**
+     * Enters the Level's scene behind the closing border; a Level whose scene is no longer stored does nothing.
+     */
     void onLevelEntryRequested(final WorldMapLevelEntryRequested event) {
         if (travelling || worldMapRun.isInLevel()) {
             return;
@@ -88,16 +95,19 @@ public class WorldMapTesterSession extends LevelSceneTesterSession {
         worldMapRun.enter(level);
         getSoundPlayer().stopMusic();
         getSoundPlayer().play(LEVEL_START);
-        fadingEngine().fadeOut(STANDARD, () -> getGameEngine().enqueue(() -> arriveInTheLevel(levelScene.get())));
+        fadingEngine().closeTheBorder(() -> getGameEngine().enqueue(() -> arriveInTheLevel(levelScene.get())));
     }
 
-    void returnToTheMap(final boolean cleared) {
+    void returnToTheMap(final boolean cleared, final PlayerIdentityType clearer) {
         if (travelling || !worldMapRun.isInLevel()) {
             return;
         }
         travelling = true;
         final PlayerMode modeAtTheEnd = getGameEngine().getAllPlayers().getFirst().getMode();
-        fadingEngine().fadeOut(STANDARD, () -> getGameEngine().enqueue(() -> arriveOnTheMap(cleared, modeAtTheEnd)));
+        fadingEngine().fadeOut(
+            STANDARD,
+            () -> getGameEngine().enqueue(() -> arriveOnTheMap(cleared, modeAtTheEnd, clearer))
+        );
     }
 
     private void arriveInTheLevel(final LevelScene levelScene) {
@@ -106,8 +116,12 @@ public class WorldMapTesterSession extends LevelSceneTesterSession {
         fadingEngine().fadeIn(STANDARD, () -> travelling = false);
     }
 
-    private void arriveOnTheMap(final boolean cleared, final PlayerMode modeAtTheEnd) {
-        worldMapRun.returnFromLevel(cleared, modeAtTheEnd);
+    private void arriveOnTheMap(
+        final boolean cleared,
+        final PlayerMode modeAtTheEnd,
+        final PlayerIdentityType clearer
+    ) {
+        worldMapRun.returnFromLevel(cleared, modeAtTheEnd, clearer);
         leaveLevelScene();
         getGameEngine().buildWorldMap();
         fadingEngine().fadeIn(STANDARD, () -> travelling = false);

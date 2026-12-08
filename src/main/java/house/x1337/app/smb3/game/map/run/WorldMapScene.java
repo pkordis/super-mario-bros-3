@@ -19,16 +19,17 @@ import static java.lang.Math.max;
 
 /**
  * The world map's layers and NPCs as one node, each layer a single map-sized quad. The NPCs that never move, and the
- * brothers' sprites, sit half a layer step above Active Map Objects, under the player.
+ * brothers' sprites, sit half a layer step above Active Map Objects, under the player; a panel flipping over sits just
+ * above the top layer.
  */
+@Getter
 public final class WorldMapScene implements GameRenderer {
     public static final String NODE_NAME = "WorldMap";
     static final String NPC_GEOMETRY_NAME = "WorldMapNonPlayableCharacters";
 
     private final WorldMapPicture picture = new WorldMapPicture();
-
-    @Getter
     private WorldMapBrotherSprites brotherSprites;
+    private WorldMapPanelFlipSprite panelFlipSprite;
 
     public Node build(final AssetManager assetManager, final WorldMapRun run) {
         final Node node = new Node(NODE_NAME);
@@ -53,6 +54,13 @@ public final class WorldMapScene implements GameRenderer {
         node.attachChild(npcs);
         brotherSprites = new WorldMapBrotherSprites(assetManager, run, topZ + Z_STEP_BETWEEN_LAYERS / 2);
         node.attachChild(brotherSprites.getNode());
+        final float flipZ = topZ + Z_STEP_BETWEEN_LAYERS / 4;
+        panelFlipSprite = run.getPanelFlip()
+            .map(flip -> new WorldMapPanelFlipSprite(assetManager, flip, dimensions.rows(), flipZ))
+            .orElse(null);
+        if (panelFlipSprite != null) {
+            node.attachChild(panelFlipSprite.getGeometry());
+        }
         return node;
     }
 

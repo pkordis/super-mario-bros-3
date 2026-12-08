@@ -4,6 +4,7 @@ import com.jme3.asset.AssetManager;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
+import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.PlayerMode;
@@ -13,6 +14,7 @@ import house.x1337.app.smb3.game.map.run.WorldMapDirection;
 import house.x1337.app.smb3.game.map.run.WorldMapPad;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
+import house.x1337.app.smb3.game.map.run.WorldMapScreen;
 import house.x1337.app.smb3.game.map.run.WorldMapWalk;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.input.PlayerInputHandler;
@@ -32,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_LAYERS;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.game.map.run.WorldMapDirection.DOWN;
@@ -46,15 +49,16 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
 
 /**
  * The player on a world map: walks the run's paths with the D-pad, asks to enter the Level under it on an A press,
- * and asks to fight a brother on meeting him. While the brothers march, the player waits. A large player's sprite is
- * two cells high, standing on the cell walked.
+ * and asks to fight a brother on meeting him. While the world intro plays (the player is not drawn), a panel flips over
+ * or the brothers march, the player waits. A large player's sprite is two cells high, standing on the cell walked,
+ * and is drawn over the map's frame, which never cuts it.
  */
 @Getter
 @Prototype
 @RequiredArgsConstructor
 public class WorldMapPlayer implements Player, GameRenderer {
     static final int FRAME_TICKS = 8;
-    static final float PLAYER_Z = 0.05f;
+    static final float PLAYER_Z = WorldMapScreen.FRAME_Z + Z_STEP_BETWEEN_LAYERS;
     static final String NODE_NAME = "MapPlayerNode";
     static final String SPRITE_PATH = "sprites/player/mario/map/%s/frame_%d.png";
     static final Map<WorldMapDirection, String> DIRECTION_KEYS = Map.of(
@@ -107,7 +111,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
         }
         final WorldMapPad pad = readPad();
         final boolean enterPressed = inputHandler.consumePress(HANDLER_JUMP);
-        if (!worldMapRun.getPatrol().holdsThePlayer()) {
+        if (!worldMapRun.holdsThePlayer()) {
             walk(pad, enterPressed);
         }
         updateVisualPosition();
@@ -147,6 +151,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
         cameraTarget.setLocalTranslation(x + 0.5f, y + 0.5f, 0);
         if (sprite != null) {
             sprite.getMaterial().setTexture("ColorMap", frames[(ticks / FRAME_TICKS) % 2]);
+            sprite.setCullHint(worldMapRun.getIntro().isUnderway() ? CullHint.Always : CullHint.Inherit);
         }
     }
 

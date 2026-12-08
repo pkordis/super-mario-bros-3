@@ -20,9 +20,17 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Optional;
+
+import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_X;
+import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_Y;
+
 /**
  * Draws {@link FadingEngine}'s darkness as a black quad over the whole window, game and HUD alike, as a fade takes
- * all 32 palette entries down, the status bar's included.
+ * all 32 palette entries down, the status bar's included. A closing border is drawn as four black bands over the game
+ * area only, the status bar left showing.
  *
  * <p>It is a post view, which jME renders after every main view (the game and the HUD), with its own camera covering
  * the full window. Post views render in the order they were created, so the engine creates this one after the
@@ -33,24 +41,29 @@ import lombok.extern.slf4j.Slf4j;
  * whole steps.
  */
 @Slf4j
+@Getter
 @Prototype
 @RequiredArgsConstructor
 public class FadeOverlayState extends BaseAppState {
     static final String VIEW_NAME = "FadeOverlay";
     private static final String MATERIAL = "Common/MatDefs/Misc/Unshaded.j3md";
+    private static final float WINDOW_WIDTH_PIXELS = VIEWPORT_TILES_X * TILE_SPRITE_SIZE;
+    private static final float WINDOW_HEIGHT_PIXELS = VIEWPORT_TILES_Y * TILE_SPRITE_SIZE;
 
     private final FadingEngine fadingEngine;
     private final ColorRGBA colour = new ColorRGBA(0f, 0f, 0f, 0f);
 
-    @Getter
     private Node node;
-    @Getter
     private Geometry quad;
-    @Getter
     private ViewPort viewPort;
     private RenderManager renderManager;
     private Material material;
+    private Geometry topBand;
+    private Geometry bottomBand;
+    private Geometry leftBand;
+    private Geometry rightBand;
     private float shownDarkness = -1f;
+    private boolean bandsShown;
 
     @Override
     protected void initialize(final Application app) {
@@ -73,12 +86,20 @@ public class FadeOverlayState extends BaseAppState {
         material.getAdditionalRenderState().setDepthTest(false);
         material.getAdditionalRenderState().setDepthWrite(false);
 
-        quad = new Geometry("FadeOverlayQuad", new Quad(1f, 1f));
-        quad.setMaterial(material);
-        quad.setQueueBucket(Bucket.Transparent);
-
+        quad = newQuad("FadeOverlayQuad", material);
         node = new Node(VIEW_NAME);
         node.attachChild(quad);
+
+        final Material bandMaterial = material.clone();
+        bandMaterial.setColor("Color", ColorRGBA.Black);
+        topBand = newQuad("ClosingBorderTop", bandMaterial);
+        bottomBand = newQuad("ClosingBorderBottom", bandMaterial);
+        leftBand = newQuad("ClosingBorderLeft", bandMaterial);
+        rightBand = newQuad("ClosingBorderRight", bandMaterial);
+        for (final Geometry band : new Geometry[] {topBand, bottomBand, leftBand, rightBand}) {
+            band.setCullHint(CullHint.Always);
+            node.attachChild(band);
+        }
 
         viewPort = renderManager.createPostView(VIEW_NAME, camera);
         viewPort.setClearFlags(false, false, false);
@@ -91,6 +112,7 @@ public class FadeOverlayState extends BaseAppState {
     @Override
     public void update(final float timePerFrame) {
         show(fadingEngine.getDarkness());
+        showBands(fadingEngine.getClosingBorder());
     }
 
     @Override
@@ -111,6 +133,16 @@ public class FadeOverlayState extends BaseAppState {
         // Always on: a fade that is not running draws nothing
     }
 
+    private Geometry newQuad(
+        final String name,
+        final Material quadMaterial
+    ) {
+        final Geometry geometry = new Geometry(name, new Quad(1f, 1f));
+        geometry.setMaterial(quadMaterial);
+        geometry.setQueueBucket(Bucket.Transparent);
+        return geometry;
+    }
+
     private void show(final float darkness) {
         if (darkness == shownDarkness) {
             return;
@@ -119,6 +151,52 @@ public class FadeOverlayState extends BaseAppState {
         colour.a = darkness;
         material.setColor("Color", colour);
         quad.setCullHint(darkness <= 0f ? CullHint.Always : CullHint.Inherit);
+        settle();
+    }
+
+    /** The bands cover the game area, which runs from the HUD's top edge to the top of the window. */
+    private void showBands(final Optional<ClosingBorder> closingBorder) {
+        if (closingBorder.isEmpty()) {
+            if (bandsShown) {
+                bandsShown = false;
+                for (final Geometry band : new Geometry[] {topBand, bottomBand, leftBand, rightBand}) {
+                    band.setCullHint(CullHint.Always);
+                }
+                settle();
+            }
+            return;
+        }
+        bandsShown = true;
+        final ClosingBorder border = closingBorder.get();
+        final float gameHeight = 1f - HUD_VIEWPORT_BOTTOM;
+        final float top = border.getTopPixels() / WINDOW_HEIGHT_PIXELS;
+        final float bottom = border.getBottomPixels() / WINDOW_HEIGHT_PIXELS;
+        final float left = border.getLeftPixels() / WINDOW_WIDTH_PIXELS;
+        final float right = border.getRightPixels() / WINDOW_WIDTH_PIXELS;
+        place(topBand, 0f, 1f - top, 1f, top);
+        place(bottomBand, 0f, HUD_VIEWPORT_BOTTOM, 1f, bottom);
+        place(leftBand, 0f, HUD_VIEWPORT_BOTTOM, left, gameHeight);
+        place(rightBand, 1f - right, HUD_VIEWPORT_BOTTOM, right, gameHeight);
+        settle();
+    }
+
+    private void place(
+        final Geometry band,
+        final float x,
+        final float y,
+        final float width,
+        final float height
+    ) {
+        if (width <= 0f || height <= 0f) {
+            band.setCullHint(CullHint.Always);
+            return;
+        }
+        band.setCullHint(CullHint.Inherit);
+        band.setLocalTranslation(x, y, 0f);
+        band.setLocalScale(width, height, 1f);
+    }
+
+    private void settle() {
         node.updateLogicalState(0f);
         node.updateGeometricState();
     }

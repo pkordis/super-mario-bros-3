@@ -2,7 +2,9 @@ package house.x1337.app.smb3.game.map.run;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelAnchor;
+import house.x1337.app.smb3.enumeration.PlayerIdentityType;
 import house.x1337.app.smb3.enumeration.PlayerMode;
+import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
@@ -16,8 +18,9 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -42,9 +45,9 @@ import static house.x1337.app.smb3.game.map.run.BrotherLanding.MARCH_OVER;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.STOP;
 
 /**
- * One run of a world map in the tester: the map, its Levels and NPCs, the brothers' patrol, where the player walks,
- * the Levels cleared so far and the player's power-up between levels. None of it is stored. See
- * kb/world-map-runtime.md.
+ * One run of a world map in the tester: the map, its Levels and NPCs, the world intro, the brothers' patrol, where the
+ * player walks, the Levels cleared so far and by whom, and the player's power-up between levels. None of it is stored.
+ * See kb/world-map-runtime.md.
  */
 @Getter
 @Prototype
@@ -59,9 +62,11 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private final List<WorldMapNpc> stillNonPlayableCharacters;
     private final WorldMapPatrol patrol;
     private final WorldMapWalk walk;
-    private final Set<String> clearedLevelIds = new HashSet<>();
+    private final Map<String, PlayerIdentityType> levelClearers = new HashMap<>();
+    private final WorldMapIntro intro = new WorldMapIntro();
     private PlayerMode mode = SHRUNK;
     private Level enteredLevel;
+    private WorldMapPanelFlip panelFlip;
 
     public WorldMapRun(
         final WorldMapEditorTab tab,
@@ -95,7 +100,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
 
     @Override
     public boolean blocksPassage(final Coordinates cell) {
-        return findLevelAt(cell).filter(level -> !clearedLevelIds.contains(level.getId())).isPresent();
+        return findLevelAt(cell).filter(level -> !isCleared(level)).isPresent();
     }
 
     /**
@@ -143,21 +148,31 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     }
 
     /**
-     * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, and the power-up the
-     * player finished with is kept. A player who died comes back small, and steps back from a brother who won. The
-     * brothers then march, unless the Level was one that keeps the turn.
+     * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel flips
+     * over to its clearer's initial, and the power-up the player finished with is kept. A player who died comes back
+     * small, and steps back from a brother who won. The brothers then march, unless the Level was one that keeps the
+     * turn.
+     *
+     * @param clearer the player who took the level's card, {@code null} when unknown; ignored when the Level was not
+     *                cleared
      */
     public void returnFromLevel(
         final boolean cleared,
-        final PlayerMode modeAtTheEnd
+        final PlayerMode modeAtTheEnd,
+        final PlayerIdentityType clearer
     ) {
         if (enteredLevel == null) {
             return;
         }
+        intro.skip();
+        panelFlip = null;
         final Optional<WorldMapBrother> brother = patrol.findBrotherOf(enteredLevel);
         if (cleared) {
-            clearedLevelIds.add(enteredLevel.getId());
+            levelClearers.put(enteredLevel.getId(), clearer);
             brother.ifPresent(WorldMapBrother::defeat);
+            if (clearer != null && isNumberedPanel(enteredLevel)) {
+                panelFlip = new WorldMapPanelFlip(enteredLevel, new ClearedPanel(clearer));
+            }
         }
         mode = cleared ? modeAtTheEnd : SHRUNK;
         if (!cleared && brother.isPresent()) {
@@ -169,6 +184,53 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             patrol.marchAfterTheTurn();
         }
         enteredLevel = null;
+    }
+
+    /**
+     * Runs one tick of the map's own sequence: the world intro first, then a panel flipping over, then the brothers'
+     * patrol.
+     *
+     * @param playerOnScreen the top left corner of the player's cell on the screen, where the intro's stars land
+     * @return a sound to play on this tick
+     */
+    public Optional<SoundEffect> tick(final Coordinates playerOnScreen) {
+        if (intro.isUnderway()) {
+            return intro.tick(playerOnScreen);
+        }
+        if (panelFlip != null && panelFlip.isUnderway()) {
+            return panelFlip.tick();
+        }
+        return patrol.tick(walk.cell());
+    }
+
+    /** @return whether the player must wait: through the world intro, a panel flipping over and the brothers' march */
+    public boolean holdsThePlayer() {
+        return intro.isUnderway() || panelFlip != null && panelFlip.isUnderway() || patrol.holdsThePlayer();
+    }
+
+    public Optional<WorldMapPanelFlip> getPanelFlip() {
+        return Optional.ofNullable(panelFlip);
+    }
+
+    public boolean isCleared(final Level level) {
+        return levelClearers.containsKey(level.getId());
+    }
+
+    /** @return the panel a cleared numbered Level shows, once it has flipped over */
+    public Optional<ClearedPanel> findClearedPanelOf(final Level level) {
+        if (!isNumberedPanel(level) || !isCleared(level)) {
+            return Optional.empty();
+        }
+        if (panelFlip != null && panelFlip.getLevel().equals(level) && panelFlip.isUnderway()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(levelClearers.get(level.getId())).map(ClearedPanel::new);
+    }
+
+    private boolean isNumberedPanel(final Level level) {
+        return level.getAnchor() == TILE
+            && isOnTheMap(level.getCell())
+            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(TileType::isNumberedLevelTile).isPresent();
     }
 
     private boolean isBrother(final WorldMapNpc npc) {
@@ -199,7 +261,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     }
 
     private boolean isClearedLevelTile(final Coordinates cell) {
-        return levels.stream().anyMatch(level -> level.isAt(TILE, cell) && clearedLevelIds.contains(level.getId()));
+        return levels.stream().anyMatch(level -> level.isAt(TILE, cell) && isCleared(level));
     }
 
     private boolean sitsOnItsAnchor(final Level level) {

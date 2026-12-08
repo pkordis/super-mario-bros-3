@@ -20,11 +20,14 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.PlayerIdentityType.LUIGI;
+import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
@@ -149,7 +152,7 @@ class WorldMapRunTest {
         run.enter(tileLevel);
 
         // Execute
-        run.returnFromLevel(true, RACCOON);
+        run.returnFromLevel(true, RACCOON, MARIO);
 
         // Verify
         assertThat(run.isInLevel()).isFalse();
@@ -166,12 +169,75 @@ class WorldMapRunTest {
         run.enter(tileLevel);
 
         // Execute
-        run.returnFromLevel(false, RACCOON);
+        run.returnFromLevel(false, RACCOON, MARIO);
 
         // Verify
         assertThat(run.blocksPassage(LEVEL_CELL)).isTrue();
         assertThat(run.getMode()).isEqualTo(SHRUNK);
         assertThat(run.isInLevel()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A cleared numbered panel flips over, holding the player, then shows its clearer's initial")
+    void aClearedPanelFlipsToItsClearer() {
+        // Prepare
+        final WorldMapRun run = run();
+        run.enter(tileLevel);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, LUIGI);
+        final Optional<ClearedPanel> whileFlipping = run.findClearedPanelOf(tileLevel);
+        final boolean heldWhileFlipping = run.holdsThePlayer();
+        for (int tick = 0; tick < 13; tick++) {
+            run.tick(of(0, 0));
+        }
+
+        // Verify
+        assertThat(run.getPanelFlip()).map(WorldMapPanelFlip::getLevel).contains(tileLevel);
+        assertThat(whileFlipping).as("Not yet flipped").isEmpty();
+        assertThat(heldWhileFlipping).isTrue();
+        assertThat(run.findClearedPanelOf(tileLevel)).contains(new ClearedPanel(LUIGI));
+        assertThat(run.holdsThePlayer()).as("Free once the panel has flipped, with no brother to march").isFalse();
+    }
+
+    @Test
+    @DisplayName("No panel flips after a death, nor after clearing a Level that is not a numbered panel")
+    void onlyAClearedNumberedPanelFlips() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_TOAD_HOUSE);
+        final Level toadHouse = tileLevel.toBuilder().id("toad-house").cell(of(3, 0)).build();
+        levels.add(toadHouse);
+        final WorldMapRun run = run();
+
+        // Execute
+        run.enter(tileLevel);
+        run.returnFromLevel(false, SHRUNK, MARIO);
+        final Optional<WorldMapPanelFlip> afterADeath = run.getPanelFlip();
+        run.enter(toadHouse);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Verify
+        assertThat(afterADeath).isEmpty();
+        assertThat(run.getPanelFlip()).isEmpty();
+        assertThat(run.findClearedPanelOf(toadHouse)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("The world intro holds the player until it is over, 175 ticks into the run")
+    void theIntroHoldsThePlayer() {
+        // Prepare
+        final WorldMapRun run = run();
+        final boolean heldAtTheStart = run.holdsThePlayer();
+
+        // Execute
+        for (int tick = 0; tick < 175; tick++) {
+            run.tick(of(32, 64));
+        }
+
+        // Verify
+        assertThat(heldAtTheStart).isTrue();
+        assertThat(run.getIntro().isUnderway()).isFalse();
+        assertThat(run.holdsThePlayer()).isFalse();
     }
 
     @Test
@@ -195,7 +261,7 @@ class WorldMapRunTest {
         assertThat(run.brotherLandingOn(of(3, 2))).isEqualTo(STOP);
         assertThat(run.brotherLandingOn(of(6, 2))).as("Land").isEqualTo(STOP);
         run.enter(tileLevel);
-        run.returnFromLevel(true, SHRUNK);
+        run.returnFromLevel(true, SHRUNK, MARIO);
         assertThat(run.brotherLandingOn(LEVEL_CELL)).as("Cleared").isEqualTo(FORBIDDEN);
     }
 
@@ -231,7 +297,7 @@ class WorldMapRunTest {
         run.enter(brotherLevel);
 
         // Execute
-        run.returnFromLevel(true, RACCOON);
+        run.returnFromLevel(true, RACCOON, MARIO);
 
         // Verify
         assertThat(run.getPatrol().activeBrothers()).hasSize(1);
@@ -255,7 +321,7 @@ class WorldMapRunTest {
         run.enter(run.findBrotherLevelMet().orElseThrow());
 
         // Execute
-        run.returnFromLevel(false, RACCOON);
+        run.returnFromLevel(false, RACCOON, MARIO);
 
         // Verify
         assertThat(metOn).isEqualTo(LEVEL_CELL);
@@ -289,10 +355,10 @@ class WorldMapRunTest {
 
         // Execute & Verify
         run.enter(toadHouse);
-        run.returnFromLevel(true, SHRUNK);
+        run.returnFromLevel(true, SHRUNK, MARIO);
         assertThat(run.getPatrol().holdsThePlayer()).isFalse();
         run.enter(tileLevel);
-        run.returnFromLevel(false, SHRUNK);
+        run.returnFromLevel(false, SHRUNK, MARIO);
         assertThat(run.getPatrol().holdsThePlayer()).isTrue();
     }
 

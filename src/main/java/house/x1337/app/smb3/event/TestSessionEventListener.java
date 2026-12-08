@@ -16,7 +16,7 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
         gameEventBus.subscribe(GameEngineStopped.class, event -> onGameEngineStopped());
         gameEventBus.subscribe(PlayerDied.class, event -> onPlayerDied());
         gameEventBus.subscribe(LevelSceneResetRequested.class, event -> requestLevelSceneRestart());
-        gameEventBus.subscribe(LevelCompleted.class, event -> onLevelCompleted());
+        gameEventBus.subscribe(LevelCompleted.class, this::onLevelCompleted);
         gameEventBus.subscribe(PipePortalTransitRequested.class, this::onPipePortalTransitRequested);
     }
 
@@ -36,5 +36,9 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
 
     default void onLevelCompleted() {
         requestLevelSceneRestart();
+    }
+
+    default void onLevelCompleted(final LevelCompleted event) {
+        onLevelCompleted();
     }
 }
