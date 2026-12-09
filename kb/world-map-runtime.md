@@ -12,7 +12,7 @@ Package `game.map.run`, plus the map player and the session:
 
 | Class | Role |
 |---|---|
-| `WorldMapRun` | One run: the map, its Levels and NPCs, the world intro, the brothers' patrol, the walk, the Levels cleared so far and who cleared each, a panel flipping over, and the player's power-up between levels. It is the `WorldMapGround` the walk asks and the `WorldMapPatrolGround` the patrol asks; `tick` runs the intro, then the flip, then the patrol. Never stored. |
+| `WorldMapRun` | One run: the map, its Levels and NPCs, the world intro, the brothers' patrol, the walk, the Levels cleared so far and who cleared each, the sequence after a level, and the player's power-up between levels. It is the `WorldMapGround` the walk asks and the `WorldMapPatrolGround` the patrol asks; `tick` runs the intro, then the sequence after a level, then the patrol. Never stored. |
 | `WorldMapWalk` | The walk rules, tick by tick, with no jME types (section 2). |
 | `WorldMapPad` | The D-pad on one tick: the directions held, and whether one was pressed on it. |
 | `WorldMapDirection` | Right, left, down, up. |
@@ -21,10 +21,11 @@ Package `game.map.run`, plus the map player and the session:
 | `WorldMapBrotherSprites` | One sprite per brother, moved and animated from the patrol (section 9). |
 | `WorldMapIntro`, `WorldMapStars`, `WorldMapIntroCard` | The world intro, tick by tick and as pixels, with no jME types (section 11). |
 | `WorldMapPanelFlip`, `ClearedPanel`, `WorldMapPanelFlipSprite` | A cleared panel flipping over to its clearer's initial (section 12). |
+| `WorldMapReturn`, `WorldMapReturnStage`, `WorldMapBadge` | The sequence after a level, tick by tick, and the badge shown in the player's place after a clear (section 14). |
 | `WorldMapScreen` | What is fixed to the screen over the map: the frame, the intro's card and stars (sections 10 and 11). |
 | `WorldMapPicture` | Draws a layer, or the NPCs, as one `BufferedImage` (section 4). |
 | `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer, one for the NPCs that never move, the brothers' sprites and a flipping panel. `GameEngine` attaches the `WorldMapScreen` node to it, so both come down together when a Level is entered. |
-| `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while `WorldMapRun.holdsThePlayer`: the intro, a flip, the brothers' march), plays its sounds, draws the sprite (not during the intro) and asks to enter a Level, on A or on meeting a brother. |
+| `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while `WorldMapRun.holdsThePlayer`: the intro, the sequence after a level), plays its sounds, draws the sprite (not during the intro; the badge instead during the sequence after a level) and asks to enter a Level, on A or on meeting a brother. |
 | `game.map.object.WorldMapObjectLoader`, `WorldMapObjectAnimator` | The map objects and their animation (section 8). |
 | `ui.editor.map.tester.WorldMapTesterSession` | A `LevelSceneTesterSession` that starts on the map and swaps between the map and the levels (section 3). |
 
@@ -33,10 +34,12 @@ Package `game.map.run`, plus the map player and the session:
 the P-switch window, the level completion, muted effects), attaches the map node, sets the camera's framed bounds
 (section 10), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`) in the run's power-up, empties the
 P-meter (publishing `PlayerPowerLost` if it was full, section 13), builds the `WorldMapScreen`, replaces the HUD,
-clears the timer and plays the map's music (none stops the music). It also loads the map objects into their animators
+clears the timer and plays the map's music (none stops the music; after a clear the music is held back until the
+sequence after the level ends, section 14). It also loads the map objects into their animators
 (section 8). `buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the
-players, the map object animators, the run's own sequence (`tickTheMap` calls `WorldMapRun.tick`: the intro, a panel
-flip, the brothers' patrol; not while a blocking fade halts the map) and the sprites, and the HUD only. After the ticks,
+players, the map object animators, the run's own sequence (`tickTheMap` calls `WorldMapRun.tick`: the intro, the
+sequence after a level, the brothers' patrol; not while a blocking fade halts the map) and the sprites, and the HUD
+only. After the ticks,
 each render frame moves the screen node onto the camera (`WorldMapScreen.follow`).
 
 ## 2. Walking the paths
@@ -140,7 +143,7 @@ level Mario sprites: `$16` (181, 49, 32), `$36` (255, 204, 197), `$0F` black; `$
 | `HAMMER_BRO_MOVEMENT` | Every 16 ticks while the brothers march (section 9). |
 | `WORLD_START` | The intro's stars come out (`SND_MAPENTERWORLD`, section 11). |
 | `LEVEL_CLEAR` | A cleared panel starts flipping over (section 12). The original plays its inventory-flip sound there, which has no file; `LEVEL_CLEAR` stands in. |
-| The map's music | `buildWorldMap`, each time the map is shown; a map without music is silent. |
+| The map's music | `buildWorldMap`, each time the map is shown; a map without music is silent. After a clear it is stopped on the build and starts on the first tick after the sequence after the level (section 14). |
 
 ## 6. Not built yet
 
@@ -154,8 +157,11 @@ bar going black at the end of the closing border. Cleared Levels are kept for th
 
 `WorldMapWalkTest` (a step and its timing, the bump, two directions, the hold pause and repeat, a new press, the way
 back off a blocking cell, the map edge, standing, back to the step start), `WorldMapRunTest` (what can be walked, which
-Level is entered, clearing and dying, a cleared panel's flip and its clearer, the intro holding the player, where a
-brother lands, meeting, beating and losing to a brother, what costs the turn), `WorldMapPatrolTest` (section 9),
+Level is entered, clearing and dying, a cleared panel's flip and its clearer, the sequence after a clear, a clear
+without a flip and a death, the badge's player (after a death too), the brothers on their cells, the intro holding
+the player, where a brother lands, meeting, beating and losing to a brother, what costs the turn), `WorldMapReturnTest`
+(each stage's ticks, the flip's sound, no flip, a march and its sound, the brothers animating in place, a death),
+`WorldMapPatrolTest` (section 9),
 `WorldMapIntroTest` (the card's 128 ticks, the wipe, the stars' start, widest circle, twinkle and landing, the end on
 tick 175), `WorldMapIntroCardTest` (the text, the lives, the icon, the wiped strips, an unknown character),
 `WorldMapPanelFlipTest` (the frames, the sound, the initial's picture), `WorldMapPictureTest` (a layer with the Level
@@ -233,9 +239,10 @@ brother (in placement order, the 2nd, 4th, ...) is the mirror: half a cycle on, 
 
 ### The march
 
-After a turn the player loses (`WorldMapRun.returnFromLevel` calls `WorldMapPatrol.marchAfterTheTurn`), the brothers
-march on the next tick the map runs (after the fade in). A turn is lost on every death, and on every clear except of a
-Toad House, a spade panel or a pipe tile, or of an N-Spade or White Toad House NPC's Level.
+After a turn the player loses, the brothers march in the march stage of the sequence after the level (section 14):
+`WorldMapReturn` calls `WorldMapPatrol.marchAfterTheTurn` on that stage's first tick. A turn is lost on every death,
+and on every clear except of a Toad House, a spade panel or a pipe tile, or of an N-Spade or White Toad House NPC's
+Level.
 
 - **A leg is two cells**, 1 pixel a tick, 32 ticks. The cell crossed must be walkable as for the player (a path or a
   bridge, no lock); the cell landed on must not be avoided.
@@ -248,9 +255,9 @@ Toad House, a spade panel or a pipe tile, or of an N-Spade or White Toad House N
 - **On the player**: a brother landing on the player's cell stops there; the fight follows once the march is over.
 - **On another**: landing on a brother who stands still sends both on another leg; landing on an NPC that never moves
   sends him on another.
-- **The end**: when no brother marches, all stand exactly on their cells, the sway restarts at position 8 (offset 0,
-  so there is no jump) and the player waits 8 more ticks. `holdsThePlayer` is true from the lost turn to then: the
-  player can neither walk nor enter.
+- **The end**: when no brother marches, all stand exactly on their cells and the sway will restart at position 8
+  (offset 0, so there is no jump). The 8-tick wait after it belongs to the sequence after the level (section 14),
+  which also runs it when the turn is kept. The player can neither walk nor enter until then.
 - **Sound**: `HAMMER_BRO_MOVEMENT` on every 16th tick of the patrol's counter while they march.
 
 The original starts the march from the swayed position, so with the brother left of his cell it checks the tiles of the
@@ -259,8 +266,9 @@ cell to the left. This project checks from the cell.
 ### Meeting a brother
 
 The player meets a brother when the walk's pixel position is exactly his cell's, which also happens halfway through a
-step crossing his cell, and not while the patrol holds the player (`WorldMapPatrol.findMetBy`,
-`WorldMapRun.findBrotherLevelMet`). With a Level that has a scene, `WorldMapPlayer` asks to enter it at once (once per
+step crossing his cell, and not while the brothers march (`WorldMapPatrol.findMetBy`,
+`WorldMapRun.findBrotherLevelMet`; the player does not look while the map holds them). With a Level that has a scene,
+`WorldMapPlayer` asks to enter it at once (once per
 meeting, so a missing scene does not ask every tick), and entering stops the walk where it is (`WorldMapRun.enter`).
 
 - **Beaten** (the Level cleared): the brother leaves the map for the rest of the run. The player stays on his cell.
@@ -381,11 +389,11 @@ digit for fewer than 10 lives).
   over the panel: a card face-on, edge-on, face-on. At 10 the tile becomes `Map_CompleteTile` (`TILE_MARIOCOMP_P` for
   Mario, `TILE_LUIGICOMP_P` for Luigi; patterns `Map_PanelCompletePats` `$88-$8B` and `$DC-$DF`). Other tiles poof
   (Toad Houses, spade panels) or crumble (fortresses); not built.
-- **This project.** `WorldMapRun.returnFromLevel` starts a `WorldMapPanelFlip` when a TILE-anchored Level on a
-  numbered level tile is cleared by a known player. `tick` gives it the ticks after the intro and before the brothers:
-  frame 0 on ticks 1-4, frame 1 on 5-8, frame 0 on 9-12 (the original's first frame lasts 1 to 4 ticks, by the frame
-  counter's phase), `LEVEL_CLEAR` on tick 1; it is over on tick 13, and only then may the brothers march. The player
-  waits meanwhile.
+- **This project.** `WorldMapRun.returnFromLevel` makes a `WorldMapPanelFlip` when a TILE-anchored Level on a
+  numbered level tile is cleared by a known player. The sequence after the level (section 14) plays it after a
+  14-tick wait: frame 0 on its ticks 1-4, frame 1 on 5-8, frame 0 on 9-12 (the original's first frame lasts 1 to 4
+  ticks, by the frame counter's phase), `LEVEL_CLEAR` on its tick 1; it is over on its tick 13, ticks 15-27 of the
+  sequence.
 - `WorldMapPanelFlipSprite` (built by `WorldMapScene` while a flip is pending, a quarter of a layer step above the top
   layer) shows `sprites/map/level/flip/frame_0..1.png`, then the panel's `ClearedPanel` picture,
   `sprites/map/level/cleared/<initial>.png` (`m.png`, `l.png`: the first letter of the clearer's `PlayerIdentityType`
@@ -399,3 +407,77 @@ digit for fewer than 10 lives).
   SMB3-49), and the map always shows it empty.
 - The timer is cleared as before, and the HUD draws it as 000 on the map: `HeadsUpDisplay.isTimerAlwaysShown` is true
   in `WORLD_MAP`, so `HeadsUpDisplayRenderer` draws the (zero) time even though no clock runs.
+
+## 14. After a level (SMB3-112)
+
+Back on the map after a level, the map runs a sequence before it lets the player go (`WorldMapReturn`, made by
+`WorldMapRun.returnFromLevel`, ticked by `WorldMapRun.tick` after the intro and before the patrol). It ticks only once
+the fade-in is over, like the rest of the map's sequence.
+
+### The original
+
+`Map_Operation` (prg010, the `Map_DoOperation` jump table) is set to 6 on a clear (also a Toad House or a bonus game)
+and to 2 on a death by the return code in prg030 (`PRG030_90C4`, `PRG030_9128`), which also stops the music
+(`MUS1_STOPMUSIC`). From 6 it runs, one operation after another:
+
+| Op | Routine | Length |
+|---|---|---|
+| 6 | `MO_Wait14Ticks` | 14 ticks (`Map_Intro_Tick` = 14, on to the next at 0) |
+| 7 | `MO_DoLevelClear` (prg011) | The flip (section 12), the poof or the rubble; 1 tick when nothing plays |
+| 8 | `MO_DoFortressFX` | A lock or bridge effect after a fortress; 1 tick when there is none |
+| 9 | `MO_CheckForBonus` (prg011) | The White Toad House and Coin Ship checks; 1 tick |
+| A | `MO_Wait14Ticks` | 14 ticks |
+| B | `MO_HammerBroMarch` | The march; straight to C when `Map_NoLoseTurn` is set |
+| C | `MO_Wait8Proceed` | 8 ticks, then the pads are cleared, `Map_MoveRepeat = $FF`, on to D |
+| D | `MO_NormalMoveEnter` | Normal play |
+
+A death goes from 2 (the skid back) to B (`MO_SkidToPrev` and its kin set `Map_Operation = $0B`), then C and D.
+
+- **The badge.** `Map_DoPlayer_As_Marker` (prg010, after `PRG010_D088`) draws the player, for operations 6 to C (and
+  $F), as a single 8x16 sprite of pattern `Map_Marker_MorL` (`$63` Mario, `$4F` Luigi, sprite palette 3) in the lower
+  right player sprite (`Sprite_RAM+$90`: the player's Y, the player's X + 8), the three others hidden. So after a death
+  the badge shows too, during the march and the wait (B and C).
+- **Draw order.** The flip's sprites are at `Sprite_RAM+$60/$64`, before the badge, so the card covers it.
+- **The music.** `Map_DoMap` queues the world's song (`World_BGM_Arrival`, or the Sky or music box song) only in
+  operation D, when no song plays.
+- **The brothers.** `MapObjects_UpdateDrawEnter` draws and animates the map objects from operation 1 on
+  (`MapObj_DrawAndEnter`: frame on `Counter_1 & 8`, `& 4` marching). `Map_Object_March` sways only in D,
+  `Map_Object_March_NonNormal` marches only in B, `Map_March_Count` counts only in D, and the display positions are
+  copied from the grid when the map comes back (`PRG010_C481`): until B the brothers stand on their cells and animate.
+
+### The stages (`WorldMapReturnStage`)
+
+| Ticks after a clear | Stage | What happens |
+|---|---|---|
+| 1-14 | `WAIT_BEFORE_THE_FLIP` | The badge over the numbered panel. |
+| 15-27 | `FLIP` | The flip (section 12); `LEVEL_CLEAR` on tick 15, the cleared panel on tick 27. 1 tick when no panel flips. |
+| 28 | `LOCKS` | Nothing built: 1 tick. |
+| 29 | `BONUSES` | Nothing built: 1 tick. |
+| 30-43 | `WAIT_BEFORE_THE_MARCH` | 14 ticks. |
+| 44- | `MARCH` | `marchAfterTheTurn` on its first tick when the turn is lost; lasts until the last brother lands (a leg is 32 ticks), 1 tick when nobody marches. |
+| next 8 | `LAST_WAIT` | 8 ticks, march or not. |
+| then | `OVER` | The patrol runs again (the sway), the player walks. |
+
+With no march that is 52 ticks after a numbered panel and 40 after any other cleared Level. A death starts at `MARCH`:
+the march, then the 8 ticks. `WorldMapRun.holdsThePlayer` is true until `OVER`.
+
+- **The brothers.** `returnFromLevel` puts every brother on his cell (`WorldMapPatrol.standOnTheCells`). Outside the
+  march every stage calls `WorldMapPatrol.animateInPlace`: the patrol's tick count goes on, so the frames change every
+  8 ticks, and nobody sways.
+- **The badge** (`WorldMapRun.showsTheBadge`, `findBadge`): from the return to `OVER`, fade-in included (the original
+  draws no sprite during its fade-in; showing the badge then keeps the player's place marked). After a clear that is
+  the whole sequence; after a death it is the march and the last wait, as the original's operations B and C.
+  `WorldMapBadge` names `sprites/map/badge/<initial>.png`, the clearer's initial, or the map player's after a death or
+  when the clearer is not known. `WorldMapPlayer` draws it as an 8 x 16 quad on the right half of the cell, at the
+  player's z, hides the player's sprite meanwhile, and hides the badge while the flip shows a card frame (the opaque
+  card covers it in the original), so it shows again over the cleared panel.
+- **The music** (`WorldMapRun.holdsTheMusic`): after a clear `buildWorldMap` stops the music instead of playing the
+  map's, and `tickTheMap` plays it on the first tick the sequence is over. After a death the music starts on the build,
+  as before.
+
+### Not built
+
+The skid back after a death (in the original the player is drawn normally while skidding, operation 2, and the badge
+only from the march on), the poof and the rubble, lock and bridge effects, the bonuses, the music held back after a
+death until operation D, 2P turns and the other player's marker. The badge's position (the right half of the cell)
+comes from the code; check it against a capture.

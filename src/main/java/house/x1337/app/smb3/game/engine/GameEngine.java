@@ -87,7 +87,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private final List<WorldMapObjectAnimator> worldMapObjectAnimators = getBean(Animator.Registry.class)
         .getWorldMapObjectAnimators();
     private final FadingEngine fadingEngine = getBean(FadingEngine.class);
-    private final LevelFrameCounter levelFrameCounter = new LevelFrameCounter();
+    private final LevelFrameCounter levelFrameCounter = getBean(LevelFrameCounter.class);
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final GameSettingsService gameSettingsService = getBean(GameSettingsService.class);
@@ -100,6 +100,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private WorldMapRun worldMapRun;
     private WorldMapBrotherSprites worldMapBrotherSprites;
     private WorldMapPanelFlipSprite worldMapPanelFlipSprite;
+    private boolean mapMusicHeld;
     private WorldMapScreen worldMapScreen;
     private StaticEnvironmentCollisionGrid collisionGrid;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
@@ -343,7 +344,7 @@ public final class GameEngine extends GameEngineCapabilities {
 
     /**
      * Builds the world map of the map run in place of a level, with the player where the run left them: the layers
-     * and NPCs, the map player, the HUD without a timer, and the map's music.
+     * and NPCs, the map player, the HUD without a timer, and the map's music (held back after a clear).
      */
     public void buildWorldMap() {
         gameContext = WORLD_MAP;
@@ -391,12 +392,18 @@ public final class GameEngine extends GameEngineCapabilities {
         replaceHeadsUpDisplay();
         playerData.getPlayerTimer().clear();
 
-        worldMapRun.getWorldMap().playBackgroundMusic();
+        mapMusicHeld = worldMapRun.holdsTheMusic();
+        if (mapMusicHeld) {
+            getBean(SoundPlayer.class).stopMusic();
+        } else {
+            worldMapRun.getWorldMap().playBackgroundMusic();
+        }
     }
 
     /**
-     * The map's own sequence (the world intro, a panel flip, the brothers) waits while a blocking fade halts the map,
-     * as the player does. The brothers are not shown during the intro.
+     * The map's own sequence (the world intro, the sequence after a level, the brothers) waits while a blocking fade
+     * halts the map, as the player does. The brothers are not shown during the intro, and music held back after a
+     * clear starts once that sequence is over.
      */
     private void tickTheMap() {
         if (worldMapBrotherSprites == null) {
@@ -409,6 +416,10 @@ public final class GameEngine extends GameEngineCapabilities {
                 worldMapRun.getWorldMap().getDimensions().rows()
             );
             worldMapRun.tick(playerOnScreen).ifPresent(getBean(SoundPlayer.class)::play);
+        }
+        if (mapMusicHeld && !worldMapRun.holdsTheMusic()) {
+            mapMusicHeld = false;
+            worldMapRun.getWorldMap().playBackgroundMusic();
         }
         worldMapBrotherSprites.update();
         worldMapBrotherSprites.getNode()

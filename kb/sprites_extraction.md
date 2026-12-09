@@ -479,7 +479,8 @@ World 1 row) and the 2C02 values already used: BG palette 0 `$0F $0F $30 $3C` = 
 | `sprites/map/intro/star/frame_0..1.png` | `MapStarsIntro_Patterns` `$67`, `$69`: the left sprite as is, the right one flipped both ways (`MSI_DrawStar`), sprite palette 3. |
 | `sprites/map/level/flip/frame_0..1.png` | `Map_ClearLevelFXPatterns` `$B5` (face-on) and `$A1` (edge-on): the left sprite and its mirror, sprite palette 3. |
 | `sprites/map/level/cleared/m.png`, `l.png` | `Map_PanelCompletePats` `$88 $89 $8A $8B` and `$DC $DD $DE $DF` (UL, LL, UR, LR), BG palette 0: an opaque panel, white with a cyan letter. |
+| `sprites/map/badge/m.png`, `l.png` (SMB3-112) | `Map_Marker_MorL` `$63` (Mario) and `$4F` (Luigi), one 8x16 sprite each: `chr033` tiles 34 over 35, and 14 over 15. Sprite palette 3; only indices 1 (white) and 3 (black) are used: a white circle with a black outline and letter, rows 2-12 of the 16, the rest transparent. 8 x 16. |
 
 The script (`extract_map_runtime.py`, Python + Pillow) lived in the temp folder; nothing was written to the dasm
-project. A per-player initial beyond M and L, or the card's font beyond the two names, needs new cells from the same
-banks.
+project. The badges were cut the same way (`extract_map_badge.py`, temp folder). A per-player initial beyond M and L,
+or the card's font beyond the two names, needs new cells from the same banks.

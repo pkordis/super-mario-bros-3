@@ -33,6 +33,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import static house.x1337.app.smb3.GameConstants.TILE_SIZE_GAME_UNITS;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_LAYERS;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -49,9 +50,10 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
 
 /**
  * The player on a world map: walks the run's paths with the D-pad, asks to enter the Level under it on an A press,
- * and asks to fight a brother on meeting him. While the world intro plays (the player is not drawn), a panel flips over
- * or the brothers march, the player waits. A large player's sprite is two cells high, standing on the cell walked,
- * and is drawn over the map's frame, which never cuts it.
+ * and asks to fight a brother on meeting him. While the world intro plays (the player is not drawn) or the map runs its
+ * sequence after a level, the player waits, drawn meanwhile as a badge on the right half of the cell, hidden while a
+ * flipping panel's card covers it. A large player's sprite is two cells high, standing on the
+ * cell walked, and is drawn over the map's frame, which never cuts it.
  */
 @Getter
 @Prototype
@@ -60,6 +62,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
     static final int FRAME_TICKS = 8;
     static final float PLAYER_Z = WorldMapScreen.FRAME_Z + Z_STEP_BETWEEN_LAYERS;
     static final String NODE_NAME = "MapPlayerNode";
+    static final String BADGE_NAME = "MapPlayerBadge";
     static final String SPRITE_PATH = "sprites/player/mario/map/%s/frame_%d.png";
     static final Map<WorldMapDirection, String> DIRECTION_KEYS = Map.of(
         RIGHT, HANDLER_RIGHT,
@@ -78,6 +81,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
     private PlayerInputHandler inputHandler;
     private PlayerMode mode = SHRUNK;
     private Geometry sprite;
+    private Geometry badge;
     private Texture[] frames;
     private int ticks;
     private Level brotherLevelMet;
@@ -93,6 +97,12 @@ public class WorldMapPlayer implements Player, GameRenderer {
         };
         sprite = fromTexture(assetManager, frames[0], new Dimensions(NODE_NAME, 1, mode.isLarge() ? 2 : 1));
         node.attachChild(sprite);
+        worldMapRun.findBadge(gameEngine.getPlayerData().getIdentity().getType()).ifPresent(found -> {
+            badge = fromTexture(
+                assetManager, loadTexture(assetManager, found.path()), Dimensions.halfTileWidth(BADGE_NAME));
+            badge.setLocalTranslation(TILE_SIZE_GAME_UNITS / 2, 0, 0);
+            node.attachChild(badge);
+        });
         final Spatial map = gameEngine.getRootNode().getChild(WorldMapScene.NODE_NAME);
         (map instanceof final Node mapNode ? mapNode : gameEngine.getRootNode()).attachChild(node);
         updateVisualPosition();
@@ -142,16 +152,23 @@ public class WorldMapPlayer implements Player, GameRenderer {
     @Override
     public void updateVisualPosition() {
         final Coordinates walk = worldMapRun.getWalk().getCoordinates();
-        position.setX(walk.x());
-        position.setY(walk.y());
         final int rows = worldMapRun.getWorldMap().getDimensions().rows();
         final float x = (float) walk.x() / TILE_SPRITE_SIZE;
         final float y = rows - (float) (walk.y() + TILE_SPRITE_SIZE) / TILE_SPRITE_SIZE;
+        position.setX(walk.x());
+        position.setY(walk.y());
         node.setLocalTranslation(x, y, PLAYER_Z);
         cameraTarget.setLocalTranslation(x + 0.5f, y + 0.5f, 0);
         if (sprite != null) {
             sprite.getMaterial().setTexture("ColorMap", frames[(ticks / FRAME_TICKS) % 2]);
-            sprite.setCullHint(worldMapRun.getIntro().isUnderway() ? CullHint.Always : CullHint.Inherit);
+            final boolean badgeShown = worldMapRun.showsTheBadge();
+            sprite.setCullHint(worldMapRun.getIntro().isUnderway() || badgeShown ? CullHint.Always : CullHint.Inherit);
+            if (badge != null) {
+                final boolean coveredByTheCard = worldMapRun.getPanelFlip()
+                    .filter(flip -> flip.getFrame().isPresent())
+                    .isPresent();
+                badge.setCullHint(badgeShown && !coveredByTheCard ? CullHint.Inherit : CullHint.Always);
+            }
         }
     }
 
