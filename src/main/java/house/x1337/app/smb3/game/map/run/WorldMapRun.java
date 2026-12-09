@@ -67,6 +67,8 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private PlayerMode mode = SHRUNK;
     private Level enteredLevel;
     private WorldMapPanelFlip panelFlip;
+    private WorldMapReturn levelReturn;
+    private PlayerIdentityType lastClearer;
 
     public WorldMapRun(
         final WorldMapEditorTab tab,
@@ -130,7 +132,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             .min(Comparator.comparing(level -> level.getAnchor() == NPC ? 0 : 1));
     }
 
-    /** The Level of the brother the player stands on, met walking or by his march, once the brothers have settled. */
+    /** The Level of the brother the player stands on, met walking or by his march, unless the brothers march. */
     public Optional<Level> findBrotherLevelMet() {
         return patrol.findMetBy(walk.getCoordinates())
             .flatMap(WorldMapBrother::getLevel)
@@ -148,10 +150,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     }
 
     /**
-     * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel flips
-     * over to its clearer's initial, and the power-up the player finished with is kept. A player who died comes back
-     * small, and steps back from a brother who won. The brothers then march, unless the Level was one that keeps the
-     * turn.
+     * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel will
+     * flip over to its clearer's initial, and the power-up the player finished with is kept. A player who died comes
+     * back small, and steps back from a brother who won. The map then runs its {@link WorldMapReturn}, where the
+     * brothers march unless the Level was one that keeps the turn.
      *
      * @param clearer the player who took the level's card, {@code null} when unknown; ignored when the Level was not
      *                cleared
@@ -166,6 +168,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         }
         intro.skip();
         panelFlip = null;
+        lastClearer = cleared ? clearer : null;
         final Optional<WorldMapBrother> brother = patrol.findBrotherOf(enteredLevel);
         if (cleared) {
             levelClearers.put(enteredLevel.getId(), clearer);
@@ -180,15 +183,14 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         } else {
             walk.stand();
         }
-        if (!cleared || !keepsTheTurn(enteredLevel)) {
-            patrol.marchAfterTheTurn();
-        }
+        patrol.standOnTheCells();
+        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), panelFlip, patrol);
         enteredLevel = null;
     }
 
     /**
-     * Runs one tick of the map's own sequence: the world intro first, then a panel flipping over, then the brothers'
-     * patrol.
+     * Runs one tick of the map's own sequence: the world intro first, then the sequence after a level, then the
+     * brothers' patrol.
      *
      * @param playerOnScreen the top left corner of the player's cell on the screen, where the intro's stars land
      * @return a sound to play on this tick
@@ -197,15 +199,40 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         if (intro.isUnderway()) {
             return intro.tick(playerOnScreen);
         }
-        if (panelFlip != null && panelFlip.isUnderway()) {
-            return panelFlip.tick();
+        if (levelReturn != null && levelReturn.isUnderway()) {
+            return levelReturn.tick(walk.cell());
         }
         return patrol.tick(walk.cell());
     }
 
-    /** @return whether the player must wait: through the world intro, a panel flipping over and the brothers' march */
+    /** @return whether the player must wait: through the world intro and the sequence after a level */
     public boolean holdsThePlayer() {
-        return intro.isUnderway() || panelFlip != null && panelFlip.isUnderway() || patrol.holdsThePlayer();
+        return intro.isUnderway() || levelReturn != null && levelReturn.isUnderway();
+    }
+
+    /** @return whether the map shows the player as a badge: all through the sequence after a level */
+    public boolean showsTheBadge() {
+        return levelReturn != null && levelReturn.isUnderway();
+    }
+
+    /** @return whether the map's music waits for the sequence after a clear to end */
+    public boolean holdsTheMusic() {
+        return levelReturn != null && levelReturn.isClearUnderway();
+    }
+
+    /**
+     * @param mapPlayer whose badge it is after a death, or when the level's clearer is not known
+     * @return the badge shown in the player's place while the sequence after a level runs
+     */
+    public Optional<WorldMapBadge> findBadge(final PlayerIdentityType mapPlayer) {
+        if (!showsTheBadge()) {
+            return Optional.empty();
+        }
+        return Optional.of(new WorldMapBadge(lastClearer != null ? lastClearer : mapPlayer));
+    }
+
+    public Optional<WorldMapReturn> getLevelReturn() {
+        return Optional.ofNullable(levelReturn);
     }
 
     public Optional<WorldMapPanelFlip> getPanelFlip() {

@@ -58,7 +58,8 @@ import static org.mockito.Mockito.when;
 /**
  * Paths and bridges can be walked, a lock cannot. A Level is entered on its cell while its tile or NPC is there and it
  * has a scene; an NPC's comes first, and a brother's is entered by meeting him. A Level holds the player until it is
- * cleared, and a death sends them back small. A lost turn sets the brothers marching; a beaten one leaves the map.
+ * cleared, and a death sends them back small. Back from a level the map runs its sequence, with the player shown as a
+ * badge and the music held after a clear; a lost turn sets the brothers marching, and a beaten one leaves the map.
  */
 class WorldMapRunTest {
     private static final Coordinates START = of(2, 2);
@@ -178,7 +179,7 @@ class WorldMapRunTest {
     }
 
     @Test
-    @DisplayName("A cleared numbered panel flips over, holding the player, then shows its clearer's initial")
+    @DisplayName("A cleared numbered panel waits 14 ticks, flips over, then shows its clearer's initial on tick 27")
     void aClearedPanelFlipsToItsClearer() {
         // Prepare
         final WorldMapRun run = run();
@@ -186,18 +187,141 @@ class WorldMapRunTest {
 
         // Execute
         run.returnFromLevel(true, SHRUNK, LUIGI);
-        final Optional<ClearedPanel> whileFlipping = run.findClearedPanelOf(tileLevel);
-        final boolean heldWhileFlipping = run.holdsThePlayer();
-        for (int tick = 0; tick < 13; tick++) {
-            run.tick(of(0, 0));
+        final List<Integer> soundTicks = new ArrayList<>();
+        Optional<ClearedPanel> afterTick26 = Optional.empty();
+        for (int tick = 1; tick <= 27; tick++) {
+            if (run.tick(of(0, 0)).isPresent()) {
+                soundTicks.add(tick);
+            }
+            if (tick == 26) {
+                afterTick26 = run.findClearedPanelOf(tileLevel);
+            }
         }
 
         // Verify
         assertThat(run.getPanelFlip()).map(WorldMapPanelFlip::getLevel).contains(tileLevel);
-        assertThat(whileFlipping).as("Not yet flipped").isEmpty();
-        assertThat(heldWhileFlipping).isTrue();
+        assertThat(soundTicks).as("The flip's sound").containsExactly(15);
+        assertThat(afterTick26).as("Not yet flipped").isEmpty();
         assertThat(run.findClearedPanelOf(tileLevel)).contains(new ClearedPanel(LUIGI));
-        assertThat(run.holdsThePlayer()).as("Free once the panel has flipped, with no brother to march").isFalse();
+        assertThat(run.holdsThePlayer()).as("The sequence runs on").isTrue();
+    }
+
+    @Test
+    @DisplayName("After a cleared numbered panel the badge shows and the music waits 52 ticks, holding the player")
+    void theSequenceAfterAClearedPanel() {
+        // Prepare
+        final WorldMapRun run = run();
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, LUIGI);
+        final boolean badgeBefore = run.showsTheBadge();
+
+        // Execute
+        tick(run, 51);
+        final boolean heldOnTick51 = run.holdsThePlayer() && run.holdsTheMusic() && run.showsTheBadge();
+        tick(run, 1);
+
+        // Verify
+        assertThat(badgeBefore).as("Shown from the return, through the fade-in").isTrue();
+        assertThat(heldOnTick51).isTrue();
+        assertThat(run.holdsThePlayer()).isFalse();
+        assertThat(run.holdsTheMusic()).isFalse();
+        assertThat(run.showsTheBadge()).isFalse();
+        assertThat(run.findBadge(MARIO)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("After clearing a Level that is not a numbered panel the flip stage takes 1 tick: 40 ticks in all")
+    void theSequenceWithoutAFlip() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(2, 4), MAP_FORTRESS);
+        final Level fortress = tileLevel.toBuilder().id("fortress").cell(of(2, 4)).build();
+        levels.add(fortress);
+        final WorldMapRun run = run();
+        run.enter(fortress);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Execute
+        tick(run, 39);
+        final boolean heldOnTick39 = run.holdsThePlayer();
+        tick(run, 1);
+
+        // Verify
+        assertThat(heldOnTick39).isTrue();
+        assertThat(run.holdsThePlayer()).isFalse();
+    }
+
+    @Test
+    @DisplayName("The badge is the clearer's, or the map player's when the clearer is not known")
+    void theBadgeIsTheClearers() {
+        // Prepare
+        final WorldMapRun run = run();
+
+        // Execute & Verify
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, LUIGI);
+        assertThat(run.findBadge(MARIO)).contains(new WorldMapBadge(LUIGI));
+        assertThat(new WorldMapBadge(LUIGI).path()).isEqualTo("sprites/map/badge/l.png");
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, null);
+        assertThat(run.findBadge(MARIO)).contains(new WorldMapBadge(MARIO));
+    }
+
+    @Test
+    @DisplayName("After a death the map player's badge shows through the march and 8 ticks; the music is not held")
+    void theSequenceAfterADeath() {
+        // Prepare
+        final WorldMapRun run = run();
+        run.enter(tileLevel);
+        run.returnFromLevel(false, SHRUNK, MARIO);
+
+        // Execute
+        final Optional<WorldMapBadge> badge = run.findBadge(LUIGI);
+        final boolean musicHeld = run.holdsTheMusic();
+        tick(run, 8);
+        final boolean heldOnTick8 = run.holdsThePlayer() && run.showsTheBadge();
+        tick(run, 1);
+
+        // Verify
+        assertThat(badge).as("No clearer after a death").contains(new WorldMapBadge(LUIGI));
+        assertThat(musicHeld).isFalse();
+        assertThat(heldOnTick8).isTrue();
+        assertThat(run.holdsThePlayer()).as("A 1-tick march with no brother, then 8 ticks").isFalse();
+        assertThat(run.showsTheBadge()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A death after a clear shows the map player's badge, not the earlier clearer's")
+    void aDeathForgetsTheLastClearer() {
+        // Prepare
+        final WorldMapRun run = run();
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, LUIGI);
+        tick(run, 52);
+        run.enter(tileLevel);
+
+        // Execute
+        run.returnFromLevel(false, SHRUNK, LUIGI);
+
+        // Verify
+        assertThat(run.findBadge(MARIO)).contains(new WorldMapBadge(MARIO));
+    }
+
+    @Test
+    @DisplayName("Back from a level the brothers stand on their cells, and stay there until they march")
+    void theBrothersStandOnTheirCells() {
+        // Prepare
+        npcs.add(npcAt(of(6, 4), HAMMER_BRO));
+        final WorldMapRun run = run();
+        final WorldMapBrother brother = run.getPatrol().getBrothers().getFirst();
+        run.enter(tileLevel);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        tick(run, 43);
+
+        // Verify
+        assertThat(brother.getPixel()).isEqualTo(of(6, 4).toTileSpriteSize());
+        assertThat(run.getLevelReturn()).map(WorldMapReturn::getStage).contains(WorldMapReturnStage.MARCH);
     }
 
     @Test
@@ -301,7 +425,7 @@ class WorldMapRunTest {
 
         // Verify
         assertThat(run.getPatrol().activeBrothers()).hasSize(1);
-        assertThat(run.getPatrol().holdsThePlayer()).isTrue();
+        assertThat(run.getLevelReturn()).map(WorldMapReturn::isTurnLost).contains(true);
         assertThat(run.findBrotherLevelMet()).isEmpty();
     }
 
@@ -356,10 +480,16 @@ class WorldMapRunTest {
         // Execute & Verify
         run.enter(toadHouse);
         run.returnFromLevel(true, SHRUNK, MARIO);
-        assertThat(run.getPatrol().holdsThePlayer()).isFalse();
+        assertThat(run.getLevelReturn()).map(WorldMapReturn::isTurnLost).contains(false);
         run.enter(tileLevel);
         run.returnFromLevel(false, SHRUNK, MARIO);
-        assertThat(run.getPatrol().holdsThePlayer()).isTrue();
+        assertThat(run.getLevelReturn()).map(WorldMapReturn::isTurnLost).contains(true);
+    }
+
+    private void tick(final WorldMapRun run, final int ticks) {
+        for (int tick = 0; tick < ticks; tick++) {
+            run.tick(of(0, 0));
+        }
     }
 
     private WorldMapRun run() {

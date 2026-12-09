@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The brothers sway eight pixels either side of their cells, every other one the mirror of the first, and turn with
  * the sway. After a lost turn each marches two cells at a pixel a tick, never first the way he faces back, over level
- * tiles and around the cells he avoids, and the player waits until eight ticks after the last has stopped.
+ * tiles and around the cells he avoids. Outside a sway and a march they stand on their cells and only animate.
  */
 class WorldMapPatrolTest {
     private static final Coordinates HOME = of(4, 4);
@@ -113,12 +113,12 @@ class WorldMapPatrolTest {
         assertThat(brother.isMarching()).isFalse();
         assertThat(brother.getCell()).isEqualTo(of(4, 6));
         assertThat(brother.getPixel()).as("Standing on the cell").isEqualTo(of(4 * 16, 6 * 16));
-        assertThat(patrol.holdsThePlayer()).isTrue();
+        assertThat(patrol.isMarchUnderway()).as("Over on the landing").isFalse();
     }
 
     @Test
-    @DisplayName("The player is let go eight ticks after the last brother stops, and the sway resumes from the cell")
-    void thePlayerWaitsEightTicksAfterTheMarch() {
+    @DisplayName("After a march the sway resumes from the middle, the brother standing on his new cell")
+    void theSwayResumesFromTheCellAfterAMarch() {
         // Prepare
         final WorldMapPatrol patrol = patrolOf(HOME);
         ground.walkable.add(of(4, 5));
@@ -126,13 +126,32 @@ class WorldMapPatrolTest {
         patrol.marchAfterTheTurn();
         tick(patrol, LEG_TICKS);
 
-        // Execute & Verify
-        tick(patrol, 7);
-        assertThat(patrol.holdsThePlayer()).isTrue();
+        // Execute
+        for (int tick = 0; tick < 8; tick++) {
+            patrol.animateInPlace();
+        }
         tick(patrol, 1);
-        assertThat(patrol.holdsThePlayer()).isFalse();
-        tick(patrol, 1);
+
+        // Verify
         assertThat(patrol.getBrothers().getFirst().getPixel()).isEqualTo(of(4 * 16, 6 * 16));
+    }
+
+    @Test
+    @DisplayName("Standing still, the brothers keep to their cells and their frames run on")
+    void animatingInPlace() {
+        // Prepare
+        final WorldMapPatrol patrol = patrolOf(HOME);
+        final WorldMapBrother brother = patrol.getBrothers().getFirst();
+
+        // Execute
+        patrol.standOnTheCells();
+        for (int tick = 0; tick < 8; tick++) {
+            patrol.animateInPlace();
+        }
+
+        // Verify
+        assertThat(brother.getPixel()).as("No sway").isEqualTo(HOME.toTileSpriteSize());
+        assertThat(patrol.frameOf(brother)).isOne();
     }
 
     @Test
@@ -154,7 +173,7 @@ class WorldMapPatrolTest {
     }
 
     @Test
-    @DisplayName("A brother with no way to go stays, and the player still waits eight ticks")
+    @DisplayName("A brother with no way to go stays, and the march is over on its first tick")
     void noWayToGo() {
         // Prepare
         final WorldMapPatrol patrol = patrolOf(HOME);
@@ -162,13 +181,13 @@ class WorldMapPatrolTest {
 
         // Execute
         patrol.marchAfterTheTurn();
+        final boolean underwayBefore = patrol.isMarchUnderway();
         tick(patrol, 1);
 
         // Verify
         assertThat(patrol.getBrothers().getFirst().getCell()).isEqualTo(HOME);
-        assertThat(patrol.holdsThePlayer()).isTrue();
-        tick(patrol, 8);
-        assertThat(patrol.holdsThePlayer()).isFalse();
+        assertThat(underwayBefore).isTrue();
+        assertThat(patrol.isMarchUnderway()).isFalse();
     }
 
     @Test
@@ -321,7 +340,7 @@ class WorldMapPatrolTest {
     }
 
     @Test
-    @DisplayName("The player meets a brother standing exactly on his cell, never while the brothers hold the player")
+    @DisplayName("The player meets a brother standing exactly on his cell, never while the brothers march")
     void meetingABrother() {
         // Prepare
         final WorldMapPatrol patrol = patrolOf(HOME);
@@ -347,7 +366,7 @@ class WorldMapPatrolTest {
 
         // Verify
         assertThat(patrol.activeBrothers()).isEmpty();
-        assertThat(patrol.holdsThePlayer()).isFalse();
+        assertThat(patrol.isMarchUnderway()).isFalse();
         assertThat(patrol.findMetBy(HOME.toTileSpriteSize())).isEmpty();
     }
 

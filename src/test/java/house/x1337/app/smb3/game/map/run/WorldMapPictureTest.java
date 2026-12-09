@@ -95,7 +95,7 @@ class WorldMapPictureTest {
         run.enter(level);
         run.returnFromLevel(true, SHRUNK, MARIO);
         final BufferedImage whileFlipping = picture.drawLayer(run, PATHS_AND_LEVELS);
-        for (int tick = 0; tick < 13; tick++) {
+        for (int tick = 0; tick < 27; tick++) {
             run.tick(of(0, 0));
         }
 

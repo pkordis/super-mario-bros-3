@@ -19,8 +19,9 @@ import static house.x1337.app.smb3.game.map.run.WorldMapDirection.RIGHT;
 
 /**
  * The brothers of a run and how they patrol the map, one tick at a time. While the player walks they sway about their
- * cells. After a turn the player loses they march along the paths, two cells a leg, and the player waits until they
- * have settled. See kb/world-map-runtime.md, "Hammer Bros. on the map".
+ * cells. After a turn the player loses they march along the paths, two cells a leg. Between the two, while the map
+ * runs its sequence after a level, they stand on their cells and only animate. See kb/world-map-runtime.md,
+ * "Hammer Bros. on the map".
  */
 public final class WorldMapPatrol {
     static final int FRAME_TICKS = 8;
@@ -28,7 +29,6 @@ public final class WorldMapPatrol {
     static final int MARCH_PIXELS_PER_TICK = 1;
     static final int MARCH_SOUND_TICKS = 16;
     static final int RANDOM_TRIES = 3;
-    static final int SETTLE_TICKS = 8;
     static final int SWAY_HALF = 16;
     static final int SWAY_PHASE_AFTER_A_MARCH = 8;
     static final int SWAY_PIXELS = 8;
@@ -45,7 +45,6 @@ public final class WorldMapPatrol {
     private int swayPhase;
     private boolean marchDue;
     private boolean marching;
-    private int settleTicksLeft;
 
     public WorldMapPatrol(
         final List<WorldMapBrother> brothers,
@@ -60,9 +59,9 @@ public final class WorldMapPatrol {
         activeBrothers().forEach(this::sway);
     }
 
-    /** From a lost turn until the brothers have marched and settled: the player can neither walk nor enter. */
-    public boolean holdsThePlayer() {
-        return marchDue || marching || settleTicksLeft > 0;
+    /** From a lost turn until the last brother has landed. */
+    public boolean isMarchUnderway() {
+        return marchDue || marching;
     }
 
     /** The brothers march on the next tick, if any is left on the map. */
@@ -80,10 +79,6 @@ public final class WorldMapPatrol {
         if (marching) {
             return march(playerCell);
         }
-        if (settleTicksLeft > 0) {
-            settleTicksLeft--;
-            return Optional.empty();
-        }
         if (ticks % SWAY_TICKS == 0) {
             swayPhase = (swayPhase + 1) % SWAY_POSITIONS;
         }
@@ -91,14 +86,23 @@ public final class WorldMapPatrol {
         return Optional.empty();
     }
 
+    public void standOnTheCells() {
+        activeBrothers().forEach(WorldMapBrother::standOnTheCell);
+    }
+
+    /** A tick with no sway and no march: the brothers stay where they are and their frames run on. */
+    public void animateInPlace() {
+        ticks++;
+    }
+
     public int frameOf(final WorldMapBrother brother) {
         final int frameTicks = marching && brother.isMarching() ? MARCHING_FRAME_TICKS : FRAME_TICKS;
         return ticks / frameTicks % 2;
     }
 
-    /** The brother the player meets standing exactly on his cell, unless the brothers are holding the player. */
+    /** The brother the player meets standing exactly on his cell, unless the brothers are marching. */
     public Optional<WorldMapBrother> findMetBy(final Coordinates playerPixel) {
-        if (holdsThePlayer()) {
+        if (isMarchUnderway()) {
             return Optional.empty();
         }
         return activeBrothers().stream()
@@ -199,8 +203,7 @@ public final class WorldMapPatrol {
 
     private void settle() {
         marching = false;
-        activeBrothers().forEach(WorldMapBrother::standOnTheCell);
+        standOnTheCells();
         swayPhase = SWAY_PHASE_AFTER_A_MARCH;
-        settleTicksLeft = SETTLE_TICKS;
     }
 }
