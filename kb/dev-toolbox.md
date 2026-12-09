@@ -13,7 +13,7 @@ dev-toolbox/
 ├── video/          # AVI / video file utilities
 ├── image/          # PNG / strip / frame-sequence utilities
 ├── animation/      # Sprite trajectory & offset extraction
-├── audio/          # Waveform analysis (lead-in, tail, clicks), lossless Ogg trimming
+├── audio/          # Waveform analysis (lead-in, tail, clicks), lossless Ogg trimming, loudness matching
 ├── db/             # One-off database clean-ups (pymongo)
 ├── emulator/       # Mesen Lua scripts that trace the original game's RAM
 └── misc/           # Everything else
@@ -271,6 +271,30 @@ python audio/trim_ogg_end.py --ogg IN.ogg --out OUT.ogg --end-ms N
 - Workflow: find the end of the sound with `analyze_waveform.py` (the "-70 dBFS
   last at" line), cut a little after it, decode the result with jME again, and
   check that the kept samples equal the original's and the dropped part is silent.
+
+### audio/amplify_to_ogg.py
+
+Amplifies a WAV to the loudness of `level_start.ogg` (-17.6 LUFS integrated, ITU-R BS.1770, hardcoded as
+`TARGET_LUFS`) and writes `<same name>.ogg` (Vorbis) next to it. Needs `pip install numpy soundfile pyloudnorm`.
+
+```
+python audio/amplify_to_ogg.py PATH.wav [--force]
+```
+
+| Option | Default | Notes |
+|--------|---------|-------|
+| `PATH.wav` | required | Any WAV libsndfile reads |
+| `--force` | off | Overwrite an existing `.ogg` |
+
+- Loudness, not peak, is matched: `level_start.ogg` is a dense tone (peak -12.85 dBFS, -17.6 LUFS), so a WAV with
+  the same peak can be 14 dB quieter to the ear. `smb3_level_in.wav` (Desktop) peaks at -12.72 dBFS but measures
+  -31.73 LUFS, so it needs +14.13 dB.
+- If the gain takes peaks above -3 dBFS, a tanh soft knee squashes them under a -1 dBFS ceiling (headroom for the
+  Vorbis encoder's overshoot). For `smb3_level_in.wav` that is 14.5 ms of samples; the result reads -17.63 LUFS,
+  peak -0.52 dBFS.
+- Sample rate and channel count are kept (the project's files are 44 100 Hz stereo; jME also plays 48 000 Hz).
+- The Vorbis file is written in 4096-frame blocks: libsndfile 1.2.2 crashes on one large write and leaves an empty
+  4333-byte file.
 
 ### db/clear_npc_enemy_tiles.py
 
