@@ -143,7 +143,7 @@ class LevelSceneEditorGridSpawnPointTest {
         when(tab.getRenderingStarter()).thenReturn(RENDERING_STARTER);
         when(tab.getSpawnPoint()).thenReturn(SPAWN_POINT);
         when(tab.getLayers()).thenReturn(List.of(layer(AIR, true), layer(NON_PLAYABLE_CHARACTERS, npcLayerVisible)));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
 
         final BufferedImage image = new BufferedImage(GRID_COLUMNS * TILE_SIZE, GRID_ROWS * TILE_SIZE, TYPE_INT_ARGB);
         final Graphics2D graphics = image.createGraphics();

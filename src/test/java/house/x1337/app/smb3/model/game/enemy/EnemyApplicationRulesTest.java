@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Where a Goomba pipe stamp may go. The scene is 6 columns by 6 rows. A side pipe opening to the right has its body on
  * column 1 and its lip on column 2, rows 3 and 4. A side pipe opening to the left has its lip on (4, 1) and its body on
- * (5, 1). No pipe portal is placed anywhere.
+ * (5, 1). No portal is placed anywhere.
  */
 class EnemyApplicationRulesTest {
     private static final int SIZE = 6;

@@ -27,14 +27,14 @@ the collected card spinning away (SMB3-64): face-on, narrow and edge-on for each
 
 - **Type:** `VirtualObjectType.LEVEL_COMPLETION_CARD` (yellow, 1 × 1, "Level Completion Card"), of kind
   `VirtualObjectKind.LEVEL_COMPLETION_CARD`. The kind is what the editor dispatches on, so a card never reaches the pipe
-  portal code (`PipePortalPlacementRules`, `PipePortalPrompt`, `PipePortal`). `TileType.LEVEL_COMPLETION` is
+  portal code (`PortalPlacementRules`, `PortalPrompt`, `Portal`). `TileType.LEVEL_COMPLETION` is
   unrelated: it is for the decoration tiles of the level-completion area.
 - **Palette:** `VirtualObjectsPalettePanel` builds one button per type, so the card has its own yellow 1 × 1 stamp
   with no card-specific code.
 - **Placing:** `LevelSceneEditorTab.paintTile` → `placeLevelCompletionCard`. NPC layer only, any cell inside the scene,
   no prompt and no rules. A scene has at most one card, so placing it again moves it. It may share a cell with a pipe
   portal.
-- **Removing:** right-click on its cell with the NPC layer active. `eraseTile` tries the card before the pipe portals
+- **Removing:** right-click on its cell with the NPC layer active. `eraseTile` tries the card before the portals
   (the card is drawn on top), so on a shared cell the first right-click removes the card and the second the portal.
 - **Drawing:** `LevelSceneEditorGrid.drawLevelCompletionCard`, a 4 px yellow border on its cell after the pipe
   portals, only while the NPC layer is visible. Like every 4 px editor marker it bleeds one antialiased pixel past

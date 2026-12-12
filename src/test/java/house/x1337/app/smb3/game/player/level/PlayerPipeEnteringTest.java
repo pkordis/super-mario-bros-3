@@ -13,10 +13,10 @@ import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.event.GameEvent;
 import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,13 +33,13 @@ import static house.x1337.app.smb3.enumeration.PipeEntryDirection.DOWN;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.LEFT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.UP;
-import static house.x1337.app.smb3.enumeration.PipePortalType.IN;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.WALKING;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.BACKGROUND;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.PIPE_ENTRY_TICKS;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,14 +66,14 @@ class PlayerPipeEnteringTest {
     private static final int VERTICAL_MOVING_TICKS = 59;
     private static final int SIDE_MOVING_TICKS = 44;
 
-    private static final PipePortal HORIZONTAL_PORTAL = PipePortal.builder()
+    private static final Portal HORIZONTAL_PORTAL = Portal.builder()
         .type(IN)
-        .virtualObjectType(PIPE_PORTAL_HORIZONTAL)
+        .virtualObjectType(PORTAL_HORIZONTAL)
         .coordinates(of(6, 8))
         .build();
-    private static final PipePortal VERTICAL_PORTAL = PipePortal.builder()
+    private static final Portal VERTICAL_PORTAL = Portal.builder()
         .type(IN)
-        .virtualObjectType(PIPE_PORTAL_VERTICAL)
+        .virtualObjectType(PORTAL_VERTICAL)
         .coordinates(of(7, 10))
         .build();
 
@@ -279,8 +279,8 @@ class PlayerPipeEnteringTest {
         assertThat(published)
             .as("Tick 60")
             .containsExactly(
-                PipePortalTransitRequested.builder()
-                    .pipePortalId(HORIZONTAL_PORTAL.getId())
+                PortalTransitRequested.builder()
+                    .portalId(HORIZONTAL_PORTAL.getId())
                     .inputHandlerId("player-one")
                     .build()
             );

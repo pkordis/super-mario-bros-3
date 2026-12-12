@@ -121,7 +121,7 @@ class LevelCompletionCardStorageTest {
         when(tab.getLayers()).thenReturn(List.of());
         when(tab.getSceneId()).thenReturn("scene-1");
         when(tab.getLevelSceneDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
         when(tab.getLevelCompletionCard()).thenReturn(card);
         when(tab.hasLevelCompletionCard()).thenReturn(card != null);
         return tab;

@@ -9,7 +9,7 @@ starts.
 Every enum whose constants had more than one constructor property:
 
 `BrowseTableOwner.Field`, `EnemyType`, `FadeProfile`, `FireworksFade`, `LevelCompletionCardType`,
-`LevelObjectTypeMultiTiled`, `LevelObjectTypeSingleTiled`, `LevelSceneLayerType`, `MusicTrack`, `PipePortalType`,
+`LevelObjectTypeMultiTiled`, `LevelObjectTypeSingleTiled`, `LevelSceneLayerType`, `MusicTrack`, `PortalType`,
 `PiranhaPlantMode`, `SlopeProfile`, `SoundEffect`, `TileType`, `VirtualLevelObjectType`, `VirtualObjectType`, `WorldMapLayerType`,
 `WorldMapObjectTypeSingleTiled`.
 

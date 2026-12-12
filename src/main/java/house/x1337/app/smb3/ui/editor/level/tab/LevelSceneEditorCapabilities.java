@@ -153,7 +153,7 @@ public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilitie
         return switch (type.getCategory()) {
             case RENDERING_STARTER -> placedAt(renderingStarter);
             case SPAWN_POINT -> placedAt(spawnPoint == null ? null : spawnPoint.getOneBelow());
-            case CARD, PIPE_PORTAL -> "";
+            case CARD, PORTAL -> "";
         };
     }
 

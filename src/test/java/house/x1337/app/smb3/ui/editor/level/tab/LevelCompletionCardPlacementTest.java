@@ -6,12 +6,12 @@ import house.x1337.app.smb3.enumeration.VirtualObjectCategory;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
-import house.x1337.app.smb3.ui.editor.level.virtualobject.PipePortalPrompt;
+import house.x1337.app.smb3.ui.editor.level.virtualobject.PortalPrompt;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.palette.VirtualObjectButton;
 import house.x1337.app.smb3.util.factory.LevelSceneImportRouter;
 import org.junit.jupiter.api.AfterEach;
@@ -30,11 +30,11 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
-import static house.x1337.app.smb3.enumeration.PipePortalType.OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
-import static house.x1337.app.smb3.enumeration.VirtualObjectCategory.PIPE_PORTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.game.level.pipe.PipePortalPlacementRules.NOT_OVER_PIPE_TERMINATION;
+import static house.x1337.app.smb3.enumeration.VirtualObjectCategory.PORTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.NOT_OVER_PIPE_TERMINATION;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.YELLOW;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,19 +60,19 @@ class LevelCompletionCardPlacementTest {
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private PaletteSelectionService paletteSelectionService;
-    private PipePortalPrompt prompt;
+    private PortalPrompt prompt;
     private LevelSceneEditorTab tab;
 
     @BeforeEach
     void prepare() {
         paletteSelectionService = new PaletteSelectionService();
-        prompt = mock(PipePortalPrompt.class);
+        prompt = mock(PortalPrompt.class);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(eq(LevelSceneEditorGrid.class), any(), any(), any()))
             .thenReturn(mock(LevelSceneEditorGrid.class));
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(PipePortalPrompt.class))
+            .when(() -> StaticBeanFactory.getBean(PortalPrompt.class))
             .thenReturn(prompt);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(VirtualObjectButton.class))
@@ -101,7 +101,7 @@ class LevelCompletionCardPlacementTest {
     }
 
     @Test
-    @DisplayName("The card is its own kind of virtual object, one yellow tile, and the portals stay pipe portals")
+    @DisplayName("The card is its own kind of virtual object, one yellow tile, and the portals stay portals")
     void theCardIsItsOwnKind() {
         // Execute & Verify
         assertThat(CARD.getCategory()).isEqualTo(VirtualObjectCategory.CARD);
@@ -109,8 +109,8 @@ class LevelCompletionCardPlacementTest {
         assertThat(CARD.getRows()).isEqualTo(1);
         assertThat(CARD.getColumns()).isEqualTo(1);
         assertThat(CARD.getLabel()).isEqualTo("Level Completion Card");
-        assertThat(PIPE_PORTAL_HORIZONTAL.getCategory()).isEqualTo(PIPE_PORTAL);
-        assertThat(VirtualObjectType.PIPE_PORTAL_VERTICAL.getCategory()).isEqualTo(PIPE_PORTAL);
+        assertThat(PORTAL_HORIZONTAL.getCategory()).isEqualTo(PORTAL);
+        assertThat(VirtualObjectType.PORTAL_VERTICAL.getCategory()).isEqualTo(PORTAL);
     }
 
     @Test
@@ -125,7 +125,7 @@ class LevelCompletionCardPlacementTest {
         // Verify
         assertThat(tab.hasLevelCompletionCard()).isTrue();
         assertThat(tab.getLevelCompletionCard()).isEqualTo(of(5, 2));
-        assertThat(tab.getPipePortals()).as("The card is not a pipe portal").isEmpty();
+        assertThat(tab.getPortals()).as("The card is not a portal").isEmpty();
         assertThat(layers.get(NON_PLAYABLE_CHARACTERS).getTiles()[2][5])
             .as("The card is not a tile")
             .isSameAs(NULL_TILE);
@@ -220,15 +220,15 @@ class LevelCompletionCardPlacementTest {
     }
 
     @Test
-    @DisplayName("On a cell holding both, right-click removes the card first, then the pipe portal")
+    @DisplayName("On a cell holding both, right-click removes the card first, then the portal")
     void cardIsRemovedBeforeAPortalOnTheSameCell() {
         // Prepare
-        final PipePortal portal = PipePortal.builder()
+        final Portal portal = Portal.builder()
             .type(OUT)
-            .virtualObjectType(PIPE_PORTAL_HORIZONTAL)
+            .virtualObjectType(PORTAL_HORIZONTAL)
             .coordinates(of(2, 3))
             .build();
-        tab.getPipePortals().add(portal);
+        tab.getPortals().add(portal);
         arm(CARD);
         tab.paintTile(of(3, 3));
 
@@ -237,20 +237,20 @@ class LevelCompletionCardPlacementTest {
 
         // Verify
         assertThat(tab.hasLevelCompletionCard()).isFalse();
-        assertThat(tab.getPipePortals()).containsExactly(portal);
+        assertThat(tab.getPortals()).containsExactly(portal);
 
         // Execute
         tab.eraseTile(of(3, 3));
 
         // Verify
-        assertThat(tab.getPipePortals()).isEmpty();
+        assertThat(tab.getPortals()).isEmpty();
     }
 
     @Test
-    @DisplayName("A pipe portal still goes through the pipe rules, which the card skips")
-    void pipePortalStillFollowsThePipeRules() {
+    @DisplayName("A portal still goes through the pipe rules, which the card skips")
+    void portalStillFollowsThePipeRules() {
         // Prepare
-        arm(PIPE_PORTAL_HORIZONTAL);
+        arm(PORTAL_HORIZONTAL);
 
         // Execute - no pipe anywhere in this scene
         tab.paintTile(of(2, 3));
@@ -258,7 +258,7 @@ class LevelCompletionCardPlacementTest {
         // Verify
         verify(prompt).warn(tab, NOT_OVER_PIPE_TERMINATION);
         verify(prompt, never()).ask(any(), any(), any());
-        assertThat(tab.getPipePortals()).isEmpty();
+        assertThat(tab.getPortals()).isEmpty();
         assertThat(tab.hasLevelCompletionCard()).isFalse();
     }
 

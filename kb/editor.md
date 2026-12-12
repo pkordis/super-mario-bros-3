@@ -183,10 +183,10 @@ same three with `WorldMapSizeRules` (`kb/world-map-editor.md`, section 7).
   (`LevelSceneTabs.openNew` → `LevelSceneEditorTab.newScene(rows, columns)`).
 - **Set Size...** starts from the active scene's size. The **bottom-left corner stays fixed**: rows are added or
   removed at the top, columns at the right (`LevelSceneEditorTab.resizeScene`). Every tile row, the spawn point, the
-  rendering starter, the card and each pipe portal move down by the rows added (up by the rows removed), so nothing
+  rendering starter, the card and each portal move down by the rows added (up by the rows removed), so nothing
   moves relative to the ground. The PNG import grid, when the tab has one, gets the same shift and crop.
 - **A shrink over content is refused.** `LevelSceneEditorTab.findContentCutBy(columns, rows)` lists every cell in the
-  area that would go: non-empty tiles per layer (the card and pipe portal cells count as the NPC layer's), then the
+  area that would go: non-empty tiles per layer (the card and portal cells count as the NPC layer's), then the
   spawn point (whichever of its two cells are cut) and the rendering starter, a group each. The error window lists them as `col=… row=…`, in the current
   coordinates, in a scrolling list; OK only closes it and the size stays.
   - An imported scene usually has its Air layer filled with the dominant sky tile everywhere
@@ -196,7 +196,7 @@ same three with `WorldMapSizeRules` (`kb/world-map-editor.md`, section 7).
 
 ## 5. Clear Level Scene
 
-Empties every layer and removes the spawn point, the rendering starter, the card and the pipe portals
+Empties every layer and removes the spawn point, the rendering starter, the card and the portals
 (`LevelSceneEditorTab.clearScene`). The scene keeps its id, title, description, music, size and tracking, so saving
 afterwards overwrites the stored scene. `newScene` still resets both content and identity. Before SMB3-72 Clear also
 dropped the id, so saving created a second scene.
@@ -220,7 +220,7 @@ window) and Delete (after a confirmation). A double click on a title or descript
 
 ## 6. Spawn point and rendering starter
 
-Since SMB3-75 both are virtual objects, like the level completion card and the pipe portals, and there are no
+Since SMB3-75 both are virtual objects, like the level completion card and the portals, and there are no
 virtual tiles any more: `TileType` keeps only `NULL` (the empty cell) in the `VIRTUAL` category, and the VIRTUAL
 palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 
@@ -423,7 +423,7 @@ alpha (`AlphaComposite.SRC_OVER`) on the cell under the pointer, exactly where a
 | Tile | the tile on the cell | only one it `isPaintableOn` |
 | Enemy | the assembled stamp (`EnemyImages`, one image per stamp), on the pixel a click would place it (section 9) | NPC |
 | Spawn point | the sprite and green border on the cell and the one above; nothing on the top row | NPC |
-| Pipe portal | the red border, the cell as its lower-left one (top row `y - rows + 1`) | NPC |
+| Portal | the red border, the cell as its lower-left one (top row `y - rows + 1`) | NPC |
 | Card, rendering starter | the yellow / blue border on the cell | NPC |
 
 - Nothing shows outside the scene, while the active layer is hidden, or once the pointer has left the grid
@@ -448,7 +448,7 @@ alpha (`AlphaComposite.SRC_OVER`) on the cell under the pointer, exactly where a
   selected enemy (section 9), which ignores the enemy being moved. Boxes that only touch do not overlap. To replace
   an object, remove it first with a right click.
 - **Not objects:** Air, the decoration layers and Static Environment still overwrite. Virtual objects keep their own
-  rules (one per scene, `PipePortalPlacementRules`).
+  rules (one per scene, `PortalPlacementRules`).
 - **Feedback** (`BlockerFlash`): a 4 px border of black and yellow diagonal stripes (a `TexturePaint`, 4 px stripes)
   just inside each blocker's box (an enemy's rendering starter, also when a stamp rule such as the Goomba pipe's
   refuses it), painted last. On for 250 ms, off for 250 ms, for 2 seconds, driven by a
@@ -548,7 +548,7 @@ image like any enemy, and in game they are a marker only. It sends its Goombas t
   2. (x - 1, y) or (x + 1, y) is a `PIPE_TERMINATION_PART` tile: the stamp sits beside a pipe's lip, either cell of
      it, on either side;
   3. (x, y) is not a `PIPE_BODY_PART` tile.
-  No pipe portal is needed: the pipes Goombas come out of are usually not enterable.
+  No portal is needed: the pipes Goombas come out of are usually not enterable.
 - **Where the Goombas come out:** from the cell left of the rendering starter, which for a pipe opening to the right is
   its lip, as in the original game (the original stores the dispenser on the lip cell itself). The rules also accept
   a stamp left of a lip; there the Goombas come out of the cell further left and walk towards the pipe. A
@@ -558,8 +558,8 @@ image like any enemy, and in game they are a marker only. It sends its Goombas t
   dragging over the same refused cell blinks it once. Nudging a placed Goomba pipe is always refused (rule 1), with its
   would-be rendering starter blinking. The blink does not say which rule failed.
 - `BlockerFlash` takes pixel boxes and knows nothing of the reason. Since SMB3-83 came first, it was built there and is
-  reused here, reached through `LevelSceneEditorGrid.refusePlacement`. Pipe portals keep their modal warning.
-- **Renamed during SMB3-87:** the type was first called `GOOMBA_PIPE`, with a rule requiring a vertical pipe portal on
+  reused here, reached through `LevelSceneEditorGrid.refusePlacement`. Portals keep their modal warning.
+- **Renamed during SMB3-87:** the type was first called `GOOMBA_PIPE`, with a rule requiring a vertical portal on
   the lip and a direction read from the pipe body. A stamp saved under the old name needs its `enemyType` updated.
 ## 10. Known gaps
 

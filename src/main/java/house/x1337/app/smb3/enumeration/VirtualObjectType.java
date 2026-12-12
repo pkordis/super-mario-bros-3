@@ -9,8 +9,8 @@ import java.awt.Color;
 @GameEnum
 public enum VirtualObjectType {
     LEVEL_COMPLETION_CARD,
-    PIPE_PORTAL_HORIZONTAL,
-    PIPE_PORTAL_VERTICAL,
+    PORTAL_HORIZONTAL,
+    PORTAL_VERTICAL,
     RENDERING_STARTER,
     SPAWN_POINT;
 

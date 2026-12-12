@@ -15,7 +15,7 @@ import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
-import house.x1337.app.smb3.model.repository.PipePortalRecord;
+import house.x1337.app.smb3.model.repository.PortalRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.repository.WorldMapRecord;
@@ -65,8 +65,8 @@ public class MongoDBConfig {
     @Value("${spring.data.mongodb.collection.enemies:enemies}")
     private String enemiesCollection;
 
-    @Value("${spring.data.mongodb.collection.pipe-portals:pipePortals}")
-    private String pipePortalsCollection;
+    @Value("${spring.data.mongodb.collection.portals:portals}")
+    private String portalsCollection;
 
     @Value("${spring.data.mongodb.collection.world-maps:worldMaps}")
     private String worldMapsCollection;
@@ -124,7 +124,7 @@ public class MongoDBConfig {
                     .register(EnemyPlacementRecord.class)
                     .register(LevelObjectRecord.class)
                     .register(EnemyRecord.class)
-                    .register(PipePortalRecord.class)
+                    .register(PortalRecord.class)
                     .register(WorldMapRecord.class)
                     .register(WorldMapRecord.WorldMapLayerData.class)
                     .register(LevelRecord.class)
@@ -178,8 +178,8 @@ public class MongoDBConfig {
     }
 
     @Bean
-    MongoCollection<PipePortalRecord> pipePortalMongoCollection(final MongoDatabase mongoDatabase) {
-        return mongoDatabase.getCollection(pipePortalsCollection, PipePortalRecord.class);
+    MongoCollection<PortalRecord> portalMongoCollection(final MongoDatabase mongoDatabase) {
+        return mongoDatabase.getCollection(portalsCollection, PortalRecord.class);
     }
 
     @Bean

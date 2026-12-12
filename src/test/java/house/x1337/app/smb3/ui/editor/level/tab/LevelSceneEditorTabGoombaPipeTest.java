@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Placing a Goomba pipe on the editor grid. The scene is 6 columns by 6 rows with a side pipe opening to the right:
- * body on column 1, lip on column 2, rows 3 and 4, and no pipe portal. The stamp is 1x2, anchored on its lower part,
+ * body on column 1, lip on column 2, rows 3 and 4, and no portal. The stamp is 1x2, anchored on its lower part,
  * so right of the lower lip cell, on (3, 4), its box is (48, 48) to (63, 79) and its rendering starter (48, 64) to
  * (63, 79). A refusal blinks the rendering starter only.
  */
@@ -109,7 +109,7 @@ class LevelSceneEditorTabGoombaPipeTest {
     }
 
     @Test
-    @DisplayName("A Goomba pipe right of the pipe lip is placed, with no pipe portal")
+    @DisplayName("A Goomba pipe right of the pipe lip is placed, with no portal")
     void isPlacedRightOfTheLip() {
         // Execute
         tab.paintTile(of(3, 4));

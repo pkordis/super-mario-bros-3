@@ -6,7 +6,7 @@ import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
-import house.x1337.app.smb3.enumeration.PipePortalType;
+import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
@@ -101,7 +101,7 @@ class GameEnumHydratorTest {
         assertThat(LevelSceneLayerType.INTERACTIVE_OBJECTS.getOrder()).isEqualTo(4);
         assertThat(PiranhaPlantMode.RED.getRiseDistancePixels()).isEqualTo(33);
         assertThat(FadeProfile.TOAD_AND_KING.getSteps()).isEqualTo(11);
-        assertThat(PipePortalType.IN_AND_OUT.getShortLabel()).isEqualTo("I/O");
+        assertThat(PortalType.IN_AND_OUT.getShortLabel()).isEqualTo("I/O");
         assertThat(BrowseTableOwner.Field.fromColumnIndex(1)).isEqualTo(BrowseTableOwner.Field.TITLE);
         assertThat(LevelCompletionCardType.STAR.getStatusBarPath()).isEqualTo("classpath:/hud/card/star.png");
         assertThat(FireworksFade.MIDDLE.getStep()).isEqualTo(1);
@@ -191,7 +191,7 @@ class GameEnumHydratorTest {
             LevelSceneLayerType.class,
             BrowseTableOwner.Field.class,
             MusicTrack.class,
-            PipePortalType.class,
+            PortalType.class,
             PiranhaPlantMode.class,
             SlopeProfile.class,
             SoundEffect.class,

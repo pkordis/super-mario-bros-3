@@ -164,7 +164,7 @@ class BackgroundMusicStorageTest {
         when(tab.getLayers()).thenReturn(List.of());
         when(tab.getSceneId()).thenReturn("scene-1");
         when(tab.getLevelSceneDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
         when(tab.getBackgroundMusic()).thenReturn(track);
         return tab;
     }

@@ -2,7 +2,7 @@ package house.x1337.app.smb3.event;
 
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -59,7 +59,7 @@ class TestSessionEventListenerLevelCompletedTest {
         }
 
         @Override
-        public void onPipePortalTransitRequested(final PipePortalTransitRequested event) {
+        public void onPortalTransitRequested(final PortalTransitRequested event) {
         }
     }
 }

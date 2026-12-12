@@ -4,7 +4,7 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateCustomLevelObjectMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateEnemyFromImageMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.EditInteractiveSingleTiledMenuItem;
-import house.x1337.app.smb3.ui.editor.level.menu.levelobject.PipePortalLinkageMenuItem;
+import house.x1337.app.smb3.ui.editor.level.menu.levelobject.PortalLinkageMenuItem;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
@@ -16,7 +16,7 @@ public class LevelObjectsMenu extends JMenu {
     private final EditInteractiveSingleTiledMenuItem editInteractiveSingleTiledMenuItem;
     private final CreateCustomLevelObjectMenuItem createCustomLevelObjectMenuItem;
     private final CreateEnemyFromImageMenuItem createEnemyFromImageMenuItem;
-    private final PipePortalLinkageMenuItem pipePortalLinkageMenuItem;
+    private final PortalLinkageMenuItem portalLinkageMenuItem;
 
     @PostConstruct
     void init() {
@@ -27,7 +27,7 @@ public class LevelObjectsMenu extends JMenu {
         addSeparator();
         add(createCustomLevelObjectMenuItem);
         addSeparator();
-        add(pipePortalLinkageMenuItem);
+        add(portalLinkageMenuItem);
     }
 
     private JMenu buildEditInteractiveMenu() {

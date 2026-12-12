@@ -8,7 +8,7 @@ import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateCustomLevelObjectMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.CreateEnemyFromImageMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.levelobject.EditInteractiveSingleTiledMenuItem;
-import house.x1337.app.smb3.ui.editor.level.menu.levelobject.PipePortalLinkageMenuItem;
+import house.x1337.app.smb3.ui.editor.level.menu.levelobject.PortalLinkageMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ActiveLayerMenu;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.BrowseLevelScenesMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ClearLevelSceneMenuItem;
@@ -114,7 +114,7 @@ class LevelMenuTest {
             mock(PngFileImporter.class),
             mock(TileService.class)
         );
-        final PipePortalLinkageMenuItem linkage = new PipePortalLinkageMenuItem();
+        final PortalLinkageMenuItem linkage = new PortalLinkageMenuItem();
         items.addAll(List.of(editInteractive, createCustom, createEnemy, linkage));
         return new LevelObjectsMenu(editInteractive, createCustom, createEnemy, linkage);
     }

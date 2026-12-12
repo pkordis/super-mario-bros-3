@@ -5,7 +5,7 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
-import house.x1337.app.smb3.game.level.pipe.PipePortalPlacementRules;
+import house.x1337.app.smb3.game.level.portal.PortalPlacementRules;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -13,13 +13,13 @@ import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
-import house.x1337.app.smb3.ui.editor.level.virtualobject.PipePortalDetails;
-import house.x1337.app.smb3.ui.editor.level.virtualobject.PipePortalPrompt;
+import house.x1337.app.smb3.ui.editor.level.virtualobject.PortalDetails;
+import house.x1337.app.smb3.ui.editor.level.virtualobject.PortalPrompt;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
 import house.x1337.app.smb3.util.factory.LevelSceneImportRouter;
 import jakarta.annotation.PostConstruct;
@@ -83,7 +83,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     private LevelSceneDimensions levelSceneDimensions;
     private LevelSceneLayer activeLayer;
     private List<LevelSceneLayer> layers;
-    private List<PipePortal> pipePortals = new ArrayList<>();
+    private List<Portal> portals = new ArrayList<>();
     private MusicTrack backgroundMusic = null;
     private String sceneDescription = null;
     private String sceneId = null;
@@ -125,7 +125,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     }
 
     /**
-     * Empties every layer and removes the markers, the card and the pipe portals. The scene keeps its id, title,
+     * Empties every layer and removes the markers, the card and the portals. The scene keeps its id, title,
      * description, music and size, so saving it afterwards overwrites the stored scene.
      */
     public void clearScene() {
@@ -145,7 +145,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         renderingStarter = null;
         spawnPoint = null;
         levelCompletionCard = null;
-        pipePortals = new ArrayList<>();
+        portals = new ArrayList<>();
     }
 
     private void resetIdentity() {
@@ -160,7 +160,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
      * where it is, so shrinking cuts rows at the top and columns at the right.
      *
      * @return the cut cells, in the current coordinates, top to bottom and left to right, grouped by layer label
-     *     (the card, the pipe portals and the enemies, by their rendering starter, count as the NPC layer's), then one
+     *     (the card, the portals and the enemies, by their rendering starter, count as the NPC layer's), then one
      *     group each for the spawn point and the
      *     rendering starter; empty when nothing would be lost
      */
@@ -188,7 +188,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
                 if (levelCompletionCard != null && isCut(levelCompletionCard, newColumns, cutTopRows)) {
                     cells.add(levelCompletionCard);
                 }
-                for (final PipePortal portal : pipePortals) {
+                for (final Portal portal : portals) {
                     for (final Coordinates cell : portal.cells()) {
                         if (isCut(cell, newColumns, cutTopRows)) {
                             cells.add(cell);
@@ -244,10 +244,10 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         renderingStarter = shiftedCell(renderingStarter, rowShift);
         spawnPoint = shiftedCell(spawnPoint, rowShift);
         levelCompletionCard = shiftedCell(levelCompletionCard, rowShift);
-        for (final PipePortal portal : pipePortals) {
+        for (final Portal portal : portals) {
             portal.setCoordinates(of(portal.getCoordinates().x(), portal.getCoordinates().y() + rowShift));
         }
-        pipePortals.removeIf(portal -> portal.cells().stream().anyMatch(this::isOutsideTheScene));
+        portals.removeIf(portal -> portal.cells().stream().anyMatch(this::isOutsideTheScene));
         refreshSize();
     }
 
@@ -311,7 +311,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         final VirtualObjectType selectedVirtualObject = paletteSelectionService.getSelectedVirtualObject();
         if (selectedVirtualObject != null) {
             switch (selectedVirtualObject.getCategory()) {
-                case PIPE_PORTAL -> placePipePortal(selectedVirtualObject, cell);
+                case PORTAL -> placePortal(selectedVirtualObject, cell);
                 case CARD -> placeLevelCompletionCard(cell);
                 case RENDERING_STARTER -> placeRenderingStarter(cell);
                 case SPAWN_POINT -> placeSpawnPoint(cell);
@@ -341,7 +341,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     /**
      * Clears a cell of the active layer, the click falling on {@code levelPixel} inside it. On the NPC layer, a
      * virtual object or an enemy there is removed instead and the layer's tiles are left alone. Objects drawn on
-     * top go first: the card, then the rendering starter, then the spawn point, then the pipe portals, then the
+     * top go first: the card, then the rendering starter, then the spawn point, then the portals, then the
      * topmost enemy whose box holds the pixel.
      */
     public void eraseAt(final Coordinates cell, final Coordinates levelPixel) {
@@ -349,7 +349,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
             if (removeLevelCompletionCardAt(cell)
                 || removeRenderingStarterAt(cell)
                 || removeSpawnPointAt(cell)
-                || removePipePortalAt(cell)
+                || removePortalAt(cell)
                 || removeEnemyAt(levelPixel)) {
                 levelSceneEditorGrid.repaint();
                 return;
@@ -365,45 +365,45 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     }
 
     /**
-     * Places a pipe portal anchored on the clicked cell, which becomes its lowest leftmost cell. The placement must
-     * pass {@code PipePortalPlacementRules}; otherwise the author is told why and nothing is placed. The author then
+     * Places a portal anchored on the clicked cell, which becomes its lowest leftmost cell. The placement must
+     * pass {@code PortalPlacementRules}; otherwise the author is told why and nothing is placed. The author then
      * picks the portal's type and description, and cancelling places nothing.
      */
-    private void placePipePortal(final VirtualObjectType type, final Coordinates cell) {
+    private void placePortal(final VirtualObjectType type, final Coordinates cell) {
         if (activeLayer == null || activeLayer.getType() != NON_PLAYABLE_CHARACTERS) {
             return;
         }
-        final PipePortal candidate = PipePortal.builder()
+        final Portal candidate = Portal.builder()
             .virtualObjectType(type)
             .levelSceneId(sceneId)
             .coordinates(cell)
             .build();
-        final PipePortalPrompt prompt = getBean(PipePortalPrompt.class);
-        final Optional<String> broken = PipePortalPlacementRules.validate(
+        final PortalPrompt prompt = getBean(PortalPrompt.class);
+        final Optional<String> broken = PortalPlacementRules.validate(
             levelSceneDimensions,
             staticEnvironmentTiles(),
-            pipePortals,
+            portals,
             candidate
         );
         if (broken.isPresent()) {
             prompt.warn(this, broken.get());
             return;
         }
-        final Optional<PipePortalDetails> details = prompt.ask(this, type, cell);
+        final Optional<PortalDetails> details = prompt.ask(this, type, cell);
         if (details.isEmpty()) {
             return;
         }
         candidate.setType(details.get().type());
         candidate.setDescription(details.get().description());
-        pipePortals.add(candidate);
+        portals.add(candidate);
         levelSceneEditorGrid.repaint();
     }
 
-    private boolean removePipePortalAt(final Coordinates cell) {
+    private boolean removePortalAt(final Coordinates cell) {
         if (activeLayer == null || activeLayer.getType() != NON_PLAYABLE_CHARACTERS) {
             return false;
         }
-        return pipePortals.removeIf(portal -> portal.occupies(cell));
+        return portals.removeIf(portal -> portal.occupies(cell));
     }
 
     /**

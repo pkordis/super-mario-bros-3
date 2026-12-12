@@ -6,7 +6,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.component.EnemyPlacementGrid;
 import house.x1337.app.smb3.ui.editor.component.FontCapabilities;
@@ -66,7 +66,7 @@ public class LevelSceneEditorGrid extends JPanel
         EnemyPlacementDrawing,
         EnemyPlacementGrid,
         FontCapabilities {
-    static final Font PIPE_PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
+    static final Font PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
     static final int COARSE_NUDGE_PIXELS = 4;
 
     private final Map<Integer, BufferedImage> tileImageCache = new HashMap<>();
@@ -115,7 +115,7 @@ public class LevelSceneEditorGrid extends JPanel
             @Override
             public void mouseDragged(final MouseEvent e) {
                 hover(e);
-                // A pipe portal opens a dialog per placement, so every virtual object is placed on a press only.
+                // A portal opens a dialog per placement, so every virtual object is placed on a press only.
                 if (tab.isPlacingVirtualObject()) {
                     return;
                 }
@@ -358,7 +358,7 @@ public class LevelSceneEditorGrid extends JPanel
             graphics.drawLine(left, row * TILE_SIZE, right, row * TILE_SIZE);
         }
 
-        drawPipePortals(graphics);
+        drawPortals(graphics);
         drawSpawnPoint(graphics);
         drawRenderingStarter(graphics);
         drawLevelCompletionCard(graphics);
@@ -410,16 +410,16 @@ public class LevelSceneEditorGrid extends JPanel
     }
 
     /**
-     * Outlines every pipe portal over all of its cells, above every layer's tiles. Portals belong to the NPC layer,
+     * Outlines every portal over all of its cells, above every layer's tiles. Portals belong to the NPC layer,
      * so they are hidden along with it.
      */
-    private void drawPipePortals(final Graphics2D graphics) {
-        if (!isNpcLayerVisible() || tab.getPipePortals() == null) {
+    private void drawPortals(final Graphics2D graphics) {
+        if (!isNpcLayerVisible() || tab.getPortals() == null) {
             return;
         }
         graphics.setStroke(new BasicStroke(4f));
-        graphics.setFont(PIPE_PORTAL_LABEL_FONT);
-        for (final PipePortal portal : tab.getPipePortals()) {
+        graphics.setFont(PORTAL_LABEL_FONT);
+        for (final Portal portal : tab.getPortals()) {
             if (portal.getVirtualObjectType() == null) {
                 continue;
             }
@@ -432,14 +432,14 @@ public class LevelSceneEditorGrid extends JPanel
                 portal.getRows() * TILE_SIZE - 4
             );
             if (portal.getType() != null) {
-                drawPipePortalLabel(graphics, portal, colour);
+                drawPortalLabel(graphics, portal, colour);
             }
         }
     }
 
-    private void drawPipePortalLabel(
+    private void drawPortalLabel(
         final Graphics2D graphics,
-        final PipePortal portal,
+        final Portal portal,
         final Color colour
     ) {
         final String text = portal.getType().getShortLabel();

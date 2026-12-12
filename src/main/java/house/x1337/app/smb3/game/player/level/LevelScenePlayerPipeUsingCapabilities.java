@@ -7,12 +7,12 @@ import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.level.pipe.PipeEntryRulesAware;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.input.PlayerInputHandler;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.DirectionalProbes;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.List;
@@ -76,7 +76,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
             return false;
         }
         final LevelScene levelScene = getLevelScene();
-        final List<PipePortal> portals = levelScene.getPipePortals();
+        final List<Portal> portals = levelScene.getPortals();
         if (portals == null || portals.isEmpty()) {
             return false;
         }
@@ -93,8 +93,8 @@ public interface LevelScenePlayerPipeUsingCapabilities
             || enter(findUprightPipe(portals, tiles, playerX).orElse(null), DOWN);
     }
 
-    private Optional<PipePortal> findSidePipe(
-        final List<PipePortal> portals,
+    private Optional<Portal> findSidePipe(
+        final List<Portal> portals,
         final Tile[][] tiles,
         final int playerX,
         final PipeEntryDirection direction
@@ -109,8 +109,8 @@ public interface LevelScenePlayerPipeUsingCapabilities
         return findPortal(portals, tiles, playerX, inFront, direction);
     }
 
-    private Optional<PipePortal> findUprightPipe(
-        final List<PipePortal> portals,
+    private Optional<Portal> findUprightPipe(
+        final List<Portal> portals,
         final Tile[][] tiles,
         final int playerX
     ) {
@@ -125,8 +125,8 @@ public interface LevelScenePlayerPipeUsingCapabilities
             .filter(portal -> isAligned(playerX, false, isSmall(), leftFoot.x() == portal.getCoordinates().x()));
     }
 
-    private Optional<PipePortal> findUpsideDownPipe(
-        final List<PipePortal> portals,
+    private Optional<Portal> findUpsideDownPipe(
+        final List<Portal> portals,
         final Tile[][] tiles,
         final int playerX
     ) {
@@ -143,8 +143,8 @@ public interface LevelScenePlayerPipeUsingCapabilities
     }
 
     /** The enterable portal whose pipe the probed cell reaches, if that pipe is entered holding {@code direction}. */
-    private Optional<PipePortal> findPortal(
-        final List<PipePortal> portals,
+    private Optional<Portal> findPortal(
+        final List<Portal> portals,
         final Tile[][] tiles,
         final int playerX,
         final Coordinates cell,
@@ -157,7 +157,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
     }
 
     private boolean enter(
-        final PipePortal portal,
+        final Portal portal,
         final PipeEntryDirection direction
     ) {
         if (portal != null) {
@@ -186,7 +186,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
         return !getInputHandler().isActive(key);
     }
 
-    default void beginPipeEntry(final PipePortal portal, final PipeEntryDirection direction) {
+    default void beginPipeEntry(final Portal portal, final PipeEntryDirection direction) {
         final PlayerRuntimeState runtimeState = getRuntimeState();
         final PlayerPosition position = getPosition();
         runtimeState.startEnteringPipe(portal, direction);
@@ -212,10 +212,10 @@ public interface LevelScenePlayerPipeUsingCapabilities
             applyHurtFlashVisibility();
             if (!isPipeTransitPublished()) {
                 setPipeTransitPublished(true);
-                final PipePortal entered = runtimeState.getEnteredPipePortal();
+                final Portal entered = runtimeState.getEnteredPortal();
                 getGameEngine().publish(
-                    PipePortalTransitRequested.builder()
-                        .pipePortalId(entered == null ? null : entered.getId())
+                    PortalTransitRequested.builder()
+                        .portalId(entered == null ? null : entered.getId())
                         .inputHandlerId(getInputHandler().getId())
                         .build()
                 );
@@ -239,7 +239,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
         updateVisualPosition();
     }
 
-    default void beginPipeExit(final PipePortal portal) {
+    default void beginPipeExit(final Portal portal) {
         final PlayerRuntimeState runtimeState = getRuntimeState();
         final PlayerPosition position = getPosition();
         final Tile[][] tiles = getLevelScene().getStaticEnvironmentLayer() == null
@@ -306,7 +306,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
      *
      * @param portal the portal the player is coming out of
      */
-    default void centreVerticalScrollOn(final PipePortal portal) {
+    default void centreVerticalScrollOn(final Portal portal) {
         final int rows = getLevelScene().getDimensions().rows();
         final float pipeCentreY = rows - (portal.getTopRow() + portal.getRows() / 2f);
         final float outTopY = (float) (rows - pipeExitEndY() / TILE_SPRITE_SIZE);
@@ -363,7 +363,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
         updateForegroundLayerBuckets();
     }
 
-    private void placeInside(final PipePortal portal, final PipeEntryDirection direction) {
+    private void placeInside(final Portal portal, final PipeEntryDirection direction) {
         final PlayerPosition position = getPosition();
         final double centredX = portal.getCoordinates().x() * TILE_SPRITE_SIZE + TILE_SPRITE_SIZE / 2.0;
         final double lipTop = portal.getTopRow() * TILE_SPRITE_SIZE;
@@ -384,7 +384,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
         }
     }
 
-    private void standOn(final PipePortal portal) {
+    private void standOn(final Portal portal) {
         final PlayerPosition position = getPosition();
         position.setX(portal.getCoordinates().x() * TILE_SPRITE_SIZE);
         position.setY(portal.getTopRow() * TILE_SPRITE_SIZE - PLAYER_BOX_HEIGHT);

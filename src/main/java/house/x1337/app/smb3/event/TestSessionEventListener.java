@@ -4,8 +4,8 @@ import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.model.event.GameEngineStopped;
 import house.x1337.app.smb3.model.event.LevelCompleted;
 import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
 import house.x1337.app.smb3.model.event.PlayerDied;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 
@@ -17,7 +17,7 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
         gameEventBus.subscribe(PlayerDied.class, event -> onPlayerDied());
         gameEventBus.subscribe(LevelSceneResetRequested.class, event -> requestLevelSceneRestart());
         gameEventBus.subscribe(LevelCompleted.class, this::onLevelCompleted);
-        gameEventBus.subscribe(PipePortalTransitRequested.class, this::onPipePortalTransitRequested);
+        gameEventBus.subscribe(PortalTransitRequested.class, this::onPortalTransitRequested);
     }
 
     @PreDestroy
@@ -28,7 +28,7 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
     void onGameEngineStopped();
     void onLevelSceneRestart();
     void requestLevelSceneRestart();
-    void onPipePortalTransitRequested(PipePortalTransitRequested event);
+    void onPortalTransitRequested(PortalTransitRequested event);
 
     default void onPlayerDied() {
         requestLevelSceneRestart();
