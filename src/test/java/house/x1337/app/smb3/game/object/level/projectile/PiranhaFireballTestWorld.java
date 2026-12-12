@@ -25,6 +25,7 @@ import java.util.List;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -110,6 +111,7 @@ final class PiranhaFireballTestWorld implements AutoCloseable {
         when(player.getRuntimeState()).thenReturn(new PlayerRuntimeState());
         when(player.getVisibility()).thenReturn(FOREGROUND);
         when(player.isSmall()).thenReturn(false);
+        doCallRealMethod().when(player).isCompact();
         players.add(player);
         return player;
     }

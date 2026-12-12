@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.animator.MiniGoombaAnimator;
 import house.x1337.app.smb3.game.player.Player;
@@ -26,6 +27,9 @@ import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -40,6 +44,7 @@ class MiniGoombaMotionManagerTest {
 
     private final MiniGoombaMotionManager manager = new MiniGoombaMotionManager();
     private final SoundPlayer soundPlayer = mock(SoundPlayer.class);
+    private final PoofMotionManager poofMotionManager = mock(PoofMotionManager.class);
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private GameEngine gameEngine;
@@ -54,6 +59,8 @@ class MiniGoombaMotionManagerTest {
         when(player.getPosition()).thenReturn(position);
         when(player.getRuntimeState()).thenReturn(new PlayerRuntimeState());
         when(player.getVisibility()).thenReturn(FOREGROUND);
+        doCallRealMethod().when(player).isCompact();
+        when(player.isStarInvincible()).thenAnswer(invocation -> player.getRuntimeState().isStarInvincible());
 
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(40, 15));
@@ -72,6 +79,9 @@ class MiniGoombaMotionManagerTest {
             }
             if (type == SoundPlayer.class) {
                 return soundPlayer;
+            }
+            if (type == PoofMotionManager.class) {
+                return poofMotionManager;
             }
             return mock(type);
         });
@@ -132,7 +142,7 @@ class MiniGoombaMotionManagerTest {
     }
 
     @Test
-    @DisplayName("A star-invincible player destroys one it meets, with the kick sound, and nothing clings")
+    @DisplayName("A star-invincible player turns one it meets into a puff, with the kick sound, and nothing clings")
     void aStarPlayerDestroysIt() {
         // Prepare
         player.getRuntimeState().startStarInvincibility();
@@ -145,6 +155,7 @@ class MiniGoombaMotionManagerTest {
         assertThat(manager.getActiveInstances()).as("Gone").isEmpty();
         assertThat(player.getRuntimeState().getMiniGoombasClinging()).isZero();
         verify(soundPlayer).play(SoundEffect.KOOPA_SHELL);
+        verify(poofMotionManager).spawnStruckProjectilePuff(eq(gameEngine), any());
     }
 
     @Test

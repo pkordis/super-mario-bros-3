@@ -123,7 +123,7 @@ class PiranhaFireballHitTest {
                 .as("Tick %d", tick)
                 .isNotEqualTo(world.getManager().isHitTestTick(second));
         }
-        assertThat(List.of(first.getSlot(), second.getSlot())).containsExactly(3, 2);
+        assertThat(List.of(world.getManager().slotOf(first), world.getManager().slotOf(second))).containsExactly(3, 2);
     }
 
     @Test
@@ -143,6 +143,23 @@ class PiranhaFireballHitTest {
         verify(player, atLeastOnce()).getHurtBy(any());
         verify(player, never()).die();
         verify(player, never()).turnToShrunk();
+    }
+
+    @Test
+    @DisplayName("A star-invincible player shrugs it off: it flies on, with no puff")
+    void aStarPlayerShrugsItOff() {
+        // Prepare
+        final LevelScenePlayer player = world.playerAt(PLAYER_X, PLAYER_Y);
+        when(player.isStarInvincible()).thenReturn(true);
+        final PiranhaFireball fireball = world.spawn(PLAYER_X, PLAYER_Y + 10, 0, 0);
+
+        // Execute
+        world.tick(4);
+
+        // Verify
+        assertThat(fireball.isPuffedBy(player)).isFalse();
+        assertThat(world.getManager().getActiveFireballs()).containsExactly(fireball);
+        verify(player, times(2)).getHurtBy(fireball);
     }
 
     @Test
@@ -203,11 +220,8 @@ class PiranhaFireballHitTest {
         final PiranhaFireball fireball = new PiranhaFireball(
             world.getGameEngine()
         );
-        fireball.spawnIntoScene(
-            0,
-            new PixelPosition(fireballX, fireballY),
-            STILL
-        );
+        fireball.launch(new PixelPosition(fireballX, fireballY), STILL);
+        fireball.spawnIntoScene();
         assertThat(fireball.overlaps(player))
             .as("Fireball at (%s, %s)", fireballX - PLAYER_X, fireballY - PLAYER_Y)
             .isEqualTo(expected);

@@ -1,14 +1,13 @@
 package house.x1337.app.smb3.game.object.level.enemy.motion;
 
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 
 @Getter
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@RequiredArgsConstructor
 public final class EnemyKnockMotion {
     public static final int BUMP_LAUNCH_Y_VELOCITY_FIXED_POINT = -48;
     public static final int GRAVITY_FIXED_POINT = 3;

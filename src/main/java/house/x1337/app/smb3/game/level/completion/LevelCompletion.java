@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObjec
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
+import house.x1337.app.smb3.game.object.level.projectile.BrotherThrownProjectileMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
@@ -431,6 +432,7 @@ public final class LevelCompletion implements GameEngineAware {
     /** The touch's sweep: objects on screen pop out a coin and go up in a poof, the others are just deleted. */
     private void clearTheObjects(final LevelScenePlayer player) {
         getMotionManagers(PiranhaFireballMotionManager.class).forEach(PiranhaFireballMotionManager::removeAll);
+        getMotionManagers(BrotherThrownProjectileMotionManager.class).forEach(BrotherThrownProjectileMotionManager::removeAll);
         getMotionManagers(PoofMotionManager.class).forEach(PoofMotionManager::removeSwitchPuffs);
 
         @SuppressWarnings("unchecked")

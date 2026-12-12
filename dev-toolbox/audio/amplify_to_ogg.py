@@ -44,6 +44,18 @@ def soft_limit(samples, knee, ceiling):
     return np.sign(samples) * limited, int(over.sum())
 
 
+def measure_loudness(meter, samples, rate):
+    """Integrated loudness, also for a clip shorter than the meter's 400 ms block.
+
+    A short clip is measured repeated end to end until it fills a block: the loop has the clip's own loudness.
+    Padding it with silence instead would read it quieter and over-amplify it.
+    """
+    block_frames = int(np.ceil(meter.block_size * rate))
+    if len(samples) < block_frames:
+        samples = np.tile(samples, (block_frames // len(samples) + 1, 1))
+    return meter.integrated_loudness(samples)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('wav', type=pathlib.Path, help='WAV file to amplify')
@@ -56,8 +68,10 @@ def main():
         sys.exit(f'{target} already exists; pass --force to overwrite it')
 
     samples, rate = soundfile.read(source, dtype='float64', always_2d=True)
+    if len(samples) == 0:
+        sys.exit(f'{source} has no audio; nothing to amplify')
     meter = pyloudnorm.Meter(rate)
-    loudness = meter.integrated_loudness(samples)
+    loudness = measure_loudness(meter, samples, rate)
     if not np.isfinite(loudness):
         sys.exit(f'{source} is silent; nothing to amplify')
 
@@ -77,7 +91,7 @@ def main():
     if peak_before_limit > db_to_linear(KNEE_DBFS):
         print(f'peaks would reach {linear_to_db(peak_before_limit):+.2f} dBFS; soft-limited {touched} samples '
               f'({touched / rate / samples.shape[1] * 1000:.1f} ms per channel)')
-    print(f'{target.name}: {meter.integrated_loudness(written):.2f} LUFS (target {TARGET_LUFS}), '
+    print(f'{target.name}: {measure_loudness(meter, written, rate):.2f} LUFS (target {TARGET_LUFS}), '
           f'peak {linear_to_db(np.abs(written).max()):.2f} dBFS, {rate} Hz, {samples.shape[1]} channel(s)')
 
 

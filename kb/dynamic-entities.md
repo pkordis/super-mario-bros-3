@@ -2247,10 +2247,12 @@ every enemy, the plant included, and releases the placement so it respawns.
 
 ### Where it lives
 
-`game.object.level.projectile`: `PiranhaFireball` (an `ActiveLevelObject` only so `getHurtBy` takes it),
-`PiranhaFireballMotionManager` (a plain `MotionManager`, not an enemy manager) and `PiranhaFireballAnimator`.
+`game.object.level.projectile`: `PiranhaFireball` (a `ThrownProjectile`, so an `ActiveLevelObject` that `getHurtBy`
+takes), `PiranhaFireballMotionManager` (a plain `MotionManager`, not an enemy manager) and `PiranhaFireballAnimator`.
 `LevelObjectTypeMultiTiled.PIRANHA_FIREBALL` gives it a type. It is never inserted into the broad-phase,
-so the tail, shells and enemies cannot see it. The manager runs its own player test.
+so the tail, shells and enemies cannot see it. The manager's `ProjectileSlots` run the player test. Since SMB3-113 the
+hit test, the off-screen rule, the drawing and the slot tick are shared with the boomerang (`ThrownProjectile`,
+`ProjectileSlots`; `kb/throwing-brothers.md`, "Projectile slots").
 
 ### The tick is in `postCollision`
 
@@ -2282,8 +2284,9 @@ prg030.asm:2455-2469), so a fireball a plant spits moves on the tick it is spat.
   Also on level reset.
 - **Cap:** four slots, 3 down to 0 (`SpecialObj_FindEmptyAbortY`). A spawn with all four taken returns
   `false` and does nothing.
-- **Hook:** `PiranhaFireball#isDestroyedBy` is where star power and a ducking Hammer-suit player will turn
-  the fireball into a poof (`PRG007_B844`). It returns `false` for now.
+- **Hook:** `ThrownProjectile#isPuffedBy` is where star power and a ducking Hammer-suit player turn a
+  projectile into a poof (`PRG007_B844`). Its default is star power, which the boomerang uses; `PiranhaFireball`
+  overrides it to `false` for now, so a star player is not hurt and the fireball flies on.
 
 ### Art
 

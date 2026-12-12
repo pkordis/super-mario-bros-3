@@ -197,6 +197,33 @@ Coordinates are in NES pixels; `--scale` converts to strip pixels.
 
 ---
 
+### image/extract_chr_sprite.py
+
+Composes a sprite from the original game's CHR banks (`~/Projects/smb3dasm/CHR/chrNNN.pcx`) and colours it with
+Mesen's default palette, read from `level/export_level.py` (`NES_PALETTE`), so extracted sprites match Mesen
+screenshots and the level exports. Index 0 is transparent.
+
+```
+python image/extract_chr_sprite.py --bank 78 --first-pattern 80 --layout "B1 B3 / B5 B7" \
+    --colours 0F 30 2A --canvas 16x32 --at 0,8 --output ../src/main/resources/sprites/enemy/brother/boomerang/green/boomerang_brother_walk_1.png
+```
+
+| Option | Default | Notes |
+|--------|---------|-------|
+| `--bank` | required | CHR bank number (`78` reads `chr078.pcx`) |
+| `--first-pattern` | `0` | Pattern number, in hex, of the bank's first tile in its PPU window (`80` for `$80`-`$BF`) |
+| `--layout` | required | Rows separated by `/`; each sprite a hex pattern with optional `h`/`v`/`hv` flips, or `-` for blank |
+| `--colours` | required | The NES colours (hex) of palette indices 1, 2 and 3 |
+| `--short` | off | 8x8 sprites instead of 8x16 (even tile over odd tile) |
+| `--canvas`, `--at` | the composite's size, `0,0` | Paste the composite on a larger transparent canvas |
+| `--dasm` | `~/Projects/smb3dasm` | |
+
+Used for the Boomerang Brother and the boomerang (`kb/sprites_extraction.md`, section 13). The older image scripts
+(`extract_player_frame.py`, `generate_mini_goomba_sprite.py`, `generate_star_sprites.py`) still hard-code their RGB
+values.
+
+---
+
 ### misc/dump_colors.py
 
 Prints all distinct RGBA colours in a PNG (or in a region of it), sorted by
@@ -296,6 +323,11 @@ python audio/amplify_to_ogg.py PATH.wav [--force]
 - Sample rate and channel count are kept (the project's files are 44 100 Hz stereo; jME also plays 48 000 Hz).
 - The Vorbis file is written in 4096-frame blocks: libsndfile 1.2.2 crashes on one large write and leaves an empty
   4333-byte file.
+- A clip shorter than the meter's 400 ms block (pyloudnorm refuses it: "Audio must have length greater than the block
+  size") is measured repeated end to end until it fills a block, which keeps its own loudness; padding with silence
+  would read it quieter and over-amplify it. `boomerang.wav` (Desktop, 0.33 s, 48 000 Hz stereo) measures
+  -27.48 LUFS, gets +9.88 dB, and its Ogg reads -18.01 LUFS: the amplified samples hit -17.6 exactly, and Vorbis
+  loses about 0.4 dB on a clip this short and quiet.
 
 ### db/clear_npc_enemy_tiles.py
 

@@ -14,9 +14,9 @@ import lombok.Getter;
  *
  * <p>Most effects cut whatever sounds on their channel, themselves included. The 1-up and the airship lock theirs
  * until they end, and the tail wag waits for a silent channel. The time-bonus beep, asked for on every tick, is
- * therefore restarted on every tick and heard as one continuous tone. The skid, also asked for on every tick, plays
- * through instead, so it is heard back to back for as long as the skid lasts. It is the same recording as the
- * {@link #TWIRL}.
+ * therefore restarted on every tick and heard as one continuous tone. The skid and the boomerang, also asked for on
+ * every tick, play through instead, so each is heard back to back for as long as it is asked for. The skid is the same
+ * recording as the {@link #TWIRL}.
  *
  * @see house.x1337.app.smb3.game.sound.SoundPlayer#play(SoundEffect)
  * @see house.x1337.app.smb3.game.sound.SoundPlayer#loop(SoundEffect)
@@ -26,6 +26,7 @@ import lombok.Getter;
 public enum SoundEffect implements SoundTrack {
     AIRSHIP_MOVEMENT,
     BLOCK,
+    BOOMERANG,
     BOWSER_FIREBALL,
     BREAKING_BLOCK,
     CANNONBALL,

@@ -34,10 +34,14 @@ is in the cell's lower half.
 - **Falling.** Moves, then Y velocity +1 up to 16, then X velocity +-1 flipping direction each time it reaches +-16:
   it sways side to side as it falls. It ignores the level. Gone when it falls out of the level or past the screen's
   deletion edges.
-- **Contact.** `MiniGoombaMotionManager` tests every falling one against the players with the window of the
-  piranha fireball (both are the same special-object routine): Y within `[top + 2, top + 24)` of a large player and
-  `[top + 10, top + 26)` of a small or ducking one, X within `[left - 6, left + 10)`. A star-invincible player
-  destroys it with the kick sound. Otherwise it clings, unless four already do. The original tests every other tick.
+- **Contact.** `MiniGoombaMotionManager` tests every falling one against the players with the shared projectile window
+  (`ThrownProjectile.overlaps`; `MiniGoomba` is a `ThrownProjectile`, as the piranha fireball and the boomerang are,
+  all three the same special-object routine): Y within `[top + 2, top + 24)` of a large player and
+  `[top + 10, top + 26)` of a small or ducking one (`LevelScenePlayer.isCompact`), X within `[left - 6, left + 10)`.
+  A star-invincible player (`isPuffedBy`) turns it into a puff with the kick sound (`ThrownProjectile.puff`, the
+  31-tick special-object puff, as the original's `SOBJ_POOF`; before SMB3-113 it just vanished). Otherwise it clings,
+  unless four already do. The original tests every other tick. It does not take a `ProjectileSlots` slot: clinging,
+  the budget and its removal rules stay in its own manager.
 - **Clinging.** `X = player X - 3 + wave(ticks & 31)`, `Y = player Y + wave((ticks >> 2) & 31)`, or
   `8 + wave / 2` for a small or ducking player. `wave(n)` rises 0 to 15 for n below 16, then 16 down to 1: a
   triangle. Drawn in front of the player for 16 ticks and behind for 16, the ring's members out of step.

@@ -246,8 +246,9 @@ World map NPCs (Hammer Bros, airships, ...) are enemy stamps (`EnemyStamp`) of a
 Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's, shared (`kb/editor.md`, sections 8 and
 9); what differs is below.
 
-- **Types**: `EnemyType.context` (game enum JSON), as `TileType.context`. The level scene enemies are
-  `[LEVEL_SCENE]`; the world map NPCs are `[WORLD_MAP]` with no `levelObjectType` and no `mode`: Airship, Battleship,
+- **Types**: `EnemyType.context`, one `GameContext` per type in the game enum JSON (`"context": "WORLD_MAP"`; a
+  `TileType` may have several). The level scene enemies are
+  `LEVEL_SCENE`; the world map NPCs are `WORLD_MAP` with no `levelObjectType` and no `mode`: Airship, Battleship,
   Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Help bubble, Piranha plant (map), N-Spade, Sledge Bro, Tank,
   White toad house. They match the original game's map objects (dasm, `smb3.asm`, `MAPOBJ_*`): Sledge Bro is its
   "Heavy Bro", and one Airship type covers its regular and World 8 airships.
