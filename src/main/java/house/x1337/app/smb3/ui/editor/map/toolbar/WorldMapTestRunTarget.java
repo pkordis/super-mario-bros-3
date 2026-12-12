@@ -16,6 +16,7 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapStartTileCheck;
 import house.x1337.app.smb3.ui.editor.map.tester.WorldMapTesterSession;
 import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
+import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import house.x1337.app.smb3.ui.editor.toolbar.TestRunTarget;
 import lombok.RequiredArgsConstructor;
 
@@ -68,7 +69,7 @@ public class WorldMapTestRunTarget implements TestRunTarget {
     void startSession(final WorldMapRun run) {
         final GameEngine gameEngine = GameEngineFactory.start();
         gameEngine.setWorldMapRun(run);
-        final WorldMapTesterSession session = getBean(
+        final TesterSession session = getBean(
             WorldMapTesterSession.class,
             gameEngine,
             getBean(

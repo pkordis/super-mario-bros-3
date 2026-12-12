@@ -54,17 +54,18 @@ import static org.mockito.Mockito.when;
 /**
  * Enemies and interactive objects on the editor grid. Enemies are placements at a pixel, not tiles: placing one
  * selects it, arrow keys nudge it, a right click inside its box removes it, and placing an object over another one
- * on the same layer is refused, with the blocker shown. Terrain still paints over terrain.
+ * on the same layer is refused, with the blocker shown. An enemy blocks, and is shown as a blocker, by its rendering
+ * starter part only; its other parts may overlap anything. Terrain still paints over terrain.
  *
  * <p>The scene is 8 columns by 6 rows. The enemy is 2x2, anchored on its bottom-left part, so placed on cell
- * (2, 4) its rendering starter starts on pixel (32, 64) and its box is (32, 48) to (63, 79).
+ * (2, 4) its rendering starter covers pixels (32, 64) to (47, 79) and its box is (32, 48) to (63, 79).
  */
 class LevelSceneEditorTabObjectsTest {
     private static final int ROWS = 6;
     private static final int COLUMNS = 8;
     private static final List<LevelSceneLayerType> LAYER_TYPES =
         List.of(AIR, STATIC_ENVIRONMENT, INTERACTIVE_OBJECTS, NON_PLAYABLE_CHARACTERS);
-    private static final PixelArea BOX_ON_2_4 = new PixelArea(32, 48, 32, 32);
+    private static final PixelArea STARTER_ON_2_4 = new PixelArea(32, 64, 16, 16);
 
     private final EnemyStamp goomba = EnemyStamp
         .builder()
@@ -133,7 +134,7 @@ class LevelSceneEditorTabObjectsTest {
         assertThat(Arrays.stream(layers.get(NON_PLAYABLE_CHARACTERS).getTiles()).flatMap(Arrays::stream).toList())
             .as("No part tiles")
             .containsOnly(NULL_TILE);
-        verify(grid).notePlacement(BOX_ON_2_4);
+        verify(grid).notePlacement(STARTER_ON_2_4);
     }
 
     @Test
@@ -149,7 +150,7 @@ class LevelSceneEditorTabObjectsTest {
         // Verify
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 37, 70));
         assertThat(tab.getSelectedEnemyPlacement()).isEqualTo(new EnemyPlacement("goomba", 37, 70));
-        verify(grid).notePlacement(new PixelArea(37, 54, 32, 32));
+        verify(grid).notePlacement(new PixelArea(37, 70, 16, 16));
     }
 
     @Test
@@ -201,22 +202,22 @@ class LevelSceneEditorTabObjectsTest {
     }
 
     @Test
-    @DisplayName("An enemy over another one is refused, and the other one's box is shown as the blocker")
+    @DisplayName("An enemy whose rendering starter overlaps another's is refused, and the other's is shown as blocker")
     void enemyOverAnotherEnemyIsRefused() {
         // Prepare
         armEnemy();
         tab.paintTile(of(2, 4));
 
-        // Execute - one column right, so the two would share a column
-        tab.paintTile(of(3, 4));
+        // Execute - half a cell right, so the two rendering starters would share 8 columns of pixels
+        tab.paintTile(of(2, 4), of(40, 64));
 
         // Verify
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 32, 64));
-        verify(grid).refusePlacement(List.of(BOX_ON_2_4));
+        verify(grid).refusePlacement(List.of(STARTER_ON_2_4));
     }
 
     @Test
-    @DisplayName("Boxes overlap by the pixel: an enemy nudged a pixel into the next cell blocks a placement there")
+    @DisplayName("Rendering starters overlap by the pixel: an enemy nudged a pixel right blocks the next cell")
     void boxesOverlapByThePixel() {
         // Prepare
         armEnemy();
@@ -224,31 +225,31 @@ class LevelSceneEditorTabObjectsTest {
         tab.nudgeSelectedEnemy(1, 0);
 
         // Execute
-        tab.paintTile(of(4, 4));
+        tab.paintTile(of(3, 4));
 
         // Verify
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 33, 64));
-        verify(grid).refusePlacement(List.of(new PixelArea(33, 48, 32, 32)));
+        verify(grid).refusePlacement(List.of(new PixelArea(33, 64, 16, 16)));
     }
 
     @Test
-    @DisplayName("An enemy right next to another one goes in")
+    @DisplayName("An enemy whose rendering starter is right next to another's goes in, its other parts overlapping")
     void enemyNextToAnotherEnemyIsPlaced() {
         // Prepare
         armEnemy();
         tab.paintTile(of(2, 4));
 
-        // Execute
-        tab.paintTile(of(4, 4));
+        // Execute - the new rendering starter sits on the other enemy's lower-right part
+        tab.paintTile(of(3, 4));
 
         // Verify
         assertThat(enemies()).hasSize(2);
-        verify(grid).notePlacement(new PixelArea(64, 48, 32, 32));
+        verify(grid).notePlacement(new PixelArea(48, 64, 16, 16));
         verify(grid, never()).refusePlacement(any());
     }
 
     @Test
-    @DisplayName("A tile painted on the NPC layer inside an enemy's box is refused")
+    @DisplayName("A tile painted on the NPC layer is refused on an enemy's rendering starter, not on its other parts")
     void tileInsideAnEnemyIsRefused() {
         // Prepare
         armEnemy();
@@ -256,11 +257,14 @@ class LevelSceneEditorTabObjectsTest {
         armTile(tile(35, ENEMY_PART));
 
         // Execute
+        tab.paintTile(of(2, 4));
         tab.paintTile(of(3, 3));
 
         // Verify
-        assertThat(layers.get(NON_PLAYABLE_CHARACTERS).getTiles()[3][3]).isEqualTo(NULL_TILE);
-        verify(grid).refusePlacement(List.of(BOX_ON_2_4));
+        final Tile[][] npc = layers.get(NON_PLAYABLE_CHARACTERS).getTiles();
+        assertThat(npc[4][2]).isEqualTo(NULL_TILE);
+        assertThat(npc[3][3]).as("The enemy's upper-right part does not block").isEqualTo(tile(35, ENEMY_PART));
+        verify(grid).refusePlacement(List.of(STARTER_ON_2_4));
     }
 
     @Test
@@ -305,7 +309,7 @@ class LevelSceneEditorTabObjectsTest {
         // Prepare
         armEnemy();
         tab.paintTile(of(2, 4));
-        tab.paintTile(of(4, 4));
+        tab.paintTile(of(3, 4));
         clearInvocations(grid);
 
         // Execute
@@ -317,8 +321,8 @@ class LevelSceneEditorTabObjectsTest {
         assertThat(intoTheOther).isFalse();
         assertThat(offTheScene).as("The rendering starter would be below the last row").isFalse();
         assertThat(enemies())
-            .containsExactly(new EnemyPlacement("goomba", 32, 64), new EnemyPlacement("goomba", 64, 64));
-        verify(grid).refusePlacement(List.of(BOX_ON_2_4));
+            .containsExactly(new EnemyPlacement("goomba", 32, 64), new EnemyPlacement("goomba", 48, 64));
+        verify(grid).refusePlacement(List.of(STARTER_ON_2_4));
     }
 
     @Test

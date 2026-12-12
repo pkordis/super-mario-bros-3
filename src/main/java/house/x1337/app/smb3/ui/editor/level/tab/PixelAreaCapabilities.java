@@ -20,7 +20,7 @@ public interface PixelAreaCapabilities {
     LevelSceneEditorGrid getLevelSceneEditorGrid();
     LevelSceneLayer getActiveLayer();
 
-    /** The pixel boxes of the enemies, other than {@code ignored}, whose box reaches into {@code area}. */
+    /** The rendering starter boxes of the enemies, other than {@code ignored}, that reach into {@code area}. */
     List<PixelArea> enemiesOverlapping(PixelArea area, EnemyPlacement ignored);
 
     default boolean refusesOverlap(final PixelArea area) {

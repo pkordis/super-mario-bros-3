@@ -16,8 +16,8 @@ import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
-import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
+import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 
@@ -33,7 +33,7 @@ import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
  */
 @Getter
 @Prototype
-public class WorldMapTesterSession extends LevelSceneTesterSession {
+public class WorldMapTesterSession extends TesterSession {
     private final String testerTitle = "World Map Tester";
     private final WorldMapRun worldMapRun;
     private final LevelSceneService levelSceneService;

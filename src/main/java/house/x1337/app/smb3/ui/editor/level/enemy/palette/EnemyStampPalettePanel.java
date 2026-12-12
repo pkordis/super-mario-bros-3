@@ -129,7 +129,8 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
             button.setEnabled(layerExists);
             button.markOutOfActiveLayer(layerExists && !placeable);
         }
-        if (!placeable && buttonsByEnemyId.containsValue((EnemyButton) paletteSelectionService.getSelectedButton())) {
+        final LayerGatedToggleButton selectedButton = paletteSelectionService.getSelectedButton();
+        if (!placeable && selectedButton instanceof EnemyButton eb && buttonsByEnemyId.containsValue(eb)) {
             paletteSelectionService.clearSelection();
         }
         hintLabel.setText(resolveHint(layerExists, placeable));

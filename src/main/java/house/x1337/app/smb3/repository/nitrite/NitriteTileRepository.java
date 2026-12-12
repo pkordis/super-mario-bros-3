@@ -54,4 +54,24 @@ public class NitriteTileRepository implements TileRepository {
         tileObjectRepository.getDocumentCollection()
             .update(where("id").eq(id), patch);
     }
+
+    @Override
+    public void updatePixels(
+        final int id,
+        final String sha256,
+        final int[] originalArgbData,
+        final int[] argbData
+    ) {
+        final Document patch = Document.createDocument()
+            .put("sha256", sha256)
+            .put("originalArgbData", originalArgbData)
+            .put("argbData", argbData);
+        tileObjectRepository.getDocumentCollection()
+            .update(where("id").eq(id), patch);
+    }
+
+    @Override
+    public void delete(final int id) {
+        tileObjectRepository.remove(where("id").eq(id));
+    }
 }

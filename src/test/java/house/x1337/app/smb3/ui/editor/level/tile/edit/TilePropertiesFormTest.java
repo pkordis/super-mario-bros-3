@@ -6,6 +6,7 @@ import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
+import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapObjectService;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
@@ -39,6 +40,7 @@ import static house.x1337.app.smb3.ui.editor.level.tile.edit.TilePropertiesForm.
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -61,10 +63,13 @@ class TilePropertiesFormTest {
     private final WorldMapObjectService worldMapObjectService = mock(WorldMapObjectService.class);
     private final WorldMapObjectAssociationPanel worldMapObjectPanel =
         new WorldMapObjectAssociationPanel(worldMapObjectService);
+    private final TileService tileService = mock(TileService.class);
+    private final TileReplacementPanel replacementPanel = new TileReplacementPanel(tileService);
     private final TilePropertiesForm form = new TilePropertiesForm(
         processingPanel,
         associationPanel,
         worldMapObjectPanel,
+        replacementPanel,
         tileEditing
     );
     private final WorldMapObjectRecord dancingBush = WorldMapObjectRecord.builder()
@@ -83,7 +88,68 @@ class TilePropertiesFormTest {
         associationPanel.init();
         when(worldMapObjectService.getWorldMapObjects()).thenReturn(List.of(dancingBush));
         worldMapObjectPanel.init();
+        replacementPanel.init();
         form.init();
+    }
+
+    @Test
+    @DisplayName("The Replace an Existing Tile section shows only once the window asks for it")
+    void theReplacementSectionIsOptIn() {
+        // Prepare
+        form.load(tile(null, null));
+        final boolean shownBefore = replacementPanel.isVisible();
+
+        // Execute
+        form.showReplacement();
+
+        // Verify
+        assertThat(shownBefore).isFalse();
+        assertThat(replacementPanel.isVisible()).isTrue();
+        assertThat(form.getReplacementOrLabel().isVisible()).isTrue();
+    }
+
+    @Test
+    @DisplayName("The replacement section lists the tiles with a type of the loaded tile's context")
+    void theReplacementSectionListsTheTypedTilesOfTheContext() {
+        // Prepare
+        final Tile mapPath = typedTile(2001, MAP_PATH);
+        when(tileService.getClassifiedTiles(WORLD_MAP)).thenReturn(List.of(mapPath));
+        form.showReplacement();
+
+        // Execute
+        form.load(mapTile(null));
+
+        // Verify
+        assertThat(replacementPanel.getTilesModel().toArray()).containsExactly(mapPath);
+        verify(tileService, never()).getClassifiedTiles(LEVEL_SCENE);
+    }
+
+    @Test
+    @DisplayName("Replace needs a chosen tile, then hands it and the pixels shown to the tile editing")
+    void replaceHandsTheChosenTileAndThePixels() {
+        // Prepare
+        final Tile ground = typedTile(1002, SOLID);
+        final Tile unresolved = tile(null, null);
+        when(tileService.getClassifiedTiles(LEVEL_SCENE)).thenReturn(List.of(ground));
+        when(tileEditing.replace(any(), any(), any(), any())).thenReturn(true);
+        form.showReplacement();
+        form.load(unresolved);
+        replacementPanel.getRadio().doClick();
+        final boolean replaceableWithoutAChoice = replacementPanel.isReplaceable();
+        replacementPanel.getTilesList().setSelectedIndex(0);
+
+        // Execute
+        final boolean saved = form.save(null, unresolved);
+
+        // Verify
+        assertThat(replaceableWithoutAChoice).isFalse();
+        assertThat(replacementPanel.isReplaceable()).isTrue();
+        assertThat(form.getTypeCombo().isEnabled()).as("Tile properties are off while replacing").isFalse();
+        assertThat(saved).isTrue();
+        final ArgumentCaptor<int[]> pixels = ArgumentCaptor.forClass(int[].class);
+        verify(tileEditing).replace(isNull(), eq(unresolved), eq(ground), pixels.capture());
+        assertThat(pixels.getValue()).isEqualTo(unresolved.getArgbData());
+        verify(tileEditing, never()).save(any(), any(), any());
     }
 
     @Test
@@ -434,6 +500,12 @@ class TilePropertiesFormTest {
     private Tile mapTile(final TileType type) {
         final Tile tile = tile(type, null);
         tile.setContext(WORLD_MAP);
+        return tile;
+    }
+
+    private Tile typedTile(final int id, final TileType type) {
+        final Tile tile = tile(type, null);
+        tile.setId(id);
         return tile;
     }
 }

@@ -74,6 +74,10 @@ public sealed interface EnemyCapabilities permits EnemyStamp {
         );
     }
 
+    default PixelArea renderingStarterBoundsOf(final EnemyPlacement placement) {
+        return new PixelArea(placement.x(), placement.y(), TILE_SPRITE_SIZE, TILE_SPRITE_SIZE);
+    }
+
     /**
      * @param tileId the tile id to look for
      * @return {@code true} if any of this enemy's parts is that tile — its anchor or any other cell

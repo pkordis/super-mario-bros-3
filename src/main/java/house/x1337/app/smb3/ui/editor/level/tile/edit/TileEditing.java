@@ -38,6 +38,9 @@ import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGL
  * <p>Linking a tile to the object of another tile merges it into that tile: once the author confirms, every stored
  * level scene and world map, and every open tab, gets the object's tile in its cells, and the linked tile leaves the
  * palette. See {@code kb/editor.md}, "Linking merges the tile".
+ *
+ * <p>Replacing gives a tile with a type the pixels of a new, unresolved one, which is then deleted. See
+ * {@code kb/editor.md}, "Replacing an existing tile".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -115,6 +118,42 @@ public class TileEditing {
         return link(parent, tile, argbData, worldMapObject.getId(), tile.getType());
     }
 
+    /**
+     * Gives {@code target}, a tile with a type, the pixels of the unresolved {@code source}, and deletes
+     * {@code source}. The open tabs of their context show {@code target} where they held {@code source}.
+     *
+     * @param argbData the pixels {@code target} is drawn with from now on
+     * @return {@code false} when the author cancelled, in which case nothing changed
+     */
+    public boolean replace(
+        final Component parent,
+        final Tile source,
+        final Tile target,
+        final int[] argbData
+    ) {
+        if (!tileWindows.confirmTileReplacement(parent, tileReplacementMessage(source, target))) {
+            return false;
+        }
+        tileService.replacePixels(target, source, argbData);
+        tilePalettes.showTile(target);
+        if (target.getContext() == WORLD_MAP) {
+            for (final WorldMapEditorTab tab : worldMapTabs.getWorldMapTabs()) {
+                tab.replaceTile(source, target);
+                if (tab.importsTile(target.getId())) {
+                    tab.reRouteImportedLayers();
+                }
+            }
+        } else {
+            for (final LevelSceneEditorTab tab : levelSceneTabs.getLevelSceneTabs()) {
+                tab.replaceTile(source, target);
+                if (tab.importsTile(target.getId())) {
+                    tab.reRouteImportedLayers();
+                }
+            }
+        }
+        return true;
+    }
+
     String referenceUpdateMessage(
         final Tile tile,
         final Tile target,
@@ -125,6 +164,16 @@ public class TileEditing {
             + "the open tabs.<br>"
             + "The database is updated now, and tile #" + tile.getId() + " leaves the palette.<br><br>"
             + "Update all references?</html>";
+    }
+
+    String tileReplacementMessage(
+        final Tile source,
+        final Tile target
+    ) {
+        return "<html>Tile #" + target.getId() + " (" + target.getType().getLabel() + ") takes the pixels of the new "
+            + "tile #" + source.getId() + ", everywhere it is used.<br>"
+            + "Tile #" + source.getId() + " is deleted.<br><br>"
+            + "Replace it?</html>";
     }
 
     String layerMoveMessage(

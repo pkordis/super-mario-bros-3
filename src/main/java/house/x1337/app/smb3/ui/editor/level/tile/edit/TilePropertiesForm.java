@@ -53,7 +53,8 @@ import static javax.swing.border.TitledBorder.TOP;
  * between. Tile Properties sets the tile's type and description and clears any link; its Type dropdown lists the
  * types of the tile's context. Associate with Existing Level Object links the tile to a level object (see
  * {@link LevelObjectAssociationPanel}); a linked tile opens on it. A world map tile shows Associate with Existing Map
- * Object instead (see {@link WorldMapObjectAssociationPanel}), and only when its type can be a map object.
+ * Object instead (see {@link WorldMapObjectAssociationPanel}), and only when its type can be a map object. The review
+ * window adds a third section, Replace an Existing Tile (see {@link TileReplacementPanel}).
  */
 @Prototype
 @RequiredArgsConstructor
@@ -64,6 +65,7 @@ public class TilePropertiesForm extends JPanel {
     private final TileProcessingPanel processingPanel;
     private final LevelObjectAssociationPanel associationPanel;
     private final WorldMapObjectAssociationPanel worldMapObjectAssociationPanel;
+    private final TileReplacementPanel replacementPanel;
     private final TileEditing tileEditing;
     private final JLabel idValueLabel = new JLabel();
     private final JRadioButton propertiesRadio = new JRadioButton("Tile properties");
@@ -71,8 +73,10 @@ public class TilePropertiesForm extends JPanel {
     private final JTextField descriptionField = new JTextField(22);
     private final JButton setButton = new JButton("Set");
     private final JLabel orLabel = new JLabel("or");
+    private final JLabel replacementOrLabel = new JLabel("or");
     private GameContext typesContext;
     private boolean showingTile;
+    private boolean replacing;
 
     @PostConstruct
     void init() {
@@ -86,12 +90,23 @@ public class TilePropertiesForm extends JPanel {
         sections.add(propertiesRadio);
         sections.add(associationPanel.getRadio());
         sections.add(worldMapObjectAssociationPanel.getRadio());
+        sections.add(replacementPanel.getRadio());
         propertiesRadio.addActionListener(event -> updateSections());
         associationPanel.getRadio().addActionListener(event -> updateSections());
         worldMapObjectAssociationPanel.getRadio().addActionListener(event -> updateSections());
+        replacementPanel.getRadio().addActionListener(event -> updateSections());
         layOut();
         worldMapObjectAssociationPanel.setVisible(false);
+        replacementPanel.setVisible(false);
+        replacementOrLabel.setVisible(false);
         load(null);
+    }
+
+    /** Adds the Replace an Existing Tile section, for a form that only ever shows tiles without a type. */
+    public void showReplacement() {
+        replacing = true;
+        replacementPanel.setVisible(true);
+        replacementOrLabel.setVisible(true);
     }
 
     /** Shows the tile, or clears and disables the form when {@code tile} is {@code null}. */
@@ -99,6 +114,9 @@ public class TilePropertiesForm extends JPanel {
         showingTile = tile != null;
         associationPanel.load(tile);
         worldMapObjectAssociationPanel.load(tile);
+        if (replacing) {
+            replacementPanel.load(tile);
+        }
         if (tile == null) {
             idValueLabel.setText("");
             idValueLabel.setToolTipText(null);
@@ -148,11 +166,12 @@ public class TilePropertiesForm extends JPanel {
             .forEach(type -> typeCombo.addItem(type.getLabel()));
     }
 
-    /** Runs {@code action} on Set and on Save. */
+    /** Runs {@code action} on Set, on Save and on Replace. */
     public void onSet(final Runnable action) {
         setButton.addActionListener(event -> action.run());
         associationPanel.onSave(action);
         worldMapObjectAssociationPanel.onSave(action);
+        replacementPanel.onReplace(action);
     }
 
     public boolean isSettable() {
@@ -179,6 +198,14 @@ public class TilePropertiesForm extends JPanel {
      * @return {@code false} when nothing was saved
      */
     public boolean save(final Component parent, final Tile tile) {
+        if (replacing && replacementPanel.getRadio().isSelected()) {
+            return tileEditing.replace(
+                parent,
+                tile,
+                replacementPanel.selectedTile(),
+                processingPanel.getWorkingPixels()
+            );
+        }
         if (!isAssociating()) {
             return tileEditing.save(parent, tile, changes());
         }
@@ -201,11 +228,13 @@ public class TilePropertiesForm extends JPanel {
         propertiesRadio.setEnabled(showingTile);
         associationPanel.getRadio().setEnabled(showingTile);
         worldMapObjectAssociationPanel.getRadio().setEnabled(showingTile);
+        replacementPanel.getRadio().setEnabled(showingTile);
         typeCombo.setEnabled(properties);
         descriptionField.setEnabled(properties);
         processingPanel.setEnabled(showingTile);
         associationPanel.setActive(showingTile && associationPanel.getRadio().isSelected());
         worldMapObjectAssociationPanel.setActive(showingTile && worldMapObjectAssociationPanel.getRadio().isSelected());
+        replacementPanel.setActive(showingTile && replacementPanel.getRadio().isSelected());
         updateSetButton();
     }
 
@@ -220,7 +249,7 @@ public class TilePropertiesForm extends JPanel {
         final GridBagConstraints cell = new GridBagConstraints();
         cell.gridx = 0;
         cell.gridy = 0;
-        cell.gridwidth = 3;
+        cell.gridwidth = 5;
         cell.anchor = WEST;
         cell.insets = new Insets(5, 8, 5, 8);
         final JPanel idRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -259,6 +288,19 @@ public class TilePropertiesForm extends JPanel {
         cell.anchor = GridBagConstraints.NORTH;
         add(associationPanel, cell);
         add(worldMapObjectAssociationPanel, cell);
+
+        cell.gridx++;
+        cell.fill = NONE;
+        cell.weightx = 0;
+        cell.anchor = GridBagConstraints.CENTER;
+        replacementOrLabel.setFont(replacementOrLabel.getFont().deriveFont(BOLD));
+        add(replacementOrLabel, cell);
+
+        cell.gridx++;
+        cell.fill = BOTH;
+        cell.weightx = 0.5;
+        cell.anchor = GridBagConstraints.NORTH;
+        add(replacementPanel, cell);
     }
 
     private JRadioButton visibleAssociationRadio(final boolean worldMapTile) {

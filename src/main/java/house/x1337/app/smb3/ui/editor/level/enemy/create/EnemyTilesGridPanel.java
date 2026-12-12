@@ -9,6 +9,9 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -21,9 +24,9 @@ import static java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 
 /**
- * An enemy's parts, magnified, for picking its rendering starter or, with {@link Tool#PIXEL_REMOVER}, clearing pixels
- * of the parts it shows. Pixels are cleared in the part arrays passed to {@link #render}; parts sharing one array show
- * a cleared pixel together.
+ * An enemy's parts, magnified, for picking its rendering starter or, with {@link Tool#PIXEL_REMOVER}, clearing the
+ * same-coloured area of pixels a click falls on, across the parts it shows. Pixels are cleared in the part arrays
+ * passed to {@link #render}; parts sharing one array show a cleared pixel together.
  */
 @Prototype
 public final class EnemyTilesGridPanel extends JPanel {
@@ -37,6 +40,7 @@ public final class EnemyTilesGridPanel extends JPanel {
     private static final Color RENDERING_STARTER_COLOR = new Color(30, 100, 255);
     private static final int RENDERING_STARTER_STROKE = 4;
     private static final int TRANSPARENT = 0;
+    private static final List<Coordinates> NEIGHBOUR_DIRECTIONS = List.of(of(0, -1), of(0, 1), of(-1, 0), of(1, 0));
 
     public enum Tool {
         RENDERING_STARTER,
@@ -55,7 +59,7 @@ public final class EnemyTilesGridPanel extends JPanel {
     private boolean showsRenderingStarter = true;
 
     public EnemyTilesGridPanel() {
-        final MouseAdapter mouse = new MouseAdapter() {
+        addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(final MouseEvent event) {
                 if (tool == Tool.PIXEL_REMOVER) {
@@ -64,16 +68,7 @@ public final class EnemyTilesGridPanel extends JPanel {
                     moveRenderingStarterTo(of(event.getX() / CELL_SIZE, event.getY() / CELL_SIZE));
                 }
             }
-
-            @Override
-            public void mouseDragged(final MouseEvent event) {
-                if (tool == Tool.PIXEL_REMOVER) {
-                    removePixelAt(event.getX(), event.getY());
-                }
-            }
-        };
-        addMouseListener(mouse);
-        addMouseMotionListener(mouse);
+        });
     }
 
     /** Shows the parts, the rendering starter on the lower-left one: an enemy is anchored where it meets the ground. */
@@ -120,24 +115,65 @@ public final class EnemyTilesGridPanel extends JPanel {
         return getPredefinedCursor(showsRenderingStarter ? HAND_CURSOR : DEFAULT_CURSOR);
     }
 
-    /** Clears the sprite pixel under the panel point ({@code x}, {@code y}) to fully transparent. */
+    /**
+     * Clears the sprite pixel under the panel point ({@code x}, {@code y}), and every pixel of the same colour joined
+     * to it across the parts, to fully transparent.
+     */
     void removePixelAt(
         final int x,
         final int y
     ) {
-        final int column = x / CELL_SIZE;
-        final int row = y / CELL_SIZE;
-        if (x < 0 || y < 0 || column >= columns || row >= rows) {
+        if (x < 0 || y < 0 || x >= columns * CELL_SIZE || y >= rows * CELL_SIZE) {
             return;
         }
-        final int index = (y % CELL_SIZE) / PIXEL_SCALE * TILE_SPRITE_SIZE + (x % CELL_SIZE) / PIXEL_SCALE;
-        final int[] pixels = partPixels[row][column];
-        if (pixels[index] == TRANSPARENT) {
+        final Coordinates start = of(x / PIXEL_SCALE, y / PIXEL_SCALE);
+        final int targetArgb = pixelAt(start);
+        if ((targetArgb >>> 24) == 0) {
             return;
         }
-        pixels[index] = TRANSPARENT;
+        floodFillTransparent(start, targetArgb);
         refreshCellImages();
         repaint();
+    }
+
+    private void floodFillTransparent(
+        final Coordinates start,
+        final int targetArgb
+    ) {
+        final Deque<Coordinates> queue = new ArrayDeque<>();
+        queue.add(start);
+        clearPixelAt(start);
+        while (!queue.isEmpty()) {
+            final Coordinates position = queue.poll();
+            for (final Coordinates direction : NEIGHBOUR_DIRECTIONS) {
+                final Coordinates neighbour = of(position.x() + direction.x(), position.y() + direction.y());
+                if (!isOutsideTheParts(neighbour) && pixelAt(neighbour) == targetArgb) {
+                    clearPixelAt(neighbour);
+                    queue.add(neighbour);
+                }
+            }
+        }
+    }
+
+    private boolean isOutsideTheParts(final Coordinates pixel) {
+        return pixel.x() < 0 || pixel.y() < 0
+            || pixel.x() >= columns * TILE_SPRITE_SIZE || pixel.y() >= rows * TILE_SPRITE_SIZE;
+    }
+
+    private int pixelAt(final Coordinates pixel) {
+        return partAt(pixel)[indexInPart(pixel)];
+    }
+
+    private void clearPixelAt(final Coordinates pixel) {
+        partAt(pixel)[indexInPart(pixel)] = TRANSPARENT;
+    }
+
+    private int[] partAt(final Coordinates pixel) {
+        return partPixels[pixel.y() / TILE_SPRITE_SIZE][pixel.x() / TILE_SPRITE_SIZE];
+    }
+
+    private int indexInPart(final Coordinates pixel) {
+        return pixel.y() % TILE_SPRITE_SIZE * TILE_SPRITE_SIZE + pixel.x() % TILE_SPRITE_SIZE;
     }
 
     private void refreshCellImages() {

@@ -3,8 +3,8 @@ package house.x1337.app.smb3.ui.editor.level.toolbar;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
-import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
+import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import house.x1337.app.smb3.ui.editor.toolbar.TestRunTarget;
 
 import static house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory.fromLevelSceneEditor;
@@ -52,7 +52,7 @@ public class LevelSceneTestRunTarget implements TestRunTarget {
             return;
         }
         final LevelScene levelScene = fromLevelSceneEditor(tab);
-        final LevelSceneTesterSession testerSession = fromLevelScene(levelScene);
+        final TesterSession testerSession = fromLevelScene(levelScene);
         testerSession.start();
     }
 }

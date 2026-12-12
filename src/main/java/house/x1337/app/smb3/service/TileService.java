@@ -239,6 +239,35 @@ public class TileService implements TilesProvider {
         );
     }
 
+    /**
+     * Gives {@code target} the pixels and sha256 of {@code source}, then deletes {@code source}. A later import of
+     * {@code source}'s pixels gets {@code target}; one of {@code target}'s old pixels gets a new tile.
+     *
+     * @param argbData the pixels {@code target} is drawn with from now on
+     */
+    public void replacePixels(
+        final Tile target,
+        final Tile source,
+        final int[] argbData
+    ) {
+        tileRepository.delete(source.getId());
+        tileCache.remove(source.getId());
+        forget(source);
+        forget(target);
+        target.setSha256(source.getSha256());
+        target.setOriginalArgbData(source.getOriginalArgbData());
+        target.setArgbData(argbData);
+        tileRepository.updatePixels(
+            target.getId(),
+            target.getSha256(),
+            target.getOriginalArgbData(),
+            target.getArgbData()
+        );
+        tileCache.put(target.getId(), target);
+        remember(target);
+        log.info("Tile {} took the pixels of tile {}, which was deleted.", target.getId(), source.getId());
+    }
+
     public TileRecord createCustomTile(
         final TileType type,
         final String description,
@@ -288,6 +317,12 @@ public class TileService implements TilesProvider {
     private void remember(final Tile tile) {
         if (tile.getSha256() != null) {
             tilesByFingerprint.put(new TileFingerprint(tile.getContext(), tile.getSha256()), tile);
+        }
+    }
+
+    private void forget(final Tile tile) {
+        if (tile.getSha256() != null) {
+            tilesByFingerprint.remove(new TileFingerprint(tile.getContext(), tile.getSha256()), tile);
         }
     }
 

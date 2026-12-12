@@ -104,7 +104,7 @@ public final class WorldMapReturn {
     }
 
     private void nextStage() {
-        stage = WorldMapReturnStage.values()[stage.ordinal() + 1];
+        stage = stage.next();
         stageTicks = 0;
     }
 }

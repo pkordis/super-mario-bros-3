@@ -17,9 +17,15 @@ import static java.awt.event.MouseEvent.MOUSE_PRESSED;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The magnified parts grid: 8 panel pixels per sprite pixel, so a part is 128 panel pixels square. */
+/**
+ * The magnified parts grid: 8 panel pixels per sprite pixel, so a part is 128 panel pixels square. The pixel remover
+ * clears the same-coloured area a click falls on; the tests that need two areas split red parts with a blue column
+ * of pixels at x 3 of the top-left part.
+ */
 class EnemyTilesGridPanelTest {
     private static final int RED = 0xFFFF0000;
+    private static final int BLUE = 0xFF0000FF;
+    private static final int BLUE_COLUMN = 3;
 
     private final EnemyTilesGridPanel panel = new EnemyTilesGridPanel();
 
@@ -49,21 +55,62 @@ class EnemyTilesGridPanelTest {
     }
 
     @Test
-    @DisplayName("A click with the pixel remover clears the sprite pixel under it to transparent, and only that one")
-    void pixelRemoverClearsThePixel() {
+    @DisplayName("The pixel remover clears the clicked pixel and every same-coloured pixel joined to it, and no more")
+    void pixelRemoverClearsTheJoinedArea() {
         // Prepare
-        final int[][][] parts = redParts(2, 2);
-        panel.render(parts, of(0, 1));
+        final int[][][] parts = splitParts();
+        panel.render(parts, of(0, 0));
         panel.setTool(Tool.PIXEL_REMOVER);
 
-        // Execute - panel pixel (128 + 3 * 8 + 5, 128 + 7 * 8 + 1) is sprite pixel (3, 7) of the lower-right part
-        press(128 + 29, 128 + 57);
+        // Execute - sprite pixel (0, 0), left of the blue column
+        press(1, 1);
 
         // Verify
-        assertThat(parts[1][1][7 * TILE_SPRITE_SIZE + 3]).isZero();
-        assertThat(Arrays.stream(parts[1][1]).filter(pixel -> pixel == 0).count()).isEqualTo(1);
-        assertThat(parts[0][0]).as("Another part").containsOnly(RED);
-        assertThat(panel.getRenderingStarter()).as("The starter stays").isEqualTo(of(0, 1));
+        final int[] left = parts[0][0];
+        for (int y = 0; y < TILE_SPRITE_SIZE; y++) {
+            for (int x = 0; x < TILE_SPRITE_SIZE; x++) {
+                final int expected = x < BLUE_COLUMN ? 0 : x == BLUE_COLUMN ? BLUE : RED;
+                assertThat(left[y * TILE_SPRITE_SIZE + x]).as("Left part at (%d, %d)", x, y).isEqualTo(expected);
+            }
+        }
+        assertThat(parts[0][1]).as("Not joined to the clicked pixel").containsOnly(RED);
+        assertThat(panel.getRenderingStarter()).as("The starter stays").isEqualTo(of(0, 0));
+    }
+
+    @Test
+    @DisplayName("The area the pixel remover clears runs on across the parts")
+    void pixelRemoverCrossesParts() {
+        // Prepare
+        final int[][][] parts = splitParts();
+        panel.render(parts, of(0, 0));
+        panel.setTool(Tool.PIXEL_REMOVER);
+
+        // Execute - panel pixel (128 + 5 * 8 + 1, 9 * 8 + 1) is sprite pixel (5, 9) of the right part
+        press(128 + 41, 73);
+
+        // Verify
+        assertThat(parts[0][1]).containsOnly(0);
+        assertThat(parts[0][0][BLUE_COLUMN + 1]).as("Right of the blue column, joined over the part edge").isZero();
+        assertThat(parts[0][0][0]).as("Left of the blue column").isEqualTo(RED);
+        assertThat(parts[0][0][BLUE_COLUMN]).isEqualTo(BLUE);
+    }
+
+    @Test
+    @DisplayName("A pixel remover click on a transparent pixel clears nothing")
+    void pixelRemoverIgnoresTransparentPixels() {
+        // Prepare
+        final int[][][] parts = splitParts();
+        panel.render(parts, of(0, 0));
+        panel.setTool(Tool.PIXEL_REMOVER);
+        press(1, 1);
+        final int[] before = parts[0][1].clone();
+
+        // Execute - sprite pixel (1, 1), cleared by the first click
+        press(9, 9);
+
+        // Verify
+        assertThat(parts[0][1]).isEqualTo(before);
+        assertThat(parts[0][0][BLUE_COLUMN]).isEqualTo(BLUE);
     }
 
     @Test
@@ -139,6 +186,14 @@ class EnemyTilesGridPanelTest {
                 parts[row][column] = new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE];
                 Arrays.fill(parts[row][column], RED);
             }
+        }
+        return parts;
+    }
+
+    private int[][][] splitParts() {
+        final int[][][] parts = redParts(1, 2);
+        for (int y = 0; y < TILE_SPRITE_SIZE; y++) {
+            parts[0][0][y * TILE_SPRITE_SIZE + BLUE_COLUMN] = BLUE;
         }
         return parts;
     }

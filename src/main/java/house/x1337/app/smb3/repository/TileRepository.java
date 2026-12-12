@@ -10,4 +10,6 @@ public interface TileRepository {
     Iterable<TileRecord> findAll();
     Optional<TileRecord> findById(int id);
     void updateMetadata(int id, TileType type, String description, int[] argbData, Integer levelObjectId);
+    void updatePixels(int id, String sha256, int[] originalArgbData, int[] argbData);
+    void delete(int id);
 }

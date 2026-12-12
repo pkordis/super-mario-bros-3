@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.ui.editor.level.tester;
+package house.x1337.app.smb3.ui.editor.tester;
 
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
@@ -10,6 +10,8 @@ import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
 import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
 import house.x1337.app.smb3.model.event.PlayerDied;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
+import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,13 +43,13 @@ import static org.mockito.Mockito.when;
  * before the queued one has run collapse into a single rebuild. After a pipe trip has swapped in another scene, the
  * restart goes back to the scene the session was started with.
  */
-class LevelSceneTesterSessionRestartTest {
+class TesterSessionRestartTest {
     private final List<Runnable> engineQueue = new ArrayList<>();
 
     private GameEventBus gameEventBus;
     private GameEngine gameEngine;
     private PipePortalTransit pipePortalTransit;
-    private LevelSceneTesterSession session;
+    private TesterSession session;
     private Node rootNode;
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
@@ -267,7 +269,7 @@ class LevelSceneTesterSessionRestartTest {
     // -------------------------------------------------------------------------
 
     /** A session without its Swing build-out; only the engine takes part in a restart. */
-    private LevelSceneTesterSession session() {
+    private TesterSession session() {
         return new LevelSceneTesterSession(
             gameEngine,
             mock(DebuggerPanel.class),

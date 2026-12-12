@@ -66,6 +66,38 @@ class NitriteTileRepositoryTest {
     }
 
     @Test
+    @DisplayName("Updating a tile's pixels stores its sha256 and both pixel sets, and leaves its type alone")
+    void thePixelsAreUpdated() {
+        // Prepare
+        repository.insert(TileRecord.builder().id(TILE_ID).sha256("abc").type(SOLID).argbData(new int[] {1}).build());
+
+        // Execute
+        repository.updatePixels(TILE_ID, "def", new int[] {2, 3}, new int[] {4, 5});
+
+        // Verify
+        final TileRecord updated = repository.findById(TILE_ID).orElseThrow();
+        assertThat(updated.getSha256()).isEqualTo("def");
+        assertThat(updated.getOriginalArgbData()).containsExactly(2, 3);
+        assertThat(updated.getArgbData()).containsExactly(4, 5);
+        assertThat(updated.getType()).isEqualTo(SOLID);
+    }
+
+    @Test
+    @DisplayName("A deleted tile is gone, and the others stay")
+    void aDeletedTileIsGone() {
+        // Prepare
+        repository.insert(TileRecord.builder().id(TILE_ID).sha256("abc").build());
+        repository.insert(TileRecord.builder().id(TILE_ID + 1).sha256("def").build());
+
+        // Execute
+        repository.delete(TILE_ID);
+
+        // Verify
+        assertThat(repository.findById(TILE_ID)).isEmpty();
+        assertThat(repository.findById(TILE_ID + 1)).isPresent();
+    }
+
+    @Test
     @DisplayName("A tile's context is stored, read back and left alone by a metadata update")
     void theContextIsStoredAndKept() {
         // Prepare

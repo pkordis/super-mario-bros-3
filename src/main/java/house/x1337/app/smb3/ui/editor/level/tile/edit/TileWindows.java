@@ -85,6 +85,14 @@ public class TileWindows {
         ) == OK_OPTION;
     }
 
+    /** @return whether the author chose to go ahead */
+    public boolean confirmTileReplacement(
+        final Component parent,
+        final String message
+    ) {
+        return showConfirmDialog(parent, message, "Replace Tile", OK_CANCEL_OPTION, WARNING_MESSAGE) == OK_OPTION;
+    }
+
     /**
      * Runs {@code task} away from the event thread while a window that cannot be closed shows how many of the
      * {@code areas} level scenes and world maps it has updated, and returns once it is done.

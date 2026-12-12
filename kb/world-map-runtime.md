@@ -27,7 +27,7 @@ Package `game.map.run`, plus the map player and the session:
 | `WorldMapScene` | The `WorldMap` node: one map-sized quad per layer, one for the NPCs that never move, the brothers' sprites and a flipping panel. `GameEngine` attaches the `WorldMapScreen` node to it, so both come down together when a Level is entered. |
 | `game.player.map.WorldMapPlayer` | The player on the map: reads the keys, ticks the walk (not while `WorldMapRun.holdsThePlayer`: the intro, the sequence after a level), plays its sounds, draws the sprite (not during the intro; the badge instead during the sequence after a level) and asks to enter a Level, on A or on meeting a brother. |
 | `game.map.object.WorldMapObjectLoader`, `WorldMapObjectAnimator` | The map objects and their animation (section 8). |
-| `ui.editor.map.tester.WorldMapTesterSession` | A `LevelSceneTesterSession` that starts on the map and swaps between the map and the levels (section 3). |
+| `ui.editor.map.tester.WorldMapTesterSession` | A `TesterSession` (`ui.editor.tester`, shared with `LevelSceneTesterSession`) that starts on the map and swaps between the map and the levels (section 3). |
 
 `GameEngine` holds the run (`setWorldMapRun`). With a run set, `simpleInitApp` calls `buildWorldMap()` instead of
 `buildLevel()`. `buildWorldMap` sets the context to `WORLD_MAP`, clears the level's leftovers (the motion managers,

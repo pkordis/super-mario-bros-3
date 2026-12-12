@@ -212,7 +212,7 @@ tile on the static environment layer (`PIPE_BODY_PART` does not count), and no o
   (prg030.asm:4374-4377) and `Player_Suit` is not touched. `Pipe_Transit` (prg029) moves within an area without a
   reload.
 - **Request:** `tickPipeEntering` publishes `PipePortalTransitRequested(pipePortalId, inputHandlerId)` once.
-  `TestSessionEventListener` hands it to `LevelSceneTesterSession.onPipePortalTransitRequested`, which passes it to
+  `TestSessionEventListener` hands it to `TesterSession.onPipePortalTransitRequested`, which passes it to
   its `game.level.pipe.PipePortalTransit` (`@Prototype`, created on the first request with the engine, both services,
   the `FadingEngine` and the session as `LevelSceneHost`).
 - **Resolve:** `pipePortalService.findById(entered)`, then `findById(entered.linksToId)`, then

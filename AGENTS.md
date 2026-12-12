@@ -159,6 +159,7 @@ dasm/porting/address/original-value references in identifiers, Javadoc or commen
 go to Jira and `kb/` only; a Javadoc may at most point to a KB file and section), decimal literals instead
 of hex for values taken from dasm, instance methods preferred over static ones, static fields
 documented only in the class Javadoc, and only when they need it, and brief Javadoc only where the code is hard
-to follow (none on small, well-named methods; inner workings and sequences go to the KB).
+to follow (none on small, well-named methods; inner workings and sequences go to the KB), and enum
+constants sorted alphabetically with no logic relying on their ordinal (sequenced enums carry their own order field).
 
 ---

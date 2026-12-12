@@ -16,6 +16,7 @@ dev-toolbox/
 ├── audio/          # Waveform analysis (lead-in, tail, clicks), lossless Ogg trimming, loudness matching
 ├── db/             # One-off database clean-ups (pymongo)
 ├── emulator/       # Mesen Lua scripts that trace the original game's RAM
+├── level/          # Original level export (layout + objects to PNG)
 └── misc/           # Everything else
 ```
 
@@ -387,6 +388,72 @@ with the port.
   and the object's state, spawn index, position, velocity, facing, `Var4`, `Var5`, timer, detection bits and the X
   and Y fraction accumulators.
 - The RAM addresses are taken from `smb3dasm/smb3.asm` (the in-level context of `$75`-`$F3`).
+
+### level/export_level.py
+
+Exports one scene of an original level to PNG, straight from the disassembly: the environment alone, and the
+environment with the starting position of every entry in the scene's object list (a red 16x16 box on the start
+cell, labelled with the `OBJ_` name).
+
+```
+python level/export_level.py --level 1-3                  # main scene of 1-3
+python level/export_level.py --level 1-3 --scene alt      # the scene its header links to (1-3's coin heaven)
+python level/export_level.py --level Plains/1-3           # Theme/name form when a name is ambiguous
+python level/export_level.py --layout W103L --objects W103O --tileset 1
+python level/export_level.py --list                       # every level file, its label, objects and tileset
+```
+
+| Option | Default | Notes |
+|--------|---------|-------|
+| `--level` / `--layout` / `--list` | (one required) | `--level` is a file name under `smb3dasm/PRG/levels/` |
+| `--objects`, `--tileset` | from the world map tables | Required for layouts not on a world map (bonus rooms, exits, Vs) |
+| `--scene` | `main` | `alt` follows the layout header's alternate layout, objects and tileset |
+| `--scale` | 1 | Integer upscale; labels grow with it |
+| `--palette` | built-in Mesen default (2C02) palette | 192-byte `.pal` file, e.g. exported from Mesen or FCEUX, for other NES colors |
+| `--random-frames` | 600 | Frames of `Randomize` after the title screen seeds `Random_Pool`; moves the random decorations |
+| `--random-pool` | (from `--random-frames`) | Exact `Random_Pool` bytes in hex (RAM `$0781-$078A`) to reproduce one load |
+| `--output` | `captures/output/levels/<name>/` | |
+| `--dasm` | `~/Projects/smb3dasm` | |
+
+Writes `<name>_environment.png`, `<name>_objects.png` and `<name>_objects.json`. The JSON holds the header
+fields, the tile grid (one row of hex tile ids per string) and every object with its id, name, column, row and
+pixel position, plus the random pool the load used.
+
+**Random decorations.** Plains fixed-size generator 3, `LoadLevel_RandomPUpClouds` (prg014), places 60 power-up
+clouds (`TILE1_PUPCLOUD_M/F/S`) on rows 0-9. Each cloud calls `Randomize` and takes its row and column from
+`RandomN` and `RandomN+1`. 1-3's layout starts with this generator (`00 00 03`). The game seeds `Random_Pool` once on
+the title screen (`$88`, prg024) and calls `Randomize` every frame in the NMI (prg031), so the clouds land in a
+different place on every play. An all-zero pool never changes, which is why the script used to put all 60 clouds on
+the top-left cell. The script now seeds the pool as the title screen does and shuffles it `--random-frames` times.
+Terrain and other generators drawn later cover some of the clouds, so fewer than 60 show (37 in 1-3 with the
+default). To match one load seen in Mesen, break on `LevelLoad_ByTileset`, read RAM `$0781-$078A`, and pass those
+bytes as `--random-pool`.
+
+**Colors.** A tile pixel's color is an NES color index ($00-$3F) from the level's BG palette, turned into RGB through
+a 64-entry table. The built-in table is Mesen's default 2C02 palette (`_ppuPaletteArgb[0]` in Mesen2's
+`Core/NES/NesDefaultVideoFilter.cpp`), so exports match Mesen screenshots taken with its default video settings: the
+Plains sky, index $3C, is `#B5EBF2`. The FCEUX palette the script used before gave `#00FCFC` for the same index.
+
+How it works:
+
+1. Copies the disassembly to `%TEMP%/smb3-level-export`, assembles it with the bundled `nesasm.exe` and reads
+   label addresses from the generated `smb3.fns`. The dasm checkout itself is not touched.
+2. Resolves `--level` through the `Label: .include "PRG/levels/..."` lines, then finds the label in the
+   `Wn_LevelLayout` table of `PRG/maps/World*S.asm`. The same index in `Wn_ObjSets` gives the object list and the
+   low nibble of `Wn_ByRowType` gives the tileset.
+3. Runs the game's own `LevelLoad_ByTileset` in a small 6502 emulator, with `$A000`/`$C000` mapped per
+   `PAGE_A000_ByTileset`/`PAGE_C000_ByTileset`, so `Tile_Mem` comes out exactly as the game builds it. A horizontal
+   scene is 27 rows by 16 columns per screen (`$1B0` bytes per screen), a vertical scene 15 rows per screen
+   (`$F0` bytes per screen).
+4. Draws each tile from `TileLayout_ByTileset` (upper-left, lower-left, upper-right, lower-right pattern tables),
+   the BG CHR pages picked by header byte 7 through `Level_BG_Pages1/2` (the first animation frame of the second
+   page), and the BG palette picked by header byte 5 from `Palette_By_Tileset`. The top two bits of a tile id pick
+   its palette.
+5. Reads the object list from bank 6: one unused byte, then `id, column, row` triples up to `$FF`.
+
+Caveats: object positions in vertical scenes are assumed to be `row >> 4` screens of 15 rows plus `row & 15` rows,
+which has not been checked against a vertical level. Objects are drawn as boxes, not as their sprites. Special
+entries in the object list (end-of-level card, warp triggers, auto-scroll, cannon fire) are marked like enemies.
 
 ---
 

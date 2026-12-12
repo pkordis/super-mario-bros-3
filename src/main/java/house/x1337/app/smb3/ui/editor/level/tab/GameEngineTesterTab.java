@@ -5,8 +5,8 @@ import com.jme3.system.awt.AwtPanelsContext;
 import com.jme3.system.awt.PaintMode;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
+import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
@@ -22,7 +22,7 @@ import static java.awt.Color.BLACK;
 @RequiredArgsConstructor
 public class GameEngineTesterTab extends BaseEditorTab {
     private final GameEngine gameEngine;
-    private final LevelSceneTesterSession session;
+    private final TesterSession session;
 
     @Override
     public String resolveTitle() {

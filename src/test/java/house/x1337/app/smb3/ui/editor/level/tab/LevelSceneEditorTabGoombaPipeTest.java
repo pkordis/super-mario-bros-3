@@ -47,7 +47,8 @@ import static org.mockito.Mockito.when;
 /**
  * Placing a Goomba pipe on the editor grid. The scene is 6 columns by 6 rows with a side pipe opening to the right:
  * body on column 1, lip on column 2, rows 3 and 4, and no pipe portal. The stamp is 1x2, anchored on its lower part,
- * so right of the lower lip cell, on (3, 4), its box is (48, 48) to (63, 79).
+ * so right of the lower lip cell, on (3, 4), its box is (48, 48) to (63, 79) and its rendering starter (48, 64) to
+ * (63, 79). A refusal blinks the rendering starter only.
  */
 class LevelSceneEditorTabGoombaPipeTest {
     private static final int SIZE = 6;
@@ -119,14 +120,14 @@ class LevelSceneEditorTabGoombaPipeTest {
     }
 
     @Test
-    @DisplayName("A refused Goomba pipe is not placed, and the box it would have covered blinks")
+    @DisplayName("A refused Goomba pipe is not placed, and the rendering starter it would have had blinks")
     void aRefusalBlinksTheFootprint() {
         // Execute
         tab.paintTile(of(4, 4));
 
         // Verify
         assertThat(enemies()).isEmpty();
-        verify(grid).refusePlacement(List.of(new PixelArea(64, 48, 16, 32)));
+        verify(grid).refusePlacement(List.of(new PixelArea(64, 64, 16, 16)));
     }
 
     @Test
@@ -137,7 +138,7 @@ class LevelSceneEditorTabGoombaPipeTest {
 
         // Verify
         assertThat(enemies()).isEmpty();
-        verify(grid).refusePlacement(List.of(new PixelArea(51, 48, 16, 32)));
+        verify(grid).refusePlacement(List.of(new PixelArea(51, 64, 16, 16)));
     }
 
     @Test
@@ -152,7 +153,7 @@ class LevelSceneEditorTabGoombaPipeTest {
         // Verify
         assertThat(moved).isFalse();
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba-pipe", 48, 64));
-        verify(grid).refusePlacement(List.of(new PixelArea(49, 48, 16, 32)));
+        verify(grid).refusePlacement(List.of(new PixelArea(49, 64, 16, 16)));
     }
 
     private List<EnemyPlacement> enemies() {

@@ -58,4 +58,26 @@ public class MongoTileRepository implements TileRepository {
             )
         );
     }
+
+    @Override
+    public void updatePixels(
+        final int id,
+        final String sha256,
+        final int[] originalArgbData,
+        final int[] argbData
+    ) {
+        tileMongoCollection.updateOne(
+            eq("_id", id),
+            combine(
+                set("sha256", sha256),
+                set("originalArgbData", originalArgbData),
+                set("argbData", argbData)
+            )
+        );
+    }
+
+    @Override
+    public void delete(final int id) {
+        tileMongoCollection.deleteOne(eq("_id", id));
+    }
 }

@@ -12,6 +12,7 @@ import house.x1337.app.smb3.ui.editor.level.enemy.edit.EnemyContextMenu;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tile.palette.TileButton;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,6 +27,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_LAND;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -157,6 +159,24 @@ class EnemiesPalettePanelSyncTest {
         assertThat(paletteSelectionService.hasSelection()).isFalse();
         assertThat(button.isSelected()).isFalse();
         assertThat(button.isOutOfActiveLayer()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Off the NPCs layer an armed tile is left alone")
+    void offTheNpcLayerAnArmedTileIsKept() {
+        // Prepare
+        final LevelSceneLayer air = layer(AIR);
+        tabWith(air, air, layer(NON_PLAYABLE_CHARACTERS));
+        final EnemiesPalettePanel panel = panel();
+        addEnemyTo(panel);
+        final TileButton tileButton = new TileButton(Tile.builder().id(1).type(SOLID).build());
+        paletteSelectionService.select(tileButton);
+
+        // Execute
+        panel.syncEnabledState();
+
+        // Verify
+        assertThat(paletteSelectionService.getSelectedButton()).isSameAs(tileButton);
     }
 
     @Test

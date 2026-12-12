@@ -12,7 +12,8 @@ import java.util.Optional;
 
 /**
  * The enemies placed on the NPC layer of an editor tab, a level scene's or a world map's: placing, selecting, nudging
- * and removing them, each by its pixel box. See kb/editor.md, "Enemy placements".
+ * and removing them. An enemy is selected by its whole box, but blocks other enemies, and blinks, by its rendering
+ * starter part alone. See kb/editor.md, "Enemy placements".
  */
 public interface EnemyPlacementCapabilities {
     EnemyPlacement getSelectedEnemyPlacement();
@@ -40,12 +41,16 @@ public interface EnemyPlacementCapabilities {
         return findStampOf(placement).map(stamp -> stamp.boundsOf(placement));
     }
 
-    /** The pixel boxes of the enemies, other than {@code ignored}, whose box reaches into {@code area}. */
+    default Optional<PixelArea> renderingStarterBoundsOf(final EnemyPlacement placement) {
+        return findStampOf(placement).map(stamp -> stamp.renderingStarterBoundsOf(placement));
+    }
+
+    /** The rendering starter boxes of the enemies, other than {@code ignored}, that reach into {@code area}. */
     default List<PixelArea> enemiesOverlapping(final PixelArea area, final EnemyPlacement ignored) {
         return findEnemyPlacements()
             .stream()
             .filter(placement -> !placement.equals(ignored))
-            .map(this::boundsOf)
+            .map(this::renderingStarterBoundsOf)
             .flatMap(Optional::stream)
             .filter(bounds -> bounds.intersects(area))
             .toList();
@@ -103,25 +108,27 @@ public interface EnemyPlacementCapabilities {
     /**
      * Places a whole enemy on the NPC layer at {@code placement}'s pixel, and selects it. Refuses a placement whose
      * rendering starter is off the grid, and to place anywhere but the active NPC layer. A placement the stamp's own
-     * rules refuse has its box blink, and one over another enemy has that enemy blink.
+     * rules refuse has its rendering starter blink, and one whose rendering starter overlaps another enemy's has that
+     * enemy's blink.
      */
     default void placeEnemy(final EnemyStamp enemy, final EnemyPlacement placement) {
         if (!isNpcLayerActive() || !enemy.isWellFormed() || isOffTheGrid(placement)) {
             return;
         }
-        final PixelArea bounds = enemy.boundsOf(placement);
-        if (refusesApplication(enemy, placement, bounds) || refusesOverlap(bounds, null)) {
+        final PixelArea renderingStarter = enemy.renderingStarterBoundsOf(placement);
+        if (refusesApplication(enemy, placement, renderingStarter) || refusesOverlap(renderingStarter, null)) {
             return;
         }
         findEnemyPlacements().add(placement);
         setSelectedEnemyPlacement(placement);
-        getEnemyPlacementGrid().notePlacement(bounds);
+        getEnemyPlacementGrid().notePlacement(renderingStarter);
         getEnemyPlacementGrid().repaint();
     }
 
     /**
      * Moves the selected enemy by ({@code dx}, {@code dy}) level pixels. Refused when its rendering starter would
-     * leave the grid, when the stamp's rules refuse the new place, or when its box would overlap another enemy.
+     * leave the grid, when the stamp's rules refuse the new place, or when its rendering starter would overlap another
+     * enemy's.
      *
      * @return whether it moved
      */
@@ -137,8 +144,8 @@ public interface EnemyPlacementCapabilities {
         if (stamp.isEmpty() || isOffTheGrid(moved)) {
             return false;
         }
-        final PixelArea bounds = stamp.get().boundsOf(moved);
-        if (refusesApplication(stamp.get(), moved, bounds) || refusesOverlap(bounds, selected)) {
+        final PixelArea renderingStarter = stamp.get().renderingStarterBoundsOf(moved);
+        if (refusesApplication(stamp.get(), moved, renderingStarter) || refusesOverlap(renderingStarter, selected)) {
             return false;
         }
         placements.set(index, moved);
@@ -150,12 +157,12 @@ public interface EnemyPlacementCapabilities {
     private boolean refusesApplication(
         final EnemyStamp enemy,
         final EnemyPlacement placement,
-        final PixelArea bounds
+        final PixelArea renderingStarter
     ) {
         if (allowsApplication(enemy, placement)) {
             return false;
         }
-        getEnemyPlacementGrid().refusePlacement(List.of(bounds));
+        getEnemyPlacementGrid().refusePlacement(List.of(renderingStarter));
         return true;
     }
 

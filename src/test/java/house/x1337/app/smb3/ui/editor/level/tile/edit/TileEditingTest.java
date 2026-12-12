@@ -554,6 +554,72 @@ class TileEditingTest {
             .contains("#" + TILE_ID, "#" + OBJECT_ID, "7 saved level scene(s) and world map(s)", "leaves the palette");
     }
 
+    @Test
+    @DisplayName("Replacing gives the typed tile the new pixels, shows it, and puts it in the open scene tabs")
+    void replacingReachesThePaletteAndTheOpenSceneTabs() {
+        // Prepare
+        final Tile unresolved = tile(null);
+        final Tile target = objectTile(LEVEL_SCENE, SOLID);
+        final int[] pixels = {1, 2, 3};
+        when(tileWindows.confirmTileReplacement(any(), anyString())).thenReturn(true);
+        when(storedTab.importsTile(OBJECT_ID)).thenReturn(true);
+
+        // Execute
+        final boolean replaced = tileEditing.replace(null, unresolved, target, pixels);
+
+        // Verify
+        assertThat(replaced).isTrue();
+        final InOrder inOrder = inOrder(tileService, tilePalettes, storedTab);
+        inOrder.verify(tileService).replacePixels(target, unresolved, pixels);
+        inOrder.verify(tilePalettes).showTile(target);
+        inOrder.verify(storedTab).replaceTile(unresolved, target);
+        inOrder.verify(storedTab).reRouteImportedLayers();
+        verify(importedTab).replaceTile(unresolved, target);
+        verify(importedTab, never()).reRouteImportedLayers();
+        verifyNoInteractions(importedMapTab, storedMapTab, tileReferenceReplacement);
+    }
+
+    @Test
+    @DisplayName("Replacing with a world map tile puts the typed tile in the open map tabs only")
+    void replacingAMapTileReachesTheMapTabs() {
+        // Prepare
+        final Tile unresolved = mapTile(null);
+        final Tile target = objectTile(WORLD_MAP, MAP_PATH);
+        when(tileWindows.confirmTileReplacement(any(), anyString())).thenReturn(true);
+
+        // Execute
+        tileEditing.replace(null, unresolved, target, null);
+
+        // Verify
+        verify(importedMapTab).replaceTile(unresolved, target);
+        verify(storedMapTab).replaceTile(unresolved, target);
+        verifyNoInteractions(importedTab, storedTab);
+    }
+
+    @Test
+    @DisplayName("Cancelling the replacement changes nothing")
+    void cancellingTheReplacementChangesNothing() {
+        // Prepare
+        when(tileWindows.confirmTileReplacement(any(), anyString())).thenReturn(false);
+
+        // Execute
+        final boolean replaced = tileEditing.replace(null, tile(null), objectTile(LEVEL_SCENE, SOLID), null);
+
+        // Verify
+        assertThat(replaced).isFalse();
+        verifyNoInteractions(tileService, tilePalettes, importedTab, storedTab);
+    }
+
+    @Test
+    @DisplayName("The replacement message names both tiles and the typed tile's type")
+    void theReplacementMessageNamesBothTiles() {
+        // Execute
+        final String message = tileEditing.tileReplacementMessage(tile(null), objectTile(LEVEL_SCENE, SOLID));
+
+        // Verify
+        assertThat(message).contains("#" + TILE_ID, "#" + OBJECT_ID, SOLID.getLabel(), "is deleted");
+    }
+
     private void runTheReferenceUpdate() {
         doAnswer(invocation -> {
             invocation.<Consumer<IntConsumer>>getArgument(2).accept(done -> { });

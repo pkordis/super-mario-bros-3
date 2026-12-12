@@ -10,13 +10,14 @@ import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
 import house.x1337.app.smb3.ui.editor.level.tester.input.automation.InputAutomationPanel;
 import house.x1337.app.smb3.ui.editor.level.tester.physics.tuning.PhysicsTunerPanel;
 import house.x1337.app.smb3.ui.editor.pane.MiddlePane;
+import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 public interface LevelSceneTesterSessionFactory {
-    static LevelSceneTesterSession fromLevelScene(final LevelScene levelScene) {
+    static TesterSession fromLevelScene(final LevelScene levelScene) {
         final GameEngine gameEngine = GameEngineFactory.start();
-        final LevelSceneTesterSession testerSession = getBean(
+        final TesterSession testerSession = getBean(
             LevelSceneTesterSession.class,
             gameEngine,
             getBean(

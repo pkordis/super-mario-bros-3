@@ -15,8 +15,9 @@ import java.util.List;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 /**
- * Lists tiles that still need a type, beside the tile form. Each tile set or linked leaves the list, and the window
- * closes once the list is empty. Opened after a PNG import and by Tiles &gt; Handle Unresolved.
+ * Lists tiles that still need a type, beside the tile form. Each tile set, linked or used to replace an existing tile
+ * leaves the list, and the window closes once the list is empty. Opened after a PNG import and by Tiles &gt; Handle
+ * Unresolved.
  */
 @Prototype
 public final class NewTilesReviewWindow extends JDialog implements ComponentsBuilder {
@@ -36,9 +37,10 @@ public final class NewTilesReviewWindow extends JDialog implements ComponentsBui
         setModal(false);
         setDefaultCloseOperation(HIDE_ON_CLOSE);
         setResizable(true);
+        form.showReplacement();
         setContentPane(buildContent(tileList, headerLabel, form));
         form.onSet(this::saveSelectedTile);
-        setMinimumSize(new Dimension(1180, 860));
+        setMinimumSize(new Dimension(1560, 860));
         pack();
         setLocationRelativeTo(getParent());
         updateHeader();

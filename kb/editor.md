@@ -57,7 +57,7 @@ next) can plug into.
   - Tracking: a tab holding a stored scene is tracked by scene id, so `open(LevelScene)` focuses it instead of opening
     a second one. `SaveLevelSceneWindow` tracks a tab once its scene is saved. New and imported scenes
     (`openNew`, `openUnsaved`) stay untracked until then. `LevelSceneEditorTab.onClose()` calls `forget`.
-  - The tester tab: `GameEngineTesterTab` (title "Level Scene Tester") stops its `LevelSceneTesterSession` in
+  - The tester tab: `GameEngineTesterTab` (title "Level Scene Tester") stops its `TesterSession` in
     `onClose()`; `addTesterTab` / `removeTesterTab`.
   - `addActiveTabListener` and `enableOnlyWhileActive(component)` are how level scene menus and palettes follow the
     active tab.
@@ -289,6 +289,30 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
   move. A type within the same layer moves nothing; a tile getting its first type moves nothing either, as unresolved
   tiles are never stored in a layer. `TileEditing.LayerMove` holds one move whatever the context.
 
+### Replacing an existing tile
+
+- **Where.** Only the review window (`NewTilesReviewWindow` calls `TilePropertiesForm.showReplacement()`). Its form
+  gets a third section after a second "or": Replace an existing tile (`TileReplacementPanel`). The edit window never
+  shows it. The window's minimum width grew from 1180 to 1560 px for it.
+- **The list** is `TileService.getClassifiedTiles(context)` for the loaded tile's context (`LEVEL_SCENE` when it has
+  none), the same tiles the Tiles palette shows: a type, not virtual, not an enemy part, not merged into another
+  tile. Each row shows the thumbnail, the type and `#id description`. Replace is enabled once a row is chosen.
+- **What Replace does** (`TileEditing.replace`, after a "Replace Tile" confirmation; cancelling changes nothing):
+  `TileService.replacePixels(target, source, argbData)` deletes the unresolved tile (`TileRepository.delete`), then
+  gives the chosen tile its `sha256` and `originalArgbData`, and its `argbData` from the pixel editor
+  (`TileProcessingPanel.getWorkingPixels()`), stored with `TileRepository.updatePixels`. The unresolved tile has no
+  `argbData` of its own (imports store only `originalArgbData`), and a tile with a type and no `argbData` is not
+  renderable, so the editor's pixels are used: the unresolved tile's pixels, with any transparency the author
+  flood-filled in. Type, description and link of the chosen tile stay.
+- **Fingerprints.** The service drops both tiles' old `(context, sha256)` entries and records the chosen tile under
+  the new one, so a later import of those pixels reuses the chosen tile, and an import of its old pixels makes a new
+  tile.
+- **What follows.** The palette shows the chosen tile again (`TilePalettes.showTile`). Every open tab of the context
+  gets `replaceTile(source, target)`, which puts the chosen tile in the import grid cells that held the deleted one
+  and redraws it everywhere; a tab whose import now holds it re-routes its layers. Stored scenes and maps are not
+  swept: unresolved tiles are never stored in a layer, and import grids live only in open tabs. The deleted tile
+  leaves the review list like a set or linked one.
+
 ### Tile context (SMB3-97)
 
 - **Each tile belongs to a level scene or a world map.** `TileRecord.context` / `Tile.context` is a `GameContext`
@@ -411,18 +435,22 @@ alpha (`AlphaComposite.SRC_OVER`) on the cell under the pointer, exactly where a
 
 ### Overlapping objects are refused
 
-- **Objects:** enemies, by their pixel box, on the NPC layer; and interactive objects
+- **Objects:** enemies, by their rendering starter part only (`EnemyCapabilities.renderingStarterBoundsOf`: the
+  16 x 16 px box at the placement's pixel), on the NPC layer; and interactive objects
   (`TileType.isInteractiveObject`: `OBJECT_INTERACTIVE_SINGLE` / `_PART`), one cell each, on the Interactive Objects
-  layer. A multi-tiled level object will block with its whole footprint once it can be placed.
+  layer. A multi-tiled level object will block with its whole footprint once it can be placed. An enemy's other parts
+  block nothing and may overlap other enemies and tiles; selecting, removing and the selection border still use the
+  enemy's whole box (`boundsOf`).
 - **The rule:** anything placed on one of those two layers is refused when its box overlaps an object of that layer
   by at least one level pixel (`PixelAreaCapabilities.refusesOverlap`, on `PixelArea`s). That covers an enemy
-  placed on a cell (its whole grid), a tile painted on either layer (its cell), and a nudge of the selected enemy
-  (section 9), which ignores the enemy being moved. Boxes that only touch do not overlap. To replace an object, remove
-  it first with a right click.
+  placed on a cell or a pixel (its rendering starter), a tile painted on either layer (its cell), and a nudge of the
+  selected enemy (section 9), which ignores the enemy being moved. Boxes that only touch do not overlap. To replace
+  an object, remove it first with a right click.
 - **Not objects:** Air, the decoration layers and Static Environment still overwrite. Virtual objects keep their own
   rules (one per scene, `PipePortalPlacementRules`).
 - **Feedback** (`BlockerFlash`): a 4 px border of black and yellow diagonal stripes (a `TexturePaint`, 4 px stripes)
-  just inside each blocker's box, painted last. On for 250 ms, off for 250 ms, for 2 seconds, driven by a
+  just inside each blocker's box (an enemy's rendering starter, also when a stamp rule such as the Goomba pipe's
+  refuses it), painted last. On for 250 ms, off for 250 ms, for 2 seconds, driven by a
   `javax.swing.Timer`; the blink state is read off the clock, so it stays exact whatever the timer's lag. A new
   refusal adds its blockers and restarts the 2 seconds.
 - **Gestures:** `mousePressed` starts a gesture, and so does every nudge key. Within it, each blocker blinks at most
@@ -465,7 +493,7 @@ pixel, and the game spawns it exactly there (`kb/dynamic-entities.md`, "Enemy pl
   (`LevelSceneEditorGrid.SELECTED_ENEMY`), and the status bar shows its pixel position. Escape drops the selection.
 - **Nudging:** with an enemy selected and the grid focused (a press focuses it), the arrow keys move it 1 level pixel,
   4 with Shift (`LevelSceneEditorTab.nudgeSelectedEnemy`). It can cross cells. A nudge is refused when its rendering
-  starter would leave the scene, or its box would overlap another enemy (which blinks). With nothing selected the
+  starter would leave the scene, or its rendering starter would overlap another enemy's (which blinks). With nothing selected the
   arrow keys are left to the scroll pane (the key actions are disabled).
 - **Drawing:** the NPC layer's tiles are drawn as before, then each enemy as one assembled image at its pixel box
   times `TILE_SCALE` (`EnemyImages` keeps one image per stamp instance; a re-saved stamp is a new instance). Only the
@@ -484,7 +512,10 @@ Edit opens `EditEnemyWindow`, a modal window showing the enemy's parts magnified
 grid the PNG import uses), with two tools picked by radio button:
 
 - **Rendering starter:** a click on a part makes it the one the enemy is anchored by, as in the import.
-- **Pixel remover:** a click, or a drag, makes the sprite pixel under the pointer fully transparent (ARGB 0). The
+- **Pixel remover:** works like the tile form's pixel editor (`TileProcessingPanel`): a click makes the sprite pixel
+  under the pointer fully transparent (ARGB 0), and with it every pixel of the same colour joined to it up, down,
+  left or right (`EnemyTilesGridPanel.removePixelAt`, a flood fill). The area runs on across the part edges, as the
+  enemy is one picture. A click on a transparent pixel (alpha 0) does nothing, and a drag no longer clears. The
   window edits copies, one per tile (`EnemyStampEditing.editablePixelsOf`): cells holding the same tile share one, so
   a pixel cleared in one shows in all. Empty parts have nothing to clear.
 
@@ -521,10 +552,10 @@ image like any enemy, and in game they are a marker only. It sends its Goombas t
   its lip, as in the original game (the original stores the dispenser on the lip cell itself). The rules also accept
   a stamp left of a lip; there the Goombas come out of the cell further left and walk towards the pipe. A
   left-dispensing type would be needed for pipes opening to the left.
-- **Refusal:** nothing is written and the box the stamp would have covered blinks, through the same `BlockerFlash`
+- **Refusal:** nothing is written and the stamp's would-be rendering starter blinks, through the same `BlockerFlash`
   as overlap refusals (section 8), checked before the overlap rule. In one press and drag a box blinks once, so
   dragging over the same refused cell blinks it once. Nudging a placed Goomba pipe is always refused (rule 1), with its
-  would-be box blinking. The blink does not say which rule failed.
+  would-be rendering starter blinking. The blink does not say which rule failed.
 - `BlockerFlash` takes pixel boxes and knows nothing of the reason. Since SMB3-83 came first, it was built there and is
   reused here, reached through `LevelSceneEditorGrid.refusePlacement`. Pipe portals keep their modal warning.
 - **Renamed during SMB3-87:** the type was first called `GOOMBA_PIPE`, with a rule requiring a vertical pipe portal on
