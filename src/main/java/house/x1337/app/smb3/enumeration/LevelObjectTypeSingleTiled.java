@@ -24,6 +24,8 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     QUESTION_BLOCK,
     QUESTION_SWITCH_BLOCK_SPAWNER,
     SWITCH_BLOCK,
+    WOOD_BLOCK_NO_REWARD,
+    WOOD_BLOCK_WITH_REWARD,
 
     // Rewards
     COIN_FLIPPING,

@@ -1,0 +1,89 @@
+package house.x1337.app.smb3.ui.editor.level.levelobject.create;
+
+import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.repository.TileRecord;
+import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.LevelObjectService;
+import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+
+import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/**
+ * Creating a custom level object stores an interactive level scene tile and the object with the tile's id, and shows
+ * the tile in the Tiles palette at once.
+ */
+class LevelObjectCreationTest {
+    private static final int TILE_ID = 4242;
+
+    private final TileService tileService = mock(TileService.class);
+    private final LevelObjectService levelObjectService = mock(LevelObjectService.class);
+    private final TilePalettes tilePalettes = mock(TilePalettes.class);
+    private final LevelObjectCreation creation = new LevelObjectCreation(
+        tileService,
+        levelObjectService,
+        tilePalettes
+    );
+
+    @Test
+    @DisplayName("The new object's tile is stored, the object gets its id, and the tile appears in the palette")
+    void theNewTileAppearsInThePalette() {
+        // Prepare
+        final int[] original = pixels(1);
+        final int[] edited = pixels(2);
+        final Tile tile = Tile.builder().id(TILE_ID).build();
+        when(tileService.createCustomTile(OBJECT_INTERACTIVE_SINGLE, "Wood", original, edited))
+            .thenReturn(TileRecord.builder().id(TILE_ID).build());
+        when(tileService.findById(TILE_ID)).thenReturn(Optional.of(tile));
+
+        // Execute
+        final LevelObjectRecord record = creation.create(
+            "WOOD_BLOCK_WITH_REWARD",
+            "Wood",
+            original,
+            edited,
+            Map.of("reward", "SUPER_LEAF")
+        );
+
+        // Verify
+        assertThat(record.getId()).isEqualTo(TILE_ID);
+        assertThat(record.getType()).isEqualTo("WOOD_BLOCK_WITH_REWARD");
+        assertThat(record.getDescription()).isEqualTo("Wood");
+        assertThat(record.getData()).containsEntry("reward", "SUPER_LEAF");
+        final InOrder order = inOrder(levelObjectService, tilePalettes);
+        order.verify(levelObjectService).upsert(record);
+        order.verify(tilePalettes).addTile(tile);
+    }
+
+    @Test
+    @DisplayName("No custom data is stored as none")
+    void noDataIsStoredAsNone() {
+        // Prepare
+        final int[] tilePixels = pixels(0);
+        when(tileService.createCustomTile(OBJECT_INTERACTIVE_SINGLE, null, tilePixels, tilePixels))
+            .thenReturn(TileRecord.builder().id(TILE_ID).build());
+
+        // Execute
+        final LevelObjectRecord record = creation.create("QUESTION_BLOCK", null, tilePixels, tilePixels, Map.of());
+
+        // Verify
+        assertThat(record.getData()).isNull();
+    }
+
+    private int[] pixels(final int value) {
+        final int[] pixels = new int[256];
+        Arrays.fill(pixels, value);
+        return pixels;
+    }
+}

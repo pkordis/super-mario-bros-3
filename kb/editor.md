@@ -34,7 +34,8 @@ next) can plug into.
   and `syncEnabledState`. `TilePalettePanel` is the level scene one (`LEVEL_SCENE`, level layers through
   `LevelSceneTabs`); `map.palette.WorldMapTilePalettePanel` the world map one (`kb/world-map-editor.md`, section 8).
   `TilePalettes` holds both: code that changed a tile calls `TilePalettes.showTile` or `addTile` (tile editing,
-  enemy creation), and each palette keeps it only when it is of its context.
+  enemy creation, `levelobject.create.LevelObjectCreation` for Create Custom Level Object, `WorldMapObjectCreation`),
+  and each palette keeps it only when it is of its context.
 - **Palette buttons and layers.** `LayerGatedToggleButton` asks its subclass which layer it belongs on through two
   overridable methods, `activateOwningLayer()` (by default through the level `ActiveLayerMenu`) and
   `owningLayerLabel()` (the tooltip). `map.palette.WorldMapTileButton` answers with the world map layer its type

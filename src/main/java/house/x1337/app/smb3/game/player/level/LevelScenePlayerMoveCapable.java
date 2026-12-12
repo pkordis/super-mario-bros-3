@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.game.player.level;
 
 import house.x1337.app.smb3.GameConstants;
+import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.model.game.player.PlayerOrientation;
@@ -24,6 +25,8 @@ import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.TURN_ARO
 import static java.lang.Math.abs;
 import static java.lang.Math.clamp;
 import static java.lang.Math.floor;
+import static java.lang.Math.floorDiv;
+import static java.lang.Math.floorMod;
 import static java.lang.Math.min;
 
 public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
@@ -47,6 +50,22 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
         if (!getRuntimeState().isInAir()) {
             getRuntimeState().setTo(JUMPING);
         }
+    }
+
+    /** Sends the player away from the side of a block they bumped, whatever their horizontal speed was. */
+    default void pushOffBumpedBlockSide(final BlockBounceDirection away) {
+        getPosition().setDX(away == BlockBounceDirection.RIGHT
+            ? PLAYER_BLOCK_SIDE_PUSH_X_VELOCITY
+            : -PLAYER_BLOCK_SIDE_PUSH_X_VELOCITY);
+    }
+
+    /** Moves the player to the first pixel of the tile column they are in, or to its last from its right half. */
+    default void alignToTheTileEdge() {
+        final PlayerPosition position = getPosition();
+        final int x = (int) floor(position.getX());
+        final int columnLeft = floorDiv(x, TILE_SPRITE_SIZE) * TILE_SPRITE_SIZE;
+        final boolean rightHalf = floorMod(x, TILE_SPRITE_SIZE) >= TILE_SPRITE_SIZE / 2;
+        position.setX(rightHalf ? columnLeft + TILE_SPRITE_SIZE - 1 : columnLeft);
     }
 
     default void handleHorizontalMovement(final PlayerInputHandler inputHandler) {

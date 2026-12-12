@@ -76,8 +76,9 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     private LevelSceneDimensions dimensions;
 
     /**
-     * The Y of the probe point that last hit a block, in level pixels: the head probe for a hit from below, and the
-     * tail's or a kicked shell's probe for a hit from the side. A coin out of the block launches from this height.
+     * The Y of the probe point that last hit a block, in level pixels: the head probe for a hit from below, an in-front
+     * probe for the player running into a side, and the tail's or a kicked shell's probe for a strike from the side. A
+     * coin out of the block launches from this height.
      */
     private int bumpProbeY;
 
@@ -211,6 +212,13 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             if (floor(localX) != 0) {
                 position.addToX(dir);
             }
+
+            strikeTheWallFromTheSide(
+                levelScenePlayer,
+                tHoriz,
+                solidHoriz1 && !oneWayHoriz1,
+                solidHoriz2 && !oneWayHoriz2
+            );
         }
 
         // Vertical collision
@@ -249,17 +257,48 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         return hitWall;
     }
 
+    /**
+     * Dispatches {@link LevelObject#onCollisionFromTheSide} to the wall the in-front probes found, upper probe first:
+     * a tile that reacts takes this tick's side strike, and the lower probe's tile is left alone.
+     */
+    private void strikeTheWallFromTheSide(
+        final LevelScenePlayer levelScenePlayer,
+        final ProbeLocation tileHorizontal,
+        final boolean lowerIsWall,
+        final boolean upperIsWall
+    ) {
+        if (upperIsWall && strikeFromTheSide(levelScenePlayer, tileHorizontal.second())) {
+            return;
+        }
+        if (lowerIsWall) {
+            strikeFromTheSide(levelScenePlayer, tileHorizontal.first());
+        }
+    }
+
+    private boolean strikeFromTheSide(
+        final LevelScenePlayer levelScenePlayer,
+        final Coordinates probe
+    ) {
+        final Coordinates cell = fromPlayerOffset(levelScenePlayer, probe);
+        if (isOutsideTheGrid(cell)) {
+            return false;
+        }
+        // A coin out of the struck block launches from the probe's height
+        bumpProbeY = (int) floor(levelScenePlayer.getPosition().getY()) + probe.y();
+        return getLevelObjectAt(cell).onCollisionFromTheSide(levelScenePlayer);
+    }
+
     private void handleVerticalCollision(
         final LevelScenePlayer levelScenePlayer,
-        final ProbeLocation tVert
+        final ProbeLocation tileVertical
     ) {
-        final Coordinates cell = fromPlayerOffset(levelScenePlayer, tVert.first());
+        final Coordinates cell = fromPlayerOffset(levelScenePlayer, tileVertical.first());
         if (isOutsideTheGrid(cell)) {
             return;
         }
         final LevelObject hitObject = getLevelObjectAt(cell);
         if (levelScenePlayer.getOrientation().getVertical() == UP) {
-            bumpProbeY = (int) floor(levelScenePlayer.getPosition().getY()) + tVert.first().y();
+            bumpProbeY = (int) floor(levelScenePlayer.getPosition().getY()) + tileVertical.first().y();
             hitObject.onCollisionFromBelow(levelScenePlayer);
         }
     }
