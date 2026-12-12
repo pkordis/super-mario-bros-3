@@ -259,6 +259,7 @@ public final class GameConstants {
      */
     public static final double PLAYER_STOMP_BOUNCE_Y_VELOCITY = -4.0;
     public static final double PLAYER_BLOCK_BUMP_Y_VELOCITY = 2.0;
+    public static final double PLAYER_BLOCK_SIDE_PUSH_X_VELOCITY = 1.0;
     public static final double PLAYER_BUMPED_FROM_BELOW_Y_VELOCITY = -3.0;
 
     /**

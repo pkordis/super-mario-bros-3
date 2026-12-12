@@ -35,6 +35,15 @@ public interface LevelObject extends GameObject {
         // Do nothing by default
     }
 
+    /**
+     * The player ran or jumped into this tile's side.
+     *
+     * @return whether the tile reacted, in which case the player's other side probe strikes nothing this tick
+     */
+    default boolean onCollisionFromTheSide(final LevelScenePlayer levelScenePlayer) {
+        return false;
+    }
+
     default void onPlayerOverlap(final LevelScenePlayer levelScenePlayer) {
         // Do nothing by default
     }

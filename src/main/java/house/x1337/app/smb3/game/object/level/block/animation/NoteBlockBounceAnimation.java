@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.object.level.block.animation;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.base.BlockBounceAnimation;
@@ -9,6 +10,8 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.BlockBounceDirection.DOWN;
+import static house.x1337.app.smb3.enumeration.BlockBounceDirection.UP;
 
 /**
  * Bounces a note block: up when it is struck from below or from the side, down and back up when the player lands on
@@ -51,8 +54,8 @@ public final class NoteBlockBounceAnimation extends BlockBounceAnimation {
     }
 
     @Override
-    public boolean isSinking() {
-        return sinking;
+    protected BlockBounceDirection getDirection() {
+        return sinking ? DOWN : UP;
     }
 
     @Override

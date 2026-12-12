@@ -63,9 +63,10 @@ Values are px/frame; positive DY is down.
 
 ## 2. Bounce timeline
 
-Shared by every `BlockBounceAnimation` (brick, empty block, note block). Tick 1 is the motion managers' update on
-the engine step of the hit, L; the player's update runs before the managers on every step, as in the original. Heights
-are for a bounce up; a sinking note block runs them negated.
+Shared by every `BlockBounceAnimation` (brick, empty block, note block, wood block). Tick 1 is the motion managers'
+update on the engine step of the hit, L; the player's update runs before the managers on every step, as in the
+original. Heights are for a bounce up; a sinking note block runs them negated, and a wood block bumped from the side
+runs them on X (`BlockBounceAnimation.getDirection()`, `kb/wood-block.md`).
 
 | Tick | Step | Block height (px) | Rider's DY set | Original |
 |---|---|---|---|---|
@@ -99,9 +100,9 @@ are for a bounce up; a sinking note block runs them negated.
 |---|---|
 | Hits, landing, passability, animator choice | `game/object/level/block/Block` (`isNoteBlock()` branches, `strikeFromTheSide`, `getAnimator()` switch) |
 | Bounce runner, ride, launch | `game/object/level/block/motion/NoteBlockBounceMotionManager` |
-| Bounce timeline | `BlockBounceAnimation.tick()`, `isBackInPlace()`; `isSinking()` flips the curve |
+| Bounce timeline | `BlockBounceAnimation.tick()`, `isBackInPlace()`; `getDirection()` (`DOWN` while sinking) flips the curve |
 | Bounce sprite | `game/object/level/block/animation/NoteBlockBounceAnimation` |
-| Reward note block (§8) | `Block.dispenseNoteBlockReward`, `RewardDispenseSide`, `SuperMushroom`/`SuperLeaf.dropOutOfTheBlockBelow` |
+| Reward note block (§8) | `Block.dispenseTheRewardOnce`, `RewardDispenseSide`, `SuperMushroom`/`SuperLeaf.dropOutOfTheBlockBelow` |
 | Idle frames, P-Switch freeze | `game/object/level/block/animator/NoteBlockAnimator` |
 | Pass-through for players | `LevelObject.isPassableForPlayers()` (default `false`, so Mockito mocks of `LevelObject` stay solid) |
 | Push off a bounced block | `LevelScenePlayerMoveCapable.bounceOffBumpedBlock()`, `GameConstants.PLAYER_BLOCK_BUMP_Y_VELOCITY` |
@@ -217,7 +218,7 @@ change with `BELOW`.
   the bounce sprite (`Z_DEPTH_ITEM_REWARD` over `Z_DEPTH_BRICK_BLOCK_BOUNCE`).
 - **Leaf** (`SuperLeaf.dropOutOfTheBlockBelow`): placed 12 px into its block with a Y velocity of 4 sixteenths, which
   grows by one a tick. It falls for 7 ticks (about 3.7 px) and then flutters as a leaf from the top does.
-- The block is a plain note block as soon as the reward is out (`Block.dispenseNoteBlockReward`): `blockType`, `type`
+- The block is a plain note block as soon as the reward is out (`Block.dispenseTheRewardOnce`): `blockType`, `type`
   and `reward` change in place, so the same block keeps its animator registration and a second strike gives nothing.
   It is not replaced by an empty block.
 

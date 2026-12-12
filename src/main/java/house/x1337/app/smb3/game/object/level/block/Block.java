@@ -4,6 +4,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.enumeration.BlockType;
 import house.x1337.app.smb3.enumeration.ItemType;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
@@ -19,8 +20,10 @@ import house.x1337.app.smb3.game.object.level.block.animator.BrickBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.animator.NoteBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.animator.QuestionBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.animator.SwitchBlockAnimator;
+import house.x1337.app.smb3.game.object.level.block.animator.WoodBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.NoteBlockBounceMotionManager;
+import house.x1337.app.smb3.game.object.level.block.motion.WoodBlockBounceMotionManager;
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
@@ -44,6 +47,8 @@ import static house.x1337.app.smb3.enumeration.BlockType.NOTE_BLOCK_NO_REWARD;
 import static house.x1337.app.smb3.enumeration.BlockType.NOTE_BLOCK_WITH_REWARD;
 import static house.x1337.app.smb3.enumeration.BlockType.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.BlockType.QUESTION_SWITCH_BLOCK_SPAWNER;
+import static house.x1337.app.smb3.enumeration.BlockType.WOOD_BLOCK_NO_REWARD;
+import static house.x1337.app.smb3.enumeration.BlockType.WOOD_BLOCK_WITH_REWARD;
 import static house.x1337.app.smb3.enumeration.ItemType.COIN_SINGLE;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
 import static house.x1337.app.smb3.enumeration.RewardDispenseSide.ABOVE;
@@ -76,6 +81,9 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
  *   <li><b>{@code NOTE_BLOCK_WITH_REWARD}</b> — a note block that dispenses its reward the first time it is struck,
  *       above it when struck from below or from the side and below it when landed on, and is a plain note block from
  *       then on. See {@code kb/note-block.md}, "Reward note blocks".</li>
+ *   <li><b>{@code WOOD_BLOCK_NO_REWARD} / {@code WOOD_BLOCK_WITH_REWARD}</b> — wood block: the player running into its
+ *       side bumps it away and is pushed back; a tail or a kicked shell bumps it up. Its top and bottom are plain
+ *       solid. The reward, if any, comes out of its top on the first bump. See {@code kb/wood-block.md}.</li>
  * </ul>
  *
  * <p>The look/shimmer is selected by {@link #getAnimator()}, which resolves whichever animator declares
@@ -94,9 +102,13 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     private final QuestionBlockAnimator questionBlockAnimator = getBean(QuestionBlockAnimator.class);
     private final BrickBlockAnimator brickBlockAnimator = getBean(BrickBlockAnimator.class);
     private final NoteBlockAnimator noteBlockAnimator = getBean(NoteBlockAnimator.class);
+    private final WoodBlockAnimator woodBlockAnimator = getBean(WoodBlockAnimator.class);
     private final CoinRewardMotionManager coinRewardMotionManager = getBean(CoinRewardMotionManager.class);
     private final NoteBlockBounceMotionManager noteBlockBounceMotionManager = getBean(
         NoteBlockBounceMotionManager.class
+    );
+    private final WoodBlockBounceMotionManager woodBlockBounceMotionManager = getBean(
+        WoodBlockBounceMotionManager.class
     );
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final LevelObjectService levelObjectService = getBean(LevelObjectService.class);
@@ -122,6 +134,13 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
                 log.warn("Block {} at {}x{} cannot be invisible, flag disregarded", blockType, offset.x(), offset.y());
             }
         }
+        if (blockType == WOOD_BLOCK_WITH_REWARD) {
+            // Without one the wood block only bumps
+            reward = data
+                .getEnum(ItemType.class, "reward")
+                .orElse(null);
+            return;
+        }
         if (!hasReward()) {
             return;
         }
@@ -139,10 +158,14 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
 
     @Override
     public void onCollisionFromBelow(final LevelScenePlayer levelScenePlayer) {
+        if (isWoodBlock()) {
+            // A plain ceiling: the head hit's own sound is all it gives
+            return;
+        }
         if (isNoteBlock()) {
             // The bump sound is the head hit's own, which the player plays
             bounceNoteBlockUp();
-            dispenseNoteBlockReward(levelScenePlayer, ABOVE);
+            dispenseTheRewardOnce(levelScenePlayer, ABOVE);
             levelScenePlayer.bounceOffBumpedBlock();
         } else if (hasReward()) {
             hit(levelScenePlayer);
@@ -168,6 +191,28 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     }
 
     /**
+     * A wood block the player runs into bumps away from them and pushes them back. Once it bumps, it does not react
+     * again until the bump is over.
+     */
+    @Override
+    public boolean onCollisionFromTheSide(final LevelScenePlayer levelScenePlayer) {
+        if (!isWoodBlock() || woodBlockBounceMotionManager.isBounceActiveAt(offset)) {
+            return false;
+        }
+        final boolean playerOnTheLeft = levelScenePlayer.getPosition().getX() < offset.x() * TILE_SPRITE_SIZE;
+        woodBlockBounceMotionManager.spawnSideBump(
+            gameEngine,
+            offset,
+            getAnimator(),
+            levelScenePlayer,
+            playerOnTheLeft ? BlockBounceDirection.RIGHT : BlockBounceDirection.LEFT
+        );
+        dispenseTheRewardOnce(levelScenePlayer, ABOVE);
+        getSoundPlayer().play(BLOCK);
+        return true;
+    }
+
+    /**
      * A player landing on a note block sinks with it and is launched back up. Landing again while the block still
      * bounces, or landing on a second note block during the ride, does nothing.
      */
@@ -179,7 +224,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             return;
         }
         noteBlockBounceMotionManager.spawnBounceDown(gameEngine, offset, getAnimator(), levelScenePlayer);
-        dispenseNoteBlockReward(levelScenePlayer, BELOW);
+        dispenseTheRewardOnce(levelScenePlayer, BELOW);
         getSoundPlayer().play(BLOCK);
     }
 
@@ -363,15 +408,18 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     }
 
     /**
-     * A tail or a kicked object strikes the block from the side: a note block or a reward block bounces, a breakable
+     * A tail or a kicked object strikes the block from the side: a note, wood or reward block bounces, a breakable
      * brick breaks.
      *
      * @return whether the block bounced
      */
     private boolean strikeFromTheSide(final LevelScenePlayer levelScenePlayer) {
+        if (isWoodBlock()) {
+            return bumpWoodBlockUp(levelScenePlayer);
+        }
         if (isNoteBlock()) {
             bounceNoteBlockUp();
-            dispenseNoteBlockReward(levelScenePlayer, ABOVE);
+            dispenseTheRewardOnce(levelScenePlayer, ABOVE);
             getSoundPlayer().play(BLOCK);
             return true;
         }
@@ -390,17 +438,42 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         return blockType.isAnyOf(NOTE_BLOCK_NO_REWARD, NOTE_BLOCK_WITH_REWARD);
     }
 
-    /** A note block that still holds its reward gives it up, and is a plain note block from then on. */
-    private void dispenseNoteBlockReward(
+    private boolean isWoodBlock() {
+        return blockType.isAnyOf(WOOD_BLOCK_NO_REWARD, WOOD_BLOCK_WITH_REWARD);
+    }
+
+    /** A wood block struck by a tail or a kicked shell bumps up, unless it is still bumping. */
+    private boolean bumpWoodBlockUp(final LevelScenePlayer levelScenePlayer) {
+        if (woodBlockBounceMotionManager.isBounceActiveAt(offset)) {
+            return false;
+        }
+        woodBlockBounceMotionManager.spawnBumpUp(gameEngine, offset, getAnimator());
+        dispenseTheRewardOnce(levelScenePlayer, ABOVE);
+        getSoundPlayer().play(BLOCK);
+        return true;
+    }
+
+    /**
+     * A note or wood block that still holds its reward gives it up, and is the same block without a reward from then
+     * on.
+     */
+    private void dispenseTheRewardOnce(
         final LevelScenePlayer levelScenePlayer,
         final RewardDispenseSide side
     ) {
-        if (blockType != NOTE_BLOCK_WITH_REWARD) {
+        final BlockType spent = switch (blockType) {
+            case NOTE_BLOCK_WITH_REWARD -> NOTE_BLOCK_NO_REWARD;
+            case WOOD_BLOCK_WITH_REWARD -> WOOD_BLOCK_NO_REWARD;
+            default -> null;
+        };
+        if (spent == null) {
             return;
         }
-        dispenseReward(levelScenePlayer, side);
-        blockType = NOTE_BLOCK_NO_REWARD;
-        type = LevelObjectTypeSingleTiled.NOTE_BLOCK_NO_REWARD;
+        if (reward != null) {
+            dispenseReward(levelScenePlayer, side);
+        }
+        blockType = spent;
+        type = Enum.valueOf(LevelObjectTypeSingleTiled.class, spent.name());
         reward = null;
     }
 
@@ -424,6 +497,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             case QUESTION_BLOCK, QUESTION_SWITCH_BLOCK_SPAWNER -> questionBlockAnimator;
             case NOTE_BLOCK_NO_REWARD, NOTE_BLOCK_WITH_REWARD -> noteBlockAnimator;
             case BRICK_BLOCK_NO_REWARD, BRICK_BLOCK_WITH_REWARD, BRICK_SWITCH_BLOCK_SPAWNER -> brickBlockAnimator;
+            case WOOD_BLOCK_NO_REWARD, WOOD_BLOCK_WITH_REWARD -> woodBlockAnimator;
         };
     }
 

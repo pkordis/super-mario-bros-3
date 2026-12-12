@@ -10,15 +10,19 @@ import com.jme3.scene.shape.Quad;
 import com.jme3.shader.VarType;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.nio.ByteBuffer;
 
@@ -32,6 +36,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -43,6 +48,8 @@ class BlockBounceAnimationTest {
     private static final int ROWS = 8;
     private static final Coordinates BLOCK_OFFSET = of(2, 3);
     private static final float BLOCK_WORLD_Y = ROWS - 1 - BLOCK_OFFSET.y();
+    private static final int PEAK_TICK = 7;
+    private static final double TOLERANCE = 1e-9;
 
     /** Sprite-pixel height above the block's own cell after each tick, tick 1 first; the next tick ends it. */
     private static final int[] TRACED_BOUNCE_HEIGHTS = {0, 0, 4, 7, 9, 10, 10, 9, 7, 4, 0};
@@ -90,6 +97,69 @@ class BlockBounceAnimationTest {
         assertThat(animation.isExpired())
             .as("the bounce ends on tick %d", TRACED_BOUNCE_HEIGHTS.length + 1)
             .isTrue();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BlockBounceDirection.class, names = {"LEFT", "RIGHT"})
+    @DisplayName("A sideways bump traces the same curve on X, away from its cell, and stays on its row")
+    void aSidewaysBumpTracesTheCurveOnX(final BlockBounceDirection direction) {
+        // Prepare
+        final WoodBlockBounceAnimation animation = woodBlockBump(direction);
+        final Geometry sprite = animation.getSpriteGeometry();
+        final int sign = direction == BlockBounceDirection.RIGHT ? 1 : -1;
+
+        // Execute & Verify
+        for (int tick = 0; tick < TRACED_BOUNCE_HEIGHTS.length; tick++) {
+            animation.tick();
+
+            final float expectedX = BLOCK_OFFSET.x() + (float) (sign * TRACED_BOUNCE_HEIGHTS[tick]) / TILE_SPRITE_SIZE;
+            assertThat(sprite.getLocalTranslation().getX())
+                .as("Displacement from the block's cell after tick %d", tick + 1)
+                .isEqualTo(expectedX);
+            assertThat(sprite.getLocalTranslation().getY()).isEqualTo(BLOCK_WORLD_Y);
+            assertThat(animation.getBounds().left())
+                .as("The box follows the block after tick %d", tick + 1)
+                .isCloseTo(
+                    BLOCK_OFFSET.x() * TILE_SPRITE_SIZE + sign * TRACED_BOUNCE_HEIGHTS[tick],
+                    within(TOLERANCE)
+                );
+        }
+        animation.tick();
+        assertThat(animation.isExpired()).isTrue();
+    }
+
+    @Test
+    @DisplayName("The peak is the seventh tick, the second of the two at the farthest point")
+    void thePeakIsTheSeventhTick() {
+        // Prepare
+        final EmptyBlockBounceAnimation animation = emptyBlockBounce();
+
+        // Execute & Verify
+        for (int tick = 1; tick <= TRACED_BOUNCE_HEIGHTS.length + 1; tick++) {
+            animation.tick();
+            assertThat(animation.isAtPeak()).as("At the peak on tick %d", tick).isEqualTo(tick == PEAK_TICK);
+        }
+        assertThat(TRACED_BOUNCE_HEIGHTS[PEAK_TICK - 1]).isEqualTo(TRACED_BOUNCE_HEIGHTS[PEAK_TICK - 2]);
+    }
+
+    @Test
+    @DisplayName("A bump up has its box above the cell, by its height")
+    void anUpwardBumpsBoxRises() {
+        // Prepare
+        final EmptyBlockBounceAnimation animation = emptyBlockBounce();
+
+        // Execute
+        for (int tick = 0; tick < PEAK_TICK; tick++) {
+            animation.tick();
+        }
+
+        // Verify
+        assertThat(animation.getBounds()).isEqualTo(new AxisAlignedBoundingBox(
+            BLOCK_OFFSET.x() * TILE_SPRITE_SIZE,
+            BLOCK_OFFSET.y() * TILE_SPRITE_SIZE - 10,
+            (BLOCK_OFFSET.x() + 1) * TILE_SPRITE_SIZE,
+            (BLOCK_OFFSET.y() + 1) * TILE_SPRITE_SIZE - 10
+        ));
     }
 
     @Test
@@ -149,6 +219,12 @@ class BlockBounceAnimationTest {
         final ImageResource imageResource = mock(ImageResource.class);
         when(imageResource.asTexture()).thenReturn(new Texture2D(tileImage()));
         return new EmptyBlockBounceAnimation(gameEngine, BLOCK_OFFSET, imageResource);
+    }
+
+    private WoodBlockBounceAnimation woodBlockBump(final BlockBounceDirection direction) {
+        final WoodBlockBounceAnimation animation = new WoodBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
+        animation.configure(mock(LevelSceneObjectAnimatorSingleTiled.class), direction);
+        return animation;
     }
 
     /** The four RGBA bytes of every pixel the block's cell occupies in the baked layer. */

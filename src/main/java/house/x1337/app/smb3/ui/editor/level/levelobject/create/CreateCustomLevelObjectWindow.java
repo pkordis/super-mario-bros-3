@@ -2,14 +2,8 @@ package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
-import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
-import house.x1337.app.smb3.model.repository.TileRecord;
-import house.x1337.app.smb3.service.LevelObjectService;
-import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
-import jakarta.annotation.PostConstruct;
-import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -26,9 +20,9 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.Map;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.values;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
@@ -38,13 +32,11 @@ import static java.util.Comparator.comparing;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 
-@Slf4j
 @Prototype
 public final class CreateCustomLevelObjectWindow extends JDialog {
     private static final String NO_TYPE_LABEL = "- Select Type -";
 
-    private final TileService tileService = getBean(TileService.class);
-    private final LevelObjectService levelObjectService = getBean(LevelObjectService.class);
+    private final LevelObjectCreation levelObjectCreation = getBean(LevelObjectCreation.class);
     private final JComboBox<String> objectTypeCombo = buildObjectTypeCombo();
     private final JTextField descriptionField = new JTextField(20);
     private int[] originalArgbData;
@@ -185,40 +177,18 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
         // Get description
         final String description = descriptionField.getText().trim();
 
-        // Get edited tile data
-        final int[] editedArgbData = tileEditorPanel.getWorkingPixels();
-
-        // Read the custom data, committing a cell still being edited
-        final Map<String, Object> customData = customDataPanel.getData();
-
-        // Create the tile record
-        final TileRecord tileRecord = tileService.createCustomTile(
-            TileType.OBJECT_INTERACTIVE_SINGLE,
+        final LevelObjectRecord levelObjectRecord = levelObjectCreation.create(
+            typeName,
             description.isEmpty() ? null : description,
             originalArgbData,
-            editedArgbData
-        );
-
-        // Create the level object record with the same ID
-        final LevelObjectRecord levelObjectRecord = LevelObjectRecord.builder()
-            .id(tileRecord.getId())
-            .type(typeName)
-            .description(description.isEmpty() ? null : description)
-            .data(customData.isEmpty() ? null : customData)
-            .build();
-
-        levelObjectService.upsert(levelObjectRecord);
-
-        log.info(
-            "Created custom level object: id={}, type={}, description={}",
-            tileRecord.getId(),
-            typeName,
-            description
+            tileEditorPanel.getWorkingPixels(),
+            // Read the custom data, committing a cell still being edited
+            customDataPanel.getData()
         );
 
         JOptionPane.showMessageDialog(
             this,
-            "Custom level object created successfully.\nTile ID: " + tileRecord.getId(),
+            "Custom level object created successfully.\nTile ID: " + levelObjectRecord.getId(),
             "Success",
             JOptionPane.INFORMATION_MESSAGE
         );
@@ -234,14 +204,14 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
     private static JComboBox<String> buildObjectTypeCombo() {
         final JComboBox<String> combo = new JComboBox<>();
         combo.addItem(NO_TYPE_LABEL);
-        stream(LevelObjectTypeSingleTiled.values())
+        stream(values())
             .sorted(comparing(LevelObjectTypeSingleTiled::getLabel))
             .forEach(t -> combo.addItem(t.getLabel()));
         return combo;
     }
 
     private static String nameForLabel(final String label) {
-        for (final LevelObjectTypeSingleTiled value : LevelObjectTypeSingleTiled.values()) {
+        for (final LevelObjectTypeSingleTiled value : values()) {
             if (value.getLabel().equals(label)) {
                 return value.name();
             }
