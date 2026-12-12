@@ -24,6 +24,8 @@ import static house.x1337.app.smb3.model.game.effect.PoofSequence.poofDeath;
 @Singleton
 @RequiredArgsConstructor
 public final class PoofMotionManager implements AnimationOnlyMotionManager<PoofAnimation> {
+    private static final int STRUCK_PROJECTILE_PUFF_TICKS = 31;
+
     private final List<PoofAnimation> activeAnimations = new ArrayList<>();
     private final Class<PoofAnimation> animationType = PoofAnimation.class;
 
@@ -60,6 +62,13 @@ public final class PoofMotionManager implements AnimationOnlyMotionManager<PoofA
         final WorldOffset worldOffset
     ) {
         spawn(gameEngine, worldOffset, poofDeath());
+    }
+
+    public void spawnStruckProjectilePuff(
+        final GameEngine gameEngine,
+        final WorldOffset worldOffset
+    ) {
+        spawn(gameEngine, worldOffset, oneShot().startingAt(STRUCK_PROJECTILE_PUFF_TICKS));
     }
 
     /**

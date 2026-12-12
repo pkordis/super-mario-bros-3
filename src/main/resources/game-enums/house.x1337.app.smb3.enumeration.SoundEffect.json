@@ -13,6 +13,13 @@
     "channel": "PLAYER",
     "channelRule": "CUTS"
   },
+  "BOOMERANG": {
+    "path": "sound/effects/boomerang.ogg",
+    "label": "Boomerang",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_2",
+    "channelRule": "PLAYS_THROUGH"
+  },
   "BOWSER_FIREBALL": {
     "path": "sound/effects/bowser_fireball.ogg",
     "label": "Bowser's Fireball",

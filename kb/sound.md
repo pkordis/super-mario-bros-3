@@ -84,16 +84,16 @@ Measured on the PCM that jME's own decoder produces (the exact data handed to Op
   |---|---|---|
   | `PLAYER` | Player (square 1) | `JUMP`, `BLOCK`, `ENEMY_STOMP`, `KOOPA_SHELL`, `POWER_DOWN` (pipe and shrink), `FIREBALL`, `POWER_ON`, `SUPER_JUMP` |
   | `LEVEL_1` | Level1 (square 2) | `COIN`, `POWER_UP_BLOCK`, `VINE`, `CANNONBALL` (the P-switch "Wham!"), `CASINO_BEEP`, `POWER_UP`, `ONE_UP`, `TANOOKI`, `TAIL_WAG` |
-  | `LEVEL_2` | Level2 (noise, triangle) | `BREAKING_BLOCK`, `BOWSER_FIREBALL`, `AIRSHIP_MOVEMENT`, `HAMMER_BRO_MOVEMENT`, `SKID` |
+  | `LEVEL_2` | Level2 (noise, triangle) | `BREAKING_BLOCK`, `BOWSER_FIREBALL`, `AIRSHIP_MOVEMENT`, `HAMMER_BRO_MOVEMENT`, `SKID`, `BOOMERANG` |
   | `WORLD_MAP` | Map (square 1) | `WORLD_START`, `MOVE_CURSOR`, `LEVEL_START`, `WRONG`, `N_SPADE_CLEAR`, `LEVEL_CLEAR`, `PLAYER_SPIN`, `TWIRL` |
   | `PAUSE` | Pause (square 1) | `PAUSE` |
 
   `SUPER_JUMP`, `PLAYER_SPIN`, `LEVEL_CLEAR` and `N_SPADE_CLEAR` have no clear counterpart (the closest are the
   frog hop, the map's poof and the bonus-appears sound); none of them plays in a level yet. `TWIRL` is the skid
   (`SND_LEVELSKID`), which the map plays for its slide-back; `SKID` is the same file for the level. Original sounds
-  with no file: the frog hop, the shoe, the boomerang, the inventory flip.
+  with no file: the frog hop, the shoe, the inventory flip.
 - **How an effect claims its channel**, `SoundEffect.getChannelRule()`, a `SoundChannelRule`:
-  - `CUTS` (all but four): stops the effect sounding on the channel and starts from its beginning, itself included.
+  - `CUTS` (all but five): stops the effect sounding on the channel and starts from its beginning, itself included.
     This includes `CASINO_BEEP`, which the time bonus asks for on every step, so every tick: in the original
     `DoTimeBonus` queues its 6-frame blip every frame (prg000.asm:611-650), the blip restarts every frame, and the
     bonus is heard as one continuous, re-attacked tone. `casino_beep.ogg` is that blip (0.101 s, 6.1 frames), and it
@@ -105,10 +105,16 @@ Measured on the PCM that jME's own decoder produces (the exact data handed to Op
     cleared every frame. Asked for again, a locking effect restarts. The original ignores that too, but the lives
     payout asks for the next 1-up 48 ticks after the last, exactly the clip's trimmed 0.800 s, and the renderer may
     not have marked the node stopped yet on that tick.
-  - `PLAYS_THROUGH`: `SKID`. Once started it plays to its end and yields to nothing, itself included: asked for again,
-    or another Level 2 effect asked for, while it sounds, the request is dropped. The player asks for it on every
-    skidding tick, so it is heard back to back for as long as the skid lasts, the last one to its end. It cuts a
-    Level 2 effect sounding when it starts (the original's skid replaces a crumble). See "The skid" under Triggers.
+  - `PLAYS_THROUGH`: `SKID` and `BOOMERANG`. Once started it plays to its end and yields to nothing, itself included:
+    asked for again, or another Level 2 effect asked for, while it sounds, the request is dropped. It cuts a Level 2
+    effect sounding when it starts.
+    - `SKID`: the player asks for it on every skidding tick, so it is heard back to back for as long as the skid
+      lasts, the last one to its end (the original's skid replaces a crumble). See "The skid" under Triggers.
+    - `BOOMERANG` (SMB3-113): every boomerang in flight asks for it on every tick, so it is heard back to back while
+      one flies. The original queues `SND_BOOMERANG` on Level 2 on every flight tick in which it is not already
+      sounding (`SObj_Boomerang`, prg007), and the queue replaces whatever sounds there (prg028.asm:1059-1065), so a
+      crumble asked for meanwhile is cut on the next tick; here it is dropped instead, which is heard the same.
+      `boomerang.ogg`: 0.334 s, 48 000 Hz stereo, levelled with `audio/amplify_to_ogg.py`.
   - `WAITS_FOR_SILENCE`: `TAIL_WAG`. It starts only on a silent channel and is dropped otherwise, so not over another
     wag nor over a coin, a power-up or a 1-up (prg028.asm:890-895). The game asks for the wag on every new A press in
     the air and every B press that starts a swipe, with no timer; mashing gives one wag per clip length (the wag

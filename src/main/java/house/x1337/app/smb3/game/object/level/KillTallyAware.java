@@ -27,6 +27,7 @@ public interface KillTallyAware {
         ONE_UP
     };
     int MAX_KILL_TALLY = KILL_TALLY_LADDER.length - 1;
+    int HIGH_KILL_TALLY_OFFSET = 4;
 
     int getKillTally();
 

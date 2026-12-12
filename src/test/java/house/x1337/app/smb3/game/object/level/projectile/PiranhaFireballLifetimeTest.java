@@ -130,7 +130,7 @@ class PiranhaFireballLifetimeTest {
         // Verify
         assertThat(spawned).containsExactly(true, true, true, true, false);
         assertThat(world.getManager().getActiveFireballs())
-            .extracting(PiranhaFireball::getSlot)
+            .extracting(world.getManager()::slotOf)
             .containsExactly(0, 1, 2, 3);
         assertThat(world.getRootNode().getChildren()).hasSize(4);
     }
@@ -149,7 +149,7 @@ class PiranhaFireballLifetimeTest {
         final PiranhaFireball reused = world.spawn(VIEW_LEFT + 40, VIEW_TOP + 50, 0, 0);
 
         // Verify
-        assertThat(reused.getSlot()).isEqualTo(3);
+        assertThat(world.getManager().slotOf(reused)).isEqualTo(3);
         assertThat(world.getManager().getActiveFireballs()).hasSize(4);
     }
 

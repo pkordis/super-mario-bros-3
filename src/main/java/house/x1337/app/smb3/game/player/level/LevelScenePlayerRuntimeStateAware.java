@@ -33,7 +33,9 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.WALKING;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_DOWN;
 import static house.x1337.app.smb3.enumeration.SoundEffect.SKID;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
+import static house.x1337.app.smb3.game.object.level.KillTallyAware.HIGH_KILL_TALLY_OFFSET;
 import static house.x1337.app.smb3.game.object.level.KillTallyAware.KILL_TALLY_LADDER;
+import static house.x1337.app.smb3.game.object.level.KillTallyAware.MAX_KILL_TALLY;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -42,6 +44,7 @@ import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.NORMAL_T
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.RACCOON_TRANSITION_TICKS;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.SUIT_LOSS_TRANSITION_TICKS;
 import static java.lang.Math.abs;
+import static java.lang.Math.min;
 
 public interface LevelScenePlayerRuntimeStateAware
     extends
@@ -58,6 +61,10 @@ public interface LevelScenePlayerRuntimeStateAware
      */
     default Reward nextKillChainReward() {
         return KILL_TALLY_LADDER[getRuntimeState().nextKillTally()];
+    }
+
+    default Reward nextHighKillChainReward() {
+        return KILL_TALLY_LADDER[min(getRuntimeState().nextKillTally() + HIGH_KILL_TALLY_OFFSET, MAX_KILL_TALLY)];
     }
 
     default Reward currentKillChain() {

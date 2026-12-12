@@ -18,7 +18,6 @@ import java.util.List;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.BACKGROUND;
-import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 
 /**
  * Drives the mini-goombas: it moves them, lets the ones that fall past a player take hold, and each tick tells every
@@ -39,7 +38,8 @@ public final class MiniGoombaMotionManager implements ActiveLevelObjectMotionMan
         final PixelPosition origin
     ) {
         final MiniGoomba miniGoomba = getBean(MiniGoomba.class, gameEngine);
-        miniGoomba.spawnIntoScene(origin);
+        miniGoomba.dropFrom(origin);
+        miniGoomba.spawnIntoScene();
         activeInstances.add(miniGoomba);
     }
 
@@ -55,7 +55,8 @@ public final class MiniGoombaMotionManager implements ActiveLevelObjectMotionMan
         while (iterator.hasNext()) {
             final MiniGoomba miniGoomba = iterator.next();
             shakeOffWhenTheHostCannotBeClungTo(miniGoomba);
-            miniGoomba.tick();
+            miniGoomba.advance(gameEngine.getLevelFrameCounter().getTicks());
+            miniGoomba.positionSprite();
             if (miniGoomba.isFalling()) {
                 players.stream()
                     .filter(player -> player.getVisibility() != BACKGROUND)
@@ -100,10 +101,8 @@ public final class MiniGoombaMotionManager implements ActiveLevelObjectMotionMan
         final MiniGoomba miniGoomba,
         final LevelScenePlayer player
     ) {
-        final PlayerRuntimeState runtimeState = player.getRuntimeState();
-        if (runtimeState.isStarInvincible()) {
-            miniGoomba.setExpired(true);
-            getSoundPlayer().play(KOOPA_SHELL);
+        if (miniGoomba.isPuffedBy(player)) {
+            miniGoomba.puff();
             return;
         }
         final int clinging = countClingingTo(player);

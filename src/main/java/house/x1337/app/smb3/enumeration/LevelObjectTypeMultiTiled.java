@@ -9,22 +9,19 @@ import lombok.Getter;
 @Getter
 @GameEnum
 public enum LevelObjectTypeMultiTiled implements LevelObjectType {
-    // Blocks
+    BOOMERANG,
+    BOOMERANG_BROTHER,
     BRICK_BLOCK,
     EMPTY_BLOCK,
-
-    // Enemies
     GOOMBA,
     GOOMBA_PIPE_RIGHT_NORMAL,
     KOOPA_PARATROOPA,
     KOOPA_TROOPA,
-    PARA_GOOMBA,
-    PIRANHA_PLANT,
-    VENUS_FIRE_TRAP,
-
-    // Projectiles
     MINI_GOOMBA,
-    PIRANHA_FIREBALL;
+    PARA_GOOMBA,
+    PIRANHA_FIREBALL,
+    PIRANHA_PLANT,
+    VENUS_FIRE_TRAP;
 
     private final boolean singleTiled = false;
     private String label;

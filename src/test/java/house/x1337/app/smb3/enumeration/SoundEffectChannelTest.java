@@ -15,6 +15,7 @@ import static house.x1337.app.smb3.enumeration.SoundChannelRule.PLAYS_THROUGH;
 import static house.x1337.app.smb3.enumeration.SoundChannelRule.WAITS_FOR_SILENCE;
 import static house.x1337.app.smb3.enumeration.SoundEffect.AIRSHIP_MOVEMENT;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
+import static house.x1337.app.smb3.enumeration.SoundEffect.BOOMERANG;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BOWSER_FIREBALL;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.CANNONBALL;
@@ -48,25 +49,25 @@ class SoundEffectChannelTest {
     }
 
     @Test
-    @DisplayName("The rewards and the tail wag share one channel, the noisy sounds and the skid another")
+    @DisplayName("The rewards and the tail wag share one channel, the noisy sounds, the skid and the boomerang another")
     void theLevelSoundsShareTheirChannels() {
         // Execute & Verify
         assertThat(List.of(COIN, POWER_UP_BLOCK, VINE, CANNONBALL, CASINO_BEEP, POWER_UP, ONE_UP, TANOOKI, TAIL_WAG))
             .extracting(SoundEffect::getChannel)
             .containsOnly(LEVEL_1);
-        assertThat(List.of(BREAKING_BLOCK, BOWSER_FIREBALL, AIRSHIP_MOVEMENT, HAMMER_BRO_MOVEMENT, SKID))
+        assertThat(List.of(BREAKING_BLOCK, BOWSER_FIREBALL, AIRSHIP_MOVEMENT, HAMMER_BRO_MOVEMENT, SKID, BOOMERANG))
             .extracting(SoundEffect::getChannel)
             .containsOnly(LEVEL_2);
     }
 
     @Test
-    @DisplayName("Only the 1-up and the airship lock, only the skid plays through, and only the tail wag waits")
+    @DisplayName("Only the 1-up and the airship lock, the skid and the boomerang play through, and the tail wag waits")
     void theRulesOtherThanCutting() {
         // Execute & Verify
         assertThat(withRule(LOCKS)).containsExactly(AIRSHIP_MOVEMENT, ONE_UP);
-        assertThat(withRule(PLAYS_THROUGH)).containsExactly(SKID);
+        assertThat(withRule(PLAYS_THROUGH)).containsExactly(BOOMERANG, SKID);
         assertThat(withRule(WAITS_FOR_SILENCE)).containsExactly(TAIL_WAG);
-        assertThat(withRule(CUTS)).hasSize(SoundEffect.values().length - 4);
+        assertThat(withRule(CUTS)).hasSize(SoundEffect.values().length - 5);
     }
 
     private List<SoundEffect> withRule(final SoundChannelRule rule) {

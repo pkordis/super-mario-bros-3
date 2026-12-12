@@ -80,6 +80,18 @@ public record PoofSequence(
         );
     }
 
+    public PoofSequence startingAt(final int ticks) {
+        return new PoofSequence(
+            ticksPerFrame,
+            cycling,
+            flipPeriodTicks,
+            frameByStep,
+            ticks,
+            lowestDrawnTicks,
+            highestDrawnTicks
+        );
+    }
+
     /**
      * Resolves the frame index for a countdown value.
      *

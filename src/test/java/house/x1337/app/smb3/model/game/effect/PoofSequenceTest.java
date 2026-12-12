@@ -17,6 +17,20 @@ class PoofSequenceTest {
     private static final int FRAME_3 = 3;
 
     @Test
+    @DisplayName("A sequence started later keeps every rule of the one it is made from")
+    void startingLaterKeepsTheRules() {
+        // Prepare
+        final PoofSequence oneShot = PoofSequence.oneShot();
+
+        // Execute
+        final PoofSequence later = oneShot.startingAt(31);
+
+        // Verify
+        assertThat(later.startTicks()).isEqualTo(31);
+        assertThat(later).usingRecursiveComparison().ignoringFields("startTicks").isEqualTo(oneShot);
+    }
+
+    @Test
     @DisplayName("The poof death draws frames 2, 3, 1, 0 as its timer counts down")
     void poofDeathPlaysItsOwnOrder() {
         // Prepare

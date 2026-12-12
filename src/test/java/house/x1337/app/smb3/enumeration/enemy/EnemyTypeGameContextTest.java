@@ -18,7 +18,7 @@ class EnemyTypeGameContextTest {
     @DisplayName("A type has one context: a level scene enemy has a level object type and a mode, a map NPC neither")
     void aTypeBelongsToOneContext(final EnemyType type) {
         // Execute & Verify
-        assertThat(type.getContext()).as("%s belongs somewhere", type).hasSize(1);
+        assertThat(type.getContext()).as("%s belongs somewhere", type).isNotNull();
         if (type.belongsTo(LEVEL_SCENE)) {
             assertThat(type.getLevelObjectType()).as("%s in a level scene", type).isNotNull();
             assertThat(type.getMode()).as("%s in a level scene", type).isNotNull();
@@ -59,7 +59,13 @@ class EnemyTypeGameContextTest {
     void theLevelSceneTypes() {
         // Execute & Verify
         assertThat(Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(LEVEL_SCENE)))
-            .hasSize(13)
-            .contains(EnemyType.GOOMBA_NORMAL, EnemyType.GOOMBA_PIPE_RIGHT, EnemyType.VENUS_FIRE_TRAP_RED);
+            .hasSize(15)
+            .contains(
+                EnemyType.BOOMERANG_BROTHER_BLUE,
+                EnemyType.BOOMERANG_BROTHER_GREEN,
+                EnemyType.GOOMBA_NORMAL,
+                EnemyType.GOOMBA_PIPE_RIGHT,
+                EnemyType.VENUS_FIRE_TRAP_RED
+            );
     }
 }

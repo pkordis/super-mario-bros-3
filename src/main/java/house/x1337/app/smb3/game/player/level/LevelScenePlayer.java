@@ -689,4 +689,8 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         setVisibility(getVisibility().opposite());
         updateForegroundLayerBuckets();
     }
+
+    public boolean isCompact() {
+        return isSmall() || getRuntimeState().isDucking();
+    }
 }

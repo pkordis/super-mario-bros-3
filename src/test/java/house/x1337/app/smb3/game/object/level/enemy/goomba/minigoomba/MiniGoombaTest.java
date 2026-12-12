@@ -16,6 +16,7 @@ import org.mockito.MockedStatic;
 
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -76,7 +77,7 @@ class MiniGoombaTest {
 
         // Execute & Verify
         for (int tick = 1; tick <= 32; tick++) {
-            miniGoomba.tick();
+            miniGoomba.advance(frameCounter.getTicks());
             assertThat(miniGoomba.isFlippedHorizontally())
                 .as("Tick " + tick)
                 .isEqualTo((tick & 8) != 0);
@@ -119,7 +120,7 @@ class MiniGoombaTest {
         final MiniGoomba miniGoomba = clingingMiniGoomba(player, 0);
 
         // Execute - the first tick of the orbit
-        miniGoomba.tick();
+        miniGoomba.advance(frameCounter.getTicks());
 
         // Verify - X wave at 1, Y wave at 0
         assertThat(miniGoomba.getPosition().x()).as("X").isEqualTo(PLAYER_X + 1 - 3);
@@ -169,8 +170,8 @@ class MiniGoombaTest {
         for (int tick = 0; tick < 64; tick++) {
             assertThat(first.isInFrontOfHost()).as("First at " + tick).isEqualTo((tick / 16) % 2 == 0);
             assertThat(second.isInFrontOfHost()).as("Second at " + tick).isEqualTo((tick / 16) % 2 == 1);
-            first.tick();
-            second.tick();
+            first.advance(frameCounter.getTicks());
+            second.advance(frameCounter.getTicks());
         }
     }
 
@@ -185,14 +186,14 @@ class MiniGoombaTest {
         for (int press = 1; press <= 4; press++) {
             player.getRuntimeState().registerShakeInput();
             frameCounter.tick();
-            miniGoomba.tick();
+            miniGoomba.advance(frameCounter.getTicks());
             assertThat(miniGoomba.isClinging()).as("After press " + press).isTrue();
         }
 
         // Execute - the fifth
         player.getRuntimeState().registerShakeInput();
         frameCounter.tick();
-        miniGoomba.tick();
+        miniGoomba.advance(frameCounter.getTicks());
 
         // Verify
         assertThat(miniGoomba.isDead()).as("Shaken off").isTrue();
@@ -212,7 +213,7 @@ class MiniGoombaTest {
             player.getRuntimeState().registerShakeInput();
             for (int tick = 0; tick < 16; tick++) {
                 frameCounter.tick();
-                miniGoomba.tick();
+                miniGoomba.advance(frameCounter.getTicks());
             }
             assertThat(miniGoomba.isClinging()).as("After press " + press).isTrue();
         }
@@ -232,7 +233,7 @@ class MiniGoombaTest {
         assertThat(Math.abs(miniGoomba.getVelocity().x())).as("Thrown sideways").isEqualTo(8);
 
         // Execute
-        miniGoomba.tick();
+        miniGoomba.advance(frameCounter.getTicks());
 
         // Verify
         assertThat(miniGoomba.getPosition().y()).as("Moved up by its throw").isEqualTo(10 - 2);
@@ -270,7 +271,7 @@ class MiniGoombaTest {
 
     private void tick(final MiniGoomba miniGoomba, final int ticks) {
         for (int tick = 0; tick < ticks; tick++) {
-            miniGoomba.tick();
+            miniGoomba.advance(frameCounter.getTicks());
         }
     }
 
@@ -286,6 +287,7 @@ class MiniGoombaTest {
         when(player.getPosition()).thenReturn(position);
         when(player.getRuntimeState()).thenReturn(runtimeState);
         when(player.isSmall()).thenReturn(small);
+        doCallRealMethod().when(player).isCompact();
         when(player.getVisibility()).thenReturn(FOREGROUND);
         return player;
     }
