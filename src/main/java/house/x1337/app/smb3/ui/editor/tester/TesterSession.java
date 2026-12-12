@@ -6,12 +6,12 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.event.TestSessionEventListener;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelRunStart;
-import house.x1337.app.smb3.game.level.pipe.LevelSceneHost;
-import house.x1337.app.smb3.game.level.pipe.PipePortalTransit;
+import house.x1337.app.smb3.game.level.portal.LevelSceneHost;
+import house.x1337.app.smb3.game.level.portal.PortalTransit;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import house.x1337.app.smb3.service.LevelSceneService;
-import house.x1337.app.smb3.service.PipePortalService;
+import house.x1337.app.smb3.service.PortalService;
 import house.x1337.app.smb3.ui.editor.level.tab.GameEngineTesterTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
@@ -41,7 +41,7 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
     private final MiddlePane middlePane;
 
     private LevelScene originalLevelScene;
-    private PipePortalTransit pipePortalTransit;
+    private PortalTransit portalTransit;
     private boolean stopping;
 
     public abstract String getTesterTitle();
@@ -105,7 +105,7 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
 
     @Override
     public void onLevelSceneRestart() {
-        cancelPipePortalTransit();
+        cancelPortalTransit();
         detachLevelRun();
         if (originalLevelScene != null) {
             gameEngine.setLevelScene(originalLevelScene);
@@ -114,8 +114,8 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
     }
 
     @Override
-    public void onPipePortalTransitRequested(final PipePortalTransitRequested event) {
-        pipePortalTransit().onPipePortalTransitRequested(event);
+    public void onPortalTransitRequested(final PortalTransitRequested event) {
+        portalTransit().onPortalTransitRequested(event);
     }
 
     @Override
@@ -130,7 +130,7 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
 
     /** Runs {@code levelScene} from its start, which a restart then returns to, in place of whatever runs now. */
     protected void runLevelScene(final LevelScene levelScene, final LevelRunStart start) {
-        cancelPipePortalTransit();
+        cancelPortalTransit();
         detachLevelRun();
         originalLevelScene = levelScene;
         gameEngine.setLevelScene(levelScene);
@@ -139,29 +139,29 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
 
     /** Takes the running level scene down, and any pipe trip through it. */
     protected void leaveLevelScene() {
-        cancelPipePortalTransit();
+        cancelPortalTransit();
         detachLevelRun();
         originalLevelScene = null;
     }
 
-    private void cancelPipePortalTransit() {
-        if (pipePortalTransit != null) {
-            pipePortalTransit.cancel();
+    private void cancelPortalTransit() {
+        if (portalTransit != null) {
+            portalTransit.cancel();
         }
     }
 
-    private PipePortalTransit pipePortalTransit() {
-        if (pipePortalTransit == null) {
-            pipePortalTransit = getBean(
-                PipePortalTransit.class,
+    private PortalTransit portalTransit() {
+        if (portalTransit == null) {
+            portalTransit = getBean(
+                PortalTransit.class,
                 gameEngine,
-                getBean(PipePortalService.class),
+                getBean(PortalService.class),
                 getBean(LevelSceneService.class),
                 gameEngine.getFadingEngine(),
                 this
             );
         }
-        return pipePortalTransit;
+        return portalTransit;
     }
 
     private void detachLevelRun() {

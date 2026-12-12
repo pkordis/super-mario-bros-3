@@ -18,7 +18,7 @@ import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,17 +38,17 @@ import static house.x1337.app.smb3.enumeration.PipeEntryDirection.DOWN;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.LEFT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.UP;
-import static house.x1337.app.smb3.enumeration.PipePortalType.OUT;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.WALKING;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_DOWN;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_BODY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.PIPE_EXIT_TICKS_DOWN;
@@ -77,11 +77,11 @@ class PlayerPipeExitingTest {
     private static final int ROWS = 12;
     private static final int COLUMNS = 16;
 
-    private static final PipePortal UPRIGHT = portal(PIPE_PORTAL_HORIZONTAL, 8, 6);
-    private static final PipePortal UPSIDE_DOWN = portal(PIPE_PORTAL_HORIZONTAL, 3, 10);
-    private static final PipePortal OPENS_LEFT = portal(PIPE_PORTAL_VERTICAL, 10, 2);
-    private static final PipePortal OPENS_RIGHT = portal(PIPE_PORTAL_VERTICAL, 10, 13);
-    private static final PipePortal ERASED = portal(PIPE_PORTAL_HORIZONTAL, 5, 0);
+    private static final Portal UPRIGHT = portal(PORTAL_HORIZONTAL, 8, 6);
+    private static final Portal UPSIDE_DOWN = portal(PORTAL_HORIZONTAL, 3, 10);
+    private static final Portal OPENS_LEFT = portal(PORTAL_VERTICAL, 10, 2);
+    private static final Portal OPENS_RIGHT = portal(PORTAL_VERTICAL, 10, 13);
+    private static final Portal ERASED = portal(PORTAL_HORIZONTAL, 5, 0);
 
     private final Tile[][] tiles = new Tile[ROWS][COLUMNS];
     private final FadingEngine fadingEngine = new FadingEngine();
@@ -465,7 +465,7 @@ class PlayerPipeExitingTest {
         verify(player.getVerticalScroll()).snapTo(pipeCentreY, outTopY);
     }
 
-    private PipePortal portalFor(final PipeEntryDirection direction) {
+    private Portal portalFor(final PipeEntryDirection direction) {
         return switch (direction) {
             case UP -> UPRIGHT;
             case DOWN -> UPSIDE_DOWN;
@@ -487,12 +487,12 @@ class PlayerPipeExitingTest {
         tiles[row][column] = Tile.builder().id(100 + row * COLUMNS + column).type(type).build();
     }
 
-    private static PipePortal portal(
+    private static Portal portal(
         final VirtualObjectType virtualObjectType,
         final int row,
         final int column
     ) {
-        return PipePortal.builder()
+        return Portal.builder()
             .type(OUT)
             .virtualObjectType(virtualObjectType)
             .coordinates(of(column, row))

@@ -17,8 +17,8 @@ import java.awt.image.BufferedImage;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETION_CARD;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.ui.editor.level.virtualobject.palette.VirtualObjectButton.BORDER_THICKNESS;
 import static house.x1337.app.smb3.ui.editor.level.virtualobject.palette.VirtualObjectButton.fromType;
 import static java.awt.Color.YELLOW;
@@ -63,15 +63,15 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("A virtual object is placed on the NPC layer")
     void reportsTheNpcLayerAsItsOwner() {
         // Execute & Verify
-        assertThat(fromType(PIPE_PORTAL_HORIZONTAL).getOwningLayer()).isEqualTo(NON_PLAYABLE_CHARACTERS);
+        assertThat(fromType(PORTAL_HORIZONTAL).getOwningLayer()).isEqualTo(NON_PLAYABLE_CHARACTERS);
     }
 
     @Test
     @DisplayName("The stamp is one 64 px cell per tile of the footprint")
     void thumbnailHasTheFootprintsSize() {
         // Execute
-        final BufferedImage horizontal = VirtualObjectButton.toThumbnail(PIPE_PORTAL_HORIZONTAL);
-        final BufferedImage vertical = VirtualObjectButton.toThumbnail(PIPE_PORTAL_VERTICAL);
+        final BufferedImage horizontal = VirtualObjectButton.toThumbnail(PORTAL_HORIZONTAL);
+        final BufferedImage vertical = VirtualObjectButton.toThumbnail(PORTAL_VERTICAL);
 
         // Verify
         assertThat(TILE_SIZE).as("16 x 16 at scale 4").isEqualTo(64);
@@ -85,7 +85,7 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("The stamp has a bold border in the type's colour and a transparent inside")
     void thumbnailHasABoldBorderAndATransparentInside() {
         // Prepare
-        final VirtualObjectType type = PIPE_PORTAL_HORIZONTAL;
+        final VirtualObjectType type = PORTAL_HORIZONTAL;
         final int colour = type.getColour().getRGB();
 
         // Execute
@@ -111,11 +111,11 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("The tooltip names the object and its size")
     void tooltipNamesTheObject() {
         // Execute
-        final VirtualObjectButton button = fromType(PIPE_PORTAL_VERTICAL);
+        final VirtualObjectButton button = fromType(PORTAL_VERTICAL);
 
         // Verify
         assertThat(button.getToolTipText())
-            .contains(PIPE_PORTAL_VERTICAL.getLabel())
+            .contains(PORTAL_VERTICAL.getLabel())
             .contains("1 x 2 tiles");
         assertThat(button.getIcon()).isNotNull();
     }
@@ -140,7 +140,7 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("Clicking an out-of-layer stamp switches to the NPC layer, then arms it")
     void clickingSwitchesTheLayerThenArms() {
         // Prepare
-        final VirtualObjectButton button = VirtualObjectButton.fromType(PIPE_PORTAL_HORIZONTAL);
+        final VirtualObjectButton button = VirtualObjectButton.fromType(PORTAL_HORIZONTAL);
         button.markOutOfActiveLayer(true);
         when(activeLayerMenu.activate(NON_PLAYABLE_CHARACTERS)).thenAnswer(invocation -> {
             button.markOutOfActiveLayer(false);
@@ -154,7 +154,7 @@ class VirtualObjectButtonOutOfLayerStateTest {
         final InOrder order = inOrder(activeLayerMenu, paletteSelectionService);
         order.verify(activeLayerMenu).activate(NON_PLAYABLE_CHARACTERS);
         order.verify(paletteSelectionService).select(button);
-        assertThat(paletteSelectionService.getSelectedVirtualObject()).isEqualTo(PIPE_PORTAL_HORIZONTAL);
+        assertThat(paletteSelectionService.getSelectedVirtualObject()).isEqualTo(PORTAL_HORIZONTAL);
         assertThat(button.getBorder()).isInstanceOf(LineBorder.class);
     }
 }

@@ -45,12 +45,12 @@ public class LevelScenePalettesPane extends PalettesPane {
         return activeTab instanceof LevelSceneEditorTab;
     }
 
-    /** An empty outline in the pipe portals' colour, like the stamps the tab holds. */
+    /** An empty outline in the portals' colour, like the stamps the tab holds. */
     private static ImageIcon createVirtualObjectIcon() {
         final int size = 12;
         final BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         final Graphics2D g2 = img.createGraphics();
-        g2.setColor(VirtualObjectType.PIPE_PORTAL_HORIZONTAL.getColour());
+        g2.setColor(VirtualObjectType.PORTAL_HORIZONTAL.getColour());
         g2.setStroke(new BasicStroke(2f));
         g2.drawRect(1, 3, size - 2, size - 6);
         g2.dispose();

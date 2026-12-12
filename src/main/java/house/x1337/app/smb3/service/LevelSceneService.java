@@ -24,13 +24,13 @@ import static java.lang.System.currentTimeMillis;
 public class LevelSceneService implements LevelSceneConverter, TileDependentService {
     private final LevelSceneRepository levelSceneRepository;
     private final TileService tileService;
-    private final PipePortalService pipePortalService;
+    private final PortalService portalService;
 
     public void save(final LevelScene levelScene) {
         final LevelSceneRecord levelSceneRecord = normalize(toLevelSceneRecord(levelScene));
         levelSceneRecord.setUpdatedAt(currentTimeMillis());
         levelSceneRepository.upsert(levelSceneRecord);
-        pipePortalService.replaceAll(levelSceneRecord.getId(), levelScene.getPipePortals());
+        portalService.replaceAll(levelSceneRecord.getId(), levelScene.getPortals());
         log.info(
             "Saved scene: id={}, title={}, updatedAt={}",
             levelSceneRecord.getId(),
@@ -42,7 +42,7 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
     public Optional<LevelScene> findLastEdited() {
         final Optional<LevelSceneRecord> record = levelSceneRepository.findLastEdited();
         return record.map(levelSceneRecord -> {
-            final LevelScene levelScene = withPipePortals(toLevelScene(levelSceneRecord));
+            final LevelScene levelScene = withPortals(toLevelScene(levelSceneRecord));
             log.info(
                 "Loaded last edited scene: id={}, title={}, updatedAt={}",
                 levelScene.getId(),
@@ -57,14 +57,14 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         return levelSceneRepository.findPage(offset, pageSize)
             .stream()
             .map(this::toLevelScene)
-            .map(this::withPipePortals)
+            .map(this::withPortals)
             .toList();
     }
 
     public Optional<LevelScene> findById(final String id) {
         return levelSceneRepository.findById(id)
             .map(this::toLevelScene)
-            .map(this::withPipePortals);
+            .map(this::withPortals);
     }
 
     public Map<String, String> findTitlesById() {
@@ -73,7 +73,7 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
 
     public void delete(final String id) {
         levelSceneRepository.delete(id);
-        pipePortalService.deleteByLevelSceneId(id);
+        portalService.deleteByLevelSceneId(id);
         log.info("Deleted scene: id={}", id);
     }
 
@@ -155,8 +155,8 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         return tileService;
     }
 
-    private LevelScene withPipePortals(final LevelScene levelScene) {
-        levelScene.setPipePortals(pipePortalService.findByLevelSceneId(levelScene.getId()));
+    private LevelScene withPortals(final LevelScene levelScene) {
+        levelScene.setPortals(portalService.findByLevelSceneId(levelScene.getId()));
         return levelScene;
     }
 }

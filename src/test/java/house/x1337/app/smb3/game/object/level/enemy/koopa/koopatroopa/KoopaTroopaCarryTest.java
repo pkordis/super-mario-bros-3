@@ -20,7 +20,7 @@ import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.model.game.player.PlayerOrientation;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -670,7 +670,7 @@ class KoopaTroopaCarryTest {
         final KoopaTroopa troopa = grabbableShell();
         final LevelScenePlayer player = player(facing, true, false);
         troopa.onPlayerOverlap(player);
-        player.getRuntimeState().startEnteringPipe(PipePortal.builder().build(), DOWN);
+        player.getRuntimeState().startEnteringPipe(Portal.builder().build(), DOWN);
 
         // Execute
         final PixelPosition anchor = troopa.carryAnchorFrom(player, PLAYER_X, PLAYER_STANDING_Y);
@@ -690,7 +690,7 @@ class KoopaTroopaCarryTest {
         final LevelScenePlayer player = player(RIGHT, true, false);
         troopa.onPlayerOverlap(player);
         when(player.getVisibility()).thenReturn(BACKGROUND);
-        player.getRuntimeState().startEnteringPipe(PipePortal.builder().build(), DOWN);
+        player.getRuntimeState().startEnteringPipe(Portal.builder().build(), DOWN);
         final WorldOffset feetAnchor = WorldOffset.of(5f, 3f, Z_DEPTH_ENEMY);
 
         // Execute

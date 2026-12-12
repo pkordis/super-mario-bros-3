@@ -1,6 +1,6 @@
 package house.x1337.app.smb3.config.enumeration;
 
-import house.x1337.app.smb3.enumeration.PipePortalType;
+import house.x1337.app.smb3.enumeration.PortalType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,16 +13,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GameEnumProcessorTest {
     @AfterEach
     void tearDown() {
-        new GameEnumHydrator().hydrate(PipePortalType.class);
+        new GameEnumHydrator().hydrate(PortalType.class);
     }
 
     @Test
     @DisplayName("Starting the Spring context hydrates the game enums before any bean is created")
     void theContextHydratesTheGameEnums() throws ReflectiveOperationException {
         // Prepare
-        final Field label = PipePortalType.class.getDeclaredField("label");
+        final Field label = PortalType.class.getDeclaredField("label");
         label.setAccessible(true);
-        label.set(PipePortalType.IN, null);
+        label.set(PortalType.IN, null);
 
         // Execute
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(
@@ -30,7 +30,7 @@ class GameEnumProcessorTest {
         )) {
             // Verify
             assertThat(context.isActive()).isTrue();
-            assertThat(PipePortalType.IN.getLabel()).isEqualTo("In");
+            assertThat(PortalType.IN.getLabel()).isEqualTo("In");
         }
     }
 }

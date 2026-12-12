@@ -71,7 +71,7 @@ class LevelSceneEditorGridEnemyPlacementTest {
             .build();
         when(tab.getLayers()).thenReturn(List.of(npc));
         when(tab.getLevelSceneDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
         when(tab.getPaletteSelectionService()).thenReturn(mock(PaletteSelectionService.class));
         when(tab.findStampOf(any())).thenReturn(Optional.of(stamp));
         when(tab.boundsOf(any())).thenAnswer(invocation -> Optional.of(stamp.boundsOf(invocation.getArgument(0))));

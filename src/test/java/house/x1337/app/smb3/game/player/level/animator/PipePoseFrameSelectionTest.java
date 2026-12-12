@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player.level.animator;
 
 import house.x1337.app.smb3.enumeration.PipeEntryDirection;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,7 +60,7 @@ class PipePoseFrameSelectionTest {
 
     private static PlayerRuntimeState entering(final PipeEntryDirection direction) {
         final PlayerRuntimeState runtimeState = new PlayerRuntimeState();
-        runtimeState.startEnteringPipe(PipePortal.builder().build(), direction);
+        runtimeState.startEnteringPipe(Portal.builder().build(), direction);
         return runtimeState;
     }
 }

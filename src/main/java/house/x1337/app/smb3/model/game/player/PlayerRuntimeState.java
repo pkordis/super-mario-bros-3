@@ -7,7 +7,7 @@ import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.enumeration.PlayerMovement;
 import house.x1337.app.smb3.game.object.level.CarriableLevelObject;
 import house.x1337.app.smb3.game.object.level.KillTallyAware;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import lombok.Data;
 
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.LEFT;
@@ -44,8 +44,8 @@ public class PlayerRuntimeState implements KillTallyAware {
     private CarriableLevelObject carriedObject;
     private PipeEntryDirection pipeEntryDirection;
     private PipeEntryDirection pipeExitDirection;
-    private PipePortal enteredPipePortal;
-    private PipePortal exitingPipePortal;
+    private Portal enteredPortal;
+    private Portal exitingPortal;
     private PlayerDeathKind deathKind = NONE;
     private PlayerMode queuedMode;
     private PlayerMovement movement = STILL;
@@ -174,21 +174,21 @@ public class PlayerRuntimeState implements KillTallyAware {
     }
 
     public void startEnteringPipe(
-        final PipePortal portal,
+        final Portal portal,
         final PipeEntryDirection direction
     ) {
-        enteredPipePortal = portal;
+        enteredPortal = portal;
         pipeEntryDirection = direction;
         pipeCountdown = PIPE_ENTRY_TICKS;
         stopSliding();
     }
 
     public boolean isEnteringPipe() {
-        return enteredPipePortal != null;
+        return enteredPortal != null;
     }
 
     public void stopEnteringPipe() {
-        enteredPipePortal = null;
+        enteredPortal = null;
         pipeEntryDirection = null;
         pipeCountdown = 0;
     }
@@ -204,24 +204,24 @@ public class PlayerRuntimeState implements KillTallyAware {
     }
 
     public void startExitingPipe(
-        final PipePortal portal,
+        final Portal portal,
         final PipeEntryDirection direction
     ) {
-        enteredPipePortal = null;
+        enteredPortal = null;
         pipeEntryDirection = null;
-        exitingPipePortal = portal;
+        exitingPortal = portal;
         pipeExitDirection = direction;
         pipeCountdown = exitTicks(direction);
     }
 
     public void stopExitingPipe() {
-        exitingPipePortal = null;
+        exitingPortal = null;
         pipeExitDirection = null;
         pipeCountdown = 0;
     }
 
     public boolean isExitingPipe() {
-        return exitingPipePortal != null;
+        return exitingPortal != null;
     }
 
     public boolean isExitingSidePipe() {

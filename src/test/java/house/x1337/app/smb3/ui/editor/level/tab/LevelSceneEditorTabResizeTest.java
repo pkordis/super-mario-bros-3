@@ -6,7 +6,7 @@ import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -28,7 +28,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -67,7 +67,7 @@ class LevelSceneEditorTabResizeTest {
     }
 
     @Test
-    @DisplayName("Adding rows moves the tiles, markers, card and pipe portals down by the rows added")
+    @DisplayName("Adding rows moves the tiles, markers, card and portals down by the rows added")
     void addingRowsMovesEverythingDown() {
         // Prepare
         tab.newScene(15, 16);
@@ -75,7 +75,7 @@ class LevelSceneEditorTabResizeTest {
         tab.setSpawnPoint(of(3, 13));
         tab.setRenderingStarter(of(0, 0));
         tab.setLevelCompletionCard(of(5, 12));
-        final PipePortal portal = portalAt(of(7, 14));
+        final Portal portal = portalAt(of(7, 14));
 
         // Execute
         tab.resizeGrid(16, 20);
@@ -138,7 +138,7 @@ class LevelSceneEditorTabResizeTest {
         place(STATIC_ENVIRONMENT, of(17, 3));
         place(STATIC_ENVIRONMENT, of(4, 19));
         tab.setLevelCompletionCard(of(26, 18));
-        final PipePortal portal = portalAt(of(28, 19));
+        final Portal portal = portalAt(of(28, 19));
         tab.setSpawnPoint(of(1, 1));
         tab.setRenderingStarter(of(29, 0));
 
@@ -189,7 +189,7 @@ class LevelSceneEditorTabResizeTest {
         assertThat(tab.getSpawnPoint()).isNull();
         assertThat(tab.getRenderingStarter()).isNull();
         assertThat(tab.getLevelCompletionCard()).isNull();
-        assertThat(tab.getPipePortals()).isEmpty();
+        assertThat(tab.getPortals()).isEmpty();
     }
 
     private void place(final LevelSceneLayerType type, final Coordinates cell) {
@@ -200,12 +200,12 @@ class LevelSceneEditorTabResizeTest {
         return tab.getLayers().stream().filter(layer -> layer.getType() == type).findFirst().orElseThrow();
     }
 
-    private PipePortal portalAt(final Coordinates anchor) {
-        final PipePortal portal = PipePortal.builder()
-            .virtualObjectType(PIPE_PORTAL_VERTICAL)
+    private Portal portalAt(final Coordinates anchor) {
+        final Portal portal = Portal.builder()
+            .virtualObjectType(PORTAL_VERTICAL)
             .coordinates(anchor)
             .build();
-        tab.getPipePortals().add(portal);
+        tab.getPortals().add(portal);
         return portal;
     }
 }

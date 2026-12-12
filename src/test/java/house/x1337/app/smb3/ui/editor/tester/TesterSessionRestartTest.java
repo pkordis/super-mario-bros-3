@@ -4,11 +4,11 @@ import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.level.pipe.PipePortalTransit;
+import house.x1337.app.smb3.game.level.portal.PortalTransit;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PipePortalTransitRequested;
 import house.x1337.app.smb3.model.event.PlayerDied;
+import house.x1337.app.smb3.model.event.PortalTransitRequested;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
 import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
@@ -48,7 +48,7 @@ class TesterSessionRestartTest {
 
     private GameEventBus gameEventBus;
     private GameEngine gameEngine;
-    private PipePortalTransit pipePortalTransit;
+    private PortalTransit portalTransit;
     private TesterSession session;
     private Node rootNode;
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
@@ -58,7 +58,7 @@ class TesterSessionRestartTest {
         gameEventBus = new GameEventBus();
         rootNode = new Node("Root");
         gameEngine = mock(GameEngine.class);
-        pipePortalTransit = mock(PipePortalTransit.class);
+        portalTransit = mock(PortalTransit.class);
         when(gameEngine.getRootNode()).thenReturn(rootNode);
         doAnswer(invocation -> engineQueue.add(invocation.getArgument(0)))
             .when(gameEngine)
@@ -68,7 +68,7 @@ class TesterSessionRestartTest {
             if (type == GameEventBus.class) {
                 return gameEventBus;
             }
-            return type == PipePortalTransit.class ? pipePortalTransit : mock(type);
+            return type == PortalTransit.class ? portalTransit : mock(type);
         });
         session = session();
         session.subscribeListeners();
@@ -247,8 +247,8 @@ class TesterSessionRestartTest {
     @DisplayName("A transit request goes to the session's pipe trip, and a restart during one cancels it")
     void transitRequestsReachThePipeTrip() {
         // Prepare
-        final PipePortalTransitRequested request = PipePortalTransitRequested.builder()
-            .pipePortalId("portal-1")
+        final PortalTransitRequested request = PortalTransitRequested.builder()
+            .portalId("portal-1")
             .inputHandlerId("handler-1")
             .build();
 
@@ -258,9 +258,9 @@ class TesterSessionRestartTest {
         runEngineQueue();
 
         // Verify
-        verify(pipePortalTransit).onPipePortalTransitRequested(request);
-        final InOrder inOrder = inOrder(pipePortalTransit, gameEngine);
-        inOrder.verify(pipePortalTransit).cancel();
+        verify(portalTransit).onPortalTransitRequested(request);
+        final InOrder inOrder = inOrder(portalTransit, gameEngine);
+        inOrder.verify(portalTransit).cancel();
         inOrder.verify(gameEngine).buildLevel();
     }
 

@@ -16,7 +16,7 @@ music wrote the record with `spawnPoint` absent, since the editor tab holds an u
   `LevelScenePlayer`.
 - Its constructor calls `LevelScenePlayerCapabilities.initializePosition`, which read `getSpawnPoint().x()` and threw
   a `NullPointerException`.
-- `PipePortalTransit.arrive` catches any exception, logs "Pipe trip to portal ... failed; restarting the level" and
+- `PortalTransit.arrive` catches any exception, logs "Pipe trip to portal ... failed; restarting the level" and
   restarts the original scene.
 
 The music feature only exposed it: any save of a scene without a spawn point did the same.

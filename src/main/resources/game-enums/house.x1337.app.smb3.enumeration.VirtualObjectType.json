@@ -6,15 +6,15 @@
     "columns": 1,
     "label": "Level Completion Card"
   },
-  "PIPE_PORTAL_HORIZONTAL": {
-    "category": "PIPE_PORTAL",
+  "PORTAL_HORIZONTAL": {
+    "category": "PORTAL",
     "colour": "java.awt.Color#RED",
     "rows": 1,
     "columns": 2,
     "label": "Pipe Portal (Horizontal)"
   },
-  "PIPE_PORTAL_VERTICAL": {
-    "category": "PIPE_PORTAL",
+  "PORTAL_VERTICAL": {
+    "category": "PORTAL",
     "colour": "java.awt.Color#RED",
     "rows": 2,
     "columns": 1,

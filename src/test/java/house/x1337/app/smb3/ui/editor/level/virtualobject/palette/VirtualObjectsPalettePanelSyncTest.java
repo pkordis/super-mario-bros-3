@@ -20,7 +20,7 @@ import java.util.List;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_LAND;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -84,7 +84,7 @@ class VirtualObjectsPalettePanelSyncTest {
         final VirtualObjectsPalettePanel panel = panel();
 
         // Verify
-        final VirtualObjectButton button = panel.getButtonsByType().get(PIPE_PORTAL_HORIZONTAL);
+        final VirtualObjectButton button = panel.getButtonsByType().get(PORTAL_HORIZONTAL);
         assertThat(button.isOutOfActiveLayer()).isTrue();
         assertThat(button.isEnabled()).isTrue();
         assertThat(panel.getHintLabel().getText()).contains("switches to it");
@@ -102,7 +102,7 @@ class VirtualObjectsPalettePanelSyncTest {
         final VirtualObjectsPalettePanel panel = panel();
 
         // Verify
-        final VirtualObjectButton button = panel.getButtonsByType().get(PIPE_PORTAL_HORIZONTAL);
+        final VirtualObjectButton button = panel.getButtonsByType().get(PORTAL_HORIZONTAL);
         assertThat(button.isEnabled()).isFalse();
         assertThat(button.isOutOfActiveLayer()).isFalse();
         assertThat(panel.getHintLabel().getText()).contains("has no");
@@ -119,7 +119,7 @@ class VirtualObjectsPalettePanelSyncTest {
         final VirtualObjectsPalettePanel panel = panel();
 
         // Verify
-        final VirtualObjectButton button = panel.getButtonsByType().get(PIPE_PORTAL_HORIZONTAL);
+        final VirtualObjectButton button = panel.getButtonsByType().get(PORTAL_HORIZONTAL);
         assertThat(button.isEnabled()).isTrue();
         assertThat(button.isOutOfActiveLayer()).isFalse();
         assertThat(panel.getHintLabel().isVisible()).isFalse();
@@ -133,7 +133,7 @@ class VirtualObjectsPalettePanelSyncTest {
         final LevelSceneLayer air = layer(AIR);
         final LevelSceneEditorTab tab = tabWith(npc, air, npc);
         final VirtualObjectsPalettePanel panel = panel();
-        final VirtualObjectButton button = panel.getButtonsByType().get(PIPE_PORTAL_HORIZONTAL);
+        final VirtualObjectButton button = panel.getButtonsByType().get(PORTAL_HORIZONTAL);
         paletteSelectionService.select(button);
         when(tab.getActiveLayer()).thenReturn(air);
 

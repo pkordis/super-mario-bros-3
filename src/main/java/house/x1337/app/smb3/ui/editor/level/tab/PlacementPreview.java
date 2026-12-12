@@ -101,7 +101,7 @@ final class PlacementPreview implements GridBoxDrawing {
     private Optional<Preview> virtualObjectPreview(final VirtualObjectType type, final Coordinates cell) {
         final MultiTileArea area = switch (type.getCategory()) {
             case SPAWN_POINT -> new MultiTileArea(cell.x(), cell.y() - 1, 1, 2);
-            case PIPE_PORTAL -> new MultiTileArea(
+            case PORTAL -> new MultiTileArea(
                 cell.x(),
                 cell.y() - type.getRows() + 1,
                 type.getColumns(),

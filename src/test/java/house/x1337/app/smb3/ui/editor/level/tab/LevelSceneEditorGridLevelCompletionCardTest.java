@@ -91,7 +91,7 @@ class LevelSceneEditorGridLevelCompletionCardTest {
         when(tab.getRenderingStarter()).thenReturn(null);
         when(tab.getSpawnPoint()).thenReturn(null);
         when(tab.getLayers()).thenReturn(List.of(layer(AIR, true), layer(NON_PLAYABLE_CHARACTERS, npcLayerVisible)));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
         when(tab.hasLevelCompletionCard()).thenReturn(hasCard);
         when(tab.getLevelCompletionCard()).thenReturn(hasCard ? of(CARD_COLUMN, CARD_ROW) : null);
 

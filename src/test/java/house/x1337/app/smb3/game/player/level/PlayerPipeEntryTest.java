@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player.level;
 
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
-import house.x1337.app.smb3.enumeration.PipePortalType;
+import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.enumeration.PlayerMovement;
 import house.x1337.app.smb3.enumeration.TileType;
@@ -19,7 +19,7 @@ import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,20 +37,20 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.DOWN;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.UP;
-import static house.x1337.app.smb3.enumeration.PipePortalType.IN;
-import static house.x1337.app.smb3.enumeration.PipePortalType.IN_AND_OUT;
-import static house.x1337.app.smb3.enumeration.PipePortalType.OUT;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.JUMPING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_BODY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
@@ -66,7 +66,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Pipe entry detection over the scene's pipe portals.
+ * Pipe entry detection over the scene's portals.
  *
  * <p>The scene, 16 columns by 12 rows with a floor on row 11, holds three pipes, each under an {@code IN} portal:
  * <ul>
@@ -85,10 +85,10 @@ class PlayerPipeEntryTest {
     private static final double UPSIDE_DOWN_PIPE_MIDDLE_X = 152;
     private static final double ON_FLOOR_Y = 11 * 16 - 32;
 
-    private static final PipePortal UPRIGHT = portal(IN, PIPE_PORTAL_HORIZONTAL, 8, 4);
-    private static final PipePortal UPSIDE_DOWN = portal(IN, PIPE_PORTAL_HORIZONTAL, 3, 9);
-    private static final PipePortal SIDE = portal(IN, PIPE_PORTAL_VERTICAL, 10, 13);
-    private static final List<PipePortal> ALL_PORTALS = List.of(UPRIGHT, UPSIDE_DOWN, SIDE);
+    private static final Portal UPRIGHT = portal(IN, PORTAL_HORIZONTAL, 8, 4);
+    private static final Portal UPSIDE_DOWN = portal(IN, PORTAL_HORIZONTAL, 3, 9);
+    private static final Portal SIDE = portal(IN, PORTAL_VERTICAL, 10, 13);
+    private static final List<Portal> ALL_PORTALS = List.of(UPRIGHT, UPSIDE_DOWN, SIDE);
 
     private final SoundPlayer soundPlayer = mock(SoundPlayer.class);
     private Tile[][] tiles;
@@ -131,7 +131,7 @@ class PlayerPipeEntryTest {
         when(levelScene.getSpawnPoint()).thenReturn(of(0, 0));
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         when(levelScene.getStaticEnvironmentLayer()).thenReturn(LevelSceneLayer.builder().tiles(tiles).build());
-        when(levelScene.getPipePortals()).thenReturn(ALL_PORTALS);
+        when(levelScene.getPortals()).thenReturn(ALL_PORTALS);
         gameEngine = mock(GameEngine.class);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(mock(CameraState.class));
@@ -165,7 +165,7 @@ class PlayerPipeEntryTest {
             hold(player, HANDLER_DOWN);
             final boolean expected = x >= 67 && x <= 76;
             assertThat(player.enterPipeIfPossible()).as("X %d", x).isEqualTo(expected);
-            assertThat(player.getRuntimeState().getEnteredPipePortal())
+            assertThat(player.getRuntimeState().getEnteredPortal())
                 .as("X %d", x)
                 .isEqualTo(expected ? UPRIGHT : null);
             assertThat(player.getRuntimeState().getPipeEntryDirection())
@@ -215,7 +215,7 @@ class PlayerPipeEntryTest {
         // Execute & Verify
         assertThat(swinging.enterPipeIfPossible()).isFalse();
         assertThat(inAPipe.enterPipeIfPossible()).isFalse();
-        assertThat(inAPipe.getRuntimeState().getEnteredPipePortal()).as("Left as it was").isEqualTo(SIDE);
+        assertThat(inAPipe.getRuntimeState().getEnteredPortal()).as("Left as it was").isEqualTo(SIDE);
         assertThat(inAPipe.getRuntimeState().getPipeEntryDirection()).as("Left as it was").isEqualTo(RIGHT);
     }
 
@@ -223,19 +223,19 @@ class PlayerPipeEntryTest {
     @DisplayName("A pipe with no portal, or only an OUT one, cannot be entered; IN_AND_OUT can")
     void onlyEnterablePortalsLetThePlayerIn() {
         // Prepare
-        final PipePortal inAndOut = portal(IN_AND_OUT, PIPE_PORTAL_HORIZONTAL, 8, 4);
+        final Portal inAndOut = portal(IN_AND_OUT, PORTAL_HORIZONTAL, 8, 4);
 
         // Execute & Verify
-        when(levelScene.getPipePortals()).thenReturn(null);
+        when(levelScene.getPortals()).thenReturn(null);
         assertThat(standingOnTheUprightPipeHoldingDown().enterPipeIfPossible()).as("No portal list").isFalse();
-        when(levelScene.getPipePortals()).thenReturn(List.of());
+        when(levelScene.getPortals()).thenReturn(List.of());
         assertThat(standingOnTheUprightPipeHoldingDown().enterPipeIfPossible()).as("No portal").isFalse();
-        when(levelScene.getPipePortals()).thenReturn(List.of(portal(OUT, PIPE_PORTAL_HORIZONTAL, 8, 4)));
+        when(levelScene.getPortals()).thenReturn(List.of(portal(OUT, PORTAL_HORIZONTAL, 8, 4)));
         assertThat(standingOnTheUprightPipeHoldingDown().enterPipeIfPossible()).as("OUT").isFalse();
-        when(levelScene.getPipePortals()).thenReturn(List.of(inAndOut));
+        when(levelScene.getPortals()).thenReturn(List.of(inAndOut));
         final LevelScenePlayer player = standingOnTheUprightPipeHoldingDown();
         assertThat(player.enterPipeIfPossible()).as("IN_AND_OUT").isTrue();
-        assertThat(player.getRuntimeState().getEnteredPipePortal()).isSameAs(inAndOut);
+        assertThat(player.getRuntimeState().getEnteredPortal()).isSameAs(inAndOut);
     }
 
     @Test
@@ -264,7 +264,7 @@ class PlayerPipeEntryTest {
             hold(player, HANDLER_UP);
             final boolean expected = x >= 147 && x <= 156;
             assertThat(player.enterPipeIfPossible()).as("X %d", x).isEqualTo(expected);
-            assertThat(player.getRuntimeState().getEnteredPipePortal())
+            assertThat(player.getRuntimeState().getEnteredPortal())
                 .as("X %d", x)
                 .isEqualTo(expected ? UPSIDE_DOWN : null);
             assertThat(player.getRuntimeState().getPipeEntryDirection())
@@ -312,7 +312,7 @@ class PlayerPipeEntryTest {
 
         // Execute & Verify
         assertThat(holdingRight.enterPipeIfPossible()).isTrue();
-        assertThat(holdingRight.getRuntimeState().getEnteredPipePortal()).isEqualTo(SIDE);
+        assertThat(holdingRight.getRuntimeState().getEnteredPortal()).isEqualTo(SIDE);
         assertThat(holdingRight.getRuntimeState().getPipeEntryDirection()).isEqualTo(RIGHT);
         assertThat(holdingLeft.enterPipeIfPossible()).isFalse();
     }
@@ -348,7 +348,7 @@ class PlayerPipeEntryTest {
         player.updateFrame();
 
         // Verify
-        assertThat(player.getRuntimeState().getEnteredPipePortal()).isEqualTo(UPRIGHT);
+        assertThat(player.getRuntimeState().getEnteredPortal()).isEqualTo(UPRIGHT);
         assertThat(player.getRuntimeState().getPipeEntryDirection()).isEqualTo(DOWN);
         assertThat(player.getRuntimeState().getTurnAroundFaceCounter())
             .as("The rest of the tick, where Player_PipeFace is decremented, did not run")
@@ -370,7 +370,7 @@ class PlayerPipeEntryTest {
 
         // Verify
         assertThat(player.getRuntimeState().isHitCeiling()).isTrue();
-        assertThat(player.getRuntimeState().getEnteredPipePortal()).isEqualTo(UPSIDE_DOWN);
+        assertThat(player.getRuntimeState().getEnteredPortal()).isEqualTo(UPSIDE_DOWN);
         assertThat(player.getRuntimeState().getPipeEntryDirection()).isEqualTo(UP);
     }
 
@@ -397,7 +397,7 @@ class PlayerPipeEntryTest {
     void anUprightPipeWithoutAPortalOnlyDucks() {
         // Prepare
         withCollisionGrid();
-        when(levelScene.getPipePortals()).thenReturn(List.of());
+        when(levelScene.getPortals()).thenReturn(List.of());
         final LevelScenePlayer player = standingOnTheUprightPipeHoldingDown();
 
         // Execute
@@ -481,13 +481,13 @@ class PlayerPipeEntryTest {
         tiles[row][column] = Tile.builder().id(100 + row * COLUMNS + column).type(type).build();
     }
 
-    private static PipePortal portal(
-        final PipePortalType type,
+    private static Portal portal(
+        final PortalType type,
         final VirtualObjectType virtualObjectType,
         final int row,
         final int column
     ) {
-        return PipePortal.builder()
+        return Portal.builder()
             .type(type)
             .virtualObjectType(virtualObjectType)
             .coordinates(of(column, row))

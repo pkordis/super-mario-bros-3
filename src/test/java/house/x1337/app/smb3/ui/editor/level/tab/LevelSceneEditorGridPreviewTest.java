@@ -33,7 +33,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRO
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -75,7 +75,7 @@ class LevelSceneEditorGridPreviewTest {
         }
         when(tab.getLayers()).thenReturn(List.copyOf(layers.values()));
         when(tab.getLevelSceneDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
-        when(tab.getPipePortals()).thenReturn(List.of());
+        when(tab.getPortals()).thenReturn(List.of());
         when(tab.getPaletteSelectionService()).thenReturn(selection);
         when(tab.spawnPointFits(any())).thenAnswer(invocation -> invocation.<Coordinates>getArgument(0).y() >= 0);
         activate(STATIC_ENVIRONMENT);
@@ -233,8 +233,8 @@ class LevelSceneEditorGridPreviewTest {
     @Test
     @DisplayName("Clearing the selection repaints the cells the preview covered")
     void clearingTheSelectionRepaintsThePreview() {
-        // Prepare - a vertical pipe portal hovered on row 3 covers rows 2 and 3
-        when(selection.getSelectedVirtualObject()).thenReturn(PIPE_PORTAL_VERTICAL);
+        // Prepare - a vertical portal hovered on row 3 covers rows 2 and 3
+        when(selection.getSelectedVirtualObject()).thenReturn(PORTAL_VERTICAL);
         activate(NON_PLAYABLE_CHARACTERS);
         moveTo(of(4, 3));
         clearInvocations(grid);

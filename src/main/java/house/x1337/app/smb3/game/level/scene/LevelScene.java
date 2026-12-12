@@ -8,7 +8,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -48,7 +48,7 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private LevelSceneLayer nonPlayableCharactersLayer;
 
     @Builder.Default
-    private List<PipePortal> pipePortals = new ArrayList<>();
+    private List<Portal> portals = new ArrayList<>();
 
     @Data
     @Builder

@@ -1,9 +1,9 @@
 package house.x1337.app.smb3.game.level.pipe;
 
-import house.x1337.app.smb3.enumeration.PipePortalType;
+import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
-import house.x1337.app.smb3.model.game.portal.PipePortal;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,19 +18,19 @@ import static house.x1337.app.smb3.enumeration.PipeEntryDirection.DOWN;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.LEFT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.UP;
-import static house.x1337.app.smb3.enumeration.PipePortalType.IN;
-import static house.x1337.app.smb3.enumeration.PipePortalType.IN_AND_OUT;
-import static house.x1337.app.smb3.enumeration.PipePortalType.OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_BODY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_HORIZONTAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.PIPE_PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Which pipe portals can be entered, in which direction, and the alignment window and side pipe direction.
+ * Which portals can be entered, in which direction, and the alignment window and side pipe direction.
  */
 class PipeEntryRulesAwareTest {
     private final PipeEntryRulesAware rules = new PipeEntryRulesAware() {};
@@ -63,18 +63,18 @@ class PipeEntryRulesAwareTest {
     @DisplayName("Only IN and IN_AND_OUT portals are ways in; an OUT portal or one without a type is not")
     void onlyInAndInAndOutAreEnterable() {
         // Execute & Verify
-        assertThat(rules.isEnterable(portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2))).isTrue();
-        assertThat(rules.isEnterable(portal(IN_AND_OUT, PIPE_PORTAL_HORIZONTAL, 5, 2))).isTrue();
-        assertThat(rules.isEnterable(portal(OUT, PIPE_PORTAL_HORIZONTAL, 5, 2))).isFalse();
-        assertThat(rules.isEnterable(portal(null, PIPE_PORTAL_HORIZONTAL, 5, 2))).isFalse();
+        assertThat(rules.isEnterable(portal(IN, PORTAL_HORIZONTAL, 5, 2))).isTrue();
+        assertThat(rules.isEnterable(portal(IN_AND_OUT, PORTAL_HORIZONTAL, 5, 2))).isTrue();
+        assertThat(rules.isEnterable(portal(OUT, PORTAL_HORIZONTAL, 5, 2))).isFalse();
+        assertThat(rules.isEnterable(portal(null, PORTAL_HORIZONTAL, 5, 2))).isFalse();
     }
 
     @Test
     @DisplayName("Every cell of a horizontal portal reaches its pipe, but only a vertical portal's lower cell does")
     void entryCells() {
         // Prepare
-        final PipePortal horizontal = portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2);
-        final PipePortal vertical = portal(IN, PIPE_PORTAL_VERTICAL, 8, 5);
+        final Portal horizontal = portal(IN, PORTAL_HORIZONTAL, 5, 2);
+        final Portal vertical = portal(IN, PORTAL_VERTICAL, 8, 5);
 
         // Execute & Verify
         assertThat(rules.isEntryCell(horizontal, of(2, 5))).isTrue();
@@ -97,7 +97,7 @@ class PipeEntryRulesAwareTest {
         paint(6, 3, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2), 40))
+        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PORTAL_HORIZONTAL, 5, 2), 40))
             .contains(DOWN);
     }
 
@@ -110,7 +110,7 @@ class PipeEntryRulesAwareTest {
         paint(2, 7, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PIPE_PORTAL_HORIZONTAL, 3, 6), 104)).contains(UP);
+        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PORTAL_HORIZONTAL, 3, 6), 104)).contains(UP);
     }
 
     @Test
@@ -124,8 +124,8 @@ class PipeEntryRulesAwareTest {
         paint(6, 8, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2), 40)).isEmpty();
-        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 8), 136)).isEmpty();
+        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PORTAL_HORIZONTAL, 5, 2), 40)).isEmpty();
+        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PORTAL_HORIZONTAL, 5, 8), 136)).isEmpty();
     }
 
     @Test
@@ -136,8 +136,8 @@ class PipeEntryRulesAwareTest {
         paint(6, 3, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2), 40)).isEmpty();
-        assertThat(rules.entryDirection(null, portal(IN, PIPE_PORTAL_HORIZONTAL, 5, 2), 40))
+        assertThat(rules.entryDirection(staticEnvironment, portal(IN, PORTAL_HORIZONTAL, 5, 2), 40)).isEmpty();
+        assertThat(rules.entryDirection(null, portal(IN, PORTAL_HORIZONTAL, 5, 2), 40))
             .as("No static environment layer")
             .isEmpty();
     }
@@ -148,7 +148,7 @@ class PipeEntryRulesAwareTest {
         // Prepare
         paint(7, 5, PIPE_TERMINATION_PART);
         paint(8, 5, PIPE_TERMINATION_PART);
-        final PipePortal portal = portal(IN, PIPE_PORTAL_VERTICAL, 8, 5);
+        final Portal portal = portal(IN, PORTAL_VERTICAL, 8, 5);
 
         // Execute & Verify
         assertThat(rules.entryDirection(staticEnvironment, portal, 66)).contains(RIGHT);
@@ -168,7 +168,7 @@ class PipeEntryRulesAwareTest {
         paint(6, 3, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_HORIZONTAL, 5, 2))).contains(UP);
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_HORIZONTAL, 5, 2))).contains(UP);
     }
 
     @Test
@@ -180,7 +180,7 @@ class PipeEntryRulesAwareTest {
         paint(2, 7, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_HORIZONTAL, 3, 6))).contains(DOWN);
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_HORIZONTAL, 3, 6))).contains(DOWN);
     }
 
     @Test
@@ -197,8 +197,8 @@ class PipeEntryRulesAwareTest {
         paint(8, 8, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_VERTICAL, 8, 5))).contains(LEFT);
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_VERTICAL, 8, 9))).contains(RIGHT);
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_VERTICAL, 8, 5))).contains(LEFT);
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_VERTICAL, 8, 9))).contains(RIGHT);
     }
 
     @Test
@@ -213,8 +213,8 @@ class PipeEntryRulesAwareTest {
         paint(8, 6, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_HORIZONTAL, 5, 2))).isEmpty();
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_VERTICAL, 8, 5))).isEmpty();
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_HORIZONTAL, 5, 2))).isEmpty();
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_VERTICAL, 8, 5))).isEmpty();
     }
 
     @Test
@@ -225,8 +225,8 @@ class PipeEntryRulesAwareTest {
         paint(6, 3, PIPE_BODY_PART);
 
         // Execute & Verify
-        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PIPE_PORTAL_HORIZONTAL, 5, 2))).isEmpty();
-        assertThat(rules.exitDirection(null, portal(OUT, PIPE_PORTAL_HORIZONTAL, 5, 2)))
+        assertThat(rules.exitDirection(staticEnvironment, portal(OUT, PORTAL_HORIZONTAL, 5, 2))).isEmpty();
+        assertThat(rules.exitDirection(null, portal(OUT, PORTAL_HORIZONTAL, 5, 2)))
             .as("No static environment layer")
             .isEmpty();
     }
@@ -293,13 +293,13 @@ class PipeEntryRulesAwareTest {
         staticEnvironment[row][column] = Tile.builder().id(100 + row * COLUMNS + column).type(type).build();
     }
 
-    private static PipePortal portal(
-        final PipePortalType type,
+    private static Portal portal(
+        final PortalType type,
         final VirtualObjectType virtualObjectType,
         final int row,
         final int column
     ) {
-        return PipePortal.builder()
+        return Portal.builder()
             .type(type)
             .virtualObjectType(virtualObjectType)
             .coordinates(of(column, row))
