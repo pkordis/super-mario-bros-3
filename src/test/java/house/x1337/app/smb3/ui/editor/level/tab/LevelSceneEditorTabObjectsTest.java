@@ -13,6 +13,7 @@ import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
@@ -91,6 +92,9 @@ class LevelSceneEditorTabObjectsTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(eq(LevelSceneEditorGrid.class), any(), any(), any()))
             .thenReturn(grid);
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(LevelObjectService.class))
+            .thenReturn(mock(LevelObjectService.class));
         final EnemyStampService enemyStampService = new EnemyStampService(
             mock(EnemyRepository.class),
             mock(TileService.class)

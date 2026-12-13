@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.level.portal;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.PlayerMode;
+import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -24,13 +25,14 @@ import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 
 /**
- * Takes the player from the pipe it went into to the one its portal is linked to.
+ * Takes the player from the portal it went into, a pipe or a warp note block, to the one that portal is linked to.
  *
  * <ol>
  *   <li>The screen fades out.</li>
  *   <li>On the engine frame after it is black, the destination scene replaces the current one, unless the link stays
  *   inside the scene.</li>
- *   <li>The player starts coming out of the linked pipe, with the camera on it.</li>
+ *   <li>The player starts coming out of the linked portal, with the camera on it: out of its pipe for a pipe portal,
+ *   rising out of the ground below it for a warp portal.</li>
  *   <li>The screen fades in. The exit plays out once it has.</li>
  * </ol>
  */
@@ -101,14 +103,24 @@ public final class PortalTransit implements PortalLinkRulesAware {
                 return;
             }
             currentPlayer().ifPresent(player -> {
-                player.beginPipeExit(destination);
-                player.centreVerticalScrollOn(destination);
+                if (arrivesThroughAPipe(destination)) {
+                    player.beginPipeExit(destination);
+                    player.centreVerticalScrollOn(destination);
+                } else {
+                    player.beginWarpArrival(destination);
+                }
             });
             fadingEngine.fadeIn(STANDARD, () -> running.set(false));
         } catch (final RuntimeException e) {
             log.error("Pipe trip to portal {} failed; restarting the level", destination.getId(), e);
             giveUp();
         }
+    }
+
+    /** A portal saved without a virtual object type predates the warp portals, so it is a pipe's. */
+    private boolean arrivesThroughAPipe(final Portal destination) {
+        final VirtualObjectType type = destination.getVirtualObjectType();
+        return type == null || type.isPipe();
     }
 
     private boolean isInCurrentScene(final Portal destination) {

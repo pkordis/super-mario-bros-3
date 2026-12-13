@@ -1,0 +1,149 @@
+<!-- Game editor — Knowledge Base -->
+## 7. Editing tiles (SMB3-79, SMB3-103)
+
+- **Where.** Right click on a Tiles palette tile opens its context menu (`TileContextMenu.forTile`, set on each
+  `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose one item, Edit, opens
+  `EditTileWindow` for that tile. Left click still arms the tile. Tiles > Handle Unresolved... opens
+  `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, level scene and
+  world map tiles in one list, or says there is none.
+- **One form.** `TilePropertiesForm` (ID, Type, Description, the `TileProcessingPanel` pixel editor, Set) serves both
+  windows and both contexts. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type,
+  description, the edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and
+  closes once the list is empty; the edit window shows the form alone, is modal, and closes on Set.
+- **The Type dropdown follows the tile's context.** A tile's context is set when it is imported or created and
+  stored with it, so the form needs no choice of its own: `load(tile)` lists `- (none)` and then, by label, the
+  non-virtual types whose `context` holds the tile's (`TileType.belongsTo`). A `LEVEL_SCENE` tile (or one with no
+  context) gets the level scene types, a `WORLD_MAP` tile the world map types; `OBJECT_INTERACTIVE_SINGLE` and
+  `OBJECT_INTERACTIVE_PART` are in both lists. The list is rebuilt only when the context changes from the previous
+  tile, which matters in the review window, where tiles of both contexts follow each other. A `WORLD_MAP` tile hides
+  the level object association section and its "or" and always opens on Tile properties.
+- **One save, dispatched by context.** `TileEditing.save` applies the changes, stores the tile
+  (`TileService.updateTile`) and shows it in the palette of its context as it now is (`TilePalettes.showTile`, then
+  `TileTypePalettePanel.showTile` in each: out of its old group, which goes if it empties, back in with a fresh button
+  under its type). Then it refreshes the open tabs of the tile's context only. A level scene tile refreshes every open
+  level scene tab (`refreshTile`, plus `reRouteImportedLayers` for the tabs whose PNG import holds the tile:
+  re-routing rebuilds a tab's layers from its import, so it is not run on the others). A world map tile does the same
+  on the open world map tabs (`WorldMapEditorTab.refreshTile` and `reRouteImportedLayers`, `kb/world-map-editor.md`,
+  section 10). Editing never changes a tile's context. The review window no longer needs the tab it was opened for.
+  `TileWindows` opens every window and dialog of tile editing, so the rest can be tested without them.
+- **The layer move.** When the new type's owning layer in the tile's context differs from the old type's, each cell
+  holding the tile in any other layer is cleared to `NULL_TILE` and the same cell of the new layer gets the tile,
+  overwriting what it held. For a level scene tile the layers are `TileType.getLevelSceneLayerOwningType()`, and the
+  move runs on every stored scene (`LevelSceneService.moveTile`: each record normalized, rewritten and upserted with
+  its `updatedAt` kept, so the scene reopened at start does not change) and on every open scene tab
+  (`LevelSceneEditorTab.moveTile`). For a world map tile they are `getWorldMapLayerOwningType()`, and the move runs on
+  every stored map (`WorldMapService.moveTile`, same rules) and every open map tab (`WorldMapEditorTab.moveTile`).
+  An interactive object on a world map therefore moves by its map layer, never its scene one. Before anything
+  changes, the author confirms a message with both layers and the cells changed in saved scenes (or maps) and in open
+  tabs (`countTileCellsOutside`); cancelling changes nothing, not even the type. No confirmation when no cell would
+  move. A type within the same layer moves nothing; a tile getting its first type moves nothing either, as unresolved
+  tiles are never stored in a layer. `TileEditing.LayerMove` holds one move whatever the context.
+
+### Replacing an existing tile
+
+- **Where.** Only the review window (`NewTilesReviewWindow` calls `TilePropertiesForm.showReplacement()`). Its form
+  gets a third section after a second "or": Replace an existing tile (`TileReplacementPanel`). The edit window never
+  shows it. The window's minimum width grew from 1180 to 1560 px for it.
+- **The list** is `TileService.getClassifiedTiles(context)` for the loaded tile's context (`LEVEL_SCENE` when it has
+  none), the same tiles the Tiles palette shows: a type, not virtual, not an enemy part, not merged into another
+  tile. Each row shows the thumbnail, the type and `#id description`. Replace is enabled once a row is chosen.
+- **What Replace does** (`TileEditing.replace`, after a "Replace Tile" confirmation; cancelling changes nothing):
+  `TileService.replacePixels(target, source, argbData)` deletes the unresolved tile (`TileRepository.delete`), then
+  gives the chosen tile its `sha256` and `originalArgbData`, and its `argbData` from the pixel editor
+  (`TileProcessingPanel.getWorkingPixels()`), stored with `TileRepository.updatePixels`. The unresolved tile has no
+  `argbData` of its own (imports store only `originalArgbData`), and a tile with a type and no `argbData` is not
+  renderable, so the editor's pixels are used: the unresolved tile's pixels, with any transparency the author
+  flood-filled in. Type, description and link of the chosen tile stay.
+- **Fingerprints.** The service drops both tiles' old `(context, sha256)` entries and records the chosen tile under
+  the new one, so a later import of those pixels reuses the chosen tile, and an import of its old pixels makes a new
+  tile.
+- **What follows.** The palette shows the chosen tile again (`TilePalettes.showTile`). Every open tab of the context
+  gets `replaceTile(source, target)`, which puts the chosen tile in the import grid cells that held the deleted one
+  and redraws it everywhere; a tab whose import now holds it re-routes its layers. Stored scenes and maps are not
+  swept: unresolved tiles are never stored in a layer, and import grids live only in open tabs. The deleted tile
+  leaves the review list like a set or linked one.
+
+### Tile context (SMB3-97)
+
+- **Each tile belongs to a level scene or a world map.** `TileRecord.context` / `Tile.context` is a `GameContext`
+  (`LEVEL_SCENE` or `WORLD_MAP`), set once when the tile is created and never changed by `updateMetadata`. Records
+  stored before the field existed already hold the right value; no migration was run. `NULL_TILE` has none and serves
+  both.
+- **Who sets it.** The level scene Import from PNG passes `LEVEL_SCENE` to `TileService.importFromImage(image,
+  context)`; enemy parts (`createEnemyPartTiles`) and custom level objects (`createCustomTile`) are always
+  `LEVEL_SCENE`. The world map import (SMB3-102) passes `WORLD_MAP`.
+- **Reuse is per context.** An import, or an enemy part, reuses a stored tile with the same `sha256` only when its
+  context matches (`TileService.TileFingerprint`: context plus sha256). A world map tile with the same pixels as a
+  level scene tile is a separate tile, so typing one never changes the other.
+- **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `WORLD_MAP`)
+  and its `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
+  reverse. `getInteractiveSingleTiles()` only returns level scene tiles. Handle Unresolved lists every untyped tile,
+  of both contexts. The tile form lists the types of the tile's context (section 7).
+- **`TileType.context`.** Each type lists the `GameContext`s it is used in (`belongsTo(context)`): `[LEVEL_SCENE]`,
+  `[WORLD_MAP]` for the `MAP_` types, or both for `OBJECT_INTERACTIVE_SINGLE` and `OBJECT_INTERACTIVE_PART`
+  (`kb/world-map-editor.md`, section 9). A type outside `LEVEL_SCENE` paints on no level scene layer.
+
+### Linking tiles to level objects (SMB3-80)
+
+- **Many tiles, one object.** A level object (`LevelObjectRecord`) has the id of the tile it was made from. Other
+  tiles, such as the same block in another palette or with a few different pixels, can be linked to it through the
+  nullable `TileRecord.levelObjectId`. Records stored before the field existed read it as `null`.
+- **Lookup.** `LevelObjectService.findByTile` returns the linked record, and falls back to the record with the
+  tile's own id when there is no link or the link names a missing record. `findAllByTiles` (used by the collision
+  grid) and `getUnclassifiedIds` go through it. A single-tiled object is drawn with the pixels of the tile painted in
+  its cell (`LevelObjectRecordCapabilities.toLevelObject(gameEngine, offset, tile)`). Since a link to another tile's
+  object merges the tile into that tile (below), the cells show the object's own tile.
+- **Resolved.** A tile is unresolved (`Tile.isUnresolved`) when it has neither a type nor a link. A re-import of
+  exactly the same pixels reuses the tile by `sha256`, so a linked tile never reaches the review window again, and
+  Handle Unresolved skips it.
+- **The form.** `TilePropertiesForm` shows the id and the pixel editor, then two sections separated by "or", each
+  with a radio button heading it: Tile properties (type, description, Set) and Associate with existing level object
+  (`LevelObjectAssociationPanel`: dropdown, description, data table, Save). Only the selected section is enabled. A
+  linked tile opens on the second one. A world map tile shows Associate with existing map object instead, when its
+  type can be a map object (`kb/world-map-editor.md`, section 17). `TilePropertiesForm.save`
+  saves from whichever is active.
+- **The dropdown.** `- (none)`, then every single-tiled level object once (`getSingleTiledLevelObjects`, by type
+  label, then id). Choosing one shows its description and data, both editable. Left as they are, the button reads
+  Link; once either differs (`LevelObjectAssociationPanel.isModified`, data compared as the table's trimmed text), it
+  reads Create New and Link. With None it reads Unlink, and is only enabled for a linked tile.
+- **Saving** (`TileEditing.associate`). The tile keeps its description and takes the type of the level object's own
+  tile, or Interactive Object - Single when that tile has none. Link stores the level object's id in the tile. Create
+  New and Link stores a new level object under the tile's own id (the chosen object's type, the edited description
+  and data) and links the tile to it; the chosen object is left as it was. If other tiles are linked to the record
+  the new one would replace, the author confirms first. The layer move confirmation and everything after it work as
+  for Set, and the new level object is only stored once both are confirmed. Set in Tile properties clears a link.
+
+### Linking merges the tile (SMB3-108)
+
+A link to the object of **another** tile (a level object, or a world map object, whose id is that tile's id) merges
+the linked tile into the object's tile, in both contexts: the object then has one entry in the Tiles palette, and its
+tile is the one every level scene and world map holds. Linking a tile to its own object, Create New and Link (the new
+object takes the tile's own id) and Unlink merge nothing. Enemy and NPC part tiles (`ENEMY_PART`) are never linked:
+the tile form shows them no object section, in either context (`TileType.canBeWorldMapObject` leaves them out too).
+
+- **The order** (`TileEditing.link`): the info window "Update All References" (`TileWindows.confirmReferenceUpdate`)
+  names both tiles and the number of stored level scenes and world maps. Cancel changes nothing and leaves the Edit
+  Tile window open. OK saves the link as before: the tile takes the type of the object's tile, and the layer move
+  confirmation runs when that type is on another layer (cancelling it also changes nothing). Then `mergeInto`:
+  1. `TileWindows.showReferenceUpdate` runs `TileReferenceReplacement.replace` off the event thread, behind a modal
+     window that cannot be closed, with a progress bar "N of M level scenes and world maps updated". `replace` goes
+     through every stored level scene, then every stored world map (`LevelSceneService.replaceTile`,
+     `WorldMapService.replaceTile`), puts the object's tile in every cell of every layer holding the merged tile,
+     and saves each one that changed at once, with its `updatedAt` kept.
+  2. Every open tab of the tile's context gets the same replacement, its import grid included (`replaceTile` on
+     `LevelSceneEditorCapabilities` and `WorldMapLayerCapabilities`), so a later save of the tab does not bring the
+     merged tile back.
+  3. Tiles linked to the merged tile are linked to the object's tile instead.
+- **The merged tile is kept, hidden.** Its record stays, linked to the object (`TileService.findMergeTarget`: a link to
+  another tile of the same context). It leaves the Tiles palettes (`getClassifiedTiles`, `TileTypePalettePanel.addTile`),
+  and an import whose cell has its pixels gets the object's tile (`importFromImage`), so a new import of the same art
+  lands on the object straight away. Deleting it instead would have made that import create a fresh untyped tile.
+- **The look.** Cells that showed the merged tile show the object's tile, with its pixels; the merged tile's own
+  pixels, and edits made to them in the Edit Tile window, are no longer shown anywhere.
+- **Links made before.** `dev-toolbox/db/merge_linked_tiles.py` merged them once in the Mongo database (SMB3-108: tile
+  1132 into 1095, no cell to change; tile 1170 into the Dancing Bush tile 1223, 47 cells of "World 1 Map: Grass
+  Land"). The backup is `~/smb3-db-backups/worldMaps-merge-20261206-191005.json`.
+- **Tests**: `TileEditingTest` (cancel, the confirmed merge and its order, a world map merge taking the object tile's
+  type, a link to the tile's own object, the message), `TileServiceMergeTest`, `TileReferenceReplacementTest`,
+  `LevelSceneServiceTileMoveTest.replacingRewritesEveryLayer`, `WorldMapServiceTest.replacingRewritesEveryLayer`,
+  `LevelSceneEditorTabTileMoveTest.replacingRewritesEveryLayerAndTheImport`, `WorldMapEditorTabTest.aTileIsReplacedEverywhere`.

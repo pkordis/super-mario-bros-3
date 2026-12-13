@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.level.tab;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
@@ -32,6 +33,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
 import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
@@ -61,6 +63,7 @@ import static org.mockito.Mockito.when;
 class PortalPlacementTest {
     private static final int ROWS = 6;
     private static final int COLUMNS = 8;
+    private static final List<PortalType> PIPE_TYPES = List.of(IN, OUT, IN_AND_OUT);
 
     private final Map<LevelSceneLayerType, LevelSceneLayer> layers = new EnumMap<>(LevelSceneLayerType.class);
 
@@ -121,7 +124,7 @@ class PortalPlacementTest {
     void validClickPlacesAPortal() {
         // Prepare
         arm(PORTAL_HORIZONTAL);
-        when(prompt.ask(tab, PORTAL_HORIZONTAL, of(2, 3)))
+        when(prompt.ask(tab, PORTAL_HORIZONTAL, of(2, 3), PIPE_TYPES))
             .thenReturn(Optional.of(new PortalDetails(IN_AND_OUT, "To the bonus room")));
 
         // Execute
@@ -136,7 +139,7 @@ class PortalPlacementTest {
         assertThat(portal.getType()).isEqualTo(IN_AND_OUT);
         assertThat(portal.getDescription()).isEqualTo("To the bonus room");
         assertThat(portal.getLevelSceneId()).isEqualTo("scene-1");
-        verify(prompt, never()).warn(any(), any());
+        verify(prompt, never()).warn(any(), any(), any());
     }
 
     @Test
@@ -144,7 +147,7 @@ class PortalPlacementTest {
     void verticalPortalIsAnchoredOnItsLowerCell() {
         // Prepare
         arm(PORTAL_VERTICAL);
-        when(prompt.ask(tab, PORTAL_VERTICAL, of(6, 3)))
+        when(prompt.ask(tab, PORTAL_VERTICAL, of(6, 3), PIPE_TYPES))
             .thenReturn(Optional.of(new PortalDetails(OUT, null)));
 
         // Execute
@@ -169,8 +172,8 @@ class PortalPlacementTest {
 
         // Verify
         assertThat(tab.getPortals()).isEmpty();
-        verify(prompt, never()).ask(any(), any(), any());
-        verify(prompt, never()).warn(any(), any());
+        verify(prompt, never()).ask(any(), any(), any(), any());
+        verify(prompt, never()).warn(any(), any(), any());
     }
 
     @Test
@@ -211,8 +214,8 @@ class PortalPlacementTest {
         tab.paintTile(of(5, 3));
 
         // Verify
-        verify(prompt).warn(tab, OVERLAPS_ANOTHER_PORTAL);
-        verify(prompt, never()).ask(any(), any(), any());
+        verify(prompt).warn(tab, PORTAL_HORIZONTAL, OVERLAPS_ANOTHER_PORTAL);
+        verify(prompt, never()).ask(any(), any(), any(), any());
         assertThat(tab.getPortals()).hasSize(1);
     }
 
@@ -221,7 +224,7 @@ class PortalPlacementTest {
     void cancellingPlacesNothing() {
         // Prepare
         arm(PORTAL_HORIZONTAL);
-        when(prompt.ask(tab, PORTAL_HORIZONTAL, of(2, 3))).thenReturn(Optional.empty());
+        when(prompt.ask(tab, PORTAL_HORIZONTAL, of(2, 3), PIPE_TYPES)).thenReturn(Optional.empty());
 
         // Execute
         tab.paintTile(of(2, 3));
@@ -270,8 +273,8 @@ class PortalPlacementTest {
     }
 
     private void assertRefusedWith(final String reason) {
-        verify(prompt).warn(tab, reason);
-        verify(prompt, never()).ask(any(), any(), any());
+        verify(prompt).warn(eq(tab), any(), eq(reason));
+        verify(prompt, never()).ask(any(), any(), any(), any());
         assertThat(tab.getPortals()).isEmpty();
     }
 

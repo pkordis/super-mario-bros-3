@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.game.level.portal;
 
 import house.x1337.app.smb3.enumeration.PortalType;
+import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -24,6 +25,8 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
 import static house.x1337.app.smb3.enumeration.PortalType.OUT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 import static house.x1337.app.smb3.game.engine.LevelRunStart.carryOver;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -250,6 +253,55 @@ class PortalTransitTest {
         assertThat(transit.isRunning()).isFalse();
     }
 
+    @Test
+    @DisplayName("A trip to a warp portal brings the player up out of the ground below it, not out of a pipe")
+    void aTripToAWarpPortalArrivesByTheRise() {
+        // Prepare - a pipe going in, a warp portal coming out
+        stored(portal("in-1", IN, SCENE_A, "out-1"));
+        final Portal exit = stored(portal("out-1", OUT, SCENE_A, "in-1", PORTAL_WARP));
+
+        // Execute
+        transit.onPortalTransitRequested(request("in-1"));
+        fadedOut().run();
+        runEngineQueue();
+
+        // Verify
+        final InOrder inOrder = inOrder(currentPlayer, fadingEngine);
+        inOrder.verify(currentPlayer).beginWarpArrival(exit);
+        inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
+        verify(currentPlayer, never()).beginPipeExit(any());
+        verify(currentPlayer, never()).centreVerticalScrollOn(any());
+    }
+
+    @Test
+    @DisplayName("A trip from a warp note block to a pipe portal comes out of the pipe")
+    void aTripFromAWarpBlockToAPipeArrivesThroughThePipe() {
+        // Prepare
+        stored(portal("warp-1", IN, SCENE_A, "out-1", PORTAL_WARP));
+        final Portal exit = stored(portal("out-1", OUT, SCENE_A, "warp-1", PORTAL_HORIZONTAL));
+
+        // Execute
+        transit.onPortalTransitRequested(request("warp-1"));
+        fadedOut().run();
+        runEngineQueue();
+
+        // Verify
+        verify(currentPlayer).beginPipeExit(exit);
+        verify(currentPlayer).centreVerticalScrollOn(exit);
+        verify(currentPlayer, never()).beginWarpArrival(any());
+    }
+
+    @Test
+    @DisplayName("A warp note block without a portal restarts the level, with no fade")
+    void aWarpWithoutAPortalRestarts() {
+        // Execute
+        transit.onPortalTransitRequested(PortalTransitRequested.builder().inputHandlerId("handler-1").build());
+
+        // Verify
+        verify(host).requestLevelSceneRestart();
+        verifyNoInteractions(fadingEngine);
+    }
+
     // -------------------------------------------------------------------------
     // Fixtures
     // -------------------------------------------------------------------------
@@ -278,6 +330,18 @@ class PortalTransitTest {
         final String linksToId
     ) {
         return Portal.builder().id(id).type(type).levelSceneId(levelSceneId).linksToId(linksToId).build();
+    }
+
+    private Portal portal(
+        final String id,
+        final PortalType type,
+        final String levelSceneId,
+        final String linksToId,
+        final VirtualObjectType virtualObjectType
+    ) {
+        final Portal portal = portal(id, type, levelSceneId, linksToId);
+        portal.setVirtualObjectType(virtualObjectType);
+        return portal;
     }
 
     private static PortalTransitRequested request(final String portalId) {

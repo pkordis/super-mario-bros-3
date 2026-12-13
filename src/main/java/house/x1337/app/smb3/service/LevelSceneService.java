@@ -2,7 +2,10 @@ package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.game.level.portal.PortalPlacementRules;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord.LevelSceneLayerData;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
@@ -16,15 +19,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static java.lang.System.currentTimeMillis;
 
 @Slf4j
 @Singleton
 @RequiredArgsConstructor
-public class LevelSceneService implements LevelSceneConverter, TileDependentService {
+public class LevelSceneService implements LevelSceneConverter, TileDependentService, PortalPlacementRules {
     private final LevelSceneRepository levelSceneRepository;
     private final TileService tileService;
     private final PortalService portalService;
+    private final LevelObjectService levelObjectService;
 
     public void save(final LevelScene levelScene) {
         final LevelSceneRecord levelSceneRecord = normalize(toLevelSceneRecord(levelScene));
@@ -114,6 +119,7 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         }
         if (replaced > 0) {
             levelSceneRepository.upsert(record);
+            dropDetachedWarpPortals(record);
             log.info("Replaced tile {} with {} in scene {}: {} cell(s)", fromId, toId, id, replaced);
         }
         return replaced;
@@ -135,6 +141,7 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
                 cells += moved;
                 if (save) {
                     levelSceneRepository.upsert(record);
+                    dropDetachedWarpPortals(record);
                 }
             }
         }
@@ -153,6 +160,36 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
     @Override
     public TilesProvider getTilesProvider() {
         return tileService;
+    }
+
+    /** Deletes the stored warp note block portals whose cell no longer holds a warp note block. */
+    private void dropDetachedWarpPortals(final LevelSceneRecord record) {
+        final List<Portal> stored = portalService.findByLevelSceneId(record.getId());
+        if (stored == null || stored.stream().noneMatch(this::isBlockBound)) {
+            return;
+        }
+        final int[] tileIds = record.getLayers().get(INTERACTIVE_OBJECTS.name()).getTileIds();
+        final List<Portal> kept = stored.stream()
+            .filter(portal -> !isBlockBound(portal) || holdsWarpNoteBlock(record, tileIds, portal.getCoordinates()))
+            .toList();
+        if (kept.size() < stored.size()) {
+            portalService.replaceAll(record.getId(), kept);
+            log.info("Removed {} warp portal(s) left without their block in scene {}", stored.size() - kept.size(),
+                record.getId());
+        }
+    }
+
+    private boolean holdsWarpNoteBlock(
+        final LevelSceneRecord record,
+        final int[] tileIds,
+        final Coordinates cell
+    ) {
+        if (cell.x() < 0 || cell.y() < 0 || cell.x() >= record.getColumns() || cell.y() >= record.getRows()) {
+            return false;
+        }
+        return tileService.findById(tileIds[cell.y() * record.getColumns() + cell.x()])
+            .filter(levelObjectService::isWarpNoteBlock)
+            .isPresent();
     }
 
     private LevelScene withPortals(final LevelScene levelScene) {

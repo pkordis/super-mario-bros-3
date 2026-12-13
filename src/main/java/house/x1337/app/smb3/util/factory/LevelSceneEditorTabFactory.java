@@ -29,6 +29,8 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_L
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 import static java.time.LocalDateTime.now;
 import static java.time.format.DateTimeFormatter.ofPattern;
 
@@ -48,6 +50,8 @@ public interface LevelSceneEditorTabFactory {
         tab.setSceneTitle(generateTemporarySceneTitle());
         tab.setSceneDescription(null);
         tab.setBackgroundMusic(null);
+        tab.setScrollMode(PLAYER_DRIVEN);
+        tab.setCameraTimeline(null);
         tab.setSceneId(null);
         tab.setPortals(new ArrayList<>());
         tabAndGridUpdate(tab, grid);
@@ -65,6 +69,10 @@ public interface LevelSceneEditorTabFactory {
         levelScene.setTitle(editor.getSceneTitle());
         levelScene.setDescription(editor.getSceneDescription());
         levelScene.setBackgroundMusic(editor.getBackgroundMusic());
+        levelScene.setScrollMode(editor.getScrollMode() == null ? PLAYER_DRIVEN : editor.getScrollMode());
+        levelScene.setCameraTimeline(
+            levelScene.getScrollMode() == XY_TO_TIME_FUNCTION ? editor.getCameraTimeline() : null
+        );
         levelScene.setDimensions(editor.getLevelSceneDimensions());
         for (final LevelSceneLayer layer : layers) {
             final LevelSceneLayer copy = copyLevelSceneLayer(layer);
@@ -114,6 +122,8 @@ public interface LevelSceneEditorTabFactory {
         tab.setSceneTitle(levelScene.getTitle());
         tab.setSceneDescription(levelScene.getDescription());
         tab.setBackgroundMusic(levelScene.getBackgroundMusic());
+        tab.setScrollMode(levelScene.getScrollMode() == null ? PLAYER_DRIVEN : levelScene.getScrollMode());
+        tab.setCameraTimeline(levelScene.getCameraTimeline());
         tab.setSceneId(levelScene.getId());
         tab.setPortals(copyOf(levelScene.getPortals()));
         tabAndGridUpdate(tab, grid);

@@ -256,8 +256,8 @@ class LevelCompletionCardPlacementTest {
         tab.paintTile(of(2, 3));
 
         // Verify
-        verify(prompt).warn(tab, NOT_OVER_PIPE_TERMINATION);
-        verify(prompt, never()).ask(any(), any(), any());
+        verify(prompt).warn(tab, PORTAL_HORIZONTAL, NOT_OVER_PIPE_TERMINATION);
+        verify(prompt, never()).ask(any(), any(), any(), any());
         assertThat(tab.getPortals()).isEmpty();
         assertThat(tab.hasLevelCompletionCard()).isFalse();
     }

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.level.menu.file;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.MusicTrack;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
@@ -9,15 +10,21 @@ import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory;
 
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.border.TitledBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -25,6 +32,7 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.awt.BorderLayout.CENTER;
@@ -35,6 +43,7 @@ import static java.awt.GridBagConstraints.WEST;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.BorderFactory.createEtchedBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
+import static javax.swing.JFileChooser.APPROVE_OPTION;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
@@ -46,6 +55,10 @@ public final class SaveLevelSceneWindow extends JDialog {
     private final JTextField titleField = new JTextField(28);
     private final JTextArea descriptionArea = new JTextArea(4, 28);
     private final BackgroundMusicComboBox backgroundMusicCombo;
+    private final ScrollModeSelection scrollModeSelection;
+    private final JComboBox<ScrollMode> scrollModeCombo = new JComboBox<>();
+    private final JButton loadTimelineButton = new JButton("Load...");
+    private final JLabel timelineStatusLabel = new JLabel();
 
     public SaveLevelSceneWindow(
         final Frame owner,
@@ -60,6 +73,12 @@ public final class SaveLevelSceneWindow extends JDialog {
             getBean(MusicTrackCellRenderer.class)
         );
         backgroundMusicCombo.setSelectedItem(tab.getBackgroundMusic());
+        scrollModeSelection = new ScrollModeSelection(
+            getBean(CameraTimelineReader.class),
+            tab.getScrollMode(),
+            tab.getCameraTimeline()
+        );
+        initScrollModeRow();
 
         if (tab.getSceneTitle() != null) {
             titleField.setText(tab.getSceneTitle());
@@ -151,6 +170,19 @@ public final class SaveLevelSceneWindow extends JDialog {
         form.add(new JLabel("Background music:"), labelGbc);
         form.add(backgroundMusicCombo, fieldGbc);
 
+        labelGbc.gridy++;
+        fieldGbc.gridy++;
+        form.add(new JLabel("<html>Scroll mode: <font color='red'>*</font></html>"), labelGbc);
+        form.add(scrollModeCombo, fieldGbc);
+
+        labelGbc.gridy++;
+        fieldGbc.gridy++;
+        form.add(new JLabel("Camera timeline:"), labelGbc);
+        final JPanel timelineRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        timelineRow.add(loadTimelineButton);
+        timelineRow.add(timelineStatusLabel);
+        form.add(timelineRow, fieldGbc);
+
         // ── Required-field legend ─────────────────────────────────────────────
         labelGbc.gridy++;
         labelGbc.anchor = WEST;
@@ -198,11 +230,19 @@ public final class SaveLevelSceneWindow extends JDialog {
 
         final String description = descriptionArea.getText().trim();
         final MusicTrack backgroundMusic = backgroundMusicCombo.getSelectedTrack();
+        final Optional<String> scrollModeRefusal = scrollModeSelection.refusalToSave();
+        if (scrollModeRefusal.isPresent()) {
+            showMessageDialog(this, scrollModeRefusal.get(), "Camera Timeline Required", WARNING_MESSAGE);
+            loadTimelineButton.requestFocusInWindow();
+            return;
+        }
 
         // Apply the entered metadata to the tab before building the LevelScene
         tab.setSceneTitle(title);
         tab.setSceneDescription(description.isEmpty() ? null : description);
         tab.setBackgroundMusic(backgroundMusic);
+        tab.setScrollMode(scrollModeSelection.getScrollMode());
+        tab.setCameraTimeline(scrollModeSelection.timelineToSave());
 
         final LevelScene levelScene = LevelSceneEditorTabFactory.fromLevelSceneEditor(tab);
         levelScene.setTitle(title);
@@ -216,6 +256,55 @@ public final class SaveLevelSceneWindow extends JDialog {
         getBean(LevelSceneTabs.class).track(tab);
 
         dispose();
+    }
+
+    private void initScrollModeRow() {
+        scrollModeSelection.choices().forEach(scrollModeCombo::addItem);
+        scrollModeCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                final JList<?> list,
+                final Object value,
+                final int index,
+                final boolean isSelected,
+                final boolean cellHasFocus
+            ) {
+                final Object label = value instanceof final ScrollMode mode ? mode.getLabel() : value;
+                return super.getListCellRendererComponent(list, label, index, isSelected, cellHasFocus);
+            }
+        });
+        scrollModeCombo.setSelectedItem(scrollModeSelection.getScrollMode());
+        scrollModeCombo.addActionListener(event -> {
+            scrollModeSelection.select((ScrollMode) scrollModeCombo.getSelectedItem());
+            refreshTimelineRow();
+        });
+        loadTimelineButton.addActionListener(event -> loadTimeline());
+        timelineStatusLabel.setBorder(createEmptyBorder(0, 8, 0, 0));
+        refreshTimelineRow();
+    }
+
+    private void refreshTimelineRow() {
+        final boolean loadable = scrollModeSelection.isTimelineLoadable();
+        loadTimelineButton.setEnabled(loadable);
+        timelineStatusLabel.setEnabled(loadable);
+        timelineStatusLabel.setText(scrollModeSelection.describeTimeline());
+    }
+
+    private void loadTimeline() {
+        final JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Load Camera Timeline");
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Camera timelines (*.json)", "json"));
+        fileChooser.setAcceptAllFileFilterUsed(false);
+        if (fileChooser.showOpenDialog(this) != APPROVE_OPTION) {
+            return;
+        }
+        scrollModeSelection.load(fileChooser.getSelectedFile().toPath()).ifPresent(reason -> showMessageDialog(
+            this,
+            reason,
+            "Cannot Load Camera Timeline",
+            WARNING_MESSAGE
+        ));
+        refreshTimelineRow();
     }
 
     /**

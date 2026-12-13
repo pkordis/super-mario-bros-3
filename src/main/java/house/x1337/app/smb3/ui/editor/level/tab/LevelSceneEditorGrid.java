@@ -115,8 +115,9 @@ public class LevelSceneEditorGrid extends JPanel
             @Override
             public void mouseDragged(final MouseEvent e) {
                 hover(e);
-                // A portal opens a dialog per placement, so every virtual object is placed on a press only.
-                if (tab.isPlacingVirtualObject()) {
+                // A portal opens a dialog per placement, so every virtual object, and a warp note block, is placed on
+                // a press only.
+                if (tab.placesOnPressOnly()) {
                     return;
                 }
                 handle(e);

@@ -12,7 +12,7 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.TileService;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Map;
+import java.util.HashMap;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
@@ -102,9 +102,14 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
     }
 
     private void enrichData(final LevelObjectType type, final LevelObject newLevelObject) {
-        final Map<String, Object> thatData = ((LevelObjectRecord) this).getData();
-        if (newLevelObject instanceof Block) {
-           thatData.put("blockType", type.toString());
+        if (!(newLevelObject instanceof Block)) {
+            return;
         }
+        final LevelObjectRecord record = (LevelObjectRecord) this;
+        if (record.getData() == null) {
+            // A record created without any data stores none
+            record.setData(new HashMap<>());
+        }
+        record.getData().put("blockType", type.toString());
     }
 }

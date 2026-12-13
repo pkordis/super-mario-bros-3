@@ -140,7 +140,7 @@ class NoteBlockRewardTest {
         noteBlock.onCollisionFromBelow(player);
 
         // Verify
-        verify(bounceManager, times(2)).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator);
+        verify(bounceManager, times(2)).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator, false);
         verify(leafManager, times(1)).spawn(leaf);
         verify(leaf, never()).dropOutOfTheBlockBelow();
         verify(player, times(2)).bounceOffBumpedBlock();
@@ -157,7 +157,7 @@ class NoteBlockRewardTest {
         noteBlock.onCollisionFromAbove(player);
 
         // Verify
-        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, noteBlockAnimator, player);
+        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, noteBlockAnimator, player, false);
         verify(leaf).dropOutOfTheBlockBelow();
         verify(leafManager).spawn(leaf);
     }

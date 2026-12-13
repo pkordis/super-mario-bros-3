@@ -3,10 +3,12 @@ package house.x1337.app.smb3.game.level.scene;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.TitledEntry;
+import house.x1337.app.smb3.model.game.camera.CameraTimeline;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 
 @Data
 @Builder
@@ -39,6 +42,9 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private Coordinates spawnPoint;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
+    @Builder.Default
+    private ScrollMode scrollMode = PLAYER_DRIVEN;
+    private CameraTimeline cameraTimeline;
 
     private LevelSceneLayer airLayer;
     private LevelSceneLayer airDecorationsLayer;
