@@ -10,6 +10,7 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.map.Level;
+import house.x1337.app.smb3.game.map.run.WorldMapClearEffect;
 import house.x1337.app.smb3.game.map.run.WorldMapDirection;
 import house.x1337.app.smb3.game.map.run.WorldMapPad;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
@@ -164,10 +165,10 @@ public class WorldMapPlayer implements Player, GameRenderer {
             final boolean badgeShown = worldMapRun.showsTheBadge();
             sprite.setCullHint(worldMapRun.getIntro().isUnderway() || badgeShown ? CullHint.Always : CullHint.Inherit);
             if (badge != null) {
-                final boolean coveredByTheCard = worldMapRun.getPanelFlip()
-                    .filter(flip -> flip.getFrame().isPresent())
+                final boolean covered = worldMapRun.getClearEffect()
+                    .filter(WorldMapClearEffect::coversTheBadge)
                     .isPresent();
-                badge.setCullHint(badgeShown && !coveredByTheCard ? CullHint.Inherit : CullHint.Always);
+                badge.setCullHint(badgeShown && !covered ? CullHint.Inherit : CullHint.Always);
             }
         }
     }

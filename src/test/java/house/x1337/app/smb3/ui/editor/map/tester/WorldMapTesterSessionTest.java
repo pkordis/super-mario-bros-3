@@ -11,7 +11,7 @@ import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.WorldMap;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.game.map.run.ClearedPanel;
-import house.x1337.app.smb3.game.map.run.WorldMapPanelFlip;
+import house.x1337.app.smb3.game.map.run.WorldMapClearEffect;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.player.Player;
@@ -168,8 +168,8 @@ class WorldMapTesterSessionTest {
         runTheFades();
 
         // Verify
-        assertThat(run.getPanelFlip())
-            .map(WorldMapPanelFlip::getClearedPanel)
+        assertThat(run.getClearEffect())
+            .map(WorldMapClearEffect::getClearedPanel)
             .contains(new ClearedPanel(LUIGI));
     }
 

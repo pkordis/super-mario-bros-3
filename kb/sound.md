@@ -14,10 +14,11 @@ children, closed as won't do). First wired in SMB3-67.
 - `src/main/resources/sound/music/faster/` (12 files, SMB3-77): the faster versions played once a level is hurried,
   each named like its original. `MusicTrack.isFaster()` marks the tracks that have one and `getFasterPath()` points
   into this folder. See "Faster music after Hurry Up" below.
-- `src/main/resources/sound/effects/` (31 files). `SoundEffect` has one constant per file. `power_on.ogg` and
+- `src/main/resources/sound/effects/` (33 files). `SoundEffect` has one constant per file. `power_on.ogg` and
   `tail_wag.ogg` were added by the developer after SMB3-67, outside the numbered download. `twirl.ogg` is the world
   map's sound (`WORLD_MAP`); the raccoon's tail plays `tail_wag.ogg`. `skid.ogg` (SMB3-78) is a byte-for-byte copy of
-  `twirl.ogg`: the twirl is the original's skid sound (see "The skid" below).
+  `twirl.ogg`: the twirl is the original's skid sound (see "The skid" below). `inventory_flip.ogg` (SMB3-111) is
+  rendered, not recorded: see "The inventory flip" below.
 - Source: the developer's download in `~/Desktop/SMB3_resources/sounds`, named `NN - Koji Kondo - <Title>.ogg`.
   The rename table (track number to file name) is in the SMB3-67 description. Tracks 01-32 are music, 33-60 effects.
 - `SoundAssetsTest` keeps the enums and the folders one to one.
@@ -70,6 +71,23 @@ Measured on the PCM that jME's own decoder produces (the exact data handed to Op
   about -20 dBFS from the first sample to the last, with no lead-in and no tail. It is one cycle cut to loop, so
   the trimmer leaves it whole and the loop has no gap.
 
+### The inventory flip (SMB3-111)
+
+`SND_MAPINVENTORYFLIP` has no recording in the download, so `inventory_flip.ogg` is rendered from its data with
+`dev-toolbox/audio/render_square_notes.py` (`kb/dev-toolbox.md`).
+
+- **What the original plays** (`Sound_PlayMapSounds`, prg028). A map sound is a list of bytes on square 1: `$80-$FF`
+  sets the length of the following notes in frames (the low 7 bits), `$01-$7F` is a note, written to the timer's low
+  byte, with `$08` in `PAPU_CT1` (timer high bits 0) and `%10010111` in `PAPU_CTL1` (50% duty, constant volume 7), and
+  `$00` ends it. `SndMap_Data_Flip` is `$85 $6A $5F $87 $47 $00`: period `$6A` for 5 frames (1045 Hz), `$5F` for 5
+  (1165 Hz), `$47` for 7 (1554 Hz); 17 frames, 283 ms.
+- **The check.** `SndMap_Data_Move`, `$85 $2A $8A $23 $00`, is the path move, recorded as `move_cursor.ogg`. Measured
+  frame by frame, the recording is 2601 Hz for 5 frames, then 3107 Hz for 10, with 17 ms of silence before it: the
+  periods `$2A` and `$23` exactly. Rendered from those notes it reads -17.05 LUFS against the recording's -17.02.
+- **The file.** The flip's notes rendered with the same settings and the gain that matched the move (-16.26 dB),
+  after the move's 17 ms lead-in: 330 ms, 44 100 Hz stereo, peak -17.8 dBFS. It plays on the `WORLD_MAP` channel,
+  `CUTS`. The same sound will serve the inventory (B).
+
 ## `SoundPlayer`
 
 `house.x1337.app.smb3.game.sound.SoundPlayer`, a `@Singleton` reached with `getBean(SoundPlayer.class)`.
@@ -85,13 +103,15 @@ Measured on the PCM that jME's own decoder produces (the exact data handed to Op
   | `PLAYER` | Player (square 1) | `JUMP`, `BLOCK`, `ENEMY_STOMP`, `KOOPA_SHELL`, `POWER_DOWN` (pipe and shrink), `FIREBALL`, `POWER_ON`, `SUPER_JUMP` |
   | `LEVEL_1` | Level1 (square 2) | `COIN`, `POWER_UP_BLOCK`, `VINE`, `CANNONBALL` (the P-switch "Wham!"), `CASINO_BEEP`, `POWER_UP`, `ONE_UP`, `TANOOKI`, `TAIL_WAG` |
   | `LEVEL_2` | Level2 (noise, triangle) | `BREAKING_BLOCK`, `BOWSER_FIREBALL`, `AIRSHIP_MOVEMENT`, `HAMMER_BRO_MOVEMENT`, `SKID`, `BOOMERANG` |
-  | `WORLD_MAP` | Map (square 1) | `WORLD_START`, `MOVE_CURSOR`, `LEVEL_START`, `WRONG`, `N_SPADE_CLEAR`, `LEVEL_CLEAR`, `PLAYER_SPIN`, `TWIRL` |
+  | `WORLD_MAP` | Map (square 1) | `WORLD_START`, `MOVE_CURSOR`, `LEVEL_START`, `WRONG`, `N_SPADE_CLEAR`, `LEVEL_CLEAR`, `PLAYER_SPIN`, `TWIRL`, `INVENTORY_FLIP` |
   | `PAUSE` | Pause (square 1) | `PAUSE` |
 
   `SUPER_JUMP`, `PLAYER_SPIN`, `LEVEL_CLEAR` and `N_SPADE_CLEAR` have no clear counterpart (the closest are the
   frog hop, the map's poof and the bonus-appears sound); none of them plays in a level yet. `TWIRL` is the skid
   (`SND_LEVELSKID`), which the map plays for its slide-back; `SKID` is the same file for the level. Original sounds
-  with no file: the frog hop, the shoe, the inventory flip.
+  with no file: the frog hop, the shoe. The map's poof of a cleared Toad House is `TANOOKI` (`SND_LEVELPOOF`, the
+  sound of a leaf or a Tanooki suit), its fortress crumble `BREAKING_BLOCK` (`SND_LEVELCRUMBLE`); both play on the map
+  since SMB3-111 (`kb/world-map-runtime.md`, section 15).
 - **How an effect claims its channel**, `SoundEffect.getChannelRule()`, a `SoundChannelRule`:
   - `CUTS` (all but five): stops the effect sounding on the channel and starts from its beginning, itself included.
     This includes `CASINO_BEEP`, which the time bonus asks for on every step, so every tick: in the original

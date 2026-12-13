@@ -20,7 +20,7 @@ Package `game.map.run`, plus the map player and the session:
 | `WorldMapPatrol`, `WorldMapBrother`, `BrotherLanding` | The Hammer Bros. and their patrol, tick by tick, with no jME types (section 9). |
 | `WorldMapBrotherSprites` | One sprite per brother, moved and animated from the patrol (section 9). |
 | `WorldMapIntro`, `WorldMapStars`, `WorldMapIntroCard` | The world intro, tick by tick and as pixels, with no jME types (section 11). |
-| `WorldMapPanelFlip`, `ClearedPanel`, `WorldMapPanelFlipSprite` | A cleared panel flipping over to its clearer's initial (section 12). |
+| `WorldMapClearEffect`: `WorldMapPanelFlip`, `WorldMapPoof`; `ClearedPanel`, `ClearedPanelColour`; `WorldMapClearEffectSprite`: `WorldMapPanelFlipSprite`, `WorldMapPoofSprite` | A cleared Level tile flipping over, poofing or crumbling to its picture (sections 12 and 15). |
 | `WorldMapReturn`, `WorldMapReturnStage`, `WorldMapBadge` | The sequence after a level, tick by tick, and the badge shown in the player's place after a clear (section 14). |
 | `WorldMapScreen` | What is fixed to the screen over the map: the frame, the intro's card and stars (sections 10 and 11). |
 | `WorldMapPicture` | Draws a layer, or the NPCs, as one `BufferedImage` (section 4). |
@@ -142,35 +142,38 @@ level Mario sprites: `$16` (181, 49, 32), `$36` (255, 204, 197), `$0F` black; `$
 | `LEVEL_START` | A Level is entered, with the map music stopped. |
 | `HAMMER_BRO_MOVEMENT` | Every 16 ticks while the brothers march (section 9). |
 | `WORLD_START` | The intro's stars come out (`SND_MAPENTERWORLD`, section 11). |
-| `LEVEL_CLEAR` | A cleared panel starts flipping over (section 12). The original plays its inventory-flip sound there, which has no file; `LEVEL_CLEAR` stands in. |
+| `INVENTORY_FLIP` | A cleared panel starts flipping over (section 12). Since SMB3-111; `LEVEL_CLEAR` stood in before. |
+| `TANOOKI` | A cleared Toad House or spade panel starts its poof (section 15): the original's poof sound, the one a leaf or a Tanooki suit makes. |
+| `BREAKING_BLOCK` | A cleared fortress turns to rubble (section 15): the original's crumble. |
 | The map's music | `buildWorldMap`, each time the map is shown; a map without music is silent. After a clear it is stopped on the build and starts on the first tick after the sequence after the level (section 14). |
 
 ## 6. Not built yet
 
 The other NPCs' animation and movement (airships, the Coin Ship, canoes, the HELP bubble, the World 7 plant, the music box
-sleep; section 9), the original's skid back after any death, the poof that clears Toad Houses and spade panels, fortress
-rubble, locks opening, rocks, canoes, draw bridges, the hand traps, pipes between maps, the inventory (B), game over,
-the 2P mode (an intro per player), a world number stored on the map (the intro uses the status bar's), and the status
-bar going black at the end of the closing border. Cleared Levels are kept for the run only.
+sleep; section 9), the original's skid back after any death, locks opening, rocks, canoes, draw bridges, the hand traps,
+pipes between maps, the inventory (B), game over and the 2P mode (an intro per player). Cleared Levels are kept for the
+run only. The world number, the poof and the rubble, and the status bar at the end of the closing border came with
+SMB3-111.
 
 ## 7. Tests
 
 `WorldMapWalkTest` (a step and its timing, the bump, two directions, the hold pause and repeat, a new press, the way
 back off a blocking cell, the map edge, standing, back to the step start), `WorldMapRunTest` (what can be walked, which
 Level is entered, clearing and dying, a cleared panel's flip and its clearer, the sequence after a clear, a clear
-without a flip and a death, the badge's player (after a death too), the brothers on their cells, the intro holding
-the player, where a brother lands, meeting, beating and losing to a brother, what costs the turn), `WorldMapReturnTest`
-(each stage's ticks, the flip's sound, no flip, a march and its sound, the brothers animating in place, a death),
-`WorldMapPatrolTest` (section 9),
-`WorldMapIntroTest` (the card's 128 ticks, the wipe, the stars' start, widest circle, twinkle and landing, the end on
-tick 175), `WorldMapIntroCardTest` (the text, the lives, the icon, the wiped strips, an unknown character),
-`WorldMapPanelFlipTest` (the frames, the sound, the initial's picture), `WorldMapPictureTest` (a layer with the Level
-number, a cleared panel, the NPCs), `WorldMapTesterSessionTest` (the round trip: entering with the sound and the
-power-up, finishing, the card's taker as clearer, dying, a missing scene, R and level ends on the map, the tab title),
-`WorldMapTestRunTargetTest` (the label, the Start tile check, what the run gets), `HeadsUpDisplayTimerRenderingTest`
-(000 on the map). Nothing tests the jME side (`WorldMapScene`, `WorldMapScreen`, `WorldMapBrotherSprites`,
-`WorldMapPanelFlipSprite`, `WorldMapPlayer`, `CameraState.setFramedBounds`, `GameEngine.buildWorldMap`); try it in
-the editor.
+without a flip and a death, the badge's player (after a death too), the brothers on their cells, the intro holding the
+player, where a brother lands, meeting, beating and losing to a brother, what costs the turn, the world number, no
+effect after a death, a castle or a pipe, a Toad House's poof and colour, a fortress's rubble), `WorldMapReturnTest`
+(each stage's ticks, the flip's sound, a poof's stage, no effect, a march and its sound, the brothers animating in
+place, a death), `WorldMapPoofTest` (the frames, the poof and crumble sounds, the pictures), `ClearedPanelColourTest`
+(counting a tile's colours), `WorldMapPatrolTest` (section 9), `WorldMapIntroTest` (the card's 128 ticks, the wipe, the
+stars' start, widest circle, twinkle and landing, the end on tick 175), `WorldMapIntroCardTest` (the text, the lives,
+the icon, the wiped strips, an unknown character), `WorldMapPanelFlipTest` (the frames, the sound, the initial's
+picture), `WorldMapPictureTest` (a layer with the Level number, a cleared panel, a fortress's rubble, the NPCs),
+`WorldMapTesterSessionTest` (the round trip: entering with the sound and the power-up, finishing, the card's taker as
+clearer, dying, a missing scene, R and level ends on the map, the tab title), `WorldMapTestRunTargetTest` (the label,
+the Start tile check, what the run gets), `HeadsUpDisplayTimerRenderingTest` (000 on the map). Nothing tests the jME
+side (`WorldMapScene`, `WorldMapScreen`, `WorldMapBrotherSprites`, `WorldMapPanelFlipSprite`, `WorldMapPoofSprite`,
+`WorldMapPlayer`, `CameraState.setFramedBounds`, `GameEngine.buildWorldMap`); try it in the editor.
 
 ## 8. Map objects (SMB3-108)
 
@@ -374,8 +377,8 @@ digit for fewer than 10 lives).
   16), the name at (16, 40), at most 8 characters, the lives at (96, 40) as two cells (a blank tens below 10, capped
   at 99). The font holds only the letters of MARIO and LUIGI, the digits (the "0" is the letter O) and the blank; any
   other character is refused.
-- The name is `PlayerIdentity.getName()`, the world `PlayerData.getWorld()` (the status bar's) and the lives
-  `PlayerData.getLives()`, read when the map is built.
+- The name is `PlayerIdentity.getName()`, the world `PlayerData.getWorld()` (the status bar's, set from the map's number
+  on each build, section 13) and the lives `PlayerData.getLives()`, read when the map is built.
 - The player's icon at (68, 32): `sprites/player/mario/map/icon/normal.png` (patterns `$2D` and `$2F`, also small,
   Super and Raccoon) or `tanooki.png` (`$79`, `$7B`, colour 1 `$17`). Frog and Hammer have their own in the original
   (`$89`, `$4B`); the project has no such map power-ups.
@@ -388,11 +391,11 @@ digit for fewer than 10 lives).
   to 9 two sprites (the right one mirrored, sprite palette 3) draw `Map_ClearLevelFXPatterns` `$B5`, `$A1`, `$B5`
   over the panel: a card face-on, edge-on, face-on. At 10 the tile becomes `Map_CompleteTile` (`TILE_MARIOCOMP_P` for
   Mario, `TILE_LUIGICOMP_P` for Luigi; patterns `Map_PanelCompletePats` `$88-$8B` and `$DC-$DF`). Other tiles poof
-  (Toad Houses, spade panels) or crumble (fortresses); not built.
+  (Toad Houses, spade panels) or crumble (fortresses): section 15.
 - **This project.** `WorldMapRun.returnFromLevel` makes a `WorldMapPanelFlip` when a TILE-anchored Level on a
   numbered level tile is cleared by a known player. The sequence after the level (section 14) plays it after a
   14-tick wait: frame 0 on its ticks 1-4, frame 1 on 5-8, frame 0 on 9-12 (the original's first frame lasts 1 to 4
-  ticks, by the frame counter's phase), `LEVEL_CLEAR` on its tick 1; it is over on its tick 13, ticks 15-27 of the
+  ticks, by the frame counter's phase), `INVENTORY_FLIP` on its tick 1; it is over on its tick 13, ticks 15-27 of the
   sequence.
 - `WorldMapPanelFlipSprite` (built by `WorldMapScene` while a flip is pending, a quarter of a layer step above the top
   layer) shows `sprites/map/level/flip/frame_0..1.png`, then the panel's `ClearedPanel` picture,
@@ -407,6 +410,9 @@ digit for fewer than 10 lives).
   SMB3-49), and the map always shows it empty.
 - The timer is cleared as before, and the HUD draws it as 000 on the map: `HeadsUpDisplay.isTimerAlwaysShown` is true
   in `WORLD_MAP`, so `HeadsUpDisplayRenderer` draws the (zero) time even though no clock runs.
+- **The world** (SMB3-111): `buildWorldMap` sets `PlayerData.world` to `WorldMapRun.worldNumberOr(world)`, the map's
+  number (`kb/world-map-editor.md`, section 6), so the intro card and the status bar show it; a map stored before it had
+  one (number 0) leaves the world as it was. The world carries into the levels entered from the map.
 
 ## 14. After a level (SMB3-112)
 
@@ -449,8 +455,8 @@ A death goes from 2 (the skid back) to B (`MO_SkidToPrev` and its kin set `Map_O
 
 | Ticks after a clear | Stage | What happens |
 |---|---|---|
-| 1-14 | `WAIT_BEFORE_THE_FLIP` | The badge over the numbered panel. |
-| 15-27 | `FLIP` | The flip (section 12); `LEVEL_CLEAR` on tick 15, the cleared panel on tick 27. 1 tick when no panel flips. |
+| 1-14 | `WAIT_BEFORE_THE_CLEAR_EFFECT` | The badge over the cleared tile. |
+| 15-27 | `CLEAR_EFFECT` | The flip (section 12); `INVENTORY_FLIP` on tick 15, the cleared panel on tick 27. A poof or rubble (section 15) takes ticks 15-39. 1 tick when nothing plays. |
 | 28 | `LOCKS` | Nothing built: 1 tick. |
 | 29 | `BONUSES` | Nothing built: 1 tick. |
 | 30-43 | `WAIT_BEFORE_THE_MARCH` | 14 ticks. |
@@ -458,8 +464,8 @@ A death goes from 2 (the skid back) to B (`MO_SkidToPrev` and its kin set `Map_O
 | next 8 | `LAST_WAIT` | 8 ticks, march or not. |
 | then | `OVER` | The patrol runs again (the sway), the player walks. |
 
-With no march that is 52 ticks after a numbered panel and 40 after any other cleared Level. A death starts at `MARCH`:
-the march, then the 8 ticks. `WorldMapRun.holdsThePlayer` is true until `OVER`.
+With no march that is 52 ticks after a numbered panel, 64 after a poof or rubble, and 40 after any other cleared Level.
+A death starts at `MARCH`: the march, then the 8 ticks. `WorldMapRun.holdsThePlayer` is true until `OVER`.
 
 - **The brothers.** `returnFromLevel` puts every brother on his cell (`WorldMapPatrol.standOnTheCells`). Outside the
   march every stage calls `WorldMapPatrol.animateInPlace`: the patrol's tick count goes on, so the frames change every
@@ -470,7 +476,8 @@ the march, then the 8 ticks. `WorldMapRun.holdsThePlayer` is true until `OVER`.
   `WorldMapBadge` names `sprites/map/badge/<initial>.png`, the clearer's initial, or the map player's after a death or
   when the clearer is not known. `WorldMapPlayer` draws it as an 8 x 16 quad on the right half of the cell, at the
   player's z, hides the player's sprite meanwhile, and hides the badge while the flip shows a card frame (the opaque
-  card covers it in the original), so it shows again over the cleared panel.
+  card covers it in the original; `WorldMapClearEffect.coversTheBadge`), so it shows again over the cleared panel.
+  A puff is drawn over it instead (section 15).
 - **The music** (`WorldMapRun.holdsTheMusic`): after a clear `buildWorldMap` stops the music instead of playing the
   map's, and `tickTheMap` plays it on the first tick the sequence is over. After a death the music starts on the build,
   as before.
@@ -478,6 +485,60 @@ the march, then the 8 ticks. `WorldMapRun.holdsThePlayer` is true until `OVER`.
 ### Not built
 
 The skid back after a death (in the original the player is drawn normally while skidding, operation 2, and the badge
-only from the march on), the poof and the rubble, lock and bridge effects, the bonuses, the music held back after a
+only from the march on), lock and bridge effects, the bonuses, the music held back after a
 death until operation D, 2P turns and the other player's marker. The badge's position (the right half of the cell)
 comes from the code; check it against a capture.
+
+## 15. The poof and the rubble (SMB3-111)
+
+### The original
+
+`MO_DoLevelClear` (prg011, operation 7 of section 14) picks the effect from the tile the player stands on:
+
+- A quadrant-0 tile (`$00-$3F`, the numbered panels) flips (section 12), unless it is one of `Map_ForcePoofTiles`
+  (`TILE_TOADHOUSE`, `TILE_SPADEBONUS`, `TILE_HANDTRAP`, `TILE_DANCINGFLOWER`, `TILE_ALTTOADHOUSE`).
+- Any other enterable tile, and the forced ones, poof: on the first tick `Map_ClearLevelFXCnt` goes from 0 to 1 and
+  `SND_LEVELPOOF` (Level 1 queue) plays, except for a fortress (`TILE_FORT`, `TILE_LARGEFORT`, `TILE_ALTFORT`), which
+  is silent. Then the count goes up on every tick with `Counter_1 & 3 == 0`; at 7 the effect ends.
+- While the count is 1 to 6, `Map_DrawClearLevelPoof` draws eight 8x16 sprites, sprite palette 3, over a 32 x 32
+  square centred on the cell (top row 8 pixels above it, left column 8 pixels left of it): patterns
+  `Map_ClearLevelFXPatterns[(count - 1) * 2]` (A) and `+1` (B), top row A, B, B mirrored, A mirrored, bottom row the
+  same flipped vertically. Counts 1 and 2 are both `$45 $47`, then `$49 $31`, `$49 $35`, `$49 $39`, `$49 $41`.
+- On the tick the count reaches 7 the tile becomes `Map_CompleteTile[quadrant * 2 + player]`:
+  `TILE_MARIOCOMP_P/_O/_G/_R` or `TILE_LUIGICOMP_*` for quadrants 0-3, the clearer's initial (`Map_PanelCompletePats`
+  `$88-$8B`, `$DC-$DF`) in the tile's own background palette (a map tile's palette is its quadrant). A fortress becomes
+  `TILE_FORTRUBBLE` (`$60`, from `TILE_FORT`) or `TILE_ALTRUBBLE` (`$E3`, from `TILE_ALTFORT`) whoever cleared it,
+  patterns `$68 $BB $69 $BD`, and `SND_LEVELCRUMBLE` (Level 2 queue) plays on that tick.
+- Quadrants: `TILE_TOADHOUSE` `$50` is 1 (orange in World 1), `TILE_FORT` `$67` 1, `TILE_DANCINGFLOWER` `$BD` 2
+  (green), `TILE_ALTTOADHOUSE` `$E0`, `TILE_HANDTRAP` `$E6`, `TILE_SPADEBONUS` `$E8` and `TILE_ALTFORT` `$EB` 3 (red).
+- World 1's background palettes (`PalSet_Maps`, prg027): 1 `$0F $36 $27 $37`, 2 `$0F $21 $2A $37`, 3 `$0F $30 $16 $37`.
+  Only the last entry changes much from world to world.
+- Poofing a map object (an N-Spade or White Toad House the player stood on, `PRG011_AB61`) works the same way, with
+  the object removed at 7; not built here.
+
+### This project
+
+- **Which effect** (`WorldMapRun.returnFromLevel`, `clearEffectOf`): for a TILE-anchored Level, a `MAP_LEVEL` tile
+  flips (section 12), a `MAP_TOAD_HOUSE` or `MAP_SPADE_PANEL` tile poofs (`WorldMapPoof`, not crumbling), a
+  `MAP_FORTRESS` tile crumbles (`WorldMapPoof`, crumbling). Castles and pipes play nothing (a castle ends the world in
+  the original; a pipe is a way through, not a clear). The flip and the poof need a known clearer for the initial; the
+  rubble plays without one. A spade panel cannot be entered yet (`kb/world-map-editor.md`, section 14), so only the Toad
+  House and the fortress are reached in a run.
+- **The timeline** (`WorldMapPoof`): frame 0 on ticks 1-8, frames 1, 2, 3, 4 on 9-12, 13-16, 17-20, 21-24 (the
+  original's first step lasts 1 to 4 ticks by the frame counter's phase; four here, as the flip). It is over on tick 25.
+  A poof asks for `TANOOKI` on tick 1 (the project's file of the original's poof); a crumbling one asks for
+  `BREAKING_BLOCK` on tick 25 (the brick crumble) and nothing before. In the sequence after the level that is ticks
+  15-39.
+- **The picture** (`ClearedPanel(clearer, colour, rubble)`): `sprites/map/level/cleared/<colour>/<m|l|rubble>.png`; the
+  numbered panel's stays `sprites/map/level/cleared/<m|l>.png` (`ClearedPanelColour.PANEL`). The project's tiles carry
+  no palette, so `WorldMapRun.colourOf` reads the tile's pixels: each of `ORANGE`, `GREEN`, `RED` counts the opaque
+  pixels within 40 (RGB distance) of its two own colours, palette entries 1 and 2 of World 1 (`$36 $27`, `$21 $2A`,
+  `$30 $16`; `$37`, shared by all three, and black do not count), and the most wins, orange on a tie or when nothing
+  matches. On the imported World 1 tiles: the Toad House (orange, peach) is orange, the fortresses (white, red) red.
+  The pictures use World 1's colours whatever the world.
+- **Drawn** by `WorldMapPoofSprite` (built by `WorldMapScene` like the flip's sprite): the puff,
+  `sprites/map/level/poof/frame_0..4.png` (32 x 32), centred on the cell at `WorldMapScene.PUFF_Z`, two layer steps over
+  the frame, so it covers the badge as the original's earlier sprites do (the badge shows through its gaps; the
+  original's frame sprites would cover a puff at the window's edge, here the puff covers the frame there). The tile
+  under it shows until the puff is gone; then the picture shows at the flip's z, and later builds draw it into Paths
+  and Levels (`WorldMapRun.findClearedPanelOf`, `WorldMapPicture`), as for a flipped panel.

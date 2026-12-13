@@ -13,8 +13,10 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -29,20 +31,30 @@ import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.BOTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
+import static java.awt.GridBagConstraints.NONE;
 import static java.awt.GridBagConstraints.NORTHWEST;
 import static java.awt.GridBagConstraints.WEST;
+import static java.lang.Math.clamp;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
-/** Asks for the map's title (required), description and background music, then stores it. */
+/**
+ * Asks for the map's world number ({@value #FIRST_WORLD} to {@value #LAST_WORLD}), title (required), description and
+ * background music, then stores it. A map without a number yet starts at {@value #FIRST_WORLD}.
+ */
 @Prototype
 public final class SaveWorldMapWindow extends JDialog {
+    static final int FIRST_WORLD = 1;
+    static final int LAST_WORLD = 9;
+
     private final WorldMapTabs worldMapTabs;
     private final WorldMapEditorTab tab;
     private final JTextField titleField = new JTextField(28);
     private final JTextArea descriptionArea = new JTextArea(4, 28);
     private final JComboBox<MusicTrack> musicCombo = new JComboBox<>(forContext(WORLD_MAP));
+    private final SpinnerNumberModel numberModel = new SpinnerNumberModel(FIRST_WORLD, FIRST_WORLD, LAST_WORLD, 1);
+    private final JSpinner numberSpinner = new JSpinner(numberModel);
 
     public SaveWorldMapWindow(
         final Frame owner,
@@ -57,6 +69,7 @@ public final class SaveWorldMapWindow extends JDialog {
     void init() {
         setModal(true);
         setTitle("Save Map");
+        numberModel.setValue(clamp(tab.getMapNumber(), FIRST_WORLD, LAST_WORLD));
         titleField.setText(tab.getMapTitle() != null ? tab.getMapTitle() : "");
         descriptionArea.setText(tab.getMapDescription() != null ? tab.getMapDescription() : "");
         descriptionArea.setLineWrap(true);
@@ -87,11 +100,18 @@ public final class SaveWorldMapWindow extends JDialog {
 
         label.gridy = 0;
         field.gridy = 0;
-        form.add(new JLabel("<html>Title: <font color='red'>*</font></html>"), label);
-        form.add(titleField, field);
+        form.add(new JLabel("World:"), label);
+        field.fill = NONE;
+        form.add(numberSpinner, field);
 
         label.gridy = 1;
         field.gridy = 1;
+        field.fill = HORIZONTAL;
+        form.add(new JLabel("<html>Title: <font color='red'>*</font></html>"), label);
+        form.add(titleField, field);
+
+        label.gridy = 2;
+        field.gridy = 2;
         label.anchor = NORTHWEST;
         form.add(new JLabel("Description:"), label);
         final JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
@@ -100,8 +120,8 @@ public final class SaveWorldMapWindow extends JDialog {
         field.weighty = 1.0;
         form.add(descriptionScroll, field);
 
-        label.gridy = 2;
-        field.gridy = 2;
+        label.gridy = 3;
+        field.gridy = 3;
         field.fill = HORIZONTAL;
         field.weighty = 0.0;
         label.anchor = WEST;
@@ -134,6 +154,7 @@ public final class SaveWorldMapWindow extends JDialog {
         final String description = descriptionArea.getText().trim();
         worldMapTabs.save(
             tab,
+            numberModel.getNumber().intValue(),
             title,
             description.isEmpty() ? null : description,
             (MusicTrack) musicCombo.getSelectedItem()

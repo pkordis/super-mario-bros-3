@@ -8,7 +8,8 @@ import lombok.Getter;
  * Every sound effect the game can play. Each constant holds the classpath asset path of its {@code .ogg} file, the
  * label the editor shows for it, the {@link GameContext} it belongs to, and the {@link SoundChannel} it plays on with
  * the {@link SoundChannelRule} it claims that channel by. The world map's sounds (moving across it, entering a level,
- * a level cleared, the map's Hammer Bros. and airship moving, the twirl) belong to {@link GameContext#WORLD_MAP},
+ * a level cleared, a cleared panel or the inventory flipping over, the map's Hammer Bros. and airship moving, the
+ * twirl) belong to {@link GameContext#WORLD_MAP},
  * everything else to {@link GameContext#LEVEL_SCENE}. {@link #POWER_ON} is one seamless cycle of the full P-meter's
  * sound, made to be looped.
  *
@@ -35,6 +36,7 @@ public enum SoundEffect implements SoundTrack {
     ENEMY_STOMP,
     FIREBALL,
     HAMMER_BRO_MOVEMENT,
+    INVENTORY_FLIP,
     JUMP,
     KOOPA_SHELL,
     LEVEL_CLEAR,

@@ -41,10 +41,11 @@ class NitriteWorldMapRepositoryTest {
     }
 
     @Test
-    @DisplayName("A map is stored whole and read back: size, title, description, music, layers and placements")
+    @DisplayName("A map is stored whole and read back: size, number, title, description, music, layers and placements")
     void aMapIsReadBackWhole() {
         // Prepare
         final WorldMapRecord stored = map("world-1", "World 1", 10L);
+        stored.setNumber(1);
         stored.setDescription("Grass Land");
         stored.setBackgroundMusic(WORLD_1_GRASS_LAND);
         stored.setLayers(Map.of(
@@ -61,6 +62,7 @@ class NitriteWorldMapRepositoryTest {
         // Verify
         assertThat(read.getRows()).isEqualTo(2);
         assertThat(read.getColumns()).isEqualTo(3);
+        assertThat(read.getNumber()).isEqualTo(1);
         assertThat(read.getTitle()).isEqualTo("World 1");
         assertThat(read.getDescription()).isEqualTo("Grass Land");
         assertThat(read.getBackgroundMusic()).isEqualTo(WORLD_1_GRASS_LAND);

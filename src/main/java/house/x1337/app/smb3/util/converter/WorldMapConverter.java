@@ -32,6 +32,7 @@ public interface WorldMapConverter extends TilesExtractor, WorldMapRecordNormali
         }
         return WorldMap.builder()
             .id(record.getId())
+            .number(record.getNumber())
             .title(record.getTitle())
             .description(record.getDescription())
             .dimensions(new WorldMapDimensions(record.getColumns(), record.getRows()))
@@ -44,6 +45,7 @@ public interface WorldMapConverter extends TilesExtractor, WorldMapRecordNormali
     default WorldMapRecord toWorldMapRecord(final WorldMap worldMap) {
         final WorldMapRecord.WorldMapRecordBuilder builder = WorldMapRecord.builder()
             .id(worldMap.getId())
+            .number(worldMap.getNumber())
             .title(worldMap.getTitle())
             .description(worldMap.getDescription())
             .rows(worldMap.getDimensions().rows())

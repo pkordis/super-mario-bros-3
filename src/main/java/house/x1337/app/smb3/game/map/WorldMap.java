@@ -27,6 +27,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 public final class WorldMap implements TitledEntry {
     @Builder.Default
     private String id = UUID.randomUUID().toString();
+    private int number;
     private String title;
     private String description;
     private WorldMapDimensions dimensions;

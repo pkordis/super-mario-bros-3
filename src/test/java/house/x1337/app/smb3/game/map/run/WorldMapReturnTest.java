@@ -20,24 +20,25 @@ import java.util.TreeMap;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.SoundEffect.HAMMER_BRO_MOVEMENT;
-import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_CLEAR;
+import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
+import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.STOP;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.BONUSES;
-import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.FLIP;
+import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.CLEAR_EFFECT;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.LAST_WAIT;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.LOCKS;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.MARCH;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.OVER;
-import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_THE_FLIP;
+import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_THE_CLEAR_EFFECT;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_THE_MARCH;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * After a clear: 14 ticks of wait, the flip, a tick each for locks and bonuses, 14 more ticks, the march and a last
- * wait of 8, all with the player shown as a badge. After a death only the march and the last wait. Outside the march
+ * After a clear: 14 ticks of wait, the clear effect, a tick each for locks and bonuses, 14 more ticks, the march and a
+ * last wait of 8, all with the player shown as a badge. After a death only the march and the last wait. Outside the march
  * the brothers stand still and animate.
  */
 class WorldMapReturnTest {
@@ -61,8 +62,8 @@ class WorldMapReturnTest {
 
         // Verify
         assertThat(firstTickOf(stages)).containsExactly(
-            Map.entry(WAIT_BEFORE_THE_FLIP, 1),
-            Map.entry(FLIP, 15),
+            Map.entry(WAIT_BEFORE_THE_CLEAR_EFFECT, 1),
+            Map.entry(CLEAR_EFFECT, 15),
             Map.entry(LOCKS, 28),
             Map.entry(BONUSES, 29),
             Map.entry(WAIT_BEFORE_THE_MARCH, 30),
@@ -82,14 +83,35 @@ class WorldMapReturnTest {
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 27);
 
         // Verify
-        assertThat(sounds).containsExactly(Map.entry(15, LEVEL_CLEAR));
+        assertThat(sounds).containsExactly(Map.entry(15, INVENTORY_FLIP));
         assertThat(flip.isOver()).isTrue();
         assertThat(levelReturn.getStage()).isEqualTo(LOCKS);
     }
 
     @Test
-    @DisplayName("With no panel to flip the flip stage lasts one tick")
-    void noFlip() {
+    @DisplayName("A poof's sound comes on its first tick, and the locks follow it 25 ticks later")
+    void thePoofStage() {
+        // Prepare
+        final WorldMapPoof poof = new WorldMapPoof(
+            Level.builder().id("toad-house").anchor(TILE).cell(of(2, 2)).build(),
+            new ClearedPanel(MARIO, ClearedPanelColour.ORANGE, false),
+            false
+        );
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, poof, patrolOf());
+
+        // Execute
+        final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 39);
+        final WorldMapReturnStage stageOnTick39 = levelReturn.getStage();
+
+        // Verify
+        assertThat(sounds).containsExactly(Map.entry(15, TANOOKI));
+        assertThat(poof.isOver()).isTrue();
+        assertThat(stageOnTick39).isEqualTo(LOCKS);
+    }
+
+    @Test
+    @DisplayName("With no clear effect its stage lasts one tick")
+    void noClearEffect() {
         // Prepare
         final WorldMapReturn levelReturn = new WorldMapReturn(true, false, null, patrolOf());
 

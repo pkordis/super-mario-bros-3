@@ -81,11 +81,12 @@ class WorldMapConverterTest {
     }
 
     @Test
-    @DisplayName("A map turned into a record and back is the same map")
+    @DisplayName("A map turned into a record and back is the same map, world number included")
     void aMapSurvivesTheRoundTrip() {
         // Prepare
         final WorldMap original = converter.toWorldMap(WorldMapRecord.builder()
             .id("world-2")
+            .number(2)
             .title("World 2")
             .rows(1)
             .columns(3)
@@ -104,6 +105,8 @@ class WorldMapConverterTest {
 
         // Verify
         assertThat(record.getUpdatedAt()).isEqualTo(7L);
+        assertThat(record.getNumber()).isEqualTo(2);
+        assertThat(copy.getNumber()).isEqualTo(2);
         assertThat(record.getLayers()).containsOnlyKeys(
             BACKGROUND.name(),
             DECORATIONS.name(),
@@ -122,12 +125,13 @@ class WorldMapConverterTest {
     }
 
     @Test
-    @DisplayName("Normalizing gives every layer a full grid and a placement list, sharing no array with the record")
+    @DisplayName("Normalizing keeps the world number and fills every layer, sharing no array with the record")
     void normalizingFillsEveryLayer() {
         // Prepare
         final int[] background = {1001, 1002};
         final WorldMapRecord record = WorldMapRecord.builder()
             .id("world-3")
+            .number(3)
             .rows(2)
             .columns(2)
             .layer(BACKGROUND.name(), WorldMapLayerData.builder().type(BACKGROUND).tileIds(background).build())
@@ -137,6 +141,7 @@ class WorldMapConverterTest {
         final WorldMapRecord normalized = converter.normalize(record);
 
         // Verify
+        assertThat(normalized.getNumber()).as("Kept, as every field of the record").isEqualTo(3);
         assertThat(normalized.getLayers()).hasSize(WorldMapLayerType.values().length);
         assertThat(normalized.getLayers().get(BACKGROUND.name()).getTileIds()).containsExactly(1001, 1002, 0, 0);
         assertThat(normalized.getLayers().get(BACKGROUND.name()).getTileIds()).isNotSameAs(background);

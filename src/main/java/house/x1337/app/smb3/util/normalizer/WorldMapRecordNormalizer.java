@@ -21,6 +21,7 @@ public interface WorldMapRecordNormalizer {
         final Map<String, WorldMapLayerData> layers = record.getLayers();
         final WorldMapRecord.WorldMapRecordBuilder builder = WorldMapRecord.builder()
             .id(record.getId())
+            .number(record.getNumber())
             .title(record.getTitle())
             .description(record.getDescription())
             .rows(rows)

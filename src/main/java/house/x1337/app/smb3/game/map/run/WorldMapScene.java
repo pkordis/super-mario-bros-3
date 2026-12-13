@@ -19,17 +19,18 @@ import static java.lang.Math.max;
 
 /**
  * The world map's layers and NPCs as one node, each layer a single map-sized quad. The NPCs that never move, and the
- * brothers' sprites, sit half a layer step above Active Map Objects, under the player; a panel flipping over sits just
- * above the top layer.
+ * brothers' sprites, sit half a layer step above Active Map Objects, under the player; a panel flipping over, and the
+ * picture a cleared tile turns into, sit just above the top layer, and a puff of smoke over the player.
  */
 @Getter
 public final class WorldMapScene implements GameRenderer {
     public static final String NODE_NAME = "WorldMap";
     static final String NPC_GEOMETRY_NAME = "WorldMapNonPlayableCharacters";
+    static final float PUFF_Z = WorldMapScreen.FRAME_Z + 2 * Z_STEP_BETWEEN_LAYERS;
 
     private final WorldMapPicture picture = new WorldMapPicture();
     private WorldMapBrotherSprites brotherSprites;
-    private WorldMapPanelFlipSprite panelFlipSprite;
+    private WorldMapClearEffectSprite clearEffectSprite;
 
     public Node build(final AssetManager assetManager, final WorldMapRun run) {
         final Node node = new Node(NODE_NAME);
@@ -55,13 +56,25 @@ public final class WorldMapScene implements GameRenderer {
         brotherSprites = new WorldMapBrotherSprites(assetManager, run, topZ + Z_STEP_BETWEEN_LAYERS / 2);
         node.attachChild(brotherSprites.getNode());
         final float flipZ = topZ + Z_STEP_BETWEEN_LAYERS / 4;
-        panelFlipSprite = run.getPanelFlip()
-            .map(flip -> new WorldMapPanelFlipSprite(assetManager, flip, dimensions.rows(), flipZ))
+        clearEffectSprite = run.getClearEffect()
+            .map(effect -> spriteOf(assetManager, effect, dimensions.rows(), flipZ))
             .orElse(null);
-        if (panelFlipSprite != null) {
-            node.attachChild(panelFlipSprite.getGeometry());
+        if (clearEffectSprite != null) {
+            node.attachChild(clearEffectSprite.getSpatial());
         }
         return node;
+    }
+
+    private WorldMapClearEffectSprite spriteOf(
+        final AssetManager assetManager,
+        final WorldMapClearEffect effect,
+        final int rows,
+        final float panelZ
+    ) {
+        if (effect instanceof final WorldMapPoof poof) {
+            return new WorldMapPoofSprite(assetManager, poof, rows, PUFF_Z, panelZ);
+        }
+        return new WorldMapPanelFlipSprite(assetManager, (WorldMapPanelFlip) effect, rows, panelZ);
     }
 
     private Geometry toGeometry(

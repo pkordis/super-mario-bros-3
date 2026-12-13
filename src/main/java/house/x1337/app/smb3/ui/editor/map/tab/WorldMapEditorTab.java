@@ -72,6 +72,7 @@ public class WorldMapEditorTab extends BaseEditorTab
     private Map<WorldMapLayerType, WorldMapLayer> layers = emptyLayers();
     private WorldMapLayerType activeLayerType = BACKGROUND;
     private String mapId;
+    private int mapNumber;
     private String mapTitle;
     private String mapDescription;
     private MusicTrack backgroundMusic;
@@ -98,6 +99,7 @@ public class WorldMapEditorTab extends BaseEditorTab
         dimensions = new WorldMapDimensions(columns, rows);
         layers = emptyLayers();
         mapId = null;
+        mapNumber = 0;
         mapTitle = null;
         mapDescription = null;
         backgroundMusic = null;
@@ -115,6 +117,7 @@ public class WorldMapEditorTab extends BaseEditorTab
         dimensions = worldMap.getDimensions();
         layers = new EnumMap<>(worldMap.getLayers());
         mapId = worldMap.getId();
+        mapNumber = worldMap.getNumber();
         mapTitle = worldMap.getTitle();
         mapDescription = worldMap.getDescription();
         backgroundMusic = worldMap.getBackgroundMusic();
@@ -129,6 +132,7 @@ public class WorldMapEditorTab extends BaseEditorTab
     /** The map as it stands, to be stored. Its id is the tab's, or a new one when the map is not stored yet. */
     public WorldMap toWorldMap() {
         final WorldMap.WorldMapBuilder builder = WorldMap.builder()
+            .number(mapNumber)
             .title(mapTitle)
             .description(mapDescription)
             .dimensions(dimensions)

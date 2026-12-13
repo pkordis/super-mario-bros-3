@@ -151,17 +151,19 @@ class WorldMapTabsTest {
     }
 
     @Test
-    @DisplayName("Saving stores the map with its properties, and tracks the tab under the stored id")
+    @DisplayName("Saving stores the map with its properties, world number included, and tracks the tab under its id")
     void savingStoresAndTracks() {
         // Prepare
         final WorldMapEditorTab tab = new WorldMapEditorTab(new PaletteSelectionService(), new WorldMapImportRouter());
 
         // Execute
-        worldMapTabs.save(tab, "World 1", "Grass Land", WORLD_1_GRASS_LAND);
+        worldMapTabs.save(tab, 3, "World 1", "Grass Land", WORLD_1_GRASS_LAND);
 
         // Verify
         final ArgumentCaptor<WorldMap> saved = ArgumentCaptor.forClass(WorldMap.class);
         verify(worldMapService).save(saved.capture());
+        assertThat(saved.getValue().getNumber()).isEqualTo(3);
+        assertThat(tab.getMapNumber()).isEqualTo(3);
         assertThat(saved.getValue().getTitle()).isEqualTo("World 1");
         assertThat(saved.getValue().getDescription()).isEqualTo("Grass Land");
         assertThat(saved.getValue().getBackgroundMusic()).isEqualTo(WORLD_1_GRASS_LAND);
@@ -177,7 +179,7 @@ class WorldMapTabsTest {
         final WorldMapEditorTab tab = worldMapTabs.open(storedMap("world-1"));
 
         // Execute
-        worldMapTabs.save(tab, "World 1 (edited)", null, null);
+        worldMapTabs.save(tab, 1, "World 1 (edited)", null, null);
 
         // Verify
         final ArgumentCaptor<WorldMap> saved = ArgumentCaptor.forClass(WorldMap.class);
@@ -196,7 +198,13 @@ class WorldMapTabsTest {
 
         // Execute
         tab.clearMap();
-        worldMapTabs.save(tab, tab.getMapTitle(), tab.getMapDescription(), tab.getBackgroundMusic());
+        worldMapTabs.save(
+            tab,
+            tab.getMapNumber(),
+            tab.getMapTitle(),
+            tab.getMapDescription(),
+            tab.getBackgroundMusic()
+        );
 
         // Verify
         final ArgumentCaptor<WorldMap> saved = ArgumentCaptor.forClass(WorldMap.class);
@@ -232,7 +240,7 @@ class WorldMapTabsTest {
         tab.putLevel(level);
 
         // Execute
-        worldMapTabs.save(tab, "World 1", null, null);
+        worldMapTabs.save(tab, 1, "World 1", null, null);
 
         // Verify
         verify(levelService).replaceAll("world-1", List.of(level));

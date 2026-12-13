@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_CLEAR;
+import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
 
 /**
  * A cleared Level panel turning over, back on the map: a card flips over it, wide, edge-on, wide, for
@@ -16,7 +16,7 @@ import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_CLEAR;
  */
 @Getter
 @RequiredArgsConstructor
-public final class WorldMapPanelFlip {
+public final class WorldMapPanelFlip implements WorldMapClearEffect {
     private static final int[] FRAMES = {0, 1, 0};
     static final int FRAME_TICKS = 4;
 
@@ -25,20 +25,24 @@ public final class WorldMapPanelFlip {
     private int ticks;
 
     /** @return the flip's sound, on its first tick */
+    @Override
     public Optional<SoundEffect> tick() {
         if (isOver()) {
             return Optional.empty();
         }
         ticks++;
-        return ticks == 1 ? Optional.of(LEVEL_CLEAR) : Optional.empty();
+        return ticks == 1 ? Optional.of(INVENTORY_FLIP) : Optional.empty();
     }
 
-    public boolean isUnderway() {
-        return !isOver();
-    }
-
+    @Override
     public boolean isOver() {
         return ticks > FRAMES.length * FRAME_TICKS;
+    }
+
+    /** The card is opaque, so it hides the badge while it shows. */
+    @Override
+    public boolean coversTheBadge() {
+        return getFrame().isPresent();
     }
 
     /** @return the flipping card's frame while it shows; empty before the first tick and once it is over */

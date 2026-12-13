@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.map.run;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.scene.Geometry;
+import com.jme3.scene.Spatial;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -12,7 +13,7 @@ import lombok.Getter;
 import java.util.OptionalInt;
 
 /** The card flipping over a cleared panel, then the panel's initial, on the panel's cell. */
-public final class WorldMapPanelFlipSprite implements GameRenderer {
+public final class WorldMapPanelFlipSprite implements GameRenderer, WorldMapClearEffectSprite {
     static final String FRAME_PATH = "sprites/map/level/flip/frame_%d.png";
     static final String NAME = "WorldMapPanelFlip";
 
@@ -40,6 +41,12 @@ public final class WorldMapPanelFlipSprite implements GameRenderer {
         update();
     }
 
+    @Override
+    public Spatial getSpatial() {
+        return geometry;
+    }
+
+    @Override
     public void update() {
         final OptionalInt frame = flip.getFrame();
         if (frame.isPresent()) {
