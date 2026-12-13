@@ -293,7 +293,8 @@ public interface LevelScenePlayerRuntimeStateAware
             && !runtimeState.isStarInvincible()
             && !runtimeState.isTransitioning()
             && !runtimeState.isDying()
-            && !runtimeState.isInPipe();
+            && !runtimeState.isInPipe()
+            && !runtimeState.isWarping();
     }
 
     /**
@@ -329,7 +330,7 @@ public interface LevelScenePlayerRuntimeStateAware
      * @return {@code true} if a pickup is allowed on this tick
      */
     default boolean canPickUpCarriable() {
-        return !getRuntimeState().isWasCarrying() && !isCarrying();
+        return !getRuntimeState().isWasCarrying() && !isCarrying() && !getRuntimeState().isWarping();
     }
 
     /**

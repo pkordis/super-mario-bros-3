@@ -3,14 +3,15 @@ package house.x1337.app.smb3.ui.editor.level.tab;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
-import house.x1337.app.smb3.game.level.portal.PortalPlacementRules;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.game.PixelArea;
+import house.x1337.app.smb3.model.game.camera.CameraTimeline;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.game.portal.Portal;
@@ -48,7 +49,11 @@ import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_X;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_Y;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -64,7 +69,8 @@ import static javax.swing.BorderFactory.createEmptyBorder;
 @Prototype
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEditorCapabilities {
+public class LevelSceneEditorTab extends BaseEditorTab
+    implements LevelSceneEditorCapabilities, WarpNoteBlockCapabilities {
     private static final Comparator<Coordinates> TOP_TO_BOTTOM_LEFT_TO_RIGHT =
         comparingInt(Coordinates::y).thenComparingInt(Coordinates::x);
 
@@ -84,7 +90,9 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     private LevelSceneLayer activeLayer;
     private List<LevelSceneLayer> layers;
     private List<Portal> portals = new ArrayList<>();
+    private CameraTimeline cameraTimeline = null;
     private MusicTrack backgroundMusic = null;
+    private ScrollMode scrollMode = PLAYER_DRIVEN;
     private String sceneDescription = null;
     private String sceneId = null;
     private String sceneTitle = null;
@@ -126,7 +134,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
 
     /**
      * Empties every layer and removes the markers, the card and the portals. The scene keeps its id, title,
-     * description, music and size, so saving it afterwards overwrites the stored scene.
+     * description, music, scroll mode and size, so saving it afterwards overwrites the stored scene.
      */
     public void clearScene() {
         for (final LevelSceneLayer layer : layers) {
@@ -152,6 +160,8 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         sceneTitle = null;
         sceneDescription = null;
         backgroundMusic = null;
+        scrollMode = PLAYER_DRIVEN;
+        cameraTimeline = null;
         sceneId = null;
     }
 
@@ -248,6 +258,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
             portal.setCoordinates(of(portal.getCoordinates().x(), portal.getCoordinates().y() + rowShift));
         }
         portals.removeIf(portal -> portal.cells().stream().anyMatch(this::isOutsideTheScene));
+        dropDetachedWarpPortals();
         refreshSize();
     }
 
@@ -333,7 +344,12 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         if (refusesOverlap(placed)) {
             return;
         }
+        if (activeLayer.getType() == INTERACTIVE_OBJECTS && isWarpNoteBlock(selectedTile)) {
+            placeWarpNoteBlock(selectedTile, cell, placed);
+            return;
+        }
         activeLayer.getTiles()[cell.y()][cell.x()] = selectedTile;
+        dropDetachedWarpPortals();
         levelSceneEditorGrid.notePlacement(placed);
         levelSceneEditorGrid.repaint();
     }
@@ -342,7 +358,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
      * Clears a cell of the active layer, the click falling on {@code levelPixel} inside it. On the NPC layer, a
      * virtual object or an enemy there is removed instead and the layer's tiles are left alone. Objects drawn on
      * top go first: the card, then the rendering starter, then the spawn point, then the portals, then the
-     * topmost enemy whose box holds the pixel.
+     * topmost enemy whose box holds the pixel. A warp note block's own portal stays: it goes with its block only.
      */
     public void eraseAt(final Coordinates cell, final Coordinates levelPixel) {
         if (!isOutsideTheScene(cell)) {
@@ -355,6 +371,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
                 return;
             }
             activeLayer.getTiles()[cell.y()][cell.x()] = NULL_TILE;
+            dropDetachedWarpPortals();
             levelSceneEditorGrid.repaint();
         }
     }
@@ -362,6 +379,66 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
     /** Whether a virtual object is armed, which places on a click only, never on a drag. */
     public boolean isPlacingVirtualObject() {
         return paletteSelectionService.getSelectedVirtualObject() != null;
+    }
+
+    /**
+     * Whether the armed item places on a press only, never on a drag: a virtual object, or a warp note block bound
+     * for the Interactive Objects layer, as both open a window per placement.
+     */
+    public boolean placesOnPressOnly() {
+        if (isPlacingVirtualObject()) {
+            return true;
+        }
+        return activeLayer != null
+            && activeLayer.getType() == INTERACTIVE_OBJECTS
+            && paletteSelectionService.getSelectedEnemy() == null
+            && isWarpNoteBlock(paletteSelectionService.getSelectedTile());
+    }
+
+    /**
+     * Places a warp note block together with its own way in, an In warp portal on the same cell, once the author has
+     * described the portal. Cancelling places neither.
+     */
+    private void placeWarpNoteBlock(final Tile tile, final Coordinates cell, final PixelArea placed) {
+        final Portal portal = Portal.builder()
+            .type(IN)
+            .virtualObjectType(PORTAL_WARP)
+            .levelSceneId(sceneId)
+            .coordinates(cell)
+            .build();
+        final PortalPrompt prompt = getBean(PortalPrompt.class);
+        final Optional<String> broken = validate(levelSceneDimensions, staticEnvironmentTiles(), portals, portal);
+        if (broken.isPresent()) {
+            prompt.warn(this, PORTAL_WARP, broken.get());
+            return;
+        }
+        final Optional<PortalDetails> details = prompt.ask(this, PORTAL_WARP, cell, List.of(IN));
+        if (details.isEmpty()) {
+            return;
+        }
+        portal.setDescription(details.get().description());
+        activeLayer.getTiles()[cell.y()][cell.x()] = tile;
+        portals.add(portal);
+        levelSceneEditorGrid.notePlacement(placed);
+        levelSceneEditorGrid.repaint();
+    }
+
+    @Override
+    public void moveTile(final Tile tile, final LevelSceneLayerType target) {
+        LevelSceneEditorCapabilities.super.moveTile(tile, target);
+        dropDetachedWarpPortals();
+    }
+
+    @Override
+    public void replaceTile(final Tile from, final Tile to) {
+        LevelSceneEditorCapabilities.super.replaceTile(from, to);
+        dropDetachedWarpPortals();
+    }
+
+    @Override
+    public void reRouteImportedLayers() {
+        LevelSceneEditorCapabilities.super.reRouteImportedLayers();
+        dropDetachedWarpPortals();
     }
 
     /**
@@ -379,17 +456,12 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
             .coordinates(cell)
             .build();
         final PortalPrompt prompt = getBean(PortalPrompt.class);
-        final Optional<String> broken = PortalPlacementRules.validate(
-            levelSceneDimensions,
-            staticEnvironmentTiles(),
-            portals,
-            candidate
-        );
+        final Optional<String> broken = validate(levelSceneDimensions, staticEnvironmentTiles(), portals, candidate);
         if (broken.isPresent()) {
-            prompt.warn(this, broken.get());
+            prompt.warn(this, type, broken.get());
             return;
         }
-        final Optional<PortalDetails> details = prompt.ask(this, type, cell);
+        final Optional<PortalDetails> details = prompt.ask(this, type, cell, offeredTypes(type));
         if (details.isEmpty()) {
             return;
         }
@@ -403,7 +475,7 @@ public class LevelSceneEditorTab extends BaseEditorTab implements LevelSceneEdit
         if (activeLayer == null || activeLayer.getType() != NON_PLAYABLE_CHARACTERS) {
             return false;
         }
-        return portals.removeIf(portal -> portal.occupies(cell));
+        return portals.removeIf(portal -> !isBlockBound(portal) && portal.occupies(cell));
     }
 
     /**

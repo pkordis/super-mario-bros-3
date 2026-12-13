@@ -20,10 +20,10 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
+import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.Dialog.ModalityType.APPLICATION_MODAL;
@@ -35,40 +35,36 @@ import static javax.swing.BorderFactory.createEtchedBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 
 /**
- * Asks for a new portal's type and description before it is placed. Modal: {@link #setVisible(boolean)} returns
- * once the window is closed, and {@link #getResult()} then holds what was entered, or nothing if the author cancelled.
+ * Asks for a new portal's type, out of the ones offered, and description before it is placed. Modal:
+ * {@link #setVisible(boolean)} returns once the window is closed, and {@link #getResult()} then holds what was entered,
+ * or nothing if the author canceled.
  */
 @Prototype
 public final class PlacePortalWindow extends JDialog {
-    private final JComboBox<PortalType> typeCombo = new JComboBox<>(PortalType.values());
+    private final JComboBox<PortalType> typeCombo = new JComboBox<>();
     private final JTextArea descriptionArea = new JTextArea(4, 28);
     private final VirtualObjectType virtualObjectType;
     private final Coordinates anchor;
+    private final List<PortalType> types;
 
     private PortalDetails result;
 
     public PlacePortalWindow(
         final Window owner,
         final VirtualObjectType virtualObjectType,
-        final Coordinates anchor
+        final Coordinates anchor,
+        final List<PortalType> types
     ) {
-        super(owner, "Place Pipe Portal", APPLICATION_MODAL);
+        super(owner, "Place " + getBean(PortalPrompt.class).portalNoun(virtualObjectType), APPLICATION_MODAL);
         this.virtualObjectType = virtualObjectType;
         this.anchor = anchor;
+        this.types = List.copyOf(types);
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
         setContentPane(buildContent());
         pack();
         setLocationRelativeTo(owner);
-    }
-
-    public static PlacePortalWindow launch(
-        final Window owner,
-        final VirtualObjectType virtualObjectType,
-        final Coordinates anchor
-    ) {
-        return getBean(PlacePortalWindow.class, owner, virtualObjectType, anchor);
     }
 
     /** @return what the author entered on Place; empty when the window was cancelled or closed */
@@ -88,7 +84,7 @@ public final class PlacePortalWindow extends JDialog {
         final JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(createTitledBorder(
             createEtchedBorder(),
-            "Pipe Portal Properties",
+            getBean(PortalPrompt.class).portalNoun(virtualObjectType) + " Properties",
             TitledBorder.LEADING,
             TitledBorder.TOP
         ));
@@ -115,9 +111,14 @@ public final class PlacePortalWindow extends JDialog {
         labelGbc.gridy++;
         fieldGbc.gridy++;
         form.add(new JLabel("Type:"), labelGbc);
-        typeCombo.setRenderer(getBean(PortalTypeCellRenderer.class));
-        typeCombo.setSelectedItem(IN);
-        form.add(typeCombo, fieldGbc);
+        if (types.size() == 1) {
+            form.add(new JLabel(types.getFirst().getLabel() + "  (fixed)"), fieldGbc);
+        } else {
+            types.forEach(typeCombo::addItem);
+            typeCombo.setRenderer(getBean(PortalTypeCellRenderer.class));
+            typeCombo.setSelectedItem(types.getFirst());
+            form.add(typeCombo, fieldGbc);
+        }
 
         labelGbc.gridy++;
         fieldGbc.gridy++;
@@ -152,7 +153,7 @@ public final class PlacePortalWindow extends JDialog {
     private void place() {
         final String description = descriptionArea.getText().trim();
         result = new PortalDetails(
-            (PortalType) typeCombo.getSelectedItem(),
+            types.size() == 1 ? types.getFirst() : (PortalType) typeCombo.getSelectedItem(),
             description.isEmpty() ? null : description
         );
         dispose();

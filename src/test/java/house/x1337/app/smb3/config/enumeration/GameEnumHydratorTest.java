@@ -7,6 +7,7 @@ import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.PortalType;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
@@ -193,6 +194,7 @@ class GameEnumHydratorTest {
             MusicTrack.class,
             PortalType.class,
             PiranhaPlantMode.class,
+            ScrollMode.class,
             SlopeProfile.class,
             SoundEffect.class,
             TileType.class,

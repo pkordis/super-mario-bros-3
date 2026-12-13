@@ -101,6 +101,10 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
         return getAnimationFrames().getFrameRgbData(frameIndex);
     }
 
+    public int[] getCurrentFramePixels() {
+        return getFramePixels(currentFrame);
+    }
+
     protected void repaintCurrentFrame() {
         if (!isPaintable() || animatableObjects.isEmpty()) {
             return;

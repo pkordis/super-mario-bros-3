@@ -11,6 +11,7 @@ public enum VirtualObjectType {
     LEVEL_COMPLETION_CARD,
     PORTAL_HORIZONTAL,
     PORTAL_VERTICAL,
+    PORTAL_WARP,
     RENDERING_STARTER,
     SPAWN_POINT;
 
@@ -19,4 +20,5 @@ public enum VirtualObjectType {
     private int rows;
     private int columns;
     private String label;
+    private boolean pipe;
 }

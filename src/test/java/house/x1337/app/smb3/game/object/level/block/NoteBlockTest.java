@@ -32,6 +32,7 @@ import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -105,7 +106,7 @@ class NoteBlockTest {
         }
 
         // Verify
-        verify(bounceManager, times(3)).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator);
+        verify(bounceManager, times(3)).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator, false);
         verify(player, times(3)).bounceOffBumpedBlock();
         verifyNoInteractions(levelObjectService, brickBlockMotionManager, collisionGrid);
         verify(soundPlayer, never()).play(BREAKING_BLOCK);
@@ -123,7 +124,7 @@ class NoteBlockTest {
         noteBlock.onTailAttack(player);
 
         // Verify
-        verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator);
+        verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator, false);
         verify(soundPlayer).play(BLOCK);
         verify(player).bounceOffBumpedBlock();
         verifyNoInteractions(levelObjectService, brickBlockMotionManager, collisionGrid);
@@ -140,7 +141,7 @@ class NoteBlockTest {
         noteBlock.onKickedObjectStrike(player);
 
         // Verify
-        verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator);
+        verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator, false);
         verify(soundPlayer).play(BLOCK);
         verify(player, never()).bounceOffBumpedBlock();
     }
@@ -156,7 +157,7 @@ class NoteBlockTest {
         noteBlock.onCollisionFromAbove(player);
 
         // Verify
-        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, noteBlockAnimator, player);
+        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, noteBlockAnimator, player, false);
         verify(soundPlayer).play(BLOCK);
     }
 
@@ -174,7 +175,7 @@ class NoteBlockTest {
         noteBlock.onCollisionFromAbove(player);
 
         // Verify
-        verify(bounceManager, never()).spawnBounceDown(any(), any(), any(), any());
+        verify(bounceManager, never()).spawnBounceDown(any(), any(), any(), any(), anyBoolean());
         verifyNoInteractions(soundPlayer);
     }
 

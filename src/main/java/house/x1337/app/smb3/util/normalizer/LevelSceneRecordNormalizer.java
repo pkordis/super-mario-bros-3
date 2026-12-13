@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.util.normalizer;
 
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord.LevelSceneLayerData;
 
@@ -8,6 +9,8 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 
 /**
  * Enforces the data-driven assumptions of a persisted {@link LevelSceneRecord}: a record may never
@@ -15,13 +18,15 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
  * {@link LevelSceneLayerType} and each layer holds a complete flattened {@code rows * columns} grid.
  * Any gap — a missing layer type or a missing cell — is filled with the {@code NULL_TILE} id
  * ({@code 0}), so an empty layer is represented by an all-zero array rather than {@code null}. A layer's enemy
- * placements are kept, an empty list when it has none.
+ * placements are kept, an empty list when it has none. A record without a scroll mode gets
+ * {@code PLAYER_DRIVEN}, and the camera timeline is kept for {@code XY_TO_TIME_FUNCTION} only.
  */
 public interface LevelSceneRecordNormalizer {
     default LevelSceneRecord normalize(final LevelSceneRecord record) {
         final int rows = record.getRows();
         final int columns = record.getColumns();
         final Map<String, LevelSceneLayerData> layers = record.getLayers();
+        final ScrollMode scrollMode = record.getScrollMode() == null ? PLAYER_DRIVEN : record.getScrollMode();
         final LevelSceneRecord.LevelSceneRecordBuilder builder = LevelSceneRecord.builder()
             .id(record.getId())
             .title(record.getTitle())
@@ -32,7 +37,11 @@ public interface LevelSceneRecordNormalizer {
             .renderingStarter(record.getRenderingStarter())
             .spawnPoint(record.getSpawnPoint())
             .levelCompletionCard(record.getLevelCompletionCard())
-            .backgroundMusic(record.getBackgroundMusic());
+            .backgroundMusic(record.getBackgroundMusic())
+            .scrollMode(scrollMode)
+            .cameraTimeline(scrollMode == XY_TO_TIME_FUNCTION && record.getCameraTimeline() != null
+                ? new ArrayList<>(record.getCameraTimeline())
+                : null);
         for (final LevelSceneLayerType type : LevelSceneLayerType.values()) {
             final LevelSceneLayerData existing = (layers != null) ? layers.get(type.name()) : null;
             final int[] tileIds = normalizeTileIds(

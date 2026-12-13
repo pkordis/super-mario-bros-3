@@ -13,7 +13,8 @@ question block in every other respect: same reward, same bounce, and an empty bl
 
 The flag is read by `Block.configure` from `LevelObjectData.getBoolean`, which takes a boolean or the text `true` that
 the editor's data table stores. It is honoured on the question block, the reward brick and the switch spawners. On a
-note block or a breakable brick it is logged and disregarded.
+note block or a breakable brick it is logged and disregarded. The warp note block (`NOTE_BLOCK_WARP`, SMB3-116) is
+always hidden, flag or not, and shows itself as a note block with no reward; see `note-block.md`, "Warp note block".
 
 ## How it is built
 
@@ -40,11 +41,15 @@ note block or a breakable brick it is logged and disregarded.
   head probe. When the player rises the two ground probes both read the head point (6 px below the sprite top, centre
   column), and the side probes carry other bits, so only the head hits. Moving down or at velocity 0 they are not
   considered.
-- The tail attack and a kicked shell enter the same routine with the all-bits slot, so both reveal it whatever the
-  player's velocity. **This port reveals it for the head and the tail only: a shell passes through** (ticket decision).
+- The tail attack enters the same routine with the all-bits slot, so it reveals the block whatever the player's
+  velocity. A kicked shell never does, although its block bump (`Object_BumpOffBlocks`, prg008.asm:5483) uses the
+  all-bits slot too: that bump is only reached from the shell's wall test (prg000.asm:2510-2560), which needs a solid
+  tile (prg000.asm:951-968), and a hidden block reads as air. **This port matches it: head and tail only, a shell
+  passes through.** (Earlier versions of this note said the shell reveals it in the original; it does not.)
 - The original's results: invisible coin block gives a coin, a 1-up or nothing and leaves the metal empty block, the
   invisible note leaves a normal note block. Here the contents come from the record's `reward`, as for a question block.
-  The invisible note block and the coin-heaven note are not implemented (see `note-block.md`).
+  The invisible note block is not implemented; the hidden coin-heaven note is, as the warp note block (see
+  `note-block.md`, "Warp note block").
 - A bump is skipped while another bounce is running, as for every block.
 - Sources: prg030 `Tile_Attributes_TS*`, prg008 `Level_DoBumpBlocks`, `Level_ActionTiles*`, `LATP_*`/`LATR_*`,
   `Player_TailAttack_HitBlocks`, `Object_BumpOffBlocks`, `TileAttrAndQuad_OffsFlat`.

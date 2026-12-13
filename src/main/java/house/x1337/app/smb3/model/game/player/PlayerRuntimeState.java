@@ -38,6 +38,8 @@ public class PlayerRuntimeState implements KillTallyAware {
     public static final int STAR_INVINCIBILITY_COUNT = 224;
     public static final int STAR_MUSIC_END_COUNT = 32;
     public static final int TURN_AROUND_FACE_TICKS = 7;
+    public static final int WARP_ARRIVAL_Y_VELOCITY = -47;
+    public static final int WARP_ASCENT_Y_VELOCITY = -127;
 
     private static final int INVINCIBILITY_BLANK_PHASE_MASK = 2;
 
@@ -46,6 +48,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private PipeEntryDirection pipeExitDirection;
     private Portal enteredPortal;
     private Portal exitingPortal;
+    private Portal warpPortal;
     private PlayerDeathKind deathKind = NONE;
     private PlayerMode queuedMode;
     private PlayerMovement movement = STILL;
@@ -60,6 +63,8 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean slidingAgainstAWall;
     private boolean slowGravityBlocked;
     private boolean starPaletteShown;
+    private boolean warpArriving;
+    private boolean warpAscending;
     private boolean wasCarrying;
     private int deathPauseCounter;
     private int flyTimeToggle;
@@ -79,6 +84,38 @@ public class PlayerRuntimeState implements KillTallyAware {
     private int slopePull;
     private int starInvincibilityCounter;
     private int turnAroundFaceCounter;
+    private int warpYVelocity;
+
+    /**
+     * Starts the rise out of the screen off a warp note block, which leads to {@code portal}, or nowhere when it is
+     * {@code null}. The Y velocity is in sixteenths of a pixel per tick.
+     */
+    public void startWarpAscent(final Portal portal) {
+        warpAscending = true;
+        warpArriving = false;
+        warpPortal = portal;
+        warpYVelocity = WARP_ASCENT_Y_VELOCITY;
+        stopSliding();
+    }
+
+    public void startWarpArrival() {
+        warpAscending = false;
+        warpPortal = null;
+        warpArriving = true;
+        warpYVelocity = WARP_ARRIVAL_Y_VELOCITY;
+        stopSliding();
+    }
+
+    public void stopWarping() {
+        warpAscending = false;
+        warpArriving = false;
+        warpPortal = null;
+        warpYVelocity = 0;
+    }
+
+    public boolean isWarping() {
+        return warpAscending || warpArriving;
+    }
 
     public boolean isStarInvincible() {
         return starInvincibilityCounter > 0;

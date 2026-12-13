@@ -181,6 +181,7 @@ public class WorldMapPlayer implements Player, GameRenderer {
     @Override
     public void updateInCameraState(final CameraState cameraState) {
         cameraState.setVerticalScrollProvider(null);
+        cameraState.setHorizontalScrollProvider(null);
         cameraState.setHorizontalScroll(null);
         cameraState.setTarget(cameraTarget);
     }

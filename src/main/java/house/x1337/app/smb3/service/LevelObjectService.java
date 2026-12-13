@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.EMPTY_BLOCK;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.NOTE_BLOCK_WARP;
+import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static java.util.Comparator.comparing;
 
 @Slf4j
@@ -43,6 +45,13 @@ public class LevelObjectService {
         final Integer linkedId = tile.getLevelObjectId();
         final LevelObjectRecord linked = linkedId == null ? null : cache.get(linkedId);
         return Optional.ofNullable(linked != null ? linked : cache.get(tile.getId()));
+    }
+
+    public boolean isWarpNoteBlock(final Tile tile) {
+        return tile != null && tile.getType() == OBJECT_INTERACTIVE_SINGLE && findByTile(tile)
+            .flatMap(LevelObjectRecord::findLevelObjectType)
+            .filter(NOTE_BLOCK_WARP::equals)
+            .isPresent();
     }
 
     /** @return the record of every tile that has one, by tile id */

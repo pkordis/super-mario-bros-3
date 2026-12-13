@@ -5,6 +5,8 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.Bounce;
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
+import house.x1337.app.smb3.game.object.level.block.animation.WarpNoteBlockBounceAnimation;
+import house.x1337.app.smb3.game.object.level.block.animation.base.BaseNoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
@@ -19,8 +21,8 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.JUMPING;
 /**
  * Runs the note blocks' bounces, one per block at a time. A block struck from below or from the side bounces up and
  * knocks what stands on it. A block the player lands on sinks and comes back up with the player riding it, and the
- * player is launched as the bounce ends; a jump pressed during the ride makes the launch stronger. See
- * {@code kb/note-block.md}.
+ * player is launched as the bounce ends; a jump pressed during the ride makes the launch stronger, and off a warp note
+ * block starts the warp ascent instead. See {@code kb/note-block.md}.
  */
 @Singleton
 public final class NoteBlockBounceMotionManager implements BlockMotionManager {
@@ -34,13 +36,13 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
         // A bounce that ends here stays listed until postCollision, so it still counts as a bump for the whole tick
         // whatever order the managers run in.
         for (final Bounce bounce : activeBounces) {
-            final NoteBlockBounceAnimation animation = bounce.animation();
+            final BaseNoteBlockBounceAnimation animation = bounce.animation();
             if (animation.isExpired()) {
                 continue;
             }
             animation.tick();
             if (animation.isExpired()) {
-                bounce.rider().ifPresent(this::launch);
+                bounce.rider().ifPresent(rider -> launch(rider, bounce));
                 animation.detach();
             } else {
                 bounce.rider().ifPresent(rider -> ride(rider, animation));
@@ -56,24 +58,32 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBounceUp(
         final GameEngine gameEngine,
         final Coordinates offset,
-        final LevelSceneObjectAnimatorSingleTiled<?> animator
+        final LevelSceneObjectAnimatorSingleTiled<?> animator,
+        final boolean warp
     ) {
         if (isBounceActiveAt(offset)) {
             return;
         }
-        final NoteBlockBounceAnimation animation = getBean(NoteBlockBounceAnimation.class, gameEngine, offset);
+        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, warp);
         animation.configure(animator, false);
         activeBounces.add(new Bounce(
             animation,
-            Optional.empty()
+            Optional.empty(),
+            false
         ));
     }
 
+    /**
+     * Sinks the block with the player riding it.
+     *
+     * @param warp whether the block is a warp note block, whose boosted launch starts the warp ascent
+     */
     public void spawnBounceDown(
         final GameEngine gameEngine,
         final Coordinates offset,
         final LevelSceneObjectAnimatorSingleTiled<?> animator,
-        final LevelScenePlayer rider
+        final LevelScenePlayer rider,
+        final boolean warp
     ) {
         if (isBounceActiveAt(offset)) {
             return;
@@ -82,12 +92,23 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
         runtimeState.setRidingNoteBlock(true);
         runtimeState.setNoteBlockBoosted(false);
         runtimeState.fall();
-        final NoteBlockBounceAnimation animation = getBean(NoteBlockBounceAnimation.class, gameEngine, offset);
+        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, warp);
         animation.configure(animator, true);
         activeBounces.add(new Bounce(
             animation,
-            Optional.of(rider)
+            Optional.of(rider),
+            warp
         ));
+    }
+
+    private BaseNoteBlockBounceAnimation createAnimation(
+        final GameEngine gameEngine,
+        final Coordinates offset,
+        final boolean warp
+    ) {
+        return warp
+            ? getBean(WarpNoteBlockBounceAnimation.class, gameEngine, offset)
+            : getBean(NoteBlockBounceAnimation.class, gameEngine, offset);
     }
 
 
@@ -127,7 +148,7 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
      */
     private void ride(
         final LevelScenePlayer rider,
-        final NoteBlockBounceAnimation animation
+        final BaseNoteBlockBounceAnimation animation
     ) {
         rider.getPosition().setDY(animation.getRiderYVelocity());
         if (animation.isBackInPlace()) {
@@ -135,12 +156,20 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
         }
     }
 
-    private void launch(final LevelScenePlayer rider) {
+    private void launch(
+        final LevelScenePlayer rider,
+        final Bounce bounce
+    ) {
         final PlayerRuntimeState runtimeState = rider.getRuntimeState();
-        rider.getPosition().setDY(runtimeState.isNoteBlockBoosted() ? BOOSTED_LAUNCH_Y_VELOCITY : LAUNCH_Y_VELOCITY);
+        final boolean boosted = runtimeState.isNoteBlockBoosted();
+        stopRiding(runtimeState);
+        if (boosted && bounce.warp()) {
+            rider.beginWarpAscent(bounce.animation().getOffset());
+            return;
+        }
+        rider.getPosition().setDY(boosted ? BOOSTED_LAUNCH_Y_VELOCITY : LAUNCH_Y_VELOCITY);
         runtimeState.setTo(JUMPING);
         runtimeState.setSlowGravityBlocked(true);
-        stopRiding(runtimeState);
     }
 
     private void stopRiding(final PlayerRuntimeState runtimeState) {

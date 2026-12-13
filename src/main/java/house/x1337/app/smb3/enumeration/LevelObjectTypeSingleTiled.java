@@ -19,6 +19,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     BRICK_SWITCH_BLOCK_SPAWNER,
     EMPTY_BLOCK,
     NOTE_BLOCK_NO_REWARD,
+    NOTE_BLOCK_WARP,
     NOTE_BLOCK_WITH_REWARD,
     PRESSED_SWITCH_BLOCK,
     QUESTION_BLOCK,

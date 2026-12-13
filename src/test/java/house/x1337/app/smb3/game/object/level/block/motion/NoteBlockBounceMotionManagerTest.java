@@ -14,6 +14,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
+import house.x1337.app.smb3.game.object.level.block.animation.WarpNoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -40,6 +41,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -83,6 +86,12 @@ class NoteBlockBounceMotionManagerTest {
                 invocation.getArgument(1),
                 invocation.getArgument(2)
             ));
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()))
+            .thenAnswer(invocation -> new WarpNoteBlockBounceAnimation(
+                invocation.getArgument(1),
+                invocation.getArgument(2)
+            ));
     }
 
     @AfterEach
@@ -94,7 +103,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block struck from below bounces up and knocks what stands on it until the tick the bounce ends")
     void aStruckBlockBouncesUpAndKnocks() {
         // Prepare
-        manager.spawnBounceUp(gameEngine, OFFSET, animator);
+        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
 
         // Execute & Verify
         verify(animator).pauseAt(OFFSET);
@@ -116,7 +125,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block landed on sinks and comes back up, and never knocks what stands on it")
     void aLandedOnBlockSinksWithoutKnocking() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
         final Spatial sprite = rootNode.getChild(0);
 
         // Execute & Verify
@@ -141,7 +150,7 @@ class NoteBlockBounceMotionManagerTest {
         runtimeState.stop();
 
         // Execute
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
 
         // Verify
         assertThat(runtimeState.isInAir()).as("The rider leaves the ground").isTrue();
@@ -167,7 +176,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A jump pressed during the ride launches the rider twice as fast")
     void aBoostedRideLaunchesTwiceAsFast() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
         for (int tick = 0; tick < 5; tick++) {
             tick();
         }
@@ -187,12 +196,12 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block already bouncing does not start over when it is landed on or struck again")
     void aBouncingBlockDoesNotRestart() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
         tick();
 
         // Execute
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, mock(LevelScenePlayer.class));
-        manager.spawnBounceUp(gameEngine, OFFSET, animator);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, mock(LevelScenePlayer.class), false);
+        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
 
         // Verify
         assertThat(rootNode.getChildren()).as("One moving block").hasSize(1);
@@ -203,7 +212,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("Restarting the level drops the bounces and ends the ride without a launch")
     void resetEndsTheRide() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider);
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
         tick();
         tick();
         runtimeState.setNoteBlockBoosted(true);
@@ -217,6 +226,96 @@ class NoteBlockBounceMotionManagerTest {
         assertThat(runtimeState.isRidingNoteBlock()).isFalse();
         assertThat(runtimeState.isNoteBlockBoosted()).isFalse();
         assertThat(position.getDY()).as("No launch").isCloseTo(RIDER_Y_VELOCITIES[1], within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("A warp note block bounces wearing its own look, up or down")
+    void aWarpNoteBlockBouncesWearingItsOwnLook() {
+        // Execute
+        manager.spawnBounceUp(gameEngine, OFFSET, animator, true);
+        for (int tick = 0; tick <= BOUNCE_TICKS; tick++) {
+            tick();
+        }
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+
+        // Verify
+        staticBeanFactory.verify(
+            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()),
+            times(2)
+        );
+        staticBeanFactory.verify(
+            () -> StaticBeanFactory.getBean(eq(NoteBlockBounceAnimation.class), any(), any()),
+            never()
+        );
+    }
+
+    @Test
+    @DisplayName("A plain note block bounces wearing the plain look")
+    void aPlainNoteBlockBouncesWearingThePlainLook() {
+        // Execute
+        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
+
+        // Verify
+        staticBeanFactory.verify(
+            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()),
+            never()
+        );
+    }
+
+    @Test
+    @DisplayName("A plain launch off a warp note block is the plain -3.5, and starts no warp")
+    void aPlainLaunchOffAWarpBlockDoesNotWarp() {
+        // Prepare
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+
+        // Execute
+        for (int tick = 0; tick < BOUNCE_TICKS; tick++) {
+            tick();
+        }
+
+        // Verify
+        assertThat(position.getDY()).isCloseTo(-3.5, within(TOLERANCE));
+        assertThat(runtimeState.getMovement()).isEqualTo(JUMPING);
+        verify(rider, never()).beginWarpAscent(any());
+    }
+
+    @Test
+    @DisplayName("A boosted launch off a warp note block starts the warp ascent instead of the -7 launch, every time")
+    void aBoostedLaunchOffAWarpBlockWarps() {
+        // Prepare
+        position.setDY(0);
+
+        // Execute & Verify
+        for (int launch = 1; launch <= 2; launch++) {
+            manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+            tick();
+            runtimeState.setNoteBlockBoosted(true);
+            for (int tick = 1; tick < BOUNCE_TICKS; tick++) {
+                tick();
+            }
+            verify(rider, times(launch)).beginWarpAscent(OFFSET);
+            assertThat(position.getDY()).as("No -7 launch").isNotCloseTo(-7.0, within(TOLERANCE));
+            assertThat(runtimeState.isRidingNoteBlock()).as("The ride is over").isFalse();
+            assertThat(runtimeState.isNoteBlockBoosted()).as("The boost is spent").isFalse();
+        }
+    }
+
+    @Test
+    @DisplayName("A boosted launch off a plain note block is the -7 launch and starts no warp")
+    void aBoostedLaunchOffAPlainBlockDoesNotWarp() {
+        // Prepare
+        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        tick();
+        runtimeState.setNoteBlockBoosted(true);
+
+        // Execute
+        for (int tick = 1; tick < BOUNCE_TICKS; tick++) {
+            tick();
+        }
+
+        // Verify
+        assertThat(position.getDY()).isCloseTo(-7.0, within(TOLERANCE));
+        verify(rider, never()).beginWarpAscent(any());
     }
 
     /** One engine step, as far as the manager sees it. */

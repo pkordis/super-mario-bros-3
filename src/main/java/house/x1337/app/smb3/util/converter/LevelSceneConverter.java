@@ -1,15 +1,26 @@
 package house.x1337.app.smb3.util.converter;
 
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.camera.CameraTimeline;
+import house.x1337.app.smb3.model.game.camera.CameraTimelineEntry;
+import house.x1337.app.smb3.model.repository.CameraTimelineEntryRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.util.normalizer.LevelSceneRecordNormalizer;
 
+import java.util.List;
+
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.*;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 
 public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelSceneRecordNormalizer {
     default LevelScene toLevelScene(final LevelSceneRecord levelSceneRecord) {
+        final ScrollMode scrollMode = levelSceneRecord.getScrollMode() == null
+            ? PLAYER_DRIVEN
+            : levelSceneRecord.getScrollMode();
         return LevelScene.builder()
             .id(levelSceneRecord.getId())
             .title(levelSceneRecord.getTitle())
@@ -20,6 +31,10 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .spawnPoint(levelSceneRecord.getSpawnPoint())
             .levelCompletionCard(levelSceneRecord.getLevelCompletionCard())
             .backgroundMusic(levelSceneRecord.getBackgroundMusic())
+            .scrollMode(scrollMode)
+            .cameraTimeline(scrollMode == XY_TO_TIME_FUNCTION
+                ? toCameraTimeline(levelSceneRecord.getCameraTimeline())
+                : null)
             .airLayer(toLevelSceneLayer(AIR, levelSceneRecord))
             .airDecorationsLayer(toLevelSceneLayer(DECORATIONS_AIR, levelSceneRecord))
             .landDecorationsLayer(toLevelSceneLayer(DECORATIONS_LAND, levelSceneRecord))
@@ -40,10 +55,30 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .renderingStarter(levelScene.getRenderingStarter())
             .spawnPoint(levelScene.getSpawnPoint())
             .levelCompletionCard(levelScene.getLevelCompletionCard())
-            .backgroundMusic(levelScene.getBackgroundMusic());
+            .backgroundMusic(levelScene.getBackgroundMusic())
+            .scrollMode(levelScene.getScrollMode())
+            .cameraTimeline(toCameraTimelineRecords(levelScene.getCameraTimeline()));
         for (final LevelSceneLayerType type : values()) {
             builder.layer(type.name(), toLayerData(type, levelScene.getLayer(type)));
         }
         return normalize(builder.build());
+    }
+
+    private CameraTimeline toCameraTimeline(final List<CameraTimelineEntryRecord> records) {
+        if (records == null) {
+            return null;
+        }
+        return new CameraTimeline(records.stream()
+            .map(entry -> new CameraTimelineEntry(entry.getTick(), entry.getX(), entry.getY()))
+            .toList());
+    }
+
+    private List<CameraTimelineEntryRecord> toCameraTimelineRecords(final CameraTimeline timeline) {
+        if (timeline == null) {
+            return null;
+        }
+        return timeline.entries().stream()
+            .map(entry -> new CameraTimelineEntryRecord(entry.tick(), entry.x(), entry.y()))
+            .toList();
     }
 }

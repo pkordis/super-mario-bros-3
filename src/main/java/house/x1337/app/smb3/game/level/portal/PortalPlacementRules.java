@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.game.level.portal;
 
+import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -10,19 +11,26 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 
 /**
  * Where a portal may go. The editor checks these before it places a portal, and the runtime checks them again
  * because the pipe under a portal can be erased after the portal was placed.
  *
- * <p>A portal marks a pipe as one that can be entered, and it must cover lip tiles only: every cell over a
- * {@code PIPE_TERMINATION_PART} tile on the static environment layer.
+ * <p>Every portal must fit inside the scene and overlap no other portal. A pipe portal marks a pipe as one that can
+ * be entered, so it must also cover lip tiles only: every cell over a {@code PIPE_TERMINATION_PART} tile on the static
+ * environment layer. A warp portal goes anywhere; see kb/portals.md, "Placement rules".
  */
 public interface PortalPlacementRules {
     String OFF_GRID = "The pipe portal must fit inside the scene.";
     String NOT_OVER_PIPE_TERMINATION = "Every cell of the pipe portal must be over a pipe termination tile.";
     String OVERLAPS_ANOTHER_PORTAL = "The pipe portal overlaps another pipe portal.";
+    String WARP_OFF_GRID = "The warp portal must fit inside the scene.";
+    String WARP_OVERLAPS_ANOTHER_PORTAL = "The warp portal overlaps another portal.";
 
     /**
      * @param dimensions the scene's size
@@ -79,7 +87,7 @@ public interface PortalPlacementRules {
     }
 
     /**
-     * Runs every rule in turn.
+     * Runs every rule that applies to the candidate's kind in turn: a pipe portal must also sit on a pipe's lip.
      *
      * @param dimensions             the scene's size
      * @param staticEnvironmentTiles the static environment layer's tiles
@@ -87,22 +95,33 @@ public interface PortalPlacementRules {
      * @param candidate              the portal to place
      * @return the first rule broken, as a sentence the editor can show; empty when the placement is allowed
      */
-    static Optional<String> validate(
+    default Optional<String> validate(
         final LevelSceneDimensions dimensions,
         final Tile[][] staticEnvironmentTiles,
         final List<Portal> existing,
         final Portal candidate
     ) {
+        final boolean pipe = candidate.getVirtualObjectType() != null && candidate.getVirtualObjectType().isPipe();
         if (!fitsInside(dimensions, candidate.getVirtualObjectType(), candidate.getCoordinates())) {
-            return Optional.of(OFF_GRID);
+            return Optional.of(pipe ? OFF_GRID : WARP_OFF_GRID);
         }
-        if (!isOverPipeTermination(staticEnvironmentTiles, candidate)) {
+        if (pipe && !isOverPipeTermination(staticEnvironmentTiles, candidate)) {
             return Optional.of(NOT_OVER_PIPE_TERMINATION);
         }
         if (overlapsAny(existing, candidate)) {
-            return Optional.of(OVERLAPS_ANOTHER_PORTAL);
+            return Optional.of(pipe ? OVERLAPS_ANOTHER_PORTAL : WARP_OVERLAPS_ANOTHER_PORTAL);
         }
         return Optional.empty();
+    }
+
+    /** @return the types the author may give a portal of this kind placed from the palette */
+    default List<PortalType> offeredTypes(final VirtualObjectType type) {
+        return type.isPipe() ? List.of(IN, OUT, IN_AND_OUT) : List.of(OUT, IN_AND_OUT);
+    }
+
+    /** Whether the portal is a warp note block's own way in, which lives and goes with its block. */
+    default boolean isBlockBound(final Portal portal) {
+        return portal.getVirtualObjectType() == PORTAL_WARP && portal.getType() == IN;
     }
 
     private static boolean isPipeTermination(final Tile[][] tiles, final Coordinates cell) {

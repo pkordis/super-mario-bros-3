@@ -6,8 +6,9 @@ import house.x1337.app.smb3.enumeration.PlayerDeathKind;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal;
 import house.x1337.app.smb3.enumeration.PlayerVisibility;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.SoundEffect;
-import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.game.camera.LevelSceneAutoScroll;
 import house.x1337.app.smb3.game.camera.LevelSceneHorizontalScroll;
 import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
@@ -50,15 +51,7 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_SIZE_TOGGLE;
 import static java.lang.Math.clamp;
 import static java.lang.Math.min;
 
-/**
- * Player physics and rendering controller implementing SMB3 movement mechanics.
- *
- * <p>It runs the SMB3 player physics in a jMonkeyEngine + dyn4j environment, following the injection
- * pattern from PixelLinePlatformer's Player class.
- *
- * <p>The player's appearance is initially a colored box (cyan). Collision is resolved against tiles
- * whose {@link TileType} category is {@link TileType.Category#COLLIDING}.
- */
+/** The player in a level scene: input, physics, collision, transitions and drawing, one tick at a time. */
 @Data
 @Prototype
 public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
@@ -99,6 +92,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
 
     private PlayerVisibility visibility = FOREGROUND;
     private LevelSceneVerticalScroll verticalScroll;
+    private LevelSceneAutoScroll autoScroll;
     private PlayerMode mode;
     private Node node;
 
@@ -114,6 +108,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
      */
     private boolean pipeTransitPublished;
 
+    /** The state behind {@link LevelScenePlayerWarpCapabilities#isWarpTransitPublished()}, as for the pipe's. */
+    private boolean warpTransitPublished;
+
     public LevelScenePlayer(
         final GameEngine gameEngine,
         final PlayerData playerData
@@ -126,29 +123,14 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         );
         this.position = initializePosition();
         this.verticalScroll = getBean(LevelSceneVerticalScroll.class, getLevelScene());
+        this.autoScroll = createAutoScroll();
         this.animationContext = contextForLevel(this);
         this.orientation = new PlayerOrientation(RIGHT, SUSTAINED);
     }
 
     /**
-     * The player's hitbox for collision against dynamic {@code ActiveLevelObject}s, in sprite-pixel
-     * space, selected by size: the small box for small or ducking, the large box otherwise. Each box is
-     * {@code (left, width, top, height)} applied to the sprite's top-left, so:
-     *
-     * <ul>
-     *   <li><b>Large standing</b> {@code (3, 10, 5, 25)} → X {@code [+3, +13]}, Y {@code [+5, +30]}.</li>
-     *   <li><b>Small / ducking</b> {@code (4, 8, 17, 13)} → X {@code [+4, +12]}, Y {@code [+17, +30]}.</li>
-     * </ul>
-     *
-     * <p>Note the bottom is {@code +30} for both, not the sprite-flush {@code +32}: the box stops two
-     * pixels above the feet. The size switch keys off {@link #isLarge()} AND {@code !isDucking()}
-     * together — a ducking large player uses the small box.
-     *
-     * <p>This is the "hoist" point for object collision — compute it <b>once per tick</b> and reuse
-     * it across every object test, rather than recomputing the player's state inside each object's
-     * overlap check.
-     *
-     * @return the player's object-collision box for the current tick
+     * The player's box against active objects this tick, in level pixels: the small box when small or ducking.
+     * See kb/code-notes/LevelScenePlayer.md, "getObjectCollisionBounds".
      */
     public AxisAlignedBoundingBox getObjectCollisionBounds() {
         final boolean largeStanding = isLarge() && !runtimeState.isDucking();
@@ -161,16 +143,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         return new AxisAlignedBoundingBox(left, top, right, bottom);
     }
 
-    /**
-     * Whether the carry button (B) is held down this tick, which both the pickup and the release read.
-     *
-     * <p>Deliberately the <em>held</em> state and not {@code consumePress}: the press edge belongs to
-     * the tail swing, and a carry that consumed it would silently cancel the swing. It is also what
-     * makes "B is no longer held" a usable release test, since the input handler exposes no release
-     * edge of its own.
-     *
-     * @return {@code true} while B is down
-     */
+    /** Whether the carry button is held this tick. Read held, never as a press: the press belongs to the tail swing. */
     public boolean isCarryButtonHeld() {
         return inputHandler.isActive(HANDLER_RUN);
     }
@@ -180,13 +153,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         return this;
     }
 
-    /**
-     * Whether the tail swing is on one of its two "kick" frames this tick — the only frames on which
-     * it registers a hit (countdown {@code == 12} or {@code == 9}). Guarded by {@link #hasTail()} so a
-     * countdown left over after losing the suit cannot strike.
-     *
-     * @return {@code true} if the tail hitbox should be tested against objects this tick
-     */
+    /** Whether the tail swing is on one of the two frames that hit objects. */
     public boolean isTailAttackStriking() {
         if (!hasTail()) {
             return false;
@@ -196,21 +163,8 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     }
 
     /**
-     * The facing the tail swing is drawn <em>and struck</em> with this tick — during a wag this is not the
-     * facing the player set out with.
-     *
-     * <p>The tail animation mirrors the sprite mid-swing: it flips it horizontally on the frame the
-     * countdown reads {@code 11} and flips it back on {@code 3}, so Mario spins through the wag. The facing
-     * cannot be steered while it runs, either — the pad's facing update is skipped outright for the whole
-     * countdown, which is what lets the flip survive a held direction.
-     *
-     * <p>It matters because every tail geometry is keyed off the drawn facing rather than off the
-     * player's intent, and the two strike frames straddle the flip: {@code 12} lands before it and
-     * {@code 9} after. With the hitbox always sitting <b>behind</b> the drawn facing (see
-     * {@link #getTailAttackBounds()}), the swing therefore covers <b>both sides</b> of the player — the
-     * early frame strikes behind them, the late frame in front — which is the tail arcing around.
-     *
-     * @return the drawn facing: the player's own outside the flip window, mirrored inside it
+     * The facing the tail swing is drawn and struck with this tick, mirrored mid-swing. See
+     * kb/code-notes/LevelScenePlayer.md, "getTailAttackSwingFacing".
      */
     public PlayerOrientationHorizontal getTailAttackSwingFacing() {
         final int countdown = runtimeState.getPlayerTailAttackCountdown();
@@ -220,19 +174,8 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     }
 
     /**
-     * The tail attack's hitbox for this tick, in sprite-pixel space. It is 10 wide and 15 tall, covers
-     * the lower body ({@code +16} below the sprite top), and sits on the side
-     * <b>opposite</b> {@link #getTailAttackSwingFacing()} — just past the right edge ({@code +17}) while
-     * the sprite is drawn facing left, or just left of it ({@code -10}) while drawn facing right.
-     *
-     * <p>Behind the drawn facing is where the tail <em>is</em>: the offset follows the drawn facing, and
-     * for left-facing art it is {@code +17}. Taking the player's facing instead would put the box where the
-     * tail is not drawn, and would miss the swing's back half entirely — an enemy walking into the player
-     * from behind is legitimately tail-struck.
-     *
-     * <p>Only meaningful while {@link #isTailAttackStriking()}.
-     *
-     * @return the tail hitbox for the current tick
+     * The tail's box against objects this tick, behind the drawn facing. Only meaningful while
+     * {@link #isTailAttackStriking()}.
      */
     public AxisAlignedBoundingBox getTailAttackBounds() {
         final double left = position.getX() + (getTailAttackSwingFacing() == RIGHT
@@ -242,28 +185,11 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         return new AxisAlignedBoundingBox(left, top, left + TAIL_ATTACK_WIDTH, top + TAIL_ATTACK_HEIGHT);
     }
 
-    /**
-     * Whether the tail swing is on the single frame that strikes <em>blocks</em> (countdown {@code == 9}).
-     * Deliberately narrower than {@link #isTailAttackStriking()}, which also fires on {@code 12} for
-     * objects — blocks are never struck on that frame.
-     *
-     * @return {@code true} if the tail should be tested against static blocks this tick
-     */
+    /** Whether the tail swing is on the single frame that strikes blocks. */
     public boolean isTailAttackStrikingBlocks() {
         return hasTail() && runtimeState.getPlayerTailAttackCountdown() == TAIL_ATTACK_STRIKE_FRAME_LATE;
     }
 
-    /**
-     * X of the tail's block-probe point, in sprite-pixel space. See
-     * {@link #getTailAttackBlockProbeY()} for why this is a point rather than a box.
-     *
-     * <p>Keyed off {@link #getTailAttackSwingFacing()} exactly as the object box is, and for the same
-     * reason — the probe offsets follow the drawn facing. The probe fires on {@code 9} alone, which falls
-     * inside the flip window, so for a player who swung facing right it resolves to {@code +21}: the tile
-     * in front of them.
-     *
-     * @return the probe X, {@code +21} while drawn facing left, {@code -6} while drawn facing right
-     */
     public double getTailAttackBlockProbeX() {
         return position.getX() + (getTailAttackSwingFacing() == RIGHT
             ? TAIL_ATTACK_BLOCK_PROBE_X_FACING_RIGHT
@@ -271,35 +197,14 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     }
 
     /**
-     * Y of the tail's block-probe point, in sprite-pixel space: {@code +28} below the sprite top, i.e.
-     * down at the feet.
-     *
-     * <p>Blocks are tested with a <b>single point</b>, not with {@link #getTailAttackBounds()}: the probe
-     * offsets go into the tile probe, which resolves exactly one tile. Reusing the 15-tall object box here
-     * would span two tile rows whenever the player is not tile-aligned — notably while their head is
-     * pressed against a ceiling, where the 6px head padding shifts the sprite top up and drags the box's
-     * top edge into the row above — and would break bricks level with the player's chest, which a tail
-     * swing must never do.
-     *
-     * @return the probe Y
+     * Blocks are struck at a single probe point, not with the object box, so a swing never reaches the row above.
+     * See kb/code-notes/LevelScenePlayer.md, "getTailAttackBlockProbeY".
      */
     public double getTailAttackBlockProbeY() {
         return position.getY() + TAIL_ATTACK_BLOCK_PROBE_Y;
     }
 
-    /**
-     * Resolves this tick's tail strike against <b>static blocks</b>: a single probe point resolving to one
-     * tile, tested on countdown frame {@code 9} only.
-     *
-     * <p>Called from {@link #updateFrame()} once the swing counter has advanced and collision has
-     * settled this tick's position, which the probe is derived from — blocks are resolved inside the
-     * player update, and the terrain grid is tile-aligned and rebuilt only when the level mutates, so it
-     * is valid at any point in the tick.
-     *
-     * <p>The object half is deliberately not resolved here: it belongs to the object pass, so it
-     * is driven from {@code ActiveObjectGrid.resolveActiveObjectCollisions} once every object has moved
-     * this tick, consulting {@link #isTailAttackStriking()} and {@link #getTailAttackBounds()}.
-     */
+    /** Strikes the block under the tail's probe point. Objects are struck later, in the object pass. */
     private void resolveTailAttackAgainstBlocks() {
         if (isTailAttackStrikingBlocks()) {
             getCollisionGrid().resolveTailAttack(this, getTailAttackBlockProbeX(), getTailAttackBlockProbeY());
@@ -320,10 +225,30 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // X follows the player node inside the level's scroll window. Y is driven by the vertical-scroll
         // model instead of the node so the camera stays locked at the bottom of
         // a horizontal level (World 1-1) rather
-        // than scrolling on every jump. Called once, at spawn.
+        // than scrolling on every jump. A scene that scrolls by itself drives X from its auto-scroll, and Y too when
+        // it follows a camera timeline.
+        // Called once, at spawn.
         cameraState.setTarget(node);
         cameraState.setHorizontalScroll(new LevelSceneHorizontalScroll());
-        cameraState.setVerticalScrollProvider(verticalScroll::getInterpolatedCameraY);
+        if (autoScroll != null) {
+            cameraState.setHorizontalScrollProvider(autoScroll::getInterpolatedCameraX);
+            cameraState.setVerticalScrollProvider(
+                autoScroll.drivesTheVerticalAxis()
+                    ? autoScroll::getInterpolatedCameraY
+                    : verticalScroll::getInterpolatedCameraY
+            );
+        } else {
+            cameraState.setHorizontalScrollProvider(null);
+            cameraState.setVerticalScrollProvider(verticalScroll::getInterpolatedCameraY);
+        }
+    }
+
+    private LevelSceneAutoScroll createAutoScroll() {
+        final ScrollMode scrollMode = getLevelScene().getScrollMode();
+        if (scrollMode == null || !scrollMode.isAutomatic()) {
+            return null;
+        }
+        return getBean(LevelSceneAutoScroll.class, getLevelScene(), gameEngine.getCameraState(), verticalScroll);
     }
 
     @Override
@@ -352,6 +277,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // tick's camera move in place, and the render frames between ticks would keep easing across it, so the view
         // would flicker for the whole pause wherever the screen refreshes faster than the simulation.
         verticalScroll.hold();
+        if (autoScroll != null) {
+            autoScroll.hold();
+        }
 
         // The death throe owns the tick: it freezes gameplay and plays out its own rise-and-fall off
         // the bottom of the screen (the death routine owns the Y motion while the rest of the game is
@@ -378,6 +306,16 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // Coming out of a pipe owns the tick in the same way
         if (runtimeState.isExitingPipe()) {
             tickPipeExiting();
+            return;
+        }
+
+        // The warp note block's trip owns the tick as well, going up and coming out alike, without halting gameplay
+        if (runtimeState.isWarpAscending()) {
+            tickWarpAscent();
+            return;
+        }
+        if (runtimeState.isWarpArriving()) {
+            tickWarpArrival();
             return;
         }
 
@@ -435,12 +373,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             position.addToY(min(4, position.getDY()));
         }
 
-        // In low clearance, new button presses (jump) are discarded but NOT held-direction
-        // input. Horizontal movement (acceleration, facing)
-        // still runs normally — the velocity just gets zeroed at the start
-        // of each low-clearance frame so only the +1 slide moves position.
-        // We consume the jump press to discard it without disabling the
-        // directional input that handleHorizontalMovement reads.
+        // In low clearance new presses are dropped; held directions still steer the facing and animation.
         if (lowClearance) {
             inputHandler.consumePress(HANDLER_JUMP);
             inputHandler.consumePress(HANDLER_RUN);
@@ -455,13 +388,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             applyRunOffWalk();
         }
 
-        // During low clearance, zero ALL velocity after movement runs.
-        // handleHorizontalMovement updates facing and animation state
-        // (reading held directions), but no velocity must carry over —
-        // only the +1 per-frame slide moves position. Preserving any DX
-        // causes jerky movement when the lowClearance check flickers at
-        // tile boundaries (the preserved DX gets applied on frames where
-        // lowClearance is momentarily false).
+        // In low clearance only the 1 px slide moves the player, so no velocity may carry over.
         if (lowClearance) {
             position.setDX(0);
         }
@@ -471,7 +398,17 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // horizontal probes may detect the ceiling block edge as a wall
         // and snap the player backward, causing a visible camera jolt.
         final boolean suppressWalls = lowClearance || runtimeState.getLowClearanceGrace() > 0;
+        final int viewX = confineToTheView();
         final boolean hitSomething = collisionGrid.handleCollision(this, suppressWalls);
+
+        // Only a side of the view moving in, against terrain holding the player back, can put the player outside the
+        // view: squeezed to death, whatever the suit
+        if (isOutsideTheViewSides()) {
+            die();
+            advanceAnimation();
+            updateVisualPosition();
+            return;
+        }
         // The collision pass flags the tick the head strikes something solid, whatever it is
         if (runtimeState.isHitCeiling()) {
             getSoundPlayer().play(BLOCK);
@@ -483,6 +420,10 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // Refine the logical state after physics + collision
         refinePlayerState(inputHandler, hitSomething, lowClearance);
         position.setSlopeDrawOffset(collisionGrid.findSlopeDrawOffset(this));
+
+        // A scene that scrolls by itself moves its view on only on the ticks that run the player's physics, once the
+        // player has moved
+        advanceAutoScroll(viewX);
 
         if (hasTail()) {
             // Tail attack (raccoon/tanooki B press on ground). Big and small
@@ -530,7 +471,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         updateVisualPosition();
 
         // Fall in a pit and die
-        if (gameEngine.getCameraState().isBelowVisibleBottom(position)) {
+        if (hasFallenOutOfTheView()) {
             dieByFallingOff();
             applyHurtFlashVisibility();
         }
@@ -624,7 +565,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     public void onRewardConsumption(final RewardLevelObject reward) {
         final PlayerMode mode = getMode();
         final boolean extraLife = reward.getRewardType() == ONE_UP;
-        if (runtimeState.isTransitioning() || runtimeState.isInPipe()) {
+        if (runtimeState.isTransitioning() || runtimeState.isInPipe() || runtimeState.isWarping()) {
             getSoundPlayer().play(extraLife ? SoundEffect.ONE_UP : POWER_UP);
             return;
         }
@@ -663,17 +604,15 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
                 getVisibility().getPlayerZ()
             );
 
-        // Anything in the player's hands moves in the same breath, off the same interpolated position.
-        // This is the only place a carried object's sprite is placed, and it has to be here: the node
-        // above is re-placed every rendered frame while the simulation advances at a fixed 60 Hz, so a
-        // carried object positioned from the simulation position would lag its holder by up to a tick
-        // and visibly shake. Collision still reads the object's own logical position, which its state
-        // routine assigns once per tick.
+        // The carried object is placed off the same interpolated position, or it would lag its holder and shake.
         placeCarriedObject(interpolated);
 
         // Advance the camera's vertical scroll with the same alpha so the Y axis
         // interpolates in lockstep with the node (X follows the node, inside the scroll window).
         verticalScroll.interpolate(alpha);
+        if (autoScroll != null) {
+            autoScroll.interpolate(alpha);
+        }
     }
 
     private void placeCarriedObject(final PlayerPosition at) {

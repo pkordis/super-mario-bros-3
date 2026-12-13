@@ -1,10 +1,13 @@
 package house.x1337.app.smb3.repository.nitrite;
 
 import house.x1337.app.smb3.config.db.NitriteJacksonMapper;
+import house.x1337.app.smb3.model.repository.CameraTimelineEntryRecord;
 import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord.LevelSceneLayerData;
 import org.dizitart.no2.Nitrite;
+import org.dizitart.no2.collection.Document;
+import org.dizitart.no2.collection.NitriteCollection;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +18,9 @@ import java.util.Map;
 
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.MusicTrack.ATHLETIC;
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
+import static house.x1337.app.smb3.enumeration.ScrollMode.X_AXIS_AUTO_SLOW;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dizitart.no2.common.module.NitriteModule.module;
@@ -140,6 +146,61 @@ class NitriteLevelSceneRepositoryTest {
         // Verify
         assertThat(read.getTitle()).isEqualTo("1-1");
         assertThat(read.getBackgroundMusic()).isNull();
+    }
+
+    @Test
+    @DisplayName("A scene's scroll mode and camera timeline are stored on the scene document and read back")
+    void storesTheScrollModeAndTimeline() {
+        // Prepare
+        final LevelSceneRecord withTimeline = record("scene-1", "Airship");
+        withTimeline.setScrollMode(XY_TO_TIME_FUNCTION);
+        withTimeline.setCameraTimeline(List.of(
+            new CameraTimelineEntryRecord(0, 0, 239),
+            new CameraTimelineEntryRecord(1, 1, 238)
+        ));
+        repository.upsert(withTimeline);
+        final LevelSceneRecord autoScrolled = record("scene-2", "1-4");
+        autoScrolled.setScrollMode(X_AXIS_AUTO_SLOW);
+        repository.upsert(autoScrolled);
+
+        // Execute
+        final LevelSceneRecord readWithTimeline = repository.findById("scene-1").orElseThrow();
+        final LevelSceneRecord readAutoScrolled = repository.findById("scene-2").orElseThrow();
+
+        // Verify
+        assertThat(readWithTimeline.getScrollMode()).isEqualTo(XY_TO_TIME_FUNCTION);
+        assertThat(readWithTimeline.getCameraTimeline()).containsExactly(
+            new CameraTimelineEntryRecord(0, 0, 239),
+            new CameraTimelineEntryRecord(1, 1, 238)
+        );
+        assertThat(readAutoScrolled.getScrollMode()).isEqualTo(X_AXIS_AUTO_SLOW);
+        assertThat(readAutoScrolled.getCameraTimeline()).isNull();
+    }
+
+    @Test
+    @DisplayName("A scene document written before the fields existed reads player driven, with no timeline")
+    void aDocumentWithoutTheScrollFieldsReadsPlayerDriven() {
+        // Prepare
+        final LevelSceneRecord legacy = record("scene-1", "1-1");
+        legacy.setScrollMode(X_AXIS_AUTO_SLOW);
+        legacy.setCameraTimeline(List.of(new CameraTimelineEntryRecord(0, 0, 0)));
+        repository.upsert(legacy);
+        final NitriteCollection collection = nitrite.getRepository(LevelSceneRecord.class).getDocumentCollection();
+        final List<Document> stored = collection.find().toList();
+        for (final Document document : stored) {
+            collection.remove(document);
+            document.remove("scrollMode");
+            document.remove("cameraTimeline");
+            collection.insert(document);
+        }
+
+        // Execute
+        final LevelSceneRecord read = repository.findById("scene-1").orElseThrow();
+
+        // Verify
+        assertThat(read.getTitle()).isEqualTo("1-1");
+        assertThat(read.getScrollMode()).isEqualTo(PLAYER_DRIVEN);
+        assertThat(read.getCameraTimeline()).isNull();
     }
 
     private static LevelSceneRecord record(final String id, final String title) {

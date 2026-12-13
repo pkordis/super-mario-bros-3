@@ -2,6 +2,7 @@ package house.x1337.app.smb3.model.repository;
 
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
+import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +15,8 @@ import org.dizitart.no2.repository.annotations.Id;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
+
+import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 
 @Entity(
     value = "levelScenes"
@@ -34,6 +37,9 @@ public final class LevelSceneRecord implements Serializable {
     private Coordinates spawnPoint;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
+    @Builder.Default
+    private ScrollMode scrollMode = PLAYER_DRIVEN;
+    private List<CameraTimelineEntryRecord> cameraTimeline;
     @Singular
     private Map<String, LevelSceneLayerData> layers;
 

@@ -14,28 +14,34 @@ import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.PortalType.IN;
+import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
+import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_BODY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.NOT_OVER_PIPE_TERMINATION;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.OFF_GRID;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.OVERLAPS_ANOTHER_PORTAL;
+import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.WARP_OFF_GRID;
+import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.WARP_OVERLAPS_ANOTHER_PORTAL;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.fitsInside;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.isOverPipeTermination;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.overlapsAny;
-import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.validate;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A portal must sit inside the scene, cover pipe lip tiles only, and not overlap another portal.
+ * A portal must sit inside the scene and not overlap another portal; a pipe portal must also cover pipe lip tiles only.
  */
 class PortalPlacementRulesTest {
     private static final int ROWS = 6;
     private static final int COLUMNS = 8;
     private static final LevelSceneDimensions DIMENSIONS = new LevelSceneDimensions(COLUMNS, ROWS);
+
+    private final PortalPlacementRules rules = new PortalPlacementRules() { };
 
     private Tile[][] staticEnvironment;
 
@@ -139,13 +145,55 @@ class PortalPlacementRulesTest {
         final List<Portal> existing = List.of(placed);
 
         // Execute & Verify
-        assertThat(validate(DIMENSIONS, staticEnvironment, List.of(), portal(PORTAL_VERTICAL, 0, 2)))
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(), portal(PORTAL_VERTICAL, 0, 2)))
             .contains(OFF_GRID);
-        assertThat(validate(DIMENSIONS, staticEnvironment, List.of(), portal(PORTAL_HORIZONTAL, 1, 2)))
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(), portal(PORTAL_HORIZONTAL, 1, 2)))
             .contains(NOT_OVER_PIPE_TERMINATION);
-        assertThat(validate(DIMENSIONS, staticEnvironment, existing, portal(PORTAL_HORIZONTAL, 3, 3)))
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, existing, portal(PORTAL_HORIZONTAL, 3, 3)))
             .contains(OVERLAPS_ANOTHER_PORTAL);
-        assertThat(validate(DIMENSIONS, staticEnvironment, List.of(), placed)).isEmpty();
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(), placed)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("A warp portal goes anywhere inside the scene, with no pipe lip under it")
+    void aWarpPortalNeedsNoPipeLip() {
+        // Prepare
+        final Portal placed = portal(PORTAL_HORIZONTAL, 3, 2);
+        paint(3, 2, PIPE_TERMINATION_PART);
+        paint(3, 3, PIPE_TERMINATION_PART);
+
+        // Execute & Verify
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(placed), portal(PORTAL_WARP, 0, 0)))
+            .as("Over nothing at all")
+            .isEmpty();
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(), portal(PORTAL_WARP, ROWS, 0)))
+            .contains(WARP_OFF_GRID);
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(placed), portal(PORTAL_WARP, 3, 3)))
+            .contains(WARP_OVERLAPS_ANOTHER_PORTAL);
+    }
+
+    @Test
+    @DisplayName("A pipe portal is offered every type, a warp portal from the palette only Out and In and Out")
+    void offersTypesByKind() {
+        // Execute & Verify
+        assertThat(rules.offeredTypes(PORTAL_HORIZONTAL)).containsExactly(IN, OUT, IN_AND_OUT);
+        assertThat(rules.offeredTypes(PORTAL_VERTICAL)).containsExactly(IN, OUT, IN_AND_OUT);
+        assertThat(rules.offeredTypes(PORTAL_WARP)).containsExactly(OUT, IN_AND_OUT);
+    }
+
+    @Test
+    @DisplayName("Only an In warp portal is bound to a block")
+    void onlyAnInWarpPortalIsBlockBound() {
+        // Prepare
+        final Portal bound = portal(PORTAL_WARP, 3, 2);
+        final Portal exit = portal(PORTAL_WARP, 3, 2);
+        exit.setType(OUT);
+        final Portal pipe = portal(PORTAL_HORIZONTAL, 3, 2);
+
+        // Execute & Verify
+        assertThat(rules.isBlockBound(bound)).isTrue();
+        assertThat(rules.isBlockBound(exit)).isFalse();
+        assertThat(rules.isBlockBound(pipe)).isFalse();
     }
 
     private void paint(final int row, final int column, final TileType type) {

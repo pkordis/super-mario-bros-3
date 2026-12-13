@@ -12,25 +12,24 @@ import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.function.DoubleSupplier;
 
 import static house.x1337.app.smb3.GameConstants.FRUSTUM;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_X;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.round;
 
+@Data
 @Slf4j
-@Getter
 @Prototype
 @RequiredArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class CameraState extends BaseAppState {
     private final DoubleSupplier vibrationProvider = getBean(LevelSceneVibration.class)::getCameraOffsetUnits;
     private final Target<Spatial> target = new Target<>();
@@ -38,15 +37,13 @@ public class CameraState extends BaseAppState {
     private final Vector3f position = new Vector3f();
     private final Vector3f shakenPosition = new Vector3f();
     private Camera camera3D;
-    private int pendingColumns;
-    private int pendingRows;
+    private DoubleSupplier horizontalScrollProvider;
+    private DoubleSupplier verticalScrollProvider;
+    private LevelSceneHorizontalScroll horizontalScroll;
     private ViewMargins pendingMargins;
     private float lastAspect;
-
-    @Setter
-    private DoubleSupplier verticalScrollProvider;
-    @Setter
-    private LevelSceneHorizontalScroll horizontalScroll;
+    private int pendingColumns;
+    private int pendingRows;
 
     @Override
     protected void initialize(final Application app) {
@@ -88,16 +85,15 @@ public class CameraState extends BaseAppState {
         }
 
         final Vector3f translation = target.getLocalTranslation();
-        // X follows the target node, inside the level's scroll window when one is set. Y may be driven independently
-        // by a vertical-scroll provider (see setVerticalScrollProvider) so that
-        // horizontal levels can lock the camera to the bottom instead of
-        // tracking the player node on every jump (the free vertical scroll
-        // mode is off). When neither is set the camera follows the target on
-        // both axes, as the world map does.
+        // Each axis comes from its scroll provider when one is set, else from the target node (the world map).
         final float targetY = verticalScrollProvider != null
             ? (float) verticalScrollProvider.getAsDouble()
             : translation.y;
-        final Vector2f positionVector = clipping.clamp(followedX(translation.x), targetY);
+        // A scene that scrolls by itself drives X as well, and the target is not followed at all
+        final float targetX = horizontalScrollProvider != null
+            ? (float) horizontalScrollProvider.getAsDouble()
+            : followedX(translation.x);
+        final Vector2f positionVector = clipping.clamp(targetX, targetY);
 
         // Snap directly to the nearest screen-pixel boundary - no lag.
         // 1 screen pixel = (2 × frustum) / viewportHeight game-units.
@@ -108,14 +104,8 @@ public class CameraState extends BaseAppState {
             FRUSTUM
         );
 
-        // The screen shake is applied here, OUTSIDE the level-bounds clamp above and after the
-        // pixel snap, because it is a raw per-frame scroll offset, applied downstream of the
-        // camera's scrolling and its limits.
-        // Folding it into the vertical-scroll provider instead would let clipping.clamp swallow it
-        // in a horizontal level, whose view is pinned to the bottom of the clamp range. The offset
-        // is a whole number of pixels, so it keeps the snapped position pixel-exact. It is
-        // deliberately kept out of `position`, so the active-object region and anything else reading
-        // the camera's logical location do not jitter with it.
+        // The shake goes on after the clamp and the snap, and stays out of the logical position. See
+        // kb/code-notes/CameraState.md, "Screen shake".
         final float vibrationOffset = (float) vibrationProvider.getAsDouble();
         camera3D.setLocation(shakenPosition.set(position.x, position.y + vibrationOffset, position.z));
     }
@@ -147,17 +137,10 @@ public class CameraState extends BaseAppState {
     }
 
     /**
-     * Constrains the camera so it can never scroll beyond the level
-     * boundaries. The viewport edges are clamped to [0, levelWidth] on X
-     * and [0, levelHeight] on Y, meaning the level's lower-left corner
-     * always aligns with (0,0) and no black area is ever visible.
+     * Keeps the view inside the level. An axis on which the level is smaller than the view is centred and fixed.
      *
-     * <p>When the level is smaller than the viewport in a given axis, the
-     * camera is locked to the center of that axis so the level content is
-     * centered and no scrolling is allowed.
-     *
-     * @param columns level width in game-units (tile columns)
-     * @param rows    level height in game-units (tile rows)
+     * @param columns level width in game units (tile columns)
+     * @param rows    level height in game units (tile rows)
      */
     public void setLevelSceneBounds(
         final int columns,
@@ -261,21 +244,8 @@ public class CameraState extends BaseAppState {
     }
 
     /**
-     * The region of the level currently worth simulating for dynamic objects — the visible camera
-     * frustum expanded by {@code marginPixels} on every side — expressed in sprite-pixel space.
-     * Objects whose bounds fall outside this window can skip their per-tick update and collision
-     * work, so off-screen objects lie dormant.
-     * The margin keeps objects live slightly beyond the edge so they are already moving when they
-     * scroll into view.
-     *
-     * <p>The camera lives in game-units with Y up; this converts its half-extents to sprite-pixel
-     * space (Y down, one tile = {@code TILE_SPRITE_SIZE} px) using the same
-     * {@code pixelY = (rows - gameY) * 16} mapping as {@code PlayerPosition.toTileUnitBased}. Level
-     * height comes from {@code pendingRows}, set by {@link #setLevelSceneBounds(int, int)}.
-     *
-     * @param marginPixels activation margin added to each edge, in sprite-pixels
-     * @return the activation window as an {@link AxisAlignedBoundingBox}, or an empty box at the origin before the
-     *         camera is initialized
+     * The view widened by {@code marginPixels} on every side, in level pixels: where active objects are simulated.
+     * An empty box at the origin before the camera exists.
      */
     public AxisAlignedBoundingBox getActiveObjectRegion(final int marginPixels) {
         if (camera3D == null) {
@@ -291,6 +261,13 @@ public class CameraState extends BaseAppState {
         final double bottomPixels = (pendingRows - (position.y - halfHeightUnits)) * TILE_SPRITE_SIZE + marginPixels;
 
         return new AxisAlignedBoundingBox(leftPixels, topPixels, rightPixels, bottomPixels);
+    }
+
+    public int getViewWidthPixels() {
+        if (camera3D == null) {
+            return VIEWPORT_TILES_X * TILE_SPRITE_SIZE;
+        }
+        return round(camera3D.getFrustumRight() * 2 * TILE_SPRITE_SIZE);
     }
 
     public boolean isBelowVisibleBottom(final PlayerPosition playerPosition) {

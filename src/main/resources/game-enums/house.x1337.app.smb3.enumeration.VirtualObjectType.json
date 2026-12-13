@@ -4,34 +4,47 @@
     "colour": "java.awt.Color#YELLOW",
     "rows": 1,
     "columns": 1,
-    "label": "Level Completion Card"
+    "label": "Level Completion Card",
+    "pipe": false
   },
   "PORTAL_HORIZONTAL": {
     "category": "PORTAL",
     "colour": "java.awt.Color#RED",
     "rows": 1,
     "columns": 2,
-    "label": "Pipe Portal (Horizontal)"
+    "label": "Pipe Portal (Horizontal)",
+    "pipe": true
   },
   "PORTAL_VERTICAL": {
     "category": "PORTAL",
     "colour": "java.awt.Color#RED",
     "rows": 2,
     "columns": 1,
-    "label": "Pipe Portal (Vertical)"
+    "label": "Pipe Portal (Vertical)",
+    "pipe": true
+  },
+  "PORTAL_WARP": {
+    "category": "PORTAL",
+    "colour": "java.awt.Color#MAGENTA",
+    "rows": 1,
+    "columns": 1,
+    "label": "Warp Portal",
+    "pipe": false
   },
   "RENDERING_STARTER": {
     "category": "RENDERING_STARTER",
     "colour": "java.awt.Color#BLUE",
     "rows": 1,
     "columns": 1,
-    "label": "Rendering Starter"
+    "label": "Rendering Starter",
+    "pipe": false
   },
   "SPAWN_POINT": {
     "category": "SPAWN_POINT",
     "colour": "java.awt.Color#GREEN",
     "rows": 2,
     "columns": 1,
-    "label": "Spawn Point"
+    "label": "Spawn Point",
+    "pipe": false
   }
 }

@@ -54,7 +54,12 @@ class LevelSceneServicePortalsTest {
         staticBeanFactory = mockStaticBeanFactory();
         levelSceneRepository = mock(LevelSceneRepository.class);
         portalService = mock(PortalService.class);
-        service = new LevelSceneService(levelSceneRepository, mock(TileService.class), portalService);
+        service = new LevelSceneService(
+            levelSceneRepository,
+            mock(TileService.class),
+            portalService,
+            mock(LevelObjectService.class)
+        );
     }
 
     @AfterEach

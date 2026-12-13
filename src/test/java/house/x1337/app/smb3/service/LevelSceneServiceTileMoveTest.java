@@ -38,7 +38,8 @@ class LevelSceneServiceTileMoveTest {
     private final LevelSceneService service = new LevelSceneService(
         repository,
         mock(TileService.class),
-        mock(PortalService.class)
+        mock(PortalService.class),
+        mock(LevelObjectService.class)
     );
 
     @BeforeEach

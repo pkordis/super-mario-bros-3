@@ -1,0 +1,27 @@
+{
+  "PLAYER_DRIVEN": {
+    "label": "Player driven",
+    "order": 0,
+    "cruiseSpeed": 0
+  },
+  "XY_TO_TIME_FUNCTION": {
+    "label": "Camera timeline (x/y by tick)",
+    "order": 4,
+    "cruiseSpeed": 0
+  },
+  "X_AXIS_AUTO_FAST": {
+    "label": "Auto-scroll right, fast",
+    "order": 3,
+    "cruiseSpeed": 15
+  },
+  "X_AXIS_AUTO_NORMAL": {
+    "label": "Auto-scroll right, normal",
+    "order": 2,
+    "cruiseSpeed": 8
+  },
+  "X_AXIS_AUTO_SLOW": {
+    "label": "Auto-scroll right, slow",
+    "order": 1,
+    "cruiseSpeed": 4
+  }
+}

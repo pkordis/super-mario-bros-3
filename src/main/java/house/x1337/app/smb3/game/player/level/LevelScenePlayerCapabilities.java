@@ -20,6 +20,8 @@ public sealed interface LevelScenePlayerCapabilities
         LevelScenePlayerActionCapable,
         LevelScenePlayerActionEventListener,
         LevelScenePlayerPipeUsingCapabilities,
+        LevelScenePlayerWarpCapabilities,
+        LevelScenePlayerAutoScrollCapabilities,
         LevelScenePlayerRunningOffCapabilities,
         LevelScenePlayerStarInvincibilityCapable,
         RewardConsumingPlayer

@@ -247,6 +247,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
             : getLevelScene().getStaticEnvironmentLayer().getTiles();
         final PipeEntryDirection direction = exitDirection(tiles, portal).orElse(null);
         setPipeTransitPublished(false);
+        runtimeState.stopWarping();
         position.setDX(0);
         position.setDY(0);
         runtimeState.standUp();
