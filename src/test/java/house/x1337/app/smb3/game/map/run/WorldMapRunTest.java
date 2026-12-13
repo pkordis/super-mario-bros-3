@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.game.map.run;
 
+import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
@@ -15,23 +16,29 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.LUIGI;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
+import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
+import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_BRIDGE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_CASTLE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_FORTRESS;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
@@ -49,6 +56,8 @@ import static house.x1337.app.smb3.enumeration.enemy.EnemyType.N_SPADE;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.FORBIDDEN;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.MARCH_OVER;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.STOP;
+import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.ORANGE;
+import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.RED;
 import static house.x1337.app.smb3.game.map.run.WorldMapDirection.RIGHT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,6 +73,8 @@ import static org.mockito.Mockito.when;
 class WorldMapRunTest {
     private static final Coordinates START = of(2, 2);
     private static final Coordinates LEVEL_CELL = of(4, 2);
+    private static final Color ORANGE_TILE_COLOUR = new Color(247, 164, 20);
+    private static final Color RED_TILE_COLOUR = new Color(183, 41, 19);
 
     private final WorldMap worldMap = blankMap(8, 5);
     private final List<Level> levels = new ArrayList<>();
@@ -199,7 +210,7 @@ class WorldMapRunTest {
         }
 
         // Verify
-        assertThat(run.getPanelFlip()).map(WorldMapPanelFlip::getLevel).contains(tileLevel);
+        assertThat(run.getClearEffect()).map(WorldMapClearEffect::getLevel).contains(tileLevel);
         assertThat(soundTicks).as("The flip's sound").containsExactly(15);
         assertThat(afterTick26).as("Not yet flipped").isEmpty();
         assertThat(run.findClearedPanelOf(tileLevel)).contains(new ClearedPanel(LUIGI));
@@ -230,14 +241,14 @@ class WorldMapRunTest {
     }
 
     @Test
-    @DisplayName("After clearing a Level that is not a numbered panel the flip stage takes 1 tick: 40 ticks in all")
-    void theSequenceWithoutAFlip() {
+    @DisplayName("After clearing a castle the clear effect stage takes 1 tick: 40 ticks in all")
+    void theSequenceWithoutAClearEffect() {
         // Prepare
-        put(PATHS_AND_LEVELS, of(2, 4), MAP_FORTRESS);
-        final Level fortress = tileLevel.toBuilder().id("fortress").cell(of(2, 4)).build();
-        levels.add(fortress);
+        put(PATHS_AND_LEVELS, of(2, 4), MAP_CASTLE);
+        final Level castle = tileLevel.toBuilder().id("castle").cell(of(2, 4)).build();
+        levels.add(castle);
         final WorldMapRun run = run();
-        run.enter(fortress);
+        run.enter(castle);
         run.returnFromLevel(true, SHRUNK, MARIO);
 
         // Execute
@@ -325,25 +336,114 @@ class WorldMapRunTest {
     }
 
     @Test
-    @DisplayName("No panel flips after a death, nor after clearing a Level that is not a numbered panel")
-    void onlyAClearedNumberedPanelFlips() {
+    @DisplayName("No clear effect plays after a death, nor after clearing a castle or a pipe")
+    void noClearEffectAfterADeathOrACastleOrAPipe() {
         // Prepare
-        put(PATHS_AND_LEVELS, of(3, 0), MAP_TOAD_HOUSE);
-        final Level toadHouse = tileLevel.toBuilder().id("toad-house").cell(of(3, 0)).build();
-        levels.add(toadHouse);
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_CASTLE);
+        put(PATHS_AND_LEVELS, of(4, 0), MAP_PIPE);
+        final Level castle = tileLevel.toBuilder().id("castle").cell(of(3, 0)).build();
+        final Level pipe = tileLevel.toBuilder().id("pipe").cell(of(4, 0)).build();
+        levels.add(castle);
+        levels.add(pipe);
         final WorldMapRun run = run();
 
         // Execute
         run.enter(tileLevel);
         run.returnFromLevel(false, SHRUNK, MARIO);
-        final Optional<WorldMapPanelFlip> afterADeath = run.getPanelFlip();
-        run.enter(toadHouse);
+        final Optional<WorldMapClearEffect> afterADeath = run.getClearEffect();
+        run.enter(castle);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        final Optional<WorldMapClearEffect> afterTheCastle = run.getClearEffect();
+        run.enter(pipe);
         run.returnFromLevel(true, SHRUNK, MARIO);
 
         // Verify
         assertThat(afterADeath).isEmpty();
-        assertThat(run.getPanelFlip()).isEmpty();
-        assertThat(run.findClearedPanelOf(toadHouse)).isEmpty();
+        assertThat(afterTheCastle).isEmpty();
+        assertThat(run.getClearEffect()).isEmpty();
+        assertThat(run.findClearedPanelOf(castle)).isEmpty();
+        assertThat(run.findClearedPanelOf(pipe)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("A cleared Toad House poofs on tick 15 and shows its clearer's initial in its own orange on tick 39")
+    void aToadHousePoofsIntoItsClearersInitial() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_TOAD_HOUSE, ORANGE_TILE_COLOUR);
+        final Level toadHouse = tileLevel.toBuilder().id("toad-house").cell(of(3, 0)).build();
+        levels.add(toadHouse);
+        final WorldMapRun run = run();
+        run.enter(toadHouse);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, LUIGI);
+        final Map<Integer, SoundEffect> sounds = new HashMap<>();
+        Optional<ClearedPanel> afterTick38 = Optional.empty();
+        for (int tick = 1; tick <= 39; tick++) {
+            final int current = tick;
+            run.tick(of(0, 0)).ifPresent(sound -> sounds.put(current, sound));
+            if (tick == 38) {
+                afterTick38 = run.findClearedPanelOf(toadHouse);
+            }
+        }
+
+        // Verify
+        assertThat(run.getClearEffect()).containsInstanceOf(WorldMapPoof.class);
+        assertThat(sounds).as("The poof's sound").containsExactly(Map.entry(15, TANOOKI));
+        assertThat(afterTick38).as("Still poofing").isEmpty();
+        assertThat(run.findClearedPanelOf(toadHouse)).contains(new ClearedPanel(LUIGI, ORANGE, false));
+    }
+
+    @Test
+    @DisplayName("A red Toad House leaves a red initial")
+    void aRedToadHouseLeavesARedInitial() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_TOAD_HOUSE, RED_TILE_COLOUR);
+        final Level toadHouse = tileLevel.toBuilder().id("toad-house").cell(of(3, 0)).build();
+        levels.add(toadHouse);
+        final WorldMapRun run = run();
+        run.enter(toadHouse);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Verify
+        assertThat(run.getClearEffect()).map(WorldMapClearEffect::getClearedPanel)
+            .contains(new ClearedPanel(MARIO, RED, false));
+    }
+
+    @Test
+    @DisplayName("A cleared fortress puffs silently and crumbles to rubble with the crumbling sound on tick 39")
+    void aFortressCrumblesToRubble() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(2, 4), MAP_FORTRESS, RED_TILE_COLOUR);
+        final Level fortress = tileLevel.toBuilder().id("fortress").cell(of(2, 4)).build();
+        levels.add(fortress);
+        final WorldMapRun run = run();
+        run.enter(fortress);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, null);
+        final Map<Integer, SoundEffect> sounds = new HashMap<>();
+        for (int tick = 1; tick <= 39; tick++) {
+            final int current = tick;
+            run.tick(of(0, 0)).ifPresent(sound -> sounds.put(current, sound));
+        }
+
+        // Verify
+        assertThat(sounds).as("Only the crumble, as the puff goes").containsExactly(Map.entry(39, BREAKING_BLOCK));
+        assertThat(run.findClearedPanelOf(fortress)).as("Rubble, whoever cleared it")
+            .contains(new ClearedPanel(null, RED, true));
+        assertThat(new ClearedPanel(null, RED, true).path()).isEqualTo("sprites/map/level/cleared/red/rubble.png");
+    }
+
+    @Test
+    @DisplayName("The run's world is the map's number, or the one it had for a map stored without a number")
+    void theWorldIsTheMapsNumber() {
+        // Execute & Verify
+        assertThat(run().worldNumberOr(3)).as("Stored without a number").isEqualTo(3);
+        worldMap.setNumber(5);
+        assertThat(run().worldNumberOr(3)).isEqualTo(5);
     }
 
     @Test
@@ -518,6 +618,21 @@ class WorldMapRunTest {
         worldMap.getLayer(layerType).getTiles()[cell.y()][cell.x()] = Tile.builder()
             .id(1000 + type.ordinal())
             .type(type)
+            .build();
+    }
+
+    private void put(
+        final WorldMapLayerType layerType,
+        final Coordinates cell,
+        final TileType type,
+        final Color colour
+    ) {
+        final int[] pixels = new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE];
+        Arrays.fill(pixels, colour.getRGB());
+        worldMap.getLayer(layerType).getTiles()[cell.y()][cell.x()] = Tile.builder()
+            .id(2000 + cell.y() * 100 + cell.x())
+            .type(type)
+            .argbData(pixels)
             .build();
     }
 

@@ -73,7 +73,7 @@ class SoundAssetsTest {
         // Verify
         assertThat(paths).as("One file per constant").hasSize(SoundEffect.values().length);
         assertThat(paths).as("The effects and the effect files").isEqualTo(files);
-        assertThat(files).as("Effect files").hasSize(32);
+        assertThat(files).as("Effect files").hasSize(33);
     }
 
     @Test

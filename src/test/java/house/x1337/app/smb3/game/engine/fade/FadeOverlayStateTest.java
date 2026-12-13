@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static house.x1337.app.smb3.game.engine.fade.FadeOverlayState.VIEW_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -117,6 +118,32 @@ class FadeOverlayStateTest {
     }
 
     @Test
+    @DisplayName("The HUD blackens from the top, a full-width 8 pixel row at a time down from its top edge")
+    void coversTheBlackenedHudRows() {
+        // Prepare
+        fadingEngine.closeTheBorder(null);
+
+        // Execute
+        for (int tick = 1; tick <= 46; tick++) {
+            fadingEngine.tick();
+        }
+        state.update(0.016f);
+
+        // Verify
+        final float rowHeight = 8f / 240f;
+        for (int row = 0; row < 3; row++) {
+            assertThat(row(row).getLocalCullHint()).as("Row %d", row).isEqualTo(CullHint.Inherit);
+            assertThat(row(row).getLocalTranslation().y).as("Row %d", row)
+                .isCloseTo(HUD_VIEWPORT_BOTTOM - (row + 1) * rowHeight, offset(1e-6f));
+        }
+        for (int row = 3; row < 6; row++) {
+            assertThat(row(row).getLocalCullHint()).as("Row %d is not black yet", row).isEqualTo(CullHint.Always);
+        }
+        assertThat(row(2).getLocalScale()).isEqualTo(new Vector3f(1f, rowHeight, 1f));
+        assertRenderReady(state.getNode());
+    }
+
+    @Test
     @DisplayName("Cleaning up removes the post view")
     void cleanupRemovesTheView() {
         // Prepare
@@ -127,6 +154,10 @@ class FadeOverlayStateTest {
 
         // Verify
         verify(renderManager).removePostView(viewPort);
+    }
+
+    private Spatial row(final int row) {
+        return state.getNode().getChild("ClosingBorderHudRow" + row);
     }
 
     private ColorRGBA colour() {

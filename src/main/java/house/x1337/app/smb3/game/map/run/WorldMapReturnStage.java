@@ -10,12 +10,12 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public enum WorldMapReturnStage {
     BONUSES(3),
-    FLIP(1),
+    CLEAR_EFFECT(1),
     LAST_WAIT(6),
     LOCKS(2),
     MARCH(5),
     OVER(7),
-    WAIT_BEFORE_THE_FLIP(0),
+    WAIT_BEFORE_THE_CLEAR_EFFECT(0),
     WAIT_BEFORE_THE_MARCH(4);
 
     private final int order;

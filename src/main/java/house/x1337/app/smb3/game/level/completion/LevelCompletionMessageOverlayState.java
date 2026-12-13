@@ -5,8 +5,6 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.material.Material;
 import com.jme3.material.RenderState.BlendMode;
 import com.jme3.material.RenderState.FaceCullMode;
-import com.jme3.math.Vector3f;
-import com.jme3.renderer.Camera;
 import com.jme3.renderer.RenderManager;
 import com.jme3.renderer.ViewPort;
 import com.jme3.renderer.queue.RenderQueue.Bucket;
@@ -27,8 +25,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
-
 /**
  * Shows {@link LevelCompletion#getScreen()} over the level view: a post view with its own camera and one quad, its
  * texture repainted by {@link LevelCompletionMessageRenderer} only when the screen changes. The engine creates it
@@ -40,7 +36,6 @@ import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 @RequiredArgsConstructor
 public class LevelCompletionMessageOverlayState extends BaseAppState implements LevelCompletionMessageRenderer {
     static final String VIEW_NAME = "LevelCompletionMessage";
-    private static final String MATERIAL = "Common/MatDefs/Misc/Unshaded.j3md";
 
     private final LevelCompletion levelCompletion;
     private final Map<BoldFontGlyph, int[]> glyphs = new EnumMap<>(BoldFontGlyph.class);
@@ -70,16 +65,6 @@ public class LevelCompletionMessageOverlayState extends BaseAppState implements 
         brightDots = loadDots(true);
         dimDots = loadDots(false);
 
-        // A unit square seen through a parallel projection over the game's viewport, the way the HUD's camera sees
-        // its quad (HeadsUpDisplay#init)
-        final Camera camera = app.getCamera().clone();
-        camera.setViewPort(0f, 1f, HUD_VIEWPORT_BOTTOM, 1f);
-        camera.setParallelProjection(true);
-        camera.setFrustum(-1f, 1f, -0.5f, 0.5f, 0.5f, -0.5f);
-        camera.setLocation(new Vector3f(0.5f, 0.5f, 0f));
-        // Looking down -Z with +Y up, whatever the cloned camera was doing, so +X runs left to right on screen
-        camera.lookAtDirection(new Vector3f(0f, 0f, -1f), Vector3f.UNIT_Y);
-
         material = new Material(app.getAssetManager(), MATERIAL);
         material.getAdditionalRenderState().setBlendMode(BlendMode.Alpha);
         material.getAdditionalRenderState().setFaceCullMode(FaceCullMode.Off);
@@ -93,9 +78,7 @@ public class LevelCompletionMessageOverlayState extends BaseAppState implements 
         node = new Node(VIEW_NAME);
         node.attachChild(quad);
 
-        viewPort = renderManager.createPostView(VIEW_NAME, camera);
-        viewPort.setClearFlags(false, false, false);
-        viewPort.attachScene(node);
+        viewPort = setupViewPort(app, node, VIEW_NAME);
 
         show(levelCompletion.getScreen());
         log.info("Level completion messages initialised as a post view over the level view");

@@ -30,6 +30,7 @@ import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_BRIDGE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_FORTRESS;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LOCK_GATE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PIPE;
@@ -43,6 +44,9 @@ import static house.x1337.app.smb3.enumeration.enemy.EnemyType.WHITE_TOAD_HOUSE;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.FORBIDDEN;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.MARCH_OVER;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.STOP;
+import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.GREEN;
+import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.ORANGE;
+import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.RED;
 
 /**
  * One run of a world map in the tester: the map, its Levels and NPCs, the world intro, the brothers' patrol, where the
@@ -55,6 +59,8 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private static final Set<TileType> TILES_KEEPING_THE_TURN = Set.of(MAP_TOAD_HOUSE, MAP_SPADE_PANEL, MAP_PIPE);
     private static final Set<TileType> TILES_NO_BROTHER_LANDS_ON = Set.of(MAP_START, MAP_PIPE, MAP_SPADE_PANEL);
     private static final Set<EnemyType> NPCS_KEEPING_THE_TURN = Set.of(N_SPADE, WHITE_TOAD_HOUSE);
+    private static final Set<TileType> TILES_CLEARED_BY_A_POOF = Set.of(MAP_TOAD_HOUSE, MAP_SPADE_PANEL);
+    private static final List<ClearedPanelColour> TILE_COLOURS = List.of(ORANGE, GREEN, RED);
 
     private final WorldMap worldMap;
     private final List<Level> levels;
@@ -63,10 +69,11 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private final WorldMapPatrol patrol;
     private final WorldMapWalk walk;
     private final Map<String, PlayerIdentityType> levelClearers = new HashMap<>();
+    private final Map<String, ClearedPanel> clearedPanels = new HashMap<>();
     private final WorldMapIntro intro = new WorldMapIntro();
     private PlayerMode mode = SHRUNK;
     private Level enteredLevel;
-    private WorldMapPanelFlip panelFlip;
+    private WorldMapClearEffect clearEffect;
     private WorldMapReturn levelReturn;
     private PlayerIdentityType lastClearer;
 
@@ -145,13 +152,19 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         walk.stand();
     }
 
+    /** @return the map's world number, or {@code world} for a map stored before it had one */
+    public int worldNumberOr(final int world) {
+        return worldMap.getNumber() > 0 ? worldMap.getNumber() : world;
+    }
+
     public boolean isInLevel() {
         return enteredLevel != null;
     }
 
     /**
      * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel will
-     * flip over to its clearer's initial, and the power-up the player finished with is kept. A player who died comes
+     * flip over to its clearer's initial, a Toad House or a spade panel poof into it, a fortress crumble to rubble, and
+     * the power-up the player finished with is kept. A player who died comes
      * back small, and steps back from a brother who won. The map then runs its {@link WorldMapReturn}, where the
      * brothers march unless the Level was one that keeps the turn.
      *
@@ -167,14 +180,15 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             return;
         }
         intro.skip();
-        panelFlip = null;
+        clearEffect = null;
         lastClearer = cleared ? clearer : null;
         final Optional<WorldMapBrother> brother = patrol.findBrotherOf(enteredLevel);
         if (cleared) {
             levelClearers.put(enteredLevel.getId(), clearer);
             brother.ifPresent(WorldMapBrother::defeat);
-            if (clearer != null && isNumberedPanel(enteredLevel)) {
-                panelFlip = new WorldMapPanelFlip(enteredLevel, new ClearedPanel(clearer));
+            clearEffect = clearEffectOf(enteredLevel, clearer).orElse(null);
+            if (clearEffect != null) {
+                clearedPanels.put(enteredLevel.getId(), clearEffect.getClearedPanel());
             }
         }
         mode = cleared ? modeAtTheEnd : SHRUNK;
@@ -184,7 +198,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             walk.stand();
         }
         patrol.standOnTheCells();
-        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), panelFlip, patrol);
+        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), clearEffect, patrol);
         enteredLevel = null;
     }
 
@@ -235,29 +249,66 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         return Optional.ofNullable(levelReturn);
     }
 
-    public Optional<WorldMapPanelFlip> getPanelFlip() {
-        return Optional.ofNullable(panelFlip);
+    public Optional<WorldMapClearEffect> getClearEffect() {
+        return Optional.ofNullable(clearEffect);
     }
 
     public boolean isCleared(final Level level) {
         return levelClearers.containsKey(level.getId());
     }
 
-    /** @return the panel a cleared numbered Level shows, once it has flipped over */
+    /** @return the picture a cleared Level tile shows, once its clear effect is over */
     public Optional<ClearedPanel> findClearedPanelOf(final Level level) {
-        if (!isNumberedPanel(level) || !isCleared(level)) {
+        if (!isCleared(level)) {
             return Optional.empty();
         }
-        if (panelFlip != null && panelFlip.getLevel().equals(level) && panelFlip.isUnderway()) {
+        if (clearEffect != null && clearEffect.getLevel().equals(level) && clearEffect.isUnderway()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(levelClearers.get(level.getId())).map(ClearedPanel::new);
+        return Optional.ofNullable(clearedPanels.get(level.getId()));
     }
 
-    private boolean isNumberedPanel(final Level level) {
-        return level.getAnchor() == TILE
-            && isOnTheMap(level.getCell())
-            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(TileType::isNumberedLevelTile).isPresent();
+    /**
+     * A numbered panel flips over to its clearer's initial, a Toad House or a spade panel poofs into it, in the tile's
+     * colour, and a fortress crumbles to rubble whoever cleared it. Without a known clearer only the rubble plays.
+     */
+    private Optional<WorldMapClearEffect> clearEffectOf(
+        final Level level,
+        final PlayerIdentityType clearer
+    ) {
+        if (level.getAnchor() != TILE || !isOnTheMap(level.getCell())) {
+            return Optional.empty();
+        }
+        final Tile tile = worldMap.getLayer(PATHS_AND_LEVELS).getTiles()[level.getCell().y()][level.getCell().x()];
+        final TileType type = tile != null ? tile.getType() : null;
+        if (type == MAP_FORTRESS) {
+            return Optional.of(new WorldMapPoof(level, new ClearedPanel(clearer, colourOf(tile), true), true));
+        }
+        if (clearer == null || type == null) {
+            return Optional.empty();
+        }
+        if (type.isNumberedLevelTile()) {
+            return Optional.of(new WorldMapPanelFlip(level, new ClearedPanel(clearer)));
+        }
+        if (TILES_CLEARED_BY_A_POOF.contains(type)) {
+            return Optional.of(new WorldMapPoof(level, new ClearedPanel(clearer, colourOf(tile), false), false));
+        }
+        return Optional.empty();
+    }
+
+    /** @return the colour whose own colours cover most of the tile, orange when none does */
+    private ClearedPanelColour colourOf(final Tile tile) {
+        final int[] pixels = tile.getDisplayArgbData();
+        ClearedPanelColour best = ORANGE;
+        int most = 0;
+        for (final ClearedPanelColour colour : TILE_COLOURS) {
+            final int count = pixels != null ? colour.pixelsIn(pixels) : 0;
+            if (count > most) {
+                best = colour;
+                most = count;
+            }
+        }
+        return best;
     }
 
     private boolean isBrother(final WorldMapNpc npc) {

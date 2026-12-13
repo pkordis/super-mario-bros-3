@@ -3,11 +3,7 @@ package house.x1337.app.smb3.game.engine.fade;
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.material.Material;
-import com.jme3.material.RenderState.BlendMode;
-import com.jme3.material.RenderState.FaceCullMode;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.Vector3f;
-import com.jme3.renderer.Camera;
 import com.jme3.renderer.RenderManager;
 import com.jme3.renderer.ViewPort;
 import com.jme3.renderer.queue.RenderQueue.Bucket;
@@ -16,6 +12,7 @@ import com.jme3.scene.Node;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.scene.shape.Quad;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.game.camera.OverlayState;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,11 +23,13 @@ import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_X;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_Y;
+import static house.x1337.app.smb3.game.engine.fade.ClosingBorder.BAND_PIXELS;
+import static house.x1337.app.smb3.game.engine.fade.ClosingBorder.HUD_ROWS;
 
 /**
  * Draws {@link FadingEngine}'s darkness as a black quad over the whole window, game and HUD alike, as a fade takes
  * all 32 palette entries down, the status bar's included. A closing border is drawn as four black bands over the game
- * area only, the status bar left showing.
+ * area, and as black rows over the HUD, top first, once the border blackens them.
  *
  * <p>It is a post view, which jME renders after every main view (the game and the HUD), with its own camera covering
  * the full window. Post views render in the order they were created, so the engine creates this one after the
@@ -44,9 +43,8 @@ import static house.x1337.app.smb3.GameConstants.VIEWPORT_TILES_Y;
 @Getter
 @Prototype
 @RequiredArgsConstructor
-public class FadeOverlayState extends BaseAppState {
+public class FadeOverlayState extends BaseAppState implements OverlayState {
     static final String VIEW_NAME = "FadeOverlay";
-    private static final String MATERIAL = "Common/MatDefs/Misc/Unshaded.j3md";
     private static final float WINDOW_WIDTH_PIXELS = VIEWPORT_TILES_X * TILE_SPRITE_SIZE;
     private static final float WINDOW_HEIGHT_PIXELS = VIEWPORT_TILES_Y * TILE_SPRITE_SIZE;
 
@@ -62,6 +60,7 @@ public class FadeOverlayState extends BaseAppState {
     private Geometry bottomBand;
     private Geometry leftBand;
     private Geometry rightBand;
+    private Geometry[] hudRows;
     private float shownDarkness = -1f;
     private boolean bandsShown;
 
@@ -69,23 +68,7 @@ public class FadeOverlayState extends BaseAppState {
     protected void initialize(final Application app) {
         renderManager = app.getRenderManager();
 
-        // A unit square seen through a parallel projection over the whole window, the way the HUD's camera sees its
-        // quad (HeadsUpDisplay#init), only with the full window as its viewport.
-        final Camera camera = app.getCamera().clone();
-        camera.setViewPort(0f, 1f, 0f, 1f);
-        camera.setParallelProjection(true);
-        camera.setFrustum(-1f, 1f, -0.5f, 0.5f, 0.5f, -0.5f);
-        camera.setLocation(new Vector3f(0.5f, 0.5f, 0f));
-        // Looking down -Z with +Y up, whatever the cloned camera was doing, so +X runs left to right on screen
-        camera.lookAtDirection(new Vector3f(0f, 0f, -1f), Vector3f.UNIT_Y);
-
-        material = new Material(app.getAssetManager(), MATERIAL);
-        material.setColor("Color", colour);
-        material.getAdditionalRenderState().setBlendMode(BlendMode.Alpha);
-        material.getAdditionalRenderState().setFaceCullMode(FaceCullMode.Off);
-        material.getAdditionalRenderState().setDepthTest(false);
-        material.getAdditionalRenderState().setDepthWrite(false);
-
+        material = setupMaterial(app, colour);
         quad = newQuad("FadeOverlayQuad", material);
         node = new Node(VIEW_NAME);
         node.attachChild(quad);
@@ -100,10 +83,14 @@ public class FadeOverlayState extends BaseAppState {
             band.setCullHint(CullHint.Always);
             node.attachChild(band);
         }
+        hudRows = new Geometry[HUD_ROWS];
+        for (int row = 0; row < HUD_ROWS; row++) {
+            hudRows[row] = newQuad("ClosingBorderHudRow" + row, bandMaterial);
+            hudRows[row].setCullHint(CullHint.Always);
+            node.attachChild(hudRows[row]);
+        }
 
-        viewPort = renderManager.createPostView(VIEW_NAME, camera);
-        viewPort.setClearFlags(false, false, false);
-        viewPort.attachScene(node);
+        viewPort = setupViewPort(app, node, VIEW_NAME);
 
         show(fadingEngine.getDarkness());
         log.info("Fade overlay initialised as a post view over the whole window");
@@ -154,13 +141,19 @@ public class FadeOverlayState extends BaseAppState {
         settle();
     }
 
-    /** The bands cover the game area, which runs from the HUD's top edge to the top of the window. */
+    /**
+     * The bands cover the game area, which runs from the HUD's top edge to the top of the window; the HUD's rows run
+     * down from that edge.
+     */
     private void showBands(final Optional<ClosingBorder> closingBorder) {
         if (closingBorder.isEmpty()) {
             if (bandsShown) {
                 bandsShown = false;
                 for (final Geometry band : new Geometry[] {topBand, bottomBand, leftBand, rightBand}) {
                     band.setCullHint(CullHint.Always);
+                }
+                for (final Geometry row : hudRows) {
+                    row.setCullHint(CullHint.Always);
                 }
                 settle();
             }
@@ -177,6 +170,11 @@ public class FadeOverlayState extends BaseAppState {
         place(bottomBand, 0f, HUD_VIEWPORT_BOTTOM, 1f, bottom);
         place(leftBand, 0f, HUD_VIEWPORT_BOTTOM, left, gameHeight);
         place(rightBand, 1f - right, HUD_VIEWPORT_BOTTOM, right, gameHeight);
+        final float rowHeight = BAND_PIXELS / WINDOW_HEIGHT_PIXELS;
+        for (int row = 0; row < HUD_ROWS; row++) {
+            final float rowY = HUD_VIEWPORT_BOTTOM - (row + 1) * rowHeight;
+            place(hudRows[row], 0f, rowY, border.isHudRowBlack(row) ? 1f : 0f, rowHeight);
+        }
         settle();
     }
 

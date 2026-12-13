@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,6 +30,7 @@ import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_FORTRESS;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
@@ -115,6 +117,40 @@ class WorldMapPictureTest {
                     .isEqualTo(number);
                 assertThat(image.getRGB(2 * TILE_SPRITE_SIZE + x, y)).as("Flipped, %d,%d", x, y)
                     .isEqualTo(initial.getRGB(x, y));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("A cleared fortress shows its rubble, in the fortress's red, once its puff is gone")
+    void aClearedFortressShowsItsRubble() throws IOException {
+        // Prepare
+        final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
+        final WorldMap worldMap = blankMap();
+        put(worldMap, 3, 0, MAP_FORTRESS, new Color(183, 41, 19).getRGB());
+        final Level level = Level.builder().id("f").anchor(TILE).cell(of(3, 0)).levelSceneId("s").build();
+        when(mockTab.toWorldMap()).thenReturn(worldMap);
+        when(mockTab.getLevels()).thenReturn(List.of(level));
+        when(mockTab.findStartTileCells()).thenReturn(List.of(of(0, 0)));
+        final WorldMapRun run = new WorldMapRun(mockTab, List.of());
+        run.enter(level);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        for (int tick = 0; tick < 39; tick++) {
+            run.tick(of(0, 0));
+        }
+
+        // Execute
+        final BufferedImage image = picture.drawLayer(run, PATHS_AND_LEVELS);
+
+        // Verify
+        final BufferedImage rubble;
+        try (InputStream input = getClass().getClassLoader()
+            .getResourceAsStream("sprites/map/level/cleared/red/rubble.png")) {
+            rubble = ImageIO.read(input);
+        }
+        for (int y = 0; y < TILE_SPRITE_SIZE; y++) {
+            for (int x = 0; x < TILE_SPRITE_SIZE; x++) {
+                assertThat(image.getRGB(3 * TILE_SPRITE_SIZE + x, y)).as("%d,%d", x, y).isEqualTo(rubble.getRGB(x, y));
             }
         }
     }

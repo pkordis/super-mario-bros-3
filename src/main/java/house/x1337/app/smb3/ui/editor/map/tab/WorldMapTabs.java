@@ -112,10 +112,12 @@ public class WorldMapTabs implements EditorStartup {
      */
     public void save(
         final WorldMapEditorTab tab,
+        final int number,
         final String title,
         final String description,
         final MusicTrack backgroundMusic
     ) {
+        tab.setMapNumber(number);
         tab.setMapTitle(title);
         tab.setMapDescription(description);
         tab.setBackgroundMusic(backgroundMusic);

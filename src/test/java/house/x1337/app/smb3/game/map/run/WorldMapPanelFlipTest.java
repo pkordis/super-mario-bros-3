@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.LUIGI;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
-import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_CLEAR;
+import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -48,7 +48,7 @@ class WorldMapPanelFlipTest {
         flip.tick();
 
         // Verify
-        assertThat(sounds.getFirst()).contains(LEVEL_CLEAR);
+        assertThat(sounds.getFirst()).contains(INVENTORY_FLIP);
         assertThat(sounds.subList(1, 12)).containsOnly(Optional.empty());
         assertThat(frames).containsExactly(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0);
         assertThat(underwayAfterTwelve).isTrue();

@@ -19,7 +19,7 @@ import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayS
 import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
 import house.x1337.app.smb3.game.map.run.WorldMapBrotherSprites;
-import house.x1337.app.smb3.game.map.run.WorldMapPanelFlipSprite;
+import house.x1337.app.smb3.game.map.run.WorldMapClearEffectSprite;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.map.run.WorldMapScreen;
@@ -99,7 +99,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private LevelScene levelScene;
     private WorldMapRun worldMapRun;
     private WorldMapBrotherSprites worldMapBrotherSprites;
-    private WorldMapPanelFlipSprite worldMapPanelFlipSprite;
+    private WorldMapClearEffectSprite worldMapClearEffectSprite;
     private boolean mapMusicHeld;
     private WorldMapScreen worldMapScreen;
     private StaticEnvironmentCollisionGrid collisionGrid;
@@ -357,13 +357,15 @@ public final class GameEngine extends GameEngineCapabilities {
         final WorldMapScene worldMapScene = new WorldMapScene();
         final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun);
         worldMapBrotherSprites = worldMapScene.getBrotherSprites();
-        worldMapPanelFlipSprite = worldMapScene.getPanelFlipSprite();
+        worldMapClearEffectSprite = worldMapScene.getClearEffectSprite();
         rootNode.attachChild(worldMapNode);
         getBean(WorldMapObjectLoader.class).load(worldMapNode, worldMapRun.getWorldMap());
         cameraState.setFramedBounds(dimensions.columns(), dimensions.rows(), WORLD_MAP_MARGINS);
 
         final PlayerInputHandler previousInput = retireInputOfPlayerOne();
         playerData.setIdentity(MARIO.identity());
+        // The intro card and the status bar show the map's world
+        playerData.setWorld(worldMapRun.worldNumberOr(playerData.getWorld()));
         // The map's status bar shows an empty P-meter, whatever the level ended with
         if (playerData.resetPowerMeter()) {
             publish(new PlayerPowerLost());
@@ -424,8 +426,8 @@ public final class GameEngine extends GameEngineCapabilities {
         worldMapBrotherSprites.update();
         worldMapBrotherSprites.getNode()
             .setCullHint(worldMapRun.getIntro().isUnderway() ? CullHint.Always : CullHint.Inherit);
-        if (worldMapPanelFlipSprite != null) {
-            worldMapPanelFlipSprite.update();
+        if (worldMapClearEffectSprite != null) {
+            worldMapClearEffectSprite.update();
         }
     }
 

@@ -76,6 +76,13 @@
     "channel": "LEVEL_2",
     "channelRule": "CUTS"
   },
+  "INVENTORY_FLIP": {
+    "path": "sound/effects/inventory_flip.ogg",
+    "label": "Inventory Flip",
+    "context": "WORLD_MAP",
+    "channel": "WORLD_MAP",
+    "channelRule": "CUTS"
+  },
   "JUMP": {
     "path": "sound/effects/jump.ogg",
     "label": "Jump",

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.level.completion;
 
 import house.x1337.app.smb3.enumeration.BoldFontGlyph;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
+import house.x1337.app.smb3.game.camera.OverlayState;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion.Message;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionScreen.FireworksPicture;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionScreen.LivesBonusPicture;
@@ -29,7 +30,7 @@ import static java.lang.Math.max;
  * <p>See {@code kb/level-completion.md}, "The messages, the new card on the status bar, the P-meter and the mute"
  * and "Three cards pay out lives", for where each piece goes.
  */
-public interface LevelCompletionMessageRenderer extends GameRenderer {
+public interface LevelCompletionMessageRenderer extends GameRenderer, OverlayState {
     int BOX_COLUMN = 22;
     int BOX_ROW = 6;
     int BOX_SIZE = 32;

@@ -12,6 +12,8 @@ import org.springframework.core.io.DefaultResourceLoader;
 
 import javax.imageio.ImageIO;
 
+import java.awt.AlphaComposite;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -19,6 +21,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
@@ -28,8 +31,8 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 
 /**
- * Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, a cleared panel's
- * initial instead, and the NPCs that never move.
+ * Draws a run's map one layer at a time, as the editor shows it: Level numbers over Paths and Levels, a cleared Level
+ * tile's picture instead, and the NPCs that never move.
  */
 public final class WorldMapPicture {
     private final LevelNumberOverlay levelNumberOverlay = new LevelNumberOverlay();
@@ -86,18 +89,33 @@ public final class WorldMapPicture {
     ) {
         for (final Level level : run.getLevels()) {
             final Coordinates cell = level.getCell();
-            if (level.getAnchor() != TILE || !run.isOnTheMap(cell)
-                || !levelNumberOverlay.isDrawable(level.getNumber()) && run.findClearedPanelOf(level).isEmpty()) {
+            if (level.getAnchor() != TILE || !run.isOnTheMap(cell)) {
                 continue;
             }
+            final Optional<ClearedPanel> clearedPanel = run.findClearedPanelOf(level);
             final Tile tile = tiles[cell.y()][cell.x()];
-            if (tile != null && tile.getType() != null && tile.getType().isNumberedLevelTile()) {
-                final BufferedImage overlay = run.findClearedPanelOf(level)
-                    .map(panel -> panelImages.computeIfAbsent(panel.path(), this::readImage))
-                    .orElseGet(() -> levelNumberOverlay.imageOf(level.getNumber()));
-                graphics.drawImage(overlay, cell.x() * TILE_SPRITE_SIZE, cell.y() * TILE_SPRITE_SIZE, null);
+            final int x = cell.x() * TILE_SPRITE_SIZE;
+            final int y = cell.y() * TILE_SPRITE_SIZE;
+            if (clearedPanel.isPresent()) {
+                drawInsteadOfTile(graphics, panelImages.computeIfAbsent(clearedPanel.get().path(), this::readImage),
+                    x, y);
+            } else if (levelNumberOverlay.isDrawable(level.getNumber()) && tile != null && tile.getType() != null
+                && tile.getType().isNumberedLevelTile()) {
+                graphics.drawImage(levelNumberOverlay.imageOf(level.getNumber()), x, y, null);
             }
         }
+    }
+
+    private void drawInsteadOfTile(
+        final Graphics2D graphics,
+        final BufferedImage picture,
+        final int x,
+        final int y
+    ) {
+        final Composite composite = graphics.getComposite();
+        graphics.setComposite(AlphaComposite.Src);
+        graphics.drawImage(picture, x, y, null);
+        graphics.setComposite(composite);
     }
 
     private void drawTile(

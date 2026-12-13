@@ -24,6 +24,7 @@ import java.util.Map;
 public final class WorldMapRecord implements Serializable {
     @Id
     private String id;
+    private int number;
     private String title;
     private String description;
     private int rows;

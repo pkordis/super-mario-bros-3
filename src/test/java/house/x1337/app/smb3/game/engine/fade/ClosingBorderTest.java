@@ -66,6 +66,27 @@ class ClosingBorderTest {
         assertThat(sides(border)).containsExactly(104, 96, 96, 96);
     }
 
+    @Test
+    @DisplayName("The HUD's six rows turn black one a tick from the top, on ticks 44 to 49")
+    void blackensTheHudFromTheTop() {
+        // Prepare
+        final ClosingBorder border = new ClosingBorder();
+        final List<Integer> firstBlackTick = new ArrayList<>(List.of(0, 0, 0, 0, 0, 0));
+
+        // Execute
+        for (int tick = 1; tick <= 49; tick++) {
+            border.advance();
+            for (int row = 0; row < 6; row++) {
+                if (firstBlackTick.get(row) == 0 && border.isHudRowBlack(row)) {
+                    firstBlackTick.set(row, tick);
+                }
+            }
+        }
+
+        // Verify
+        assertThat(firstBlackTick).as("First tick each row is black").containsExactly(44, 45, 46, 47, 48, 49);
+    }
+
     private List<Integer> sides(final ClosingBorder border) {
         return List.of(border.getTopPixels(), border.getBottomPixels(), border.getRightPixels(),
             border.getLeftPixels());
