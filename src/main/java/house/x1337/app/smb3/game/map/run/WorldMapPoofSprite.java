@@ -6,6 +6,7 @@ import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.util.GameRenderer;
@@ -30,6 +31,7 @@ public final class WorldMapPoofSprite implements GameRenderer, WorldMapClearEffe
 
     public WorldMapPoofSprite(
         final AssetManager assetManager,
+        final ScreenPixelGrid screenPixelGrid,
         final WorldMapPoof poof,
         final int rows,
         final float puffZ,
@@ -41,13 +43,13 @@ public final class WorldMapPoofSprite implements GameRenderer, WorldMapClearEffe
         }
         final Coordinates cell = poof.getLevel().getCell();
         puff = fromTexture(assetManager, frames[0], new Dimensions(NAME, 2, 2));
-        puff.setLocalTranslation(cell.x() - 0.5f, rows - 1 - cell.y() - 0.5f, puffZ);
+        screenPixelGrid.place(puff, cell.x() - 0.5f, rows - 1 - cell.y() - 0.5f, puffZ);
         panel = fromTexture(
             assetManager,
             loadTexture(assetManager, poof.getClearedPanel().path()),
             new Dimensions(PANEL_NAME, 1, 1)
         );
-        panel.setLocalTranslation(cell.x(), rows - 1 - cell.y(), panelZ);
+        screenPixelGrid.place(panel, cell.x(), rows - 1 - cell.y(), panelZ);
         node.attachChild(puff);
         node.attachChild(panel);
         update();

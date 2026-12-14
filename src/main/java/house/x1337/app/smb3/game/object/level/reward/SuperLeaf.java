@@ -205,7 +205,7 @@ public final class SuperLeaf implements RewardLevelObject {
     }
 
     private void positionSprite() {
-        final int rows = gameEngine.getLevelScene().getDimensions().rows();
+        final int rows = getLevelScene().getDimensions().rows();
         final float worldX = (float) (position.x() / TILE_SPRITE_SIZE);
         final float worldY = (rows - 1) - (float) (position.y() / TILE_SPRITE_SIZE);
         final float width = spriteDimensions.width();
@@ -214,10 +214,10 @@ public final class SuperLeaf implements RewardLevelObject {
             // Mirror the left-pointing art to point right — same negative-X-scale
             // flip (plus a width shift to keep it in place) used by player sprites.
             spriteGeometry.setLocalScale(-1f, 1f, 1f);
-            spriteGeometry.setLocalTranslation(worldX + width, worldY, Z_DEPTH_ITEM_REWARD);
+            getScreenPixelGrid().place(spriteGeometry, worldX + width, worldY, Z_DEPTH_ITEM_REWARD);
         } else {
             spriteGeometry.setLocalScale(1f, 1f, 1f);
-            spriteGeometry.setLocalTranslation(worldX, worldY, Z_DEPTH_ITEM_REWARD);
+            getScreenPixelGrid().place(spriteGeometry, worldX, worldY, Z_DEPTH_ITEM_REWARD);
         }
     }
 }

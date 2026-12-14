@@ -11,6 +11,7 @@ import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.BlockBounceDirection;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -311,6 +312,7 @@ class WoodBlockBounceMotionManagerTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         final Geometry bakedLayerGeometry = bakedLayerGeometry();
         final GameEngine engine = mock(GameEngine.class);
+        when(engine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(engine.getRootNode()).thenReturn(rootNode);
         when(engine.getAssetManager()).thenReturn(new DesktopAssetManager(true));
         when(engine.getLevelScene()).thenReturn(levelScene);

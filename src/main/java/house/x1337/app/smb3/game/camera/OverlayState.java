@@ -14,15 +14,18 @@ import static com.jme3.math.Vector3f.UNIT_Y;
 public interface OverlayState {
     String MATERIAL = "Common/MatDefs/Misc/Unshaded.j3md";
 
+    /**
+     * A unit square seen through a parallel projection over the window's full width, from {@code viewportBottom} (a
+     * fraction of the window's height) to its top, the way the HUD's camera sees its quad.
+     */
     default ViewPort setupViewPort(
         final Application application,
         final Node node,
-        final String viewportName
+        final String viewportName,
+        final float viewportBottom
     ) {
-        // A unit square seen through a parallel projection over the whole window, the way the HUD's camera sees its
-        // quad (HeadsUpDisplay#init), only with the full window as its viewport.
         final Camera camera = application.getCamera().clone();
-        camera.setViewPort(0f, 1f, 0f, 1f);
+        camera.setViewPort(0f, 1f, viewportBottom, 1f);
         camera.setParallelProjection(true);
         camera.setFrustum(-1f, 1f, -0.5f, 0.5f, 0.5f, -0.5f);
         camera.setLocation(new Vector3f(0.5f, 0.5f, 0f));

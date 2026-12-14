@@ -4,6 +4,7 @@ import com.jme3.asset.DesktopAssetManager;
 import com.jme3.scene.Node;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.reward.core.PowerUpCollectProtection;
@@ -55,6 +56,7 @@ class PowerUpBoundsTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
 
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getAssetManager()).thenReturn(new DesktopAssetManager(true));
         when(gameEngine.getRootNode()).thenReturn(new Node("root"));

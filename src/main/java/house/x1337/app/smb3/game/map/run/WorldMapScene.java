@@ -4,6 +4,7 @@ import com.jme3.asset.AssetManager;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
@@ -32,7 +33,11 @@ public final class WorldMapScene implements GameRenderer {
     private WorldMapBrotherSprites brotherSprites;
     private WorldMapClearEffectSprite clearEffectSprite;
 
-    public Node build(final AssetManager assetManager, final WorldMapRun run) {
+    public Node build(
+        final AssetManager assetManager,
+        final WorldMapRun run,
+        final ScreenPixelGrid screenPixelGrid
+    ) {
         final Node node = new Node(NODE_NAME);
         final WorldMapDimensions dimensions = run.getWorldMap().getDimensions();
         float topZ = 0;
@@ -53,11 +58,16 @@ public final class WorldMapScene implements GameRenderer {
             assetManager, picture.drawNonPlayableCharacters(run), NPC_GEOMETRY_NAME, dimensions);
         npcs.setLocalTranslation(0, 0, topZ + Z_STEP_BETWEEN_LAYERS / 2);
         node.attachChild(npcs);
-        brotherSprites = new WorldMapBrotherSprites(assetManager, run, topZ + Z_STEP_BETWEEN_LAYERS / 2);
+        brotherSprites = new WorldMapBrotherSprites(
+            assetManager,
+            screenPixelGrid,
+            run,
+            topZ + Z_STEP_BETWEEN_LAYERS / 2
+        );
         node.attachChild(brotherSprites.getNode());
         final float flipZ = topZ + Z_STEP_BETWEEN_LAYERS / 4;
         clearEffectSprite = run.getClearEffect()
-            .map(effect -> spriteOf(assetManager, effect, dimensions.rows(), flipZ))
+            .map(effect -> spriteOf(assetManager, screenPixelGrid, effect, dimensions.rows(), flipZ))
             .orElse(null);
         if (clearEffectSprite != null) {
             node.attachChild(clearEffectSprite.getSpatial());
@@ -67,14 +77,15 @@ public final class WorldMapScene implements GameRenderer {
 
     private WorldMapClearEffectSprite spriteOf(
         final AssetManager assetManager,
+        final ScreenPixelGrid screenPixelGrid,
         final WorldMapClearEffect effect,
         final int rows,
         final float panelZ
     ) {
         if (effect instanceof final WorldMapPoof poof) {
-            return new WorldMapPoofSprite(assetManager, poof, rows, PUFF_Z, panelZ);
+            return new WorldMapPoofSprite(assetManager, screenPixelGrid, poof, rows, PUFF_Z, panelZ);
         }
-        return new WorldMapPanelFlipSprite(assetManager, (WorldMapPanelFlip) effect, rows, panelZ);
+        return new WorldMapPanelFlipSprite(assetManager, screenPixelGrid, (WorldMapPanelFlip) effect, rows, panelZ);
     }
 
     private Geometry toGeometry(

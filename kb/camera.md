@@ -1,7 +1,8 @@
 # Camera
 
 `CameraState` places the level camera every render frame. X and Y are worked out separately, then clamped to the
-level's bounds (`Clipping`) and snapped to a whole screen pixel. The screen shake is added after the snap.
+level's bounds (`Clipping`) and snapped to a whole screen pixel, on the grid every moving sprite shares (see
+`rendering.md`, "Screen-pixel grid"). The screen shake is added after the snap.
 
 - **Y** comes from `LevelSceneVerticalScroll` (bottom-locked, scrolls only while flying or climbing).
 - **X** comes from `LevelSceneHorizontalScroll`, described below.

@@ -14,6 +14,16 @@ tracking the player node on every jump (the free vertical scroll
 mode is off). When neither is set the camera follows the target on
 both axes, as the world map does.
 
+## Screen-pixel grid
+
+`screenPixelGrid.fitViewportHeight(viewportHeight);`
+
+`update` refreshes the frustum and fits `ScreenPixelGrid` to the viewport's height every frame. The camera itself is
+placed by `placeOnTarget`, which `GameEngine.simpleUpdate` calls after the frame's sprites are placed, so the camera
+never lags a render frame behind them. The clamped position is snapped to the nearest screen pixel through the grid. Every moving sprite is placed on the same grid, so the gap between a sprite and the
+camera is always a whole number of screen pixels and nothing shimmers by a fraction of one. The rule, the sites that
+follow it and the guard test are in `kb/rendering.md`, "Screen-pixel grid".
+
 ## Screen shake
 
 `final float vibrationOffset = (float) vibrationProvider.getAsDouble();`

@@ -5,6 +5,7 @@ import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.converter.EnumeratedImageResourceConverter;
 import house.x1337.app.smb3.enumeration.resource.LevelCompletionCardImageResource;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
@@ -91,6 +92,7 @@ class LevelCompletionCardSpawnTest {
         final GameEngine gameEngine = mock(GameEngine.class);
         levelCompletion = new LevelCompletion(gameEngine);
         final ActiveObjectGrid<ActiveLevelObject> broadPhase = new ActiveObjectGrid<>(mock(EnemySpawner.class));
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getLevelFrameCounter()).thenReturn(counter);

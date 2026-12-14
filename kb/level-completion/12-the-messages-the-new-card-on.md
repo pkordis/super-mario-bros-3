@@ -40,7 +40,9 @@
   - `LevelCompletionMessageOverlayState` draws it: a post view over the game viewport, created after the
     foremost-sprite overlay and before the fade, with one unit quad textured with the 256 x 192 picture
     `LevelCompletionMessageRenderer` writes, repainted only when the message or the card changes. It is fixed to
-    the view, which matches the ROM's place for a level ending at its bottom.
+    the view, which matches the ROM's place for a level ending at its bottom. Its camera's view port must start at
+    `HUD_VIEWPORT_BOTTOM` (`OverlayState.setupViewPort`'s last argument): over the whole window the 192-line picture
+    was stretched over 240 lines, a quarter too tall (a regression from SMB3-111, fixed in SMB3-117).
   - **Font-driven.** Each `Message` carries its text (`"COURSE CLEAR !"`, with the ROM's blank before the "!", and
     `"YOU GOT A CARD"`), and the renderer writes it one 8 x 8 cell per character with the bold font
     (`BoldFontGlyph`), from cell (9, 4) and (7, 7). Blank cells fill the gap up to the box, a single 32 x 32

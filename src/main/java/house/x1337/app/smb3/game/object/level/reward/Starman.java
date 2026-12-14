@@ -253,7 +253,7 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
             // One logical pixel down, so its resting feet do not rasterise a pixel above the surface
             worldY -= 1f / TILE_SPRITE_SIZE;
         }
-        spriteGeometry.setLocalTranslation(worldX, worldY, Z_DEPTH_ITEM_REWARD);
+        getScreenPixelGrid().place(spriteGeometry, worldX, worldY, Z_DEPTH_ITEM_REWARD);
     }
 
     /** Clips the sprite to the slice above the block's top edge, so the block appears to contain the rest. */

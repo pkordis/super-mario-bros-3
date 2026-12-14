@@ -107,7 +107,8 @@ public interface ThrownProjectile extends ActiveLevelObject {
         final float spriteBottom = (float) (pixelY() + SPRITE_HEIGHT_PIXELS) / TILE_SPRITE_SIZE;
         final float worldY = rows - spriteBottom - 1f / TILE_SPRITE_SIZE;
         spriteGeometry.setLocalScale(flippedHorizontally ? -1f : 1f, flippedVertically ? -1f : 1f, 1f);
-        spriteGeometry.setLocalTranslation(
+        getScreenPixelGrid().place(
+            spriteGeometry,
             flippedHorizontally ? worldX + getSpriteDimensions().width() : worldX,
             flippedVertically ? worldY + getSpriteDimensions().height() : worldY,
             spriteDepth()

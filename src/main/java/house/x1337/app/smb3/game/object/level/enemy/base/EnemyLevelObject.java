@@ -84,7 +84,7 @@ public interface EnemyLevelObject extends ActiveLevelObject {
         final float depth
     ) {
         if (part != null) {
-            part.setLocalTranslation(worldX, worldY, depth);
+            getScreenPixelGrid().place(part, worldX, worldY, depth);
         }
     }
 

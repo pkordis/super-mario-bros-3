@@ -1,13 +1,14 @@
 package house.x1337.app.smb3.game.object.level.reward.core;
 
 import house.x1337.app.smb3.enumeration.Reward;
+import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.util.GameRenderer;
 
-public interface RewardLevelObject extends ActiveLevelObject, GameRenderer {
+public interface RewardLevelObject extends ActiveLevelObject, GameEngineAware, GameRenderer {
     int POWER_UP_BOUNDING_BOX_HEIGHT = 8;
     int POWER_UP_BOUNDING_BOX_LEFT = 1;
     int POWER_UP_BOUNDING_BOX_TOP = 2;

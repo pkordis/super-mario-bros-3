@@ -65,7 +65,7 @@ public final class LevelCompletionCard implements ActiveLevelObject, GameRendere
         spriteGeometry = fromTexture(gameEngine.getAssetManager(), textureOf(face), spriteDimensions);
         spriteGeometry.getMaterial().getAdditionalRenderState().setFaceCullMode(Off);
         final int rows = gameEngine.getLevelScene().getDimensions().rows();
-        spriteGeometry.setLocalTranslation(offset.x(), (float) (rows - 1 - offset.y()), Z_DEPTH_ITEM_REWARD);
+        getScreenPixelGrid().place(spriteGeometry, offset.x(), rows - 1 - offset.y(), Z_DEPTH_ITEM_REWARD);
         gameEngine.getRootNode().attachChild(spriteGeometry);
     }
 

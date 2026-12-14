@@ -9,6 +9,7 @@ import com.jme3.scene.Spatial;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.camera.LevelSceneHorizontalScroll;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -37,6 +38,7 @@ public class CameraState extends BaseAppState {
     private final Vector3f position = new Vector3f();
     private final Vector3f shakenPosition = new Vector3f();
     private Camera camera3D;
+    private ScreenPixelGrid screenPixelGrid;
     private DoubleSupplier horizontalScrollProvider;
     private DoubleSupplier verticalScrollProvider;
     private LevelSceneHorizontalScroll horizontalScroll;
@@ -51,6 +53,7 @@ public class CameraState extends BaseAppState {
         camera3D = initializeCamera(app.getCamera());
 
         if (app instanceof final GameEngine gameEngine) {
+            screenPixelGrid = gameEngine.getScreenPixelGrid();
             gameEngine.getFlyByCamera().setEnabled(false);
             gameEngine.getFlyByCamera().unregisterInput();
             log.info("Default fly-by camera removed");
@@ -83,7 +86,15 @@ public class CameraState extends BaseAppState {
             );
             applyPendingBounds();
         }
+        // The camera and every moving sprite share one screen-pixel grid
+        screenPixelGrid.fitViewportHeight(viewportHeight);
+    }
 
+    /**
+     * Places the camera on its target and scroll providers as they stand. The game calls it once a frame, after the
+     * frame's sprites are placed, so the camera never shows a sprite from a frame it has not caught up with.
+     */
+    public void placeOnTarget() {
         final Vector3f translation = target.getLocalTranslation();
         // Each axis comes from its scroll provider when one is set, else from the target node (the world map).
         final float targetY = verticalScrollProvider != null
@@ -94,15 +105,7 @@ public class CameraState extends BaseAppState {
             ? (float) horizontalScrollProvider.getAsDouble()
             : followedX(translation.x);
         final Vector2f positionVector = clipping.clamp(targetX, targetY);
-
-        // Snap directly to the nearest screen-pixel boundary - no lag.
-        // 1 screen pixel = (2 × frustum) / viewportHeight game-units.
-        final float pixelSize = (2.0f * FRUSTUM) / viewportHeight;
-        position.set(
-            round(positionVector.x / pixelSize) * pixelSize,
-            round(positionVector.y / pixelSize) * pixelSize,
-            FRUSTUM
-        );
+        position.set(screenPixelGrid.snap(positionVector.x), screenPixelGrid.snap(positionVector.y), FRUSTUM);
 
         // The shake goes on after the clamp and the snap, and stays out of the logical position. See
         // kb/code-notes/CameraState.md, "Screen shake".

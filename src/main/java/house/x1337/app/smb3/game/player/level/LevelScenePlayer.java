@@ -597,12 +597,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         final PlayerPosition interpolatedPosition = interpolated
             .toTileUnitBased(getLevelScene().getDimensions());
 
-        getNode()
-            .setLocalTranslation(
-                (float) interpolatedPosition.getX(),
-                (float) interpolatedPosition.getY() - 2 + pipeStepUp(),
-                getVisibility().getPlayerZ()
-            );
+        placeNode(interpolatedPosition);
 
         // The carried object is placed off the same interpolated position, or it would lag its holder and shake.
         placeCarriedObject(interpolated);

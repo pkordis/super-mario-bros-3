@@ -191,7 +191,7 @@ public abstract class MiniGoombaDispensingCapable extends ParaGoombaFamilyEnemy 
         // Always upright and always winged: this class only ever draws the live, flying object. The
         // inverted corpse belongs to the replacement Goomba, which both defeat responses hand
         // the slot to before this Para-Goomba stops being drawn at all.
-        worldOffset.applyTo(getSpriteGeometry());
+        worldOffset.applyTo(getSpriteGeometry(), getScreenPixelGrid());
         positionWings(worldOffset);
     }
 

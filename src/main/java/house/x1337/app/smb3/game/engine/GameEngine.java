@@ -8,6 +8,7 @@ import com.jme3.scene.Spatial.CullHint;
 import com.jme3.system.AppSettings;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.fade.FadeOverlayState;
@@ -91,6 +92,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final GameSettingsService gameSettingsService = getBean(GameSettingsService.class);
+    private final ScreenPixelGrid screenPixelGrid = getBean(ScreenPixelGrid.class);
 
     private final CameraState cameraState;
     private final PlayerData playerData;
@@ -355,7 +357,7 @@ public final class GameEngine extends GameEngineCapabilities {
 
         final WorldMapDimensions dimensions = worldMapRun.getWorldMap().getDimensions();
         final WorldMapScene worldMapScene = new WorldMapScene();
-        final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun);
+        final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun, screenPixelGrid);
         worldMapBrotherSprites = worldMapScene.getBrotherSprites();
         worldMapClearEffectSprite = worldMapScene.getClearEffectSprite();
         rootNode.attachChild(worldMapNode);
@@ -370,12 +372,17 @@ public final class GameEngine extends GameEngineCapabilities {
         if (playerData.resetPowerMeter()) {
             publish(new PlayerPowerLost());
         }
-        worldMapScreen = new WorldMapScreen(assetManager, worldMapRun.getIntro(), new WorldMapScreen.CardText(
-            playerData.getIdentity().getName(),
-            playerData.getWorld(),
-            playerData.getLives(),
-            worldMapRun.getMode()
-        ));
+        worldMapScreen = new WorldMapScreen(
+            assetManager,
+            screenPixelGrid,
+            worldMapRun.getIntro(),
+            new WorldMapScreen.CardText(
+                playerData.getIdentity().getName(),
+                playerData.getWorld(),
+                playerData.getLives(),
+                worldMapRun.getMode()
+            )
+        );
         worldMapNode.attachChild(worldMapScreen.getNode());
         playerOne = PlayerFactory.spawn(
             playerData,
@@ -545,6 +552,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // produces smooth, jitter-free movement.
         final double alpha = simulationAccumulator / SIMULATION_DT;
         allPlayers.forEach(player -> player.interpolateVisualPosition(alpha));
+        cameraState.placeOnTarget();
         if (gameContext == WORLD_MAP && worldMapScreen != null) {
             worldMapScreen.follow(cameraState.getPosition());
         }

@@ -90,7 +90,7 @@ public class FadeOverlayState extends BaseAppState implements OverlayState {
             node.attachChild(hudRows[row]);
         }
 
-        viewPort = setupViewPort(app, node, VIEW_NAME);
+        viewPort = setupViewPort(app, node, VIEW_NAME, 0f);
 
         show(fadingEngine.getDarkness());
         log.info("Fade overlay initialised as a post view over the whole window");

@@ -11,6 +11,7 @@ import com.jme3.shader.VarType;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.enumeration.BlockBounceDirection;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
@@ -289,6 +290,7 @@ class BlockBounceAnimationTest {
         final AssetManager assetManager = new DesktopAssetManager(true);
 
         final GameEngine engine = mock(GameEngine.class);
+        when(engine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(engine.getRootNode()).thenReturn(rootNode);
         when(engine.getAssetManager()).thenReturn(assetManager);
         when(engine.getLevelScene()).thenReturn(levelScene);

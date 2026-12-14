@@ -3,6 +3,7 @@ package house.x1337.app.smb3.game.object.level.reward.animation;
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.enumeration.Reward;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -46,6 +47,7 @@ class ScorePopupAnimationTest {
         when(cameraState.getActiveObjectRegion(anyInt()))
             .thenReturn(new AxisAlignedBoundingBox(0, SCREEN_TOP, 256, SCREEN_TOP + 240));
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getLevelFrameCounter()).thenReturn(frameCounter);

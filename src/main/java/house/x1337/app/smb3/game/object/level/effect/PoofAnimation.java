@@ -65,7 +65,7 @@ public final class PoofAnimation implements Animation {
             framesByFlip[sequence.frameIndexFor(counter)][sequence.isFlippedVerticallyAt(counter) ? 1 : 0],
             POOF_DIMENSIONS
         );
-        this.worldOffset.applyTo(spriteGeometry);
+        this.worldOffset.applyTo(spriteGeometry, gameEngine.getScreenPixelGrid());
         this.material = spriteGeometry.getMaterial();
 
         applyCurrentFrame();

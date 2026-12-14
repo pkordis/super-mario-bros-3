@@ -8,7 +8,9 @@ import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.PlayerMode;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.run.WorldMapClearEffect;
 import house.x1337.app.smb3.game.map.run.WorldMapDirection;
@@ -59,7 +61,7 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
 @Getter
 @Prototype
 @RequiredArgsConstructor
-public class WorldMapPlayer implements Player, GameRenderer {
+public class WorldMapPlayer implements Player, GameRenderer, GameEngineAware {
     static final int FRAME_TICKS = 8;
     static final float PLAYER_Z = WorldMapScreen.FRAME_Z + Z_STEP_BETWEEN_LAYERS;
     static final String NODE_NAME = "MapPlayerNode";
@@ -79,13 +81,13 @@ public class WorldMapPlayer implements Player, GameRenderer {
     private final GameEngine gameEngine;
     private final WorldMapRun worldMapRun;
 
+    private Geometry badge;
+    private Geometry sprite;
+    private Level brotherLevelMet;
     private PlayerInputHandler inputHandler;
     private PlayerMode mode = SHRUNK;
-    private Geometry sprite;
-    private Geometry badge;
     private Texture[] frames;
     private int ticks;
-    private Level brotherLevelMet;
 
     @Override
     public void renderPlayer() {
@@ -152,14 +154,15 @@ public class WorldMapPlayer implements Player, GameRenderer {
 
     @Override
     public void updateVisualPosition() {
+        final ScreenPixelGrid screenPixelGrid = getScreenPixelGrid();
         final Coordinates walk = worldMapRun.getWalk().getCoordinates();
         final int rows = worldMapRun.getWorldMap().getDimensions().rows();
         final float x = (float) walk.x() / TILE_SPRITE_SIZE;
         final float y = rows - (float) (walk.y() + TILE_SPRITE_SIZE) / TILE_SPRITE_SIZE;
         position.setX(walk.x());
         position.setY(walk.y());
-        node.setLocalTranslation(x, y, PLAYER_Z);
-        cameraTarget.setLocalTranslation(x + 0.5f, y + 0.5f, 0);
+        screenPixelGrid.place(node, x, y, PLAYER_Z);
+        screenPixelGrid.place(cameraTarget, x + 0.5f, y + 0.5f, 0);
         if (sprite != null) {
             sprite.getMaterial().setTexture("ColorMap", frames[(ticks / FRAME_TICKS) % 2]);
             final boolean badgeShown = worldMapRun.showsTheBadge();

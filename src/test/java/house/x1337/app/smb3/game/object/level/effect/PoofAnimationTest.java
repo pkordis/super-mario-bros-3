@@ -3,6 +3,7 @@ package house.x1337.app.smb3.game.object.level.effect;
 import com.jme3.asset.DesktopAssetManager;
 import com.jme3.scene.Node;
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.game.WorldOffset;
@@ -38,6 +39,7 @@ class PoofAnimationTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getRootNode()).thenReturn(new Node("root"));
         when(gameEngine.getAssetManager()).thenReturn(new DesktopAssetManager(true));
         when(frames.getFrameRgbData(anyInt())).thenAnswer(invocation -> new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);

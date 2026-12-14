@@ -4,6 +4,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -25,6 +26,7 @@ public abstract class LevelSceneObjectAnimationSingleTiled implements GameRender
     private final Geometry interactiveLayerGeometry;
     private final byte[] savedPixels = new byte[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE * 4];
     private final Node rootNode;
+    private final ScreenPixelGrid screenPixelGrid;
 
     public abstract WorldOffset calculateTickedWorldOffset(
         Geometry spriteGeometry,
@@ -42,6 +44,7 @@ public abstract class LevelSceneObjectAnimationSingleTiled implements GameRender
             0
         );
         this.rootNode = gameEngine.getRootNode();
+        this.screenPixelGrid = gameEngine.getScreenPixelGrid();
         this.interactiveLayerGeometry = gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS);
         this.dimensions = gameEngine.getLevelScene().getDimensions();
         this.spriteGeometry = generateSpriteGeometry(gameEngine);
@@ -144,10 +147,6 @@ public abstract class LevelSceneObjectAnimationSingleTiled implements GameRender
 
     public void updatePosition() {
         final WorldOffset newWorldOffset = calculateTickedWorldOffset(spriteGeometry, worldOffset);
-        spriteGeometry.setLocalTranslation(
-            newWorldOffset.x(),
-            newWorldOffset.y(),
-            newWorldOffset.z()
-        );
+        newWorldOffset.applyTo(spriteGeometry, screenPixelGrid);
     }
 }

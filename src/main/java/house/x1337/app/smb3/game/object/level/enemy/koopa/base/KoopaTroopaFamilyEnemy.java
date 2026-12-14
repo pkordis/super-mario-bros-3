@@ -34,11 +34,6 @@ public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities, Sl
     Geometry getLeftShellFootGeometry();
     Geometry getRightShellFootGeometry();
 
-    @Override
-    default void advanceWalkFrame(final int rate) {
-        // Not used
-    }
-
     default boolean isShellShowing() {
         return getState() != NORMAL;
     }
@@ -133,7 +128,7 @@ public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities, Sl
         }
         final WorldOffset shellOffset = shellDrawOffset(feetAnchor);
         shellGeometry.setLocalScale(isSpriteMirrored() ? -1f : 1f, isUpsideDown() ? -1f : 1f, 1f);
-        shellOffset.applyTo(shellGeometry);
+        shellOffset.applyTo(shellGeometry, getScreenPixelGrid());
 
         positionWakingFoot(getLeftShellFootGeometry(), shellOffset, true);
         positionWakingFoot(getRightShellFootGeometry(), shellOffset, false);
@@ -163,7 +158,7 @@ public interface KoopaTroopaFamilyEnemy extends KoopaTroopaShellCapabilities, Sl
                 shellOffset.y(),
                 carriedDepthOr(depthBehindBody(), Z_OFFSET_CARRIED_DETAIL_BEHIND_ITS_OBJECT)
             )
-            .applyTo(footGeometry);
+            .applyTo(footGeometry, getScreenPixelGrid());
     }
 
     private float carriedDepthOr(final float ownDepth, final float detailStep) {
