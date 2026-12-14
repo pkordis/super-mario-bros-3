@@ -4,6 +4,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
@@ -32,12 +33,12 @@ public final class BrickBlockBreakAnimation implements GameRenderer {
     private static final String FRAGMENT_ASSET = "sprites/object/brick/plain/fragment.png";
     private final Coordinates offset;
 
-
     private final WorldOffset worldOffset;
 
     // -- State -------------------------------------------------------------
 
     private final Node rootNode;
+    private final ScreenPixelGrid screenPixelGrid;
 
     private double upperYVelocity;
     private double lowerYVelocity;
@@ -82,6 +83,7 @@ public final class BrickBlockBreakAnimation implements GameRenderer {
             0
         );
         this.rootNode = gameEngine.getRootNode();
+        this.screenPixelGrid = gameEngine.getScreenPixelGrid();
 
         // All 4 fragments spawn at the same Y: top edge of the tile.
         // worldY = bottom edge of tile = dimensions.rows() - 1 - offset.y().
@@ -185,7 +187,8 @@ public final class BrickBlockBreakAnimation implements GameRenderer {
         }
         // H-flip: negative scaleX; pivot offset = +FRAG_W to keep the quad right-edge-anchored.
         final float hShift = hFlip ? FRAGMENT_DIMENSIONS.width() : 0f;
-        fragmentGeometries[idx].setLocalTranslation(
+        screenPixelGrid.place(
+            fragmentGeometries[idx],
             (float) x + hShift,
             (float) y + vShift,
             Z_DEPTH_BRICK_BLOCK_FRAGMENT

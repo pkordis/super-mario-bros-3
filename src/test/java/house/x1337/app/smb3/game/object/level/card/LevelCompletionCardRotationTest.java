@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.game.object.level.card;
 
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
@@ -45,6 +46,7 @@ class LevelCompletionCardRotationTest {
         final CameraState cameraState = mock(CameraState.class);
         when(cameraState.getActiveObjectRegion(anyInt())).thenReturn(new AxisAlignedBoundingBox(0, 0, 256, 192));
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelFrameCounter()).thenReturn(counter);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         final ActiveObjectGrid<ActiveLevelObject> broadPhase = new ActiveObjectGrid<>(mock(EnemySpawner.class));

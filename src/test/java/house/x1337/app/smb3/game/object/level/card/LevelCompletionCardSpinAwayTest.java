@@ -4,6 +4,7 @@ import com.jme3.scene.Node;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
@@ -66,6 +67,7 @@ class LevelCompletionCardSpinAwayTest {
         rootNode = LevelCompletionCardScene.prepare(gameEngine, mock(LevelScene.class));
         final CameraState cameraState = mock(CameraState.class);
         when(cameraState.getActiveObjectRegion(anyInt())).thenAnswer(invocation -> screen.get());
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getLevelFrameCounter()).thenReturn(frameCounter);
         when(gameEngine.getLevelCompletion()).thenReturn(levelCompletion);

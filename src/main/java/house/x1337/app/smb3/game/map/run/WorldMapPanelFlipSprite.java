@@ -5,6 +5,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.util.GameRenderer;
@@ -25,6 +26,7 @@ public final class WorldMapPanelFlipSprite implements GameRenderer, WorldMapClea
 
     public WorldMapPanelFlipSprite(
         final AssetManager assetManager,
+        final ScreenPixelGrid screenPixelGrid,
         final WorldMapPanelFlip flip,
         final int rows,
         final float z
@@ -37,7 +39,7 @@ public final class WorldMapPanelFlipSprite implements GameRenderer, WorldMapClea
         panel = loadTexture(assetManager, flip.getClearedPanel().path());
         geometry = fromTexture(assetManager, frames[0], new Dimensions(NAME, 1, 1));
         final Coordinates cell = flip.getLevel().getCell();
-        geometry.setLocalTranslation(cell.x(), rows - 1 - cell.y(), z);
+        screenPixelGrid.place(geometry, cell.x(), rows - 1 - cell.y(), z);
         update();
     }
 

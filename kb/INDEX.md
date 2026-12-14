@@ -233,6 +233,13 @@ A **portal** is an invisible marker over a pipe's lip that makes the pipe a way 
 - [Runtime: pipe trips (SMB3-41)](portals/11-runtime-pipe-trips.md): **ROM model** (dasm)
 - [Runtime: warp trips (SMB3-116)](portals/12-runtime-warp-trips.md): **The portal of a warp note block** is the running scene's portal of virtual object typ...
 
+## [rendering](rendering.md)
+
+Rules for putting sprites on the screen.
+
+- Screen-pixel grid: The camera and every moving sprite sit on the same grid of screen pixels (`ScreenPixelG...
+- The camera is placed last in the frame: The grid alone is not enough
+
 ## [screen-fades](screen-fades.md)
 
 The ROM has one palette fade engine (dasm prg026.asm:1997-2240) that every context reus...

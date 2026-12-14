@@ -4,6 +4,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -85,6 +86,7 @@ class EnemyDepthOrderTest {
 
         rootNode = new Node("root");
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getRootNode()).thenReturn(rootNode);

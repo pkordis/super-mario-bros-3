@@ -7,6 +7,7 @@ import com.jme3.scene.Node;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.enumeration.PlayerMode;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -53,6 +54,7 @@ public final class WorldMapScreen implements GameRenderer {
     private final Geometry card;
     private final WorldMapIntro intro;
     private final CardText cardText;
+    private final ScreenPixelGrid screenPixelGrid;
     private int cardStripsShown = -1;
 
     /**
@@ -60,9 +62,11 @@ public final class WorldMapScreen implements GameRenderer {
      */
     public WorldMapScreen(
         final AssetManager assetManager,
+        final ScreenPixelGrid screenPixelGrid,
         final WorldMapIntro intro,
         final CardText cardText
     ) {
+        this.screenPixelGrid = screenPixelGrid;
         this.intro = intro;
         this.cardText = cardText;
         final Geometry frame = fromTexture(
@@ -96,7 +100,12 @@ public final class WorldMapScreen implements GameRenderer {
 
     /** Keeps the node on the camera and shows the intro as it stands. */
     public void follow(final Vector3f cameraPosition) {
-        node.setLocalTranslation(cameraPosition.x - HALF_SCREEN_WIDTH, cameraPosition.y - HALF_SCREEN_HEIGHT, 0);
+        screenPixelGrid.place(
+            node,
+            cameraPosition.x - HALF_SCREEN_WIDTH,
+            cameraPosition.y - HALF_SCREEN_HEIGHT,
+            0
+        );
         update();
     }
 

@@ -8,6 +8,7 @@ import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
 import house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode;
 import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -104,6 +105,7 @@ class PitFallTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
 
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getAssetManager()).thenReturn(new DesktopAssetManager(true));
         when(gameEngine.getRootNode()).thenReturn(new Node("root"));

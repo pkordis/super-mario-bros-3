@@ -4,6 +4,7 @@ import com.jme3.asset.AssetManager;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.util.GameRenderer;
@@ -28,14 +29,17 @@ public final class WorldMapBrotherSprites implements GameRenderer {
     private final Node node = new Node(NODE_NAME);
     private final Map<WorldMapBrother, Node> sprites = new LinkedHashMap<>();
     private final Texture[] frames;
+    private final ScreenPixelGrid screenPixelGrid;
     private final WorldMapRun run;
     private final float z;
 
     public WorldMapBrotherSprites(
         final AssetManager assetManager,
+        final ScreenPixelGrid screenPixelGrid,
         final WorldMapRun run,
         final float z
     ) {
+        this.screenPixelGrid = screenPixelGrid;
         this.run = run;
         this.z = z;
         frames = new Texture[] {
@@ -66,7 +70,7 @@ public final class WorldMapBrotherSprites implements GameRenderer {
             final boolean mirrored = brother.getFacing() == RIGHT;
             final float x = (float) pixel.x() / TILE_SPRITE_SIZE + (mirrored ? 1 : 0);
             final float y = rows - (float) (pixel.y() + TILE_SPRITE_SIZE) / TILE_SPRITE_SIZE;
-            sprite.setLocalTranslation(x, y, z);
+            screenPixelGrid.place(sprite, x, y, z);
             sprite.setLocalScale(mirrored ? -1 : 1, 1, 1);
             final Geometry geometry = (Geometry) sprite.getChild(0);
             geometry.getMaterial().setTexture("ColorMap", frames[run.getPatrol().frameOf(brother)]);

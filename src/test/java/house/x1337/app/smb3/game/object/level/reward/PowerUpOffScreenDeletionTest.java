@@ -6,6 +6,7 @@ import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
 import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
@@ -93,6 +94,7 @@ class PowerUpOffScreenDeletionTest {
         when(cameraState.getActiveObjectRegion(anyInt())).thenAnswer(invocation -> screen);
 
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getCameraState()).thenReturn(cameraState);

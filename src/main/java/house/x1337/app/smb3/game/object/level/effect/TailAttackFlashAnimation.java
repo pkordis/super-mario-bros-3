@@ -2,7 +2,6 @@ package house.x1337.app.smb3.game.object.level.effect;
 
 import com.jme3.material.Material;
 import com.jme3.scene.Geometry;
-import com.jme3.scene.Node;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.engine.ForemostSpriteOverlay;
@@ -65,7 +64,7 @@ public final class TailAttackFlashAnimation implements Animation {
             framesByFlip[0][0],
             WHAM_DIMENSIONS
         );
-        this.worldOffset.applyTo(spriteGeometry);
+        this.worldOffset.applyTo(spriteGeometry, gameEngine.getScreenPixelGrid());
         this.material = spriteGeometry.getMaterial();
 
         applyCurrentFrame();

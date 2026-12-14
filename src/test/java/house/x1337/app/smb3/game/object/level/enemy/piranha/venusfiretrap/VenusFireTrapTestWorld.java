@@ -6,6 +6,7 @@ import com.jme3.scene.shape.Quad;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode;
 import house.x1337.app.smb3.enumeration.enemy.PiranhaPlantState;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
@@ -88,6 +89,7 @@ final class VenusFireTrapTestWorld implements AutoCloseable {
         when(levelScene.getNonPlayableCharactersLayer()).thenReturn(npcLayer);
 
         activeObjectGrid = mock(ActiveObjectGrid.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getActiveObjectGrid()).thenReturn(activeObjectGrid);

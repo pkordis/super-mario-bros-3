@@ -41,7 +41,7 @@ public interface KoopaTroopaBody extends GroundWalkingEnemy, SlotPredecessor {
         }
         final Geometry spriteGeometry = getSpriteGeometry();
         spriteGeometry.setLocalScale(isSpriteMirrored() ? -1f : 1f, 1f, 1f);
-        spriteDrawOffset(feetAnchor).applyTo(spriteGeometry);
+        spriteDrawOffset(feetAnchor).applyTo(spriteGeometry, getScreenPixelGrid());
         return feetAnchor;
     }
 

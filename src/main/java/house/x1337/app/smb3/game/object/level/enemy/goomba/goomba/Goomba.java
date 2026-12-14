@@ -403,10 +403,12 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
         final boolean upsideDown = whamMotion != null && whamMotion.isUpsideDown();
         final float quadHeight = getSpriteDimensions().height();
         spriteGeometry.setLocalScale(1f, upsideDown ? -1f : 1f, 1f);
-        spriteGeometry.setLocalTranslation(
-            worldOffset.x(),
-            upsideDown ? worldOffset.y() + quadHeight : worldOffset.y(),
-            worldOffset.z()
-        );
+        getScreenPixelGrid()
+            .place(
+                spriteGeometry,
+                worldOffset.x(),
+                upsideDown ? worldOffset.y() + quadHeight : worldOffset.y(),
+                worldOffset.z()
+            );
     }
 }

@@ -25,6 +25,8 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
+import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
+
 /**
  * Shows {@link LevelCompletion#getScreen()} over the level view: a post view with its own camera and one quad, its
  * texture repainted by {@link LevelCompletionMessageRenderer} only when the screen changes. The engine creates it
@@ -78,7 +80,8 @@ public class LevelCompletionMessageOverlayState extends BaseAppState implements 
         node = new Node(VIEW_NAME);
         node.attachChild(quad);
 
-        viewPort = setupViewPort(app, node, VIEW_NAME);
+        // The messages cover the game area only: the texture is the game area's size, not the window's
+        viewPort = setupViewPort(app, node, VIEW_NAME, HUD_VIEWPORT_BOTTOM);
 
         show(levelCompletion.getScreen());
         log.info("Level completion messages initialised as a post view over the level view");

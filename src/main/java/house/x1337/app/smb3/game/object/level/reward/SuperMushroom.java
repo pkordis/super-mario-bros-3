@@ -70,7 +70,10 @@ import static java.lang.Math.floor;
 @Prototype
 @RequiredArgsConstructor
 public final class SuperMushroom
-    implements RewardLevelObject, SlopeFollowingCapable, ConfigurableVariant<SuperMushroomVariantData> {
+    implements
+        ConfigurableVariant<SuperMushroomVariantData>,
+        RewardLevelObject,
+        SlopeFollowingCapable {
     private static final int RISE_TIMER_INITIAL = 61;
     private static final int RISE_MOVEMENT_THRESHOLD = 45;
     private static final int RISE_PIXEL_INTERVAL_FRAMES = 3;
@@ -364,7 +367,7 @@ public final class SuperMushroom
             worldY -= 1f / TILE_SPRITE_SIZE;
         }
         // The mushroom sprite is left/right symmetric, so — unlike the leaf — it needs no mirroring.
-        spriteGeometry.setLocalTranslation(worldX, worldY, Z_DEPTH_ITEM_REWARD);
+        getScreenPixelGrid().place(spriteGeometry, worldX, worldY, Z_DEPTH_ITEM_REWARD);
     }
 
     /**

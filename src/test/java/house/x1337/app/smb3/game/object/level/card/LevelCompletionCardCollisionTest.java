@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.game.object.level.card;
 
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
@@ -44,6 +45,7 @@ class LevelCompletionCardCollisionTest {
     @BeforeEach
     void prepare() {
         final GameEngine gameEngine = mock(GameEngine.class);
+        when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
         when(gameEngine.getLevelCompletion()).thenReturn(levelCompletion);
         LevelCompletionCardScene.prepare(gameEngine, mock(LevelScene.class));
         broadPhase = new ActiveObjectGrid<>(mock(EnemySpawner.class));

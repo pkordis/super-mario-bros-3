@@ -116,13 +116,16 @@ public interface LevelScenePlayerRenderer
         final PlayerPosition position = getPosition();
         final LevelScene levelScene = getGameEngine().getLevelScene();
 
-        final PlayerPosition tileUnitBasedPosition = position.toTileUnitBased(levelScene.getDimensions());
-        getNode()
-            .setLocalTranslation(
-                (float) tileUnitBasedPosition.getX(),
-                (float) tileUnitBasedPosition.getY() - 2 + pipeStepUp(),
-                getVisibility().getPlayerZ()
-            );
+        placeNode(position.toTileUnitBased(levelScene.getDimensions()));
+    }
+
+    default void placeNode(final PlayerPosition tileUnitBasedPosition) {
+        getScreenPixelGrid().place(
+            getNode(),
+            (float) tileUnitBasedPosition.getX(),
+            (float) tileUnitBasedPosition.getY() - 2 + pipeStepUp(),
+            getVisibility().getPlayerZ()
+        );
     }
 
     default float pipeStepUp() {

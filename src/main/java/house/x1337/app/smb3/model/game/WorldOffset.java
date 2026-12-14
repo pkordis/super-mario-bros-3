@@ -2,6 +2,7 @@ package house.x1337.app.smb3.model.game;
 
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 
 @Prototype
 public interface WorldOffset {
@@ -9,11 +10,18 @@ public interface WorldOffset {
     float y();
     float z();
 
-    default void applyTo(final Geometry spriteGeometry) {
-        spriteGeometry.setLocalTranslation(x(), y(), z());
+    default void applyTo(
+        final Geometry spriteGeometry,
+        final ScreenPixelGrid screenPixelGrid
+    ) {
+        screenPixelGrid.place(spriteGeometry, x(), y(), z());
     }
 
-    default WorldOffset plus(final float dx, final float dy, final float dz) {
+    default WorldOffset plus(
+        final float dx,
+        final float dy,
+        final float dz
+    ) {
         return of(
             x() + dx,
             y() + dy,

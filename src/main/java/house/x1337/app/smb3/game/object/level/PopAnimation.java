@@ -86,7 +86,7 @@ public abstract class PopAnimation implements GameEngineAware, GameRenderer {
 
     public void positionSprite() {
         final float worldY = calculateWorldY() - getDimensions().height();
-        getSpriteGeometry().setLocalTranslation(worldOffset.x(), worldY, worldOffset.z());
+        getScreenPixelGrid().place(getSpriteGeometry(), worldOffset.x(), worldY, worldOffset.z());
     }
 
     public float calculateWorldY() {

@@ -233,11 +233,13 @@ public interface ThrowingBrotherFamilyEnemy extends GroundWalkingEnemy, ClosestP
         final float width = getSpriteDimensions().width();
         final float height = getSpriteDimensions().height();
         spriteGeometry.setLocalScale(mirrored ? -1f : 1f, upsideDown ? -1f : 1f, 1f);
-        spriteGeometry.setLocalTranslation(
-            mirrored ? feet.x() + width : feet.x(),
-            upsideDown ? feet.y() + height - TILE_SIZE_GAME_UNITS : feet.y(),
-            feet.z()
-        );
+        getScreenPixelGrid()
+            .place(
+                spriteGeometry,
+                mirrored ? feet.x() + width : feet.x(),
+                upsideDown ? feet.y() + height - TILE_SIZE_GAME_UNITS : feet.y(),
+                feet.z()
+            );
     }
 
     private Optional<LevelScenePlayer> closestPlayer() {

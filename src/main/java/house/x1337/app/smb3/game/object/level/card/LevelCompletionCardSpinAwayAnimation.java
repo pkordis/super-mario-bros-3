@@ -7,6 +7,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
 import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.level.completion.CardFlight;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion.FanfareCard;
@@ -30,7 +31,7 @@ import static java.lang.Math.floorMod;
  */
 @Getter
 @Prototype
-public final class LevelCompletionCardSpinAwayAnimation implements Animation {
+public final class LevelCompletionCardSpinAwayAnimation implements Animation, GameEngineAware {
     public static final int FIRST_SPIN_FRAME = 3;
     public static final int SPIN_FRAME_STEP = 3;
     public static final int SPIN_FRAMES = 12;
@@ -77,7 +78,7 @@ public final class LevelCompletionCardSpinAwayAnimation implements Animation {
         this.twinkles = loadTwinkles(twinkle);
         this.spriteGeometry = fromTexture(gameEngine.getAssetManager(), pictureOf(frame), CARD_DIMENSIONS);
         this.material = spriteGeometry.getMaterial();
-        getWorldOffset().applyTo(spriteGeometry);
+        getWorldOffset().applyTo(spriteGeometry, getScreenPixelGrid());
         rootNode.attachChild(spriteGeometry);
     }
 
@@ -98,7 +99,7 @@ public final class LevelCompletionCardSpinAwayAnimation implements Animation {
             expired = true;
             return;
         }
-        getWorldOffset().applyTo(spriteGeometry);
+        getWorldOffset().applyTo(spriteGeometry, getScreenPixelGrid());
         spinOnItsFrames();
     }
 
@@ -133,7 +134,7 @@ public final class LevelCompletionCardSpinAwayAnimation implements Animation {
                     xSixteenths--;
                 }
                 flight.advance();
-                getWorldOffset().applyTo(spriteGeometry);
+                getWorldOffset().applyTo(spriteGeometry, getScreenPixelGrid());
                 spinOnItsFrames();
             }
             case SMALL_TWINKLE -> material.setTexture("ColorMap", twinkles[0]);
