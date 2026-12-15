@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.level.tab;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.factory.LevelSceneImportRouter;
 
@@ -14,7 +15,11 @@ import java.util.Map;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 
-public interface LevelSceneLayerCapabilities extends LevelSceneEditorGridCapabilities, EnemyStampCapabilities {
+public interface LevelSceneLayerCapabilities
+    extends
+        LevelSceneEditorGridCapabilities,
+        EnemyStampCapabilities,
+        ObjectPlacementCapabilities {
     LevelSceneLayer getActiveLayer();
     List<LevelSceneLayer> getLayers();
     LevelSceneImportRouter getLevelSceneImportRouter();
@@ -42,6 +47,7 @@ public interface LevelSceneLayerCapabilities extends LevelSceneEditorGridCapabil
         final LevelSceneLayerType activeType = (activeLayer != null) ? activeLayer.getType() : AIR;
 
         final List<EnemyPlacement> enemies = new ArrayList<>(findEnemyPlacements());
+        final List<ObjectPlacement> objects = new ArrayList<>(findObjectPlacements());
         final List<LevelSceneLayer> routed = getLevelSceneImportRouter().route(importGrid, getLevelSceneDimensions());
         for (final LevelSceneLayer layer : routed) {
             final Boolean visible = visibilityByType.get(layer.getType());
@@ -50,6 +56,7 @@ public interface LevelSceneLayerCapabilities extends LevelSceneEditorGridCapabil
             }
             if (layer.getType() == NON_PLAYABLE_CHARACTERS) {
                 layer.setEnemyPlacements(enemies);
+                layer.setObjectPlacements(objects);
             }
         }
         setLayers(routed);

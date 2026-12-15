@@ -20,3 +20,4 @@ next) can plug into.
 - [8. Enemies and objects on the grid (SMB3-83, SMB3-84)](editor/08-enemies-and-objects-on-the-grid.md)
 - [9. Enemy placements (SMB3-84)](editor/09-enemy-placements.md)
 - [10. Known gaps](editor/10-known-gaps.md)
+- [11. Object placements and platform behaviours (SMB3-118)](editor/11-object-placements.md)

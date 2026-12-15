@@ -27,6 +27,7 @@ import house.x1337.app.smb3.game.map.run.WorldMapScreen;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
+import house.x1337.app.smb3.game.object.level.placement.ObjectSpawner;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.factory.PlayerFactory;
@@ -106,6 +107,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private WorldMapScreen worldMapScreen;
     private StaticEnvironmentCollisionGrid collisionGrid;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
+    private ObjectSpawner objectSpawner;
 
     private GameContext gameContext = LEVEL_SCENE;
     private HeadsUpDisplay headsUpDisplay;
@@ -533,6 +535,9 @@ public final class GameEngine extends GameEngineCapabilities {
                 // scene present; asking mid-move would only see the managers that ran first.
                 activeObjectGrid.clear();
                 activeObjectGrid.spawnEnemiesComingIntoView();
+                if (objectSpawner != null) {
+                    objectSpawner.spawnPlacementsComingIntoView();
+                }
                 levelCompletion.spawnCardComingIntoView();
                 levelCompletion.tick();
                 motionManagers.forEach(MotionManager::update);
@@ -564,7 +569,9 @@ public final class GameEngine extends GameEngineCapabilities {
         this.levelScene = levelScene;
         this.collisionGrid = levelScene.toCollisionGrid(this);
         this.activeObjectGrid = levelScene.toActiveObjectGrid(this);
+        this.objectSpawner = getBean(ObjectSpawner.class, this);
         activeObjectGrid.spawnPlacedEnemies();
+        objectSpawner.spawn();
         levelScene.reset();
     }
 

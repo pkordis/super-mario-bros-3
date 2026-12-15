@@ -17,8 +17,8 @@ import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
  * have a layer missing. After normalization the record's layer map contains an entry for every
  * {@link LevelSceneLayerType} and each layer holds a complete flattened {@code rows * columns} grid.
  * Any gap — a missing layer type or a missing cell — is filled with the {@code NULL_TILE} id
- * ({@code 0}), so an empty layer is represented by an all-zero array rather than {@code null}. A layer's enemy
- * placements are kept, an empty list when it has none. A record without a scroll mode gets
+ * ({@code 0}), so an empty layer is represented by an all-zero array rather than {@code null}. A layer's enemy and
+ * object placements are kept, an empty list when it has none. A record without a scroll mode gets
  * {@code PLAYER_DRIVEN}, and the camera timeline is kept for {@code XY_TO_TIME_FUNCTION} only.
  */
 public interface LevelSceneRecordNormalizer {
@@ -51,6 +51,9 @@ public interface LevelSceneRecordNormalizer {
                 .tileIds(tileIds)
                 .enemyPlacements(existing != null && existing.getEnemyPlacements() != null
                     ? new ArrayList<>(existing.getEnemyPlacements())
+                    : new ArrayList<>())
+                .objectPlacements(existing != null && existing.getObjectPlacements() != null
+                    ? new ArrayList<>(existing.getObjectPlacements())
                     : new ArrayList<>())
                 .build());
         }

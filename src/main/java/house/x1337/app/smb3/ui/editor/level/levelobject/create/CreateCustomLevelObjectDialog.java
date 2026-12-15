@@ -2,17 +2,16 @@ package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
+import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 import jakarta.annotation.PostConstruct;
 
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import java.awt.BorderLayout;
@@ -28,19 +27,26 @@ import static java.awt.BorderLayout.SOUTH;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 import static javax.swing.BoxLayout.Y_AXIS;
+import static javax.swing.JOptionPane.ERROR_MESSAGE;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  * Initial dialog for creating a custom level object.
- * Allows the user to select Single Tiled or Multi-Tiled, and choose the import method.
+ * Allows the user to select Single Tiled or Multi-Tiled, and choose the import method. A multi-tiled object is built in
+ * {@link CreateObjectFromImageWindow}, as an enemy is.
  */
 @Prototype
 public final class CreateCustomLevelObjectDialog extends JDialog {
+    private static final String SINGLE_TILED_IMPORT = "Import Tile from PNG";
+    private static final String MULTI_TILED_IMPORT = "Import Tiles from PNG";
+
     private final PngFileImporter pngFileImporter = getBean(PngFileImporter.class);
+    private final TileService tileService = getBean(TileService.class);
     private final JFrame parentFrame;
 
     private final JRadioButton singleTiledRadio = new JRadioButton("Single Tiled", true);
     private final JRadioButton multiTiledRadio = new JRadioButton("Multi-Tiled");
-    private final JButton importFromPngButton = new JButton("Import Tile from PNG");
+    private final JButton importFromPngButton = new JButton(SINGLE_TILED_IMPORT);
     private final JButton selectExistingButton = new JButton("Select existing Tile");
 
     public CreateCustomLevelObjectDialog(final GameEditorWindow parent) {
@@ -67,9 +73,9 @@ public final class CreateCustomLevelObjectDialog extends JDialog {
         typeGroup.add(singleTiledRadio);
         typeGroup.add(multiTiledRadio);
 
-        // Multi-tiled is disabled for now
-        multiTiledRadio.setEnabled(false);
-        multiTiledRadio.setToolTipText("Coming soon");
+        multiTiledRadio.setToolTipText("A neutral object of several tiles, such as a wooden platform");
+        singleTiledRadio.addActionListener(e -> importFromPngButton.setText(SINGLE_TILED_IMPORT));
+        multiTiledRadio.addActionListener(e -> importFromPngButton.setText(MULTI_TILED_IMPORT));
 
         typePanel.add(singleTiledRadio);
         typePanel.add(Box.createVerticalStrut(5));
@@ -118,6 +124,10 @@ public final class CreateCustomLevelObjectDialog extends JDialog {
         if (imageOpt.isEmpty()) {
             return;
         }
+        if (multiTiledRadio.isSelected()) {
+            openMultiTiledWindowFor(imageOpt.get());
+            return;
+        }
 
         final BufferedImage image = imageOpt.get();
         final int width = image.getWidth();
@@ -125,12 +135,12 @@ public final class CreateCustomLevelObjectDialog extends JDialog {
 
         // Validate dimensions
         if (width != TILE_SPRITE_SIZE || height != TILE_SPRITE_SIZE) {
-            JOptionPane.showMessageDialog(
+            showMessageDialog(
                 this,
                 "Invalid tile dimensions: " + width + "×" + height + " pixels.\n\n" +
                     "A single-tiled object must be exactly " + TILE_SPRITE_SIZE + "×" + TILE_SPRITE_SIZE + " pixels.",
                 "Invalid Tile Size",
-                JOptionPane.ERROR_MESSAGE
+                ERROR_MESSAGE
             );
             return;
         }
@@ -151,5 +161,23 @@ public final class CreateCustomLevelObjectDialog extends JDialog {
         );
         editorWindow.render(originalArgbData);
         editorWindow.setVisible(true);
+    }
+
+    private void openMultiTiledWindowFor(final BufferedImage image) {
+        try {
+            tileService.assertTileGridMultiples(image);
+        } catch (final IllegalArgumentException exception) {
+            showMessageDialog(
+                this,
+                exception.getMessage(),
+                "Invalid Object Image",
+                ERROR_MESSAGE
+            );
+            return;
+        }
+        dispose();
+        final CreateObjectFromImageWindow window = getBean(CreateObjectFromImageWindow.class, parentFrame);
+        window.render(image);
+        window.setVisible(true);
     }
 }

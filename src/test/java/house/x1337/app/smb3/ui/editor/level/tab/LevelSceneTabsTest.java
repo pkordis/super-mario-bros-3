@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.level.tab;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.LastEdited;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -128,7 +129,8 @@ class LevelSceneTabsTest {
             mock(LevelSceneImportRouter.class),
             mock(TilePalettePanel.class),
             new PaletteSelectionService(),
-            mock(EnemyStampService.class)
+            mock(EnemyStampService.class),
+            mock(ObjectStampService.class)
         );
         tab.setSceneId(sceneId);
         return tab;

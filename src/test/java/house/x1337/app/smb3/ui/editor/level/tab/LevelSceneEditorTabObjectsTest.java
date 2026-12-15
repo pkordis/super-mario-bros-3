@@ -13,6 +13,7 @@ import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
@@ -104,7 +105,8 @@ class LevelSceneEditorTabObjectsTest {
             mock(LevelSceneImportRouter.class),
             mock(TilePalettePanel.class),
             paletteSelectionService,
-            enemyStampService
+            enemyStampService,
+            mock(ObjectStampService.class)
         );
         tab.setLevelSceneDimensions(new LevelSceneDimensions(COLUMNS, ROWS));
         final List<LevelSceneLayer> ordered = new ArrayList<>();

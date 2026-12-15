@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.levelobject.palette.ObjectsPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
@@ -102,6 +103,7 @@ public class ActiveLayerMenu extends JMenu {
         }
         syncFromActiveTab();
         enemiesPalettePanel.syncEnabledState();
+        getBean(ObjectsPalettePanel.class).syncEnabledState();
         getBean(TilePalettePanel.class).syncEnabledState();
         getBean(VirtualObjectsPalettePanel.class).syncEnabledState();
         return activated;

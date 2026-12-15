@@ -8,6 +8,7 @@ import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
+import house.x1337.app.smb3.model.game.levelobject.ObjectStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.SpawnPointSprite;
@@ -38,6 +39,7 @@ final class PlacementPreview implements GridBoxDrawing {
     private final LevelSceneEditorTab tab;
     private final SpawnPointSprite spawnPointSprite;
     private final EnemyImages enemyImages;
+    private final ObjectImages objectImages;
     private final Function<Tile, BufferedImage> tileImages;
 
     /**
@@ -88,6 +90,20 @@ final class PlacementPreview implements GridBoxDrawing {
                 : enemy.placedAtPixel(enemyPixel);
             return tab.isOutsideTheScene(placement) ? Optional.empty() : Optional.of(enemyPreview(enemy, placement));
         }
+        final ObjectStamp object = selection.getSelectedObject();
+        if (object != null) {
+            if (!onNpcLayer || !object.isWellFormed()) {
+                return Optional.empty();
+            }
+            final MultiTileArea cells = object.cellsOf(object.placedAt(cell));
+            final BufferedImage image = objectImages.of(object);
+            return tab.isOutsideTheScene(cells)
+                ? Optional.empty()
+                : Optional.of(new Preview(
+                    cells.toPixelArea(),
+                    (graphics, box) -> graphics.drawImage(image, box.x, box.y, box.width, box.height, null)
+                ));
+        }
         final Tile tile = selection.getSelectedTile();
         if (tile == null || tile.getType() == null || !tile.getType().isPaintableOn(activeLayer.getType())) {
             return Optional.empty();
@@ -101,7 +117,7 @@ final class PlacementPreview implements GridBoxDrawing {
     private Optional<Preview> virtualObjectPreview(final VirtualObjectType type, final Coordinates cell) {
         final MultiTileArea area = switch (type.getCategory()) {
             case SPAWN_POINT -> new MultiTileArea(cell.x(), cell.y() - 1, 1, 2);
-            case PORTAL -> new MultiTileArea(
+            case PLATFORM_BEHAVIOUR, PORTAL -> new MultiTileArea(
                 cell.x(),
                 cell.y() - type.getRows() + 1,
                 type.getColumns(),

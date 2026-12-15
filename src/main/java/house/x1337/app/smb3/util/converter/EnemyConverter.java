@@ -2,16 +2,13 @@ package house.x1337.app.smb3.util.converter;
 
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
-import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.extractor.TilesExtractor;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import static house.x1337.app.smb3.GameConstants.NULL_TILE;
-
 /**
- * Converts an enemy between its domain shape ({@link EnemyStamp}, holding resolved {@link Tile}s) and its
+ * Converts an enemy between its domain shape ({@link EnemyStamp}, holding resolved tiles) and its
  * stored shape ({@link EnemyRecord}, holding a flat {@code int[]} of tile ids plus the grid's
  * dimensions) — the enemy counterpart of {@link LevelSceneLayerConverter}.
  *
@@ -63,29 +60,5 @@ public interface EnemyConverter extends TilesExtractor {
      */
     private static Map<String, Object> copyOf(final Map<String, Object> data) {
         return data == null ? new HashMap<>() : new HashMap<>(data);
-    }
-
-    /**
-     * Resolves a flat, row-major run of tile ids into a {@code rows x columns} grid of tiles. Also used
-     * when an enemy is first created, to turn the ids the freshly imported parts were stored under into
-     * the grid the new {@link EnemyStamp} carries.
-     *
-     * @param tileIds row-major ids, {@code tileIds[row * columns + column]}; may be {@code null}
-     * @param rows    how many rows the grid has
-     * @param columns how many columns the grid has
-     * @return a fully populated grid; missing or unknown ids become {@code NULL_TILE}
-     */
-    default Tile[][] toTileGrid(final int[] tileIds, final int rows, final int columns) {
-        final Tile[][] tiles = new Tile[rows][columns];
-        for (int row = 0; row < rows; row++) {
-            for (int column = 0; column < columns; column++) {
-                final int index = row * columns + column;
-                final int id = (tileIds != null && index < tileIds.length)
-                    ? tileIds[index]
-                    : NULL_TILE.getId();
-                tiles[row][column] = getTilesProvider().findById(id).orElse(NULL_TILE);
-            }
-        }
-        return tiles;
     }
 }

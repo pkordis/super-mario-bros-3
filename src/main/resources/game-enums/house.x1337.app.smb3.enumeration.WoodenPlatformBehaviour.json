@@ -1,0 +1,7 @@
+{
+  "DRIFT_LEFT_FALL_ONCE_STOOD_ON": {
+    "label": "Drifts left, falls once stood on",
+    "horizontalVelocity": -8,
+    "fallsOnceStoodOn": true
+  }
+}

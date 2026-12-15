@@ -4,6 +4,7 @@ import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.levelobject.palette.ObjectsPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
@@ -39,6 +40,7 @@ class ActiveLayerMenuActivationTest {
     private EnemiesPalettePanel enemiesPalettePanel;
     private TilePalettePanel tilePalettePanel;
     private VirtualObjectsPalettePanel virtualObjectsPalettePanel;
+    private ObjectsPalettePanel objectsPalettePanel;
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
     @BeforeEach
@@ -47,6 +49,7 @@ class ActiveLayerMenuActivationTest {
         enemiesPalettePanel = mock(EnemiesPalettePanel.class);
         tilePalettePanel = mock(TilePalettePanel.class);
         virtualObjectsPalettePanel = mock(VirtualObjectsPalettePanel.class);
+        objectsPalettePanel = mock(ObjectsPalettePanel.class);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(TilePalettePanel.class))
@@ -54,6 +57,9 @@ class ActiveLayerMenuActivationTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(VirtualObjectsPalettePanel.class))
             .thenReturn(virtualObjectsPalettePanel);
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(ObjectsPalettePanel.class))
+            .thenReturn(objectsPalettePanel);
     }
 
     @AfterEach
@@ -91,6 +97,7 @@ class ActiveLayerMenuActivationTest {
         verify(enemiesPalettePanel).syncEnabledState();
         verify(tilePalettePanel).syncEnabledState();
         verify(virtualObjectsPalettePanel).syncEnabledState();
+        verify(objectsPalettePanel).syncEnabledState();
     }
 
     @Test

@@ -13,7 +13,8 @@ public enum VirtualObjectType {
     PORTAL_VERTICAL,
     PORTAL_WARP,
     RENDERING_STARTER,
-    SPAWN_POINT;
+    SPAWN_POINT,
+    WOODEN_PLATFORM_BEHAVIOUR;
 
     private VirtualObjectCategory category;
     private Color colour;

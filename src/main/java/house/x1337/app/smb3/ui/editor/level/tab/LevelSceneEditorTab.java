@@ -6,6 +6,7 @@ import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
+import house.x1337.app.smb3.enumeration.WoodenPlatformBehaviour;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -14,11 +15,15 @@ import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.camera.CameraTimeline;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectStamp;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
+import house.x1337.app.smb3.ui.editor.level.virtualobject.PlatformBehaviourPrompt;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.PortalDetails;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.PortalPrompt;
 import house.x1337.app.smb3.ui.editor.tab.core.BaseEditorTab;
@@ -80,12 +85,14 @@ public class LevelSceneEditorTab extends BaseEditorTab
     private final TilePalettePanel tilePalettePanel;
     private final PaletteSelectionService paletteSelectionService;
     private final EnemyStampService enemyStampService;
+    private final ObjectStampService objectStampService;
     private final Runnable previewRefresher = levelSceneEditorGrid::refreshPreview;
 
     private Coordinates levelCompletionCard = null;
     private Coordinates renderingStarter = null;
     private Coordinates spawnPoint = null;
     private EnemyPlacement selectedEnemyPlacement = null;
+    private ObjectPlacement selectedObjectPlacement = null;
     private LevelSceneDimensions levelSceneDimensions;
     private LevelSceneLayer activeLayer;
     private List<LevelSceneLayer> layers;
@@ -142,6 +149,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
                 Arrays.fill(row, NULL_TILE);
             }
             layer.getEnemyPlacements().clear();
+            layer.getObjectPlacements().clear();
         }
         resetContent();
         levelSceneEditorGrid.repaint();
@@ -150,6 +158,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
 
     private void resetContent() {
         selectedEnemyPlacement = null;
+        selectedObjectPlacement = null;
         renderingStarter = null;
         spawnPoint = null;
         levelCompletionCard = null;
@@ -195,6 +204,9 @@ public class LevelSceneEditorTab extends BaseEditorTab
                         cells.add(enemy.rendererCell());
                     }
                 }
+                for (final ObjectPlacement object : layer.getObjectPlacements()) {
+                    cellsOf(object).ifPresent(area -> addCutCells(cells, area, newColumns, cutTopRows));
+                }
                 if (levelCompletionCard != null && isCut(levelCompletionCard, newColumns, cutTopRows)) {
                     cells.add(levelCompletionCard);
                 }
@@ -226,6 +238,21 @@ public class LevelSceneEditorTab extends BaseEditorTab
         return cell.y() < cutTopRows || cell.x() >= newColumns;
     }
 
+    private void addCutCells(
+        final Set<Coordinates> cut,
+        final MultiTileArea area,
+        final int newColumns,
+        final int cutTopRows
+    ) {
+        for (int row = area.row(); row <= area.lastRow(); row++) {
+            for (int column = area.column(); column <= area.lastColumn(); column++) {
+                if (isCut(of(column, row), newColumns, cutTopRows)) {
+                    cut.add(of(column, row));
+                }
+            }
+        }
+    }
+
     /**
      * Resizes the scene keeping its bottom-left corner where it is: rows are added or removed at the top and
      * columns at the right. Everything placed moves down by the rows added (up by the rows removed), so it keeps
@@ -247,10 +274,18 @@ public class LevelSceneEditorTab extends BaseEditorTab
                 .toList()));
         }
         selectedEnemyPlacement = null;
+        levelSceneDimensions = resized;
+        for (final LevelSceneLayer layer : layers) {
+            layer.setObjectPlacements(new ArrayList<>(layer.getObjectPlacements()
+                .stream()
+                .map(object -> object.movedBy(0, rowShift))
+                .filter(object -> cellsOf(object).filter(this::isOutsideTheScene).isEmpty())
+                .toList()));
+        }
+        selectedObjectPlacement = null;
         if (importGrid != null) {
             importGrid = shiftedTiles(importGrid, newColumns, newRows, rowShift);
         }
-        levelSceneDimensions = new LevelSceneDimensions(newColumns, newRows);
         renderingStarter = shiftedCell(renderingStarter, rowShift);
         spawnPoint = shiftedCell(spawnPoint, rowShift);
         levelCompletionCard = shiftedCell(levelCompletionCard, rowShift);
@@ -324,9 +359,15 @@ public class LevelSceneEditorTab extends BaseEditorTab
             switch (selectedVirtualObject.getCategory()) {
                 case PORTAL -> placePortal(selectedVirtualObject, cell);
                 case CARD -> placeLevelCompletionCard(cell);
+                case PLATFORM_BEHAVIOUR -> placePlatformBehaviour(cell);
                 case RENDERING_STARTER -> placeRenderingStarter(cell);
                 case SPAWN_POINT -> placeSpawnPoint(cell);
             }
+            return;
+        }
+        final ObjectStamp selectedObject = paletteSelectionService.getSelectedObject();
+        if (selectedObject != null) {
+            placeObject(selectedObject, cell);
             return;
         }
         final EnemyStamp selectedEnemy = paletteSelectionService.getSelectedEnemy();
@@ -356,9 +397,10 @@ public class LevelSceneEditorTab extends BaseEditorTab
 
     /**
      * Clears a cell of the active layer, the click falling on {@code levelPixel} inside it. On the NPC layer, a
-     * virtual object or an enemy there is removed instead and the layer's tiles are left alone. Objects drawn on
-     * top go first: the card, then the rendering starter, then the spawn point, then the portals, then the
-     * topmost enemy whose box holds the pixel. A warp note block's own portal stays: it goes with its block only.
+     * virtual object, an enemy or an object there is removed instead and the layer's tiles are left alone. Objects
+     * drawn on top go first: the card, then the rendering starter, then the spawn point, then the portals, then a
+     * platform's behaviour, then the topmost enemy whose box holds the pixel, then the topmost object. A warp note
+     * block's own portal stays: it goes with its block only.
      */
     public void eraseAt(final Coordinates cell, final Coordinates levelPixel) {
         if (!isOutsideTheScene(cell)) {
@@ -366,7 +408,9 @@ public class LevelSceneEditorTab extends BaseEditorTab
                 || removeRenderingStarterAt(cell)
                 || removeSpawnPointAt(cell)
                 || removePortalAt(cell)
-                || removeEnemyAt(levelPixel)) {
+                || removePlatformBehaviourAt(cell)
+                || removeEnemyAt(levelPixel)
+                || removeObjectAt(levelPixel)) {
                 levelSceneEditorGrid.repaint();
                 return;
             }
@@ -571,9 +615,19 @@ public class LevelSceneEditorTab extends BaseEditorTab
             );
             return;
         }
+        final ObjectStamp selectedObject = paletteSelectionService.getSelectedObject();
+        if (selectedObject != null) {
+            statusLabel.setText(
+                "Object: " + selectedObject.getObjectType().getLabel()
+                    + "  |  " + selectedObject.getColumns() + " × " + selectedObject.getRows() + " tiles"
+                    + "  |  click places its rendering starter on the cell" + pos + selectedObjectNote()
+            );
+            return;
+        }
         final Tile selectedTile = paletteSelectionService.getSelectedTile();
         if (selectedTile == null) {
-            statusLabel.setText("No tile selected — pick one from the Tiles palette" + selectedEnemyNote());
+            statusLabel.setText("No tile selected — pick one from the Tiles palette" + selectedEnemyNote()
+                + selectedObjectNote());
             return;
         }
         final TileType type = selectedTile.getType();
@@ -582,12 +636,24 @@ public class LevelSceneEditorTab extends BaseEditorTab
         final int columns = levelSceneDimensions.columns();
         statusLabel.setText(
             "Tile: " + tileName + "  |  " + rows + " rows × " + columns + " columns" + pos + selectedEnemyNote()
+                + selectedObjectNote()
         );
     }
 
     /** Whether a grid click has anything to place — a tile, a whole enemy, or a virtual object. */
     public boolean hasPlaceableSelection() {
         return paletteSelectionService.hasSelection();
+    }
+
+    /** Selects the enemy under {@code levelPixel}, or failing one the object there, dropping the other selection. */
+    public void selectPlacementAt(final Coordinates levelPixel) {
+        selectEnemyAt(levelPixel);
+        selectObjectAt(selectedEnemyPlacement == null ? levelPixel : null);
+    }
+
+    @Override
+    public Optional<WoodenPlatformBehaviour> askPlatformBehaviour(final WoodenPlatformBehaviour current) {
+        return getBean(PlatformBehaviourPrompt.class).ask(this, current);
     }
 
     @Override

@@ -184,7 +184,7 @@ class BackgroundMusicStorageTest {
             .when(() -> StaticBeanFactory.getBean(PaletteSelectionService.class))
             .thenReturn(mock(PaletteSelectionService.class));
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(eq(LevelSceneEditorTab.class), any(), any(), any(), any()))
+            .when(() -> StaticBeanFactory.getBean(eq(LevelSceneEditorTab.class), any(), any(), any(), any(), any()))
             .thenReturn(tab);
         return tab;
     }

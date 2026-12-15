@@ -16,6 +16,8 @@ import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
+import house.x1337.app.smb3.model.repository.ObjectPlacementRecord;
+import house.x1337.app.smb3.model.repository.ObjectStampRecord;
 import house.x1337.app.smb3.model.repository.PortalRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
@@ -65,6 +67,9 @@ public class MongoDBConfig {
 
     @Value("${spring.data.mongodb.collection.enemies:enemies}")
     private String enemiesCollection;
+
+    @Value("${spring.data.mongodb.collection.object-stamps:objectStamps}")
+    private String objectStampsCollection;
 
     @Value("${spring.data.mongodb.collection.portals:portals}")
     private String portalsCollection;
@@ -126,6 +131,8 @@ public class MongoDBConfig {
                     .register(CameraTimelineEntryRecord.class)
                     .register(LevelObjectRecord.class)
                     .register(EnemyRecord.class)
+                    .register(ObjectPlacementRecord.class)
+                    .register(ObjectStampRecord.class)
                     .register(PortalRecord.class)
                     .register(WorldMapRecord.class)
                     .register(WorldMapRecord.WorldMapLayerData.class)
@@ -177,6 +184,11 @@ public class MongoDBConfig {
     @Bean
     MongoCollection<EnemyRecord> enemyMongoCollection(final MongoDatabase mongoDatabase) {
         return mongoDatabase.getCollection(enemiesCollection, EnemyRecord.class);
+    }
+
+    @Bean
+    MongoCollection<ObjectStampRecord> objectStampMongoCollection(final MongoDatabase mongoDatabase) {
+        return mongoDatabase.getCollection(objectStampsCollection, ObjectStampRecord.class);
     }
 
     @Bean
