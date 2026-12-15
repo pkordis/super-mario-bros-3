@@ -11,6 +11,7 @@ import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
@@ -84,7 +85,8 @@ class LevelSceneEditorTabGoombaPipeTest {
             mock(LevelSceneImportRouter.class),
             mock(TilePalettePanel.class),
             paletteSelectionService,
-            enemyStampService
+            enemyStampService,
+            mock(ObjectStampService.class)
         );
         tab.setLevelSceneDimensions(new LevelSceneDimensions(SIZE, SIZE));
         final List<LevelSceneLayer> ordered = new ArrayList<>();

@@ -10,6 +10,7 @@ import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.camera.CameraTimeline;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import lombok.AllArgsConstructor;
@@ -66,5 +67,7 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
         private Tile[][] tiles;
         @Builder.Default
         private List<EnemyPlacement> enemyPlacements = new ArrayList<>();
+        @Builder.Default
+        private List<ObjectPlacement> objectPlacements = new ArrayList<>();
     }
 }

@@ -5,6 +5,7 @@ import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.ArrayList;
@@ -23,6 +24,9 @@ public interface PixelAreaCapabilities {
     /** The rendering starter boxes of the enemies, other than {@code ignored}, that reach into {@code area}. */
     List<PixelArea> enemiesOverlapping(PixelArea area, EnemyPlacement ignored);
 
+    /** The whole boxes of the placed objects, other than {@code ignored}, that reach into {@code area}. */
+    List<PixelArea> placedObjectsOverlapping(PixelArea area, ObjectPlacement ignored);
+
     default boolean refusesOverlap(final PixelArea area) {
         return refusesOverlap(area, null);
     }
@@ -36,7 +40,18 @@ public interface PixelAreaCapabilities {
         final PixelArea area,
         final EnemyPlacement ignored
     ) {
-        final List<PixelArea> blockers = objectsOverlapping(area, ignored);
+        return refuses(objectsOverlapping(area, ignored, null));
+    }
+
+    /** {@link #refusesOverlap(PixelArea, EnemyPlacement)} for a placed object moving, which is {@code ignored}. */
+    default boolean refusesObjectOverlap(
+        final PixelArea area,
+        final ObjectPlacement ignored
+    ) {
+        return refuses(objectsOverlapping(area, null, ignored));
+    }
+
+    private boolean refuses(final List<PixelArea> blockers) {
         if (blockers.isEmpty()) {
             return false;
         }
@@ -46,11 +61,16 @@ public interface PixelAreaCapabilities {
 
     private List<PixelArea> objectsOverlapping(
         final PixelArea area,
-        final EnemyPlacement ignored
+        final EnemyPlacement ignoredEnemy,
+        final ObjectPlacement ignoredObject
     ) {
         final LevelSceneLayer activeLayer = getActiveLayer();
         return switch (activeLayer.getType()) {
-            case NON_PLAYABLE_CHARACTERS -> enemiesOverlapping(area, ignored);
+            case NON_PLAYABLE_CHARACTERS -> {
+                final List<PixelArea> blockers = new ArrayList<>(enemiesOverlapping(area, ignoredEnemy));
+                blockers.addAll(placedObjectsOverlapping(area, ignoredObject));
+                yield blockers;
+            }
             case INTERACTIVE_OBJECTS -> interactiveObjectsIn(area);
             case AIR, DECORATIONS_AIR, DECORATIONS_LAND, STATIC_ENVIRONMENT -> List.of();
         };

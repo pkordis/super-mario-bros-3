@@ -46,5 +46,13 @@
     "columns": 1,
     "label": "Spawn Point",
     "pipe": false
+  },
+  "WOODEN_PLATFORM_BEHAVIOUR": {
+    "category": "PLATFORM_BEHAVIOUR",
+    "colour": "java.awt.Color#ORANGE",
+    "rows": 1,
+    "columns": 3,
+    "label": "Wooden Platform Behaviour",
+    "pipe": false
   }
 }

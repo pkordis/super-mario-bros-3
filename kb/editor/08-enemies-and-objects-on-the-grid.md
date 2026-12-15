@@ -39,7 +39,7 @@ alpha (`AlphaComposite.SRC_OVER`) on the cell under the pointer, exactly where a
 - **Objects:** enemies, by their rendering starter part only (`EnemyCapabilities.renderingStarterBoundsOf`: the
   16 x 16 px box at the placement's pixel), on the NPC layer; and interactive objects
   (`TileType.isInteractiveObject`: `OBJECT_INTERACTIVE_SINGLE` / `_PART`), one cell each, on the Interactive Objects
-  layer. A multi-tiled level object will block with its whole footprint once it can be placed. An enemy's other parts
+  layer. A placed object (section 11) blocks with its whole box, on the NPC layer. An enemy's other parts
   block nothing and may overlap other enemies and tiles; selecting, removing and the selection border still use the
   enemy's whole box (`boundsOf`).
 - **The rule:** anything placed on one of those two layers is refused when its box overlaps an object of that layer

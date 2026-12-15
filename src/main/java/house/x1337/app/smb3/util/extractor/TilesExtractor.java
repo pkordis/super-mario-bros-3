@@ -26,4 +26,22 @@ public interface TilesExtractor {
         }
         return ids;
     }
+
+    /**
+     * Resolves a flat, row-major run of tile ids, {@code tileIds[row * columns + column]}, into a {@code rows x
+     * columns} grid of tiles. Missing or unknown ids become {@code NULL_TILE}, so the grid never has gaps.
+     */
+    default Tile[][] toTileGrid(final int[] tileIds, final int rows, final int columns) {
+        final Tile[][] tiles = new Tile[rows][columns];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                final int index = row * columns + column;
+                final int id = (tileIds != null && index < tileIds.length)
+                    ? tileIds[index]
+                    : NULL_TILE.getId();
+                tiles[row][column] = getTilesProvider().findById(id).orElse(NULL_TILE);
+            }
+        }
+        return tiles;
+    }
 }

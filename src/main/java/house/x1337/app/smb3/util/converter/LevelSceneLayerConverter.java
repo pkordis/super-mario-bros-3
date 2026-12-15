@@ -3,17 +3,17 @@ package house.x1337.app.smb3.util.converter;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord.LevelSceneLayerData;
+import house.x1337.app.smb3.model.repository.ObjectPlacementRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.extractor.TilesExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 
 public interface LevelSceneLayerConverter extends TilesExtractor {
     /**
@@ -29,21 +29,13 @@ public interface LevelSceneLayerConverter extends TilesExtractor {
         final int columns
     ) {
         final int[] tileIds = (data != null) ? data.getTileIds() : null;
-        final Tile[][] tiles = new Tile[rows][columns];
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                final int index = r * columns + c;
-                final int id = (tileIds != null && index < tileIds.length)
-                        ? tileIds[index]
-                        : NULL_TILE.getId();
-                tiles[r][c] = getTilesProvider().findById(id).orElse(NULL_TILE);
-            }
-        }
+        final Tile[][] tiles = toTileGrid(tileIds, rows, columns);
         return LevelSceneLayer.builder()
             .type(type)
             .visible(true)
             .tiles(tiles)
             .enemyPlacements(toEnemyPlacements(data))
+            .objectPlacements(toObjectPlacements(data))
             .build();
     }
 
@@ -76,6 +68,7 @@ public interface LevelSceneLayerConverter extends TilesExtractor {
             .type(type)
             .tileIds((layer != null) ? extractTileIds(layer.getTiles()) : null)
             .enemyPlacements(toEnemyPlacementRecords(layer))
+            .objectPlacements(toObjectPlacementRecords(layer))
             .build();
     }
 
@@ -87,6 +80,35 @@ public interface LevelSceneLayerConverter extends TilesExtractor {
             .getEnemyPlacements()
             .stream()
             .map(placement -> new EnemyPlacementRecord(placement.stampId(), placement.x(), placement.y()))
+            .toList());
+    }
+
+    private List<ObjectPlacement> toObjectPlacements(final LevelSceneLayerData data) {
+        final List<ObjectPlacement> placements = new ArrayList<>();
+        if (data != null && data.getObjectPlacements() != null) {
+            data.getObjectPlacements().forEach(record -> placements.add(new ObjectPlacement(
+                record.getStampId(),
+                record.getColumn(),
+                record.getRow(),
+                record.getBehaviour()
+            )));
+        }
+        return placements;
+    }
+
+    private List<ObjectPlacementRecord> toObjectPlacementRecords(final LevelSceneLayer layer) {
+        if (layer == null || layer.getObjectPlacements() == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(layer
+            .getObjectPlacements()
+            .stream()
+            .map(placement -> new ObjectPlacementRecord(
+                placement.stampId(),
+                placement.column(),
+                placement.row(),
+                placement.behaviour()
+            ))
             .toList());
     }
 }

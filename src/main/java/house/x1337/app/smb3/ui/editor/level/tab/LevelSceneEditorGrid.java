@@ -6,6 +6,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.component.EnemyPlacementGrid;
@@ -44,6 +45,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETION_CARD;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLACK;
 import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
@@ -73,6 +75,7 @@ public class LevelSceneEditorGrid extends JPanel
     private final LevelSceneEditorTab tab;
     private final SpawnPointSprite spawnPointSprite;
     private final EnemyImages enemyImages;
+    private final ObjectImages objectImages;
     private final PlacementPreview placementPreview;
     private final BlockerFlash blockerFlash;
     @Setter(AccessLevel.NONE)
@@ -90,7 +93,8 @@ public class LevelSceneEditorGrid extends JPanel
         this.tab = tab;
         this.spawnPointSprite = spawnPointSprite;
         enemyImages = new EnemyImages(enemyTilesAssembler);
-        placementPreview = new PlacementPreview(tab, spawnPointSprite, enemyImages, this::imageOf);
+        objectImages = new ObjectImages(enemyTilesAssembler);
+        placementPreview = new PlacementPreview(tab, spawnPointSprite, enemyImages, objectImages, this::imageOf);
         blockerFlash = new BlockerFlash(this::repaint, System::currentTimeMillis);
     }
 
@@ -107,7 +111,7 @@ public class LevelSceneEditorGrid extends JPanel
                 blockerFlash.beginGesture();
                 hover(e);
                 if (e.getButton() != MouseEvent.BUTTON3) {
-                    tab.selectEnemyAt(levelPixelUnder(e));
+                    tab.selectPlacementAt(levelPixelUnder(e));
                 }
                 handle(e);
             }
@@ -179,8 +183,8 @@ public class LevelSceneEditorGrid extends JPanel
     }
 
     /**
-     * Arrow keys nudge the selected enemy by a pixel, by {@value #COARSE_NUDGE_PIXELS} with Shift, and Escape drops
-     * the selection. While no enemy is selected the keys are left to the scroll pane.
+     * Arrow keys nudge the selected enemy by a pixel, by {@value #COARSE_NUDGE_PIXELS} with Shift, or the selected
+     * object by a cell, and Escape drops the selection. While nothing is selected the keys are left to the scroll pane.
      */
     private void bindNudgeKeys() {
         bindNudgeKey(VK_LEFT, -1, 0);
@@ -189,6 +193,7 @@ public class LevelSceneEditorGrid extends JPanel
         bindNudgeKey(VK_DOWN, 0, 1);
         bindKey(getKeyStroke(VK_ESCAPE, 0), "dropEnemySelection", () -> {
             tab.setSelectedEnemyPlacement(null);
+            tab.setSelectedObjectPlacement(null);
             tab.updateStatus(hoveredCell);
             repaint();
         });
@@ -210,11 +215,15 @@ public class LevelSceneEditorGrid extends JPanel
 
     private void nudgeSelectedEnemy(final int dx, final int dy) {
         blockerFlash.beginGesture();
-        tab.nudgeSelectedEnemy(dx, dy);
+        if (tab.getSelectedObjectPlacement() != null) {
+            tab.nudgeSelectedObject(Integer.signum(dx), Integer.signum(dy));
+        } else {
+            tab.nudgeSelectedEnemy(dx, dy);
+        }
         tab.updateStatus(hoveredCell);
     }
 
-    /** A key action that only takes the key while an enemy is selected. */
+    /** A key action that only takes the key while an enemy or an object is selected. */
     private final class SelectedEnemyAction extends AbstractAction {
         private final transient Runnable action;
 
@@ -224,7 +233,7 @@ public class LevelSceneEditorGrid extends JPanel
 
         @Override
         public boolean isEnabled() {
-            return tab.getSelectedEnemyPlacement() != null;
+            return tab.getSelectedEnemyPlacement() != null || tab.getSelectedObjectPlacement() != null;
         }
 
         @Override
@@ -341,6 +350,7 @@ public class LevelSceneEditorGrid extends JPanel
                 }
             }
             if (layer.getType() == NON_PLAYABLE_CHARACTERS) {
+                drawObjects(graphics, layer.getObjectPlacements());
                 drawEnemies(graphics, layer.getEnemyPlacements(), tab, enemyImages);
             }
         }
@@ -360,11 +370,13 @@ public class LevelSceneEditorGrid extends JPanel
         }
 
         drawPortals(graphics);
+        drawPlatformBehaviours(graphics);
         drawSpawnPoint(graphics);
         drawRenderingStarter(graphics);
         drawLevelCompletionCard(graphics);
         if (isNpcLayerVisible()) {
             drawSelectedEnemy(graphics, tab);
+            drawSelectedObject(graphics);
         }
         if (hoveredCell != null) {
             placementPreview.paint(graphics, hoveredCell, hoveredEnemyPixel);
@@ -372,6 +384,42 @@ public class LevelSceneEditorGrid extends JPanel
         blockerFlash.paint(graphics);
 
         graphics.dispose();
+    }
+
+    /** Draws each placed object, as one image, over the cells it covers. */
+    private void drawObjects(final Graphics2D graphics, final List<ObjectPlacement> placements) {
+        final Rectangle clip = graphics.getClipBounds();
+        for (final ObjectPlacement placement : placements) {
+            tab.findObjectStampOf(placement).ifPresent(stamp -> {
+                final Rectangle box = pixelBox(stamp.cellsOf(placement).toPixelArea());
+                if (clip == null || clip.intersects(box)) {
+                    graphics.drawImage(objectImages.of(stamp), box.x, box.y, box.width, box.height, null);
+                }
+            });
+        }
+    }
+
+    /** Outlines each wooden platform that has a behavior, in the behavior's color. Hidden with the NPC layer. */
+    private void drawPlatformBehaviours(final Graphics2D graphics) {
+        if (!isNpcLayerVisible()) {
+            return;
+        }
+        for (final ObjectPlacement placement : tab.findObjectPlacements()) {
+            if (placement.behaviour() != null) {
+                tab.objectBoundsOf(placement).ifPresent(bounds -> drawBorder(
+                    graphics,
+                    WOODEN_PLATFORM_BEHAVIOUR.getColour(),
+                    pixelBox(bounds)
+                ));
+            }
+        }
+    }
+
+    private void drawSelectedObject(final Graphics2D graphics) {
+        final ObjectPlacement selected = tab.getSelectedObjectPlacement();
+        if (selected != null) {
+            tab.objectBoundsOf(selected).ifPresent(bounds -> drawBorder(graphics, SELECTED_ENEMY, pixelBox(bounds)));
+        }
     }
 
     private void drawSpawnPoint(final Graphics2D graphics) {

@@ -3,7 +3,6 @@ package house.x1337.app.smb3.game.object.level.enemy.placement;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelObject;
@@ -13,103 +12,56 @@ import house.x1337.app.smb3.game.object.level.dispenser.motion.DispenserMotionMa
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyMotionManager;
+import house.x1337.app.smb3.game.object.level.placement.BaseSpawner;
 import house.x1337.app.smb3.model.game.Coordinates;
-import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.service.EnemyStampService;
-import house.x1337.app.smb3.util.CastCapable;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
-import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_LEFT_PIXELS;
-import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_RIGHT_PIXELS;
-import static java.lang.Math.floor;
-import static java.lang.Math.floorDiv;
 import static java.util.Collections.unmodifiableMap;
 
 @Slf4j
 @Getter
 @Prototype
-@RequiredArgsConstructor
-public final class EnemySpawner implements GameEngineAware, CastCapable {
+public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
     private final Animator.Registry animatorRegistry = getBean(Animator.Registry.class);
     private final EnemyStampService enemyStampService = getBean(EnemyStampService.class);
     private final EnemyDepthAllocator depthAllocator = new EnemyDepthAllocator();
-    private final List<PlacedEnemy> placements = new ArrayList<>();
     private final Map<EnemyLevelObject, PlacedEnemy> placementsByEnemy = new IdentityHashMap<>();
-    private final GameEngine gameEngine;
 
-    private boolean openingScreenSpawned;
-    private boolean scrolledLeft;
-    private int lastScreenLeft;
+    public EnemySpawner(final GameEngine gameEngine) {
+        super(gameEngine);
+    }
 
     /**
      * Reads the level's enemy placements, after dropping the previous level's enemies. Nothing is
      * instantiated here: the first {@link #spawnPlacementsComingIntoView()} spawns the opening screen's
      * enemies, and later ones spawn as the scroll reaches their column.
      */
+    @Override
     public void spawn() {
         resetPlacedObjects();
-        placements.clear();
+        clearPlacements();
         placementsByEnemy.clear();
         depthAllocator.reset();
-        openingScreenSpawned = false;
+        setOpeningScreenSpawned(false);
 
-        final LevelScene.LevelSceneLayer layer = gameEngine.getLevelScene().getNonPlayableCharactersLayer();
+        final LevelScene.LevelSceneLayer layer = getLevelScene().getNonPlayableCharactersLayer();
         if (layer == null || layer.getEnemyPlacements() == null) {
             return;
         }
         layer.getEnemyPlacements().forEach(this::record);
-    }
-    public void spawnPlacementsComingIntoView() {
-        if (placements.isEmpty()) {
-            return;
-        }
-        final AxisAlignedBoundingBox screen = gameEngine.getCameraState().getActiveObjectRegion(0);
-        final int screenLeft = (int) floor(screen.left());
-        final int screenRight = (int) floor(screen.right());
-        if (!openingScreenSpawned) {
-            openingScreenSpawned = true;
-            lastScreenLeft = screenLeft;
-            scrolledLeft = true;
-            final int firstColumn = floorDiv(screenLeft - SPAWN_LOOK_AHEAD_LEFT_PIXELS, TILE_SPRITE_SIZE);
-            final int lastColumn = floorDiv(screenRight + SPAWN_LOOK_AHEAD_RIGHT_PIXELS, TILE_SPRITE_SIZE);
-            for (int column = firstColumn; column <= lastColumn; column++) {
-                spawnColumn(column);
-            }
-            return;
-        }
-        if (screenLeft != lastScreenLeft) {
-            scrolledLeft = screenLeft < lastScreenLeft;
-            lastScreenLeft = screenLeft;
-        }
-        final int lookAhead = scrolledLeft
-            ? screenLeft - SPAWN_LOOK_AHEAD_LEFT_PIXELS
-            : screenRight + SPAWN_LOOK_AHEAD_RIGHT_PIXELS;
-        spawnColumn(floorDiv(lookAhead, TILE_SPRITE_SIZE));
-    }
-
-    /** Spawns every placement in the column that has no instance out in the level. */
-    private void spawnColumn(final int column) {
-        for (final PlacedEnemy placement : placements) {
-            if (placement.column() == column && !placement.isSpawned()) {
-                spawnFrom(placement);
-            }
-        }
     }
 
     /**
@@ -170,14 +122,15 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
                 placement.x(), placement.y(), placement.stampId());
             return;
         }
-        placements.add(new PlacedEnemy(
+        getPlacements().add(new PlacedEnemy(
             stamp.get().getEnemyType(),
             placement.rendererCell(),
             dataOf(stamp.get()),
             placement.offsetInCell()
         ));
     }
-    private static Map<String, Object> dataOf(final EnemyStamp stamp) {
+
+    private Map<String, Object> dataOf(final EnemyStamp stamp) {
         return stamp.getData() == null ? Map.of() : unmodifiableMap(new HashMap<>(stamp.getData()));
     }
 
@@ -191,10 +144,11 @@ public final class EnemySpawner implements GameEngineAware, CastCapable {
      * <em>last</em> under {@code MODE_ATTRIBUTE}, so the type is the single source of truth for the mode:
      * a stored {@code mode} entry, which the editor refuses to save anyway, never overrides it.
      */
-    private void spawnFrom(final PlacedEnemy placement) {
+    @Override
+    public void spawnFrom(final PlacedEnemy placement) {
         final EnemyType enemyType = placement.getEnemyType();
         final LevelObjectType type = enemyType.getLevelObjectType();
-        final LevelObject levelObject = getBean(type.getInstanceType(), gameEngine, placement.getAnchor());
+        final LevelObject levelObject = getBean(type.getInstanceType(), getGameEngine(), placement.getCoordinates());
         final Map<String, Object> data = new HashMap<>(placement.getData());
         data.put(MODE_ATTRIBUTE, enemyType.getMode().name());
         levelObject.configure(new LevelObjectData(data));

@@ -7,6 +7,8 @@ import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.object.level.BakedLayerPainter;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.block.motion.BlockMotionManager;
+import house.x1337.app.smb3.game.object.level.platform.MovingSolidLevelObject;
+import house.x1337.app.smb3.game.object.level.platform.MovingSolidMotionManager;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
@@ -197,6 +199,9 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
                     position.setDY(0);
                 }
                 handleStandingOnObjects(levelScenePlayer, tVert);
+            } else if (standsOnAMovingSolid(levelScenePlayer)) {
+                runtimeState.stop();
+                position.setDY(0);
             } else if (!runtimeState.isInAir()) {
                 // Walked off ledge
                 position.setDY(0);
@@ -213,6 +218,26 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             }
         }
         return hitWall;
+    }
+
+    /**
+     * Stands the player on the top of a moving solid their feet come down on or rest on this tick, such as a wooden
+     * platform, which then carries them once it has moved.
+     */
+    private boolean standsOnAMovingSolid(final LevelScenePlayer levelScenePlayer) {
+        if (gameEngine == null) {
+            return false;
+        }
+        for (final MovingSolidMotionManager<?> manager : getMotionManagers(MovingSolidMotionManager.class)) {
+            for (final MovingSolidLevelObject solid : manager.getMovingSolids()) {
+                if (solid.supportsFeetOf(levelScenePlayer)) {
+                    solid.standOnTop(levelScenePlayer);
+                    solid.carry(levelScenePlayer);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

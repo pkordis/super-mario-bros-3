@@ -12,6 +12,7 @@ import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
+import house.x1337.app.smb3.enumeration.WoodenPlatformBehaviour;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.WorldMapLevelFont;
 import house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled;
@@ -202,6 +203,7 @@ class GameEnumHydratorTest {
             VirtualObjectType.class,
             WorldMapLayerType.class,
             WorldMapLevelFont.class,
+            WoodenPlatformBehaviour.class,
             WorldMapObjectTypeSingleTiled.class
         );
     }

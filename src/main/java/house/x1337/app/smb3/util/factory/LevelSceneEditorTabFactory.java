@@ -6,10 +6,12 @@ import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
+import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyTilesAssembler;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorGrid;
@@ -206,11 +208,16 @@ public interface LevelSceneEditorTabFactory {
             .type(sourceLayer.getType())
             .tiles(tiles)
             .enemyPlacements(copyOfEnemies(sourceLayer))
+            .objectPlacements(copyOfObjects(sourceLayer))
             .build();
     }
 
     private static List<EnemyPlacement> copyOfEnemies(final LevelSceneLayer layer) {
         return layer.getEnemyPlacements() == null ? new ArrayList<>() : new ArrayList<>(layer.getEnemyPlacements());
+    }
+
+    private static List<ObjectPlacement> copyOfObjects(final LevelSceneLayer layer) {
+        return layer.getObjectPlacements() == null ? new ArrayList<>() : new ArrayList<>(layer.getObjectPlacements());
     }
 
     private static LevelSceneLayer copyLevelSceneLayer(final LevelSceneLayer layer) {
@@ -224,6 +231,7 @@ public interface LevelSceneEditorTabFactory {
             .visible(layer.isVisible())
             .tiles(copy)
             .enemyPlacements(copyOfEnemies(layer))
+            .objectPlacements(copyOfObjects(layer))
             .build();
     }
 
@@ -254,7 +262,8 @@ public interface LevelSceneEditorTabFactory {
             getBean(LevelSceneImportRouter.class),
             getBean(TilePalettePanel.class),
             getBean(PaletteSelectionService.class),
-            getBean(EnemyStampService.class)
+            getBean(EnemyStampService.class),
+            getBean(ObjectStampService.class)
         );
     }
 

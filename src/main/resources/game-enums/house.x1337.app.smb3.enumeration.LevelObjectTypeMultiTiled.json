@@ -1,54 +1,100 @@
 {
   "BOOMERANG": {
     "label": "Boomerang",
-    "instanceType": "house.x1337.app.smb3.game.object.level.projectile.Boomerang"
+    "instanceType": "house.x1337.app.smb3.game.object.level.projectile.Boomerang",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "BOOMERANG_BROTHER": {
     "label": "Boomerang Brother",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.BoomerangBrother"
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.BoomerangBrother",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "BRICK_BLOCK": {
     "label": "Brick Block (breakable)",
-    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantBrickBlock"
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantBrickBlock",
+    "category": "NEUTRAL",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "EMPTY_BLOCK": {
     "label": "Empty Block (solid/used)",
-    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantEmptyBlock"
+    "instanceType": "house.x1337.app.smb3.game.object.level.block.GiantEmptyBlock",
+    "category": "NEUTRAL",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "GOOMBA": {
     "label": "Goomba",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba"
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "GOOMBA_PIPE_RIGHT_NORMAL": {
     "label": "Goomba dispensed by pipe (from left to right)",
-    "instanceType": "house.x1337.app.smb3.game.object.level.dispenser.goombapipe.GoombaPipe"
+    "instanceType": "house.x1337.app.smb3.game.object.level.dispenser.goombapipe.GoombaPipe",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "KOOPA_PARATROOPA": {
     "label": "Koopa Paratroopa",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.KoopaParaTroopa"
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.KoopaParaTroopa",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "KOOPA_TROOPA": {
     "label": "Koopa Troopa",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa"
-  },
-  "PARA_GOOMBA": {
-    "label": "Para-Goomba",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.ParaGoomba"
-  },
-  "PIRANHA_PLANT": {
-    "label": "Piranha Plant",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.PiranhaPlant"
-  },
-  "VENUS_FIRE_TRAP": {
-    "label": "Venus Fire Trap",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.venusfiretrap.VenusFireTrap"
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "MINI_GOOMBA": {
     "label": "Mini-Goomba",
-    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba"
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "PARA_GOOMBA": {
+    "label": "Para-Goomba",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.ParaGoomba",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
   },
   "PIRANHA_FIREBALL": {
     "label": "Piranha Fireball",
-    "instanceType": "house.x1337.app.smb3.game.object.level.projectile.PiranhaFireball"
+    "instanceType": "house.x1337.app.smb3.game.object.level.projectile.PiranhaFireball",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "PIRANHA_PLANT": {
+    "label": "Piranha Plant",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.PiranhaPlant",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "VENUS_FIRE_TRAP": {
+    "label": "Venus Fire Trap",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.piranha.venusfiretrap.VenusFireTrap",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "WOODEN_PLATFORM": {
+    "label": "Wooden Platform",
+    "instanceType": "house.x1337.app.smb3.game.object.level.platform.WoodenPlatform",
+    "category": "NEUTRAL",
+    "stampRows": 1,
+    "stampColumns": 3
   }
 }

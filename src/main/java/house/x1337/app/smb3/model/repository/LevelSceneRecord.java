@@ -51,5 +51,6 @@ public final class LevelSceneRecord implements Serializable {
         private LevelSceneLayerType type;
         private int[] tileIds;
         private List<EnemyPlacementRecord> enemyPlacements;
+        private List<ObjectPlacementRecord> objectPlacements;
     }
 }
