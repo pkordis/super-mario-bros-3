@@ -1,9 +1,9 @@
 <!-- Dev-Toolbox — Knowledge Base / Tool catalogue -->
 ### level/export_level.py
 
-Exports one scene of an original level to PNG, straight from the disassembly: the environment alone, and the
+Exports one scene of an original level to PNG, straight from the disassembly: the environment alone, the
 environment with the starting position of every entry in the scene's object list (a red 16x16 box on the start
-cell, labelled with the `OBJ_` name).
+cell, labelled with the `OBJ_` name), and the environment with every reward-dispensing block, hidden ones included.
 
 ```
 python level/export_level.py --level 1-3                  # main scene of 1-3
@@ -25,9 +25,27 @@ python level/export_level.py --list                       # every level file, it
 | `--output` | `captures/output/levels/<name>/` | |
 | `--dasm` | `~/Projects/smb3dasm` | |
 
-Writes `<name>_environment.png`, `<name>_objects.png` and `<name>_objects.json`. The JSON holds the header
-fields, the tile grid (one row of hex tile ids per string) and every object with its id, name, column, row and
-pixel position, plus the random pool the load used.
+Writes `<name>_environment.png`, `<name>_objects.png`, `<name>_reward_blocks.png` and `<name>_objects.json`. The
+JSON holds the header fields, the tile grid (one row of hex tile ids per string), every object with its id, name,
+column, row and pixel position, every reward block (below), plus the random pool the load used.
+
+**Reward blocks.** Every tile of the loaded grid is classified with the game's own bump tables in prg008, so the
+list matches what bumping the block does in play. `Level_ActionTiles` gives one base tile per group,
+`Level_ActionTiles_Range` the group's size and `Level_ActionTiles_OffFix` the group's start in `LATP_PowerUps` (the
+reward code) and `LATR_BlockResult` (the tile left behind). The groups are 0 green note, 1 coin-heaven launcher
+note, 2 note blocks (`$2E-$31`), 3 wood blocks (`$72-$75`), 4 ? blocks and bricks (`$60-$70`), 5 invisible blocks
+(`$44` coin, `$45` 1-up, `$46` coin-heaven note) and 6 the invisible plain note (`$03`). Groups 0-3 react to any
+hit, groups 4-6 only to a hit from below. Groups 5 and 6 are the hidden blocks. Each JSON entry has `tile`, `name`
+(`TILEA_*`), `reward`, `hidden`, `upward_hit_only`, `column`, `row`, `x` and `y`. Reward codes map to
+`mushroom_or_flower` (1), `mushroom_or_leaf` (2), `star` (3), `coin` (4), `coin_or_star` (5, a star only while the
+player is invincible), `vine` (7), `ten_coins` (8), `one_up` (9) and `p_switch` (10). Tiles with code 0 (nothing,
+e.g. plain note or wood blocks and the muncher `$66`) or 6 (plain brick) are left out. The one exception is the
+invisible coin-heaven note `$46`: its code is 0, but its result tile is `$10` (the launcher note), so it is listed as
+`coin_heaven_note`. The visible launcher `$71` is not listed. The overlay draws visible blocks in orange and hidden
+ones in magenta. The loader already replaces a collected 1-up brick with an empty block (`LoadLevel_PowerBlock`,
+prg014), so a fresh load shows every 1-up. The desert-only pipeworks group is skipped, since it never gives
+anything. Checked: 1-1 lists 10 visible blocks, 1-2 a hidden 1-up at column 75 row 13, 1-5 a hidden coin-heaven
+note at column 57 row 12, 2-2 a hidden 1-up at column 77 row 17.
 
 **Random decorations.** Plains fixed-size generator 3, `LoadLevel_RandomPUpClouds` (prg014), places 60 power-up
 clouds (`TILE1_PUPCLOUD_M/F/S`) on rows 0-9. Each cloud calls `Randomize` and takes its row and column from

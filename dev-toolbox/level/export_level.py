@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Export one scene of an original level to PNG: the environment alone, and the environment with
-the starting position of every object in the scene's object list.
+Export one scene of an original level to PNG: the environment alone, the environment with the
+starting position of every object in the scene's object list, and the environment with every
+block that gives a reward when bumped (hidden ones included).
 
 How it works:
   1. Assembles the disassembly with its bundled nesasm into a temp dir (ROM + symbol file).
@@ -9,6 +10,8 @@ How it works:
      tile memory ends up exactly as the game builds it.
   3. Draws every 16x16 tile from the tileset's tile layout, the level's BG CHR banks and its
      BG palette, then overlays the object list.
+  4. Classifies every tile with the game's own bump tables (Level_ActionTiles, LATP_PowerUps)
+     to find the reward blocks.
 
 Examples:
   python level/export_level.py --level 1-3
@@ -18,7 +21,7 @@ Examples:
   python level/export_level.py --level 1-3 --random-frames 1234 # other random cloud positions
 
 Outputs (default captures/output/levels/<name>/):
-  <name>_environment.png, <name>_objects.png, <name>_objects.json
+  <name>_environment.png, <name>_objects.png, <name>_reward_blocks.png, <name>_objects.json
 """
 import argparse
 import json
@@ -56,6 +59,26 @@ COLUMNS_PER_SCREEN = 16
 TITLE_RANDOM_SEED = 0x88
 RANDOM_POOL_SIZE = 10
 DEFAULT_RANDOM_FRAMES = 600
+
+# Groups of Level_ActionTiles (prg008): 0-3 react to any hit, 4-6 only to a hit from below, and 5-6 are the
+# invisible blocks (coin/1-up/coin-heaven note, and the plain note block).
+ACTION_TILE_GROUPS = 7
+UPWARD_ACTION_TILE_GROUPS = (4, 5, 6)
+HIDDEN_ACTION_TILE_GROUPS = (5, 6)
+# LATP_PowerUps codes; 0 (nothing) and 6 (plain brick) give no reward.
+BLOCK_REWARDS = {
+    1: "mushroom_or_flower",
+    2: "mushroom_or_leaf",
+    3: "star",
+    4: "coin",
+    5: "coin_or_star",
+    7: "vine",
+    8: "ten_coins",
+    9: "one_up",
+    10: "p_switch",
+}
+# LATR_BlockResult value that turns the bumped tile into a coin-heaven launcher note block.
+COIN_HEAVEN_NOTE_RESULT = 0x10
 
 # Mesen's default 2C02 palette, so exports match Mesen screenshots.
 NES_PALETTE = [
@@ -657,6 +680,83 @@ def read_objects(rom: Rom, address: int, names: dict[int, str], vertical: bool) 
         offset += 3
 
 
+def tile_names(dasm: Path) -> dict[int, str]:
+    """Names of the tiles every level tileset shares (TILEA_*)."""
+    names = {}
+    for line in (dasm / "smb3.asm").read_text(errors="replace").splitlines():
+        match = re.match(r"^(TILEA_\w+)\s*=\s*\$([0-9A-Fa-f]+)", line)
+        if match:
+            names.setdefault(int(match.group(2), 16), match.group(1))
+    return names
+
+
+def read_reward_blocks(rom: Rom, symbols: dict[str, int], banks: dict[str, int], tiles: list[list[int]],
+                       names: dict[int, str]) -> list[dict]:
+    """Every block in the tile grid that gives something when bumped, as the game's bump logic classifies it.
+
+    Level_ActionTiles holds one base tile per group, Level_ActionTiles_Range the group's size, and
+    Level_ActionTiles_OffFix where the group starts in LATP_PowerUps (reward code) and LATR_BlockResult (tile
+    left behind). The desert-only last group is left out: it never gives anything.
+    """
+    bank = banks["Level_ActionTiles"]
+    bases = rom.prg(bank, symbols["Level_ActionTiles"], ACTION_TILE_GROUPS)
+    ranges = rom.prg(bank, symbols["Level_ActionTiles_Range"], ACTION_TILE_GROUPS)
+    fixes = rom.prg(bank, symbols["Level_ActionTiles_OffFix"], ACTION_TILE_GROUPS)
+
+    def classify(tile: int) -> tuple[int, int, int] | None:
+        for group in range(ACTION_TILE_GROUPS - 1, -1, -1):
+            relative = (tile - bases[group]) & 0xFF
+            if relative < ranges[group]:
+                index = relative + fixes[group]
+                return (group, rom.prg_byte(bank, symbols["LATP_PowerUps"] + index),
+                        rom.prg_byte(bank, symbols["LATR_BlockResult"] + index))
+        return None
+
+    blocks = []
+    for row, line in enumerate(tiles):
+        for column, tile in enumerate(line):
+            found = classify(tile)
+            if found is None:
+                continue
+            group, code, result = found
+            hidden = group in HIDDEN_ACTION_TILE_GROUPS
+            reward = BLOCK_REWARDS.get(code)
+            if reward is None and hidden and result == COIN_HEAVEN_NOTE_RESULT:
+                reward = "coin_heaven_note"
+            if reward is None:
+                continue
+            blocks.append({
+                "tile": f"${tile:02X}",
+                "name": names.get(tile, f"TILE_{tile:02X}"),
+                "reward": reward,
+                "hidden": hidden,
+                "upward_hit_only": group in UPWARD_ACTION_TILE_GROUPS,
+                "column": column,
+                "row": row,
+                "x": column * 16,
+                "y": row * 16,
+            })
+    return blocks
+
+
+def draw_reward_blocks(environment: Image.Image, blocks: list[dict], scale: int) -> Image.Image:
+    image = environment.copy()
+    draw = ImageDraw.Draw(image, "RGBA")
+    font = ImageFont.load_default(size=max(8, 5 * scale))
+    for number, block in enumerate(blocks):
+        x, y = block["x"] * scale, block["y"] * scale
+        size = 16 * scale
+        color = (255, 0, 255) if block["hidden"] else (255, 200, 0)
+        draw.rectangle([x, y, x + size - 1, y + size - 1], fill=color + (90,), outline=color + (255,),
+                       width=max(1, scale // 2))
+        label = block["reward"] + (" (hidden)" if block["hidden"] else "")
+        text_y = y - (number % 2 + 1) * (5 * scale + 2)
+        box = draw.textbbox((x, text_y), label, font=font)
+        draw.rectangle([box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1], fill=(0, 0, 0, 170))
+        draw.text((x, text_y), label, fill=(255, 255, 255, 255), font=font)
+    return image
+
+
 def draw_objects(environment: Image.Image, objects: list[dict], scale: int) -> Image.Image:
     image = environment.copy()
     draw = ImageDraw.Draw(image, "RGBA")
@@ -749,9 +849,12 @@ def main():
                                          Image.NEAREST)
     objects = read_objects(rom, objects_address, names, scene.header["vertical"])
     with_objects = draw_objects(environment, objects, args.scale)
+    reward_blocks = read_reward_blocks(rom, symbols, banks, tiles, tile_names(dasm))
+    with_reward_blocks = draw_reward_blocks(environment, reward_blocks, args.scale)
 
     environment.save(output / f"{level_name}_environment.png")
     with_objects.save(output / f"{level_name}_objects.png")
+    with_reward_blocks.save(output / f"{level_name}_reward_blocks.png")
     (output / f"{level_name}_objects.json").write_text(json.dumps({
         "layout": f"${scene.layout:04X}",
         "tileset": scene.tileset,
@@ -759,9 +862,12 @@ def main():
         "random_pool": random_pool.hex(" ").upper(),
         "tiles": [" ".join(f"{tile:02X}" for tile in row) for row in tiles],
         "objects": objects,
+        "reward_blocks": reward_blocks,
     }, indent=2))
+    hidden = sum(block["hidden"] for block in reward_blocks)
     print(f"Tileset {scene.tileset}, {scene.header['screens']} screens"
-          f"{' (vertical)' if scene.header['vertical'] else ''}, {len(objects)} objects")
+          f"{' (vertical)' if scene.header['vertical'] else ''}, {len(objects)} objects, "
+          f"{len(reward_blocks)} reward blocks ({hidden} hidden)")
     print(f"Wrote {output}")
 
 
