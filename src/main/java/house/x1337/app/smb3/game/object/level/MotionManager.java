@@ -37,6 +37,14 @@ public interface MotionManager extends ImageResourceLoader, SoundPlayerAware {
     }
 
     /**
+     * Brings the objects handed to this manager but not yet in the scene into it, drawn where they stand, without
+     * moving them. Used while gameplay is halted, so the objects show before their first tick. Default: nothing.
+     */
+    default void bringSpawnedIntoScene() {
+        // Do nothing
+    }
+
+    /**
      * Drops whatever state belongs to one level. Managers whose population is spawned during play (the
      * reward items) empty themselves as their objects are collected or expire and need nothing here;
      * managers that are handed the objects a level was <em>authored</em> with — the enemies — must clear

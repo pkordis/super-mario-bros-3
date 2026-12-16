@@ -22,7 +22,17 @@
   - **Another scene:** `levelSceneService.findById`; the host's `swapLevelScene(scene, LevelRunStart.carryOver(mode))`
     detaches the run (`detachLevelRun`), `GameEngine.useLevelScene(scene)`, `buildLevel(start)`. The new player then
     comes out of the exit. A scene that is not saved fades back in and restarts the level.
-  - In both: `beginPipeExit(exit)`, `centreVerticalScrollOn(exit)`, `fadeIn(STANDARD, ...)`.
+  - In both: `beginPipeExit(exit)`, `centreVerticalScrollOn(exit)`, `GameEngine.showActiveObjectsInViewThisFrame()`,
+    `fadeIn(STANDARD, ...)`.
+- **Objects show during the exit** (SMB3-120): the fade-in and the exit halt gameplay, and the halted ticks skip the
+  spawn pass, so the enemies, platforms and card of the exit's screen used to appear only once the player was out.
+  The arrival now flags the engine, and on that same frame, right after `CameraState.placeOnTarget()` has put the
+  camera on the exit, `GameEngine` spawns every unspawned placement in the view (`BaseSpawner.spawnPlacementsInView`,
+  the opening-screen pass, which also restarts the look-ahead from the new view; the card through
+  `spawnCardComingIntoView`) and calls `MotionManager.bringSpawnedIntoScene()`, which builds and places their sprites
+  without a tick. They stand still until the halt ends; that frame is their init frame, so they move on the first
+  running tick. The same pass covers same-scene trips and warp arrivals, where the spawner had already spawned its
+  opening screen elsewhere. Placements already live are not spawned again.
 - **Exit waits for the fade-in:** `tickPipeExiting` only snapshots while `FadingEngine.isHaltingGameplay()`.
 - **`LevelRunStart`** (`game.engine`): `FRESH` (`SHRUNK`, timer restarted, P-meter emptied by
   `PlayerData.resetPowerMeter()`) is what `buildLevel()` uses; `carryOver(mode)` keeps the suit, the P-meter charge

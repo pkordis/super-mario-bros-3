@@ -53,6 +53,11 @@ public class WoodenPlatformMotionManager implements MovingSolidMotionManager<Woo
         activeInstances.clear();
     }
 
+    @Override
+    public void bringSpawnedIntoScene() {
+        activeInstances.forEach(WoodenPlatform::spawnIntoScene);
+    }
+
     public void spawn(final WoodenPlatform platform) {
         activeInstances.add(platform);
     }

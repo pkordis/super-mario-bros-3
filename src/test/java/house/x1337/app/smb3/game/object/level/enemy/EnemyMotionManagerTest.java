@@ -263,6 +263,34 @@ class EnemyMotionManagerTest {
         assertThat(broadPhase.query(enemy.getBounds())).containsExactly(enemy);
     }
 
+    @Test
+    @DisplayName("Bringing spawned enemies into the scene builds them without moving them, once")
+    void bringingSpawnedEnemiesIntoTheSceneDoesNotMoveThem() {
+        // Prepare - one just built from its placement, one already in the scene
+        final StubEnemy fresh = enemyAt(32);
+        fresh.setSpawnedIntoScene(false);
+        fresh.setStepPixels(1);
+        final StubEnemy live = enemyAt(64);
+        manager.spawn(fresh);
+        manager.spawn(live);
+
+        // Execute - while gameplay is halted
+        manager.bringSpawnedIntoScene();
+
+        // Verify
+        assertThat(fresh.getSpawnIntoSceneCount()).as("Initialised").isEqualTo(1);
+        assertThat(live.getSpawnIntoSceneCount()).as("Already in the scene").isZero();
+        assertThat(fresh.motionUpdates + live.motionUpdates).as("Nothing moved").isZero();
+        assertThat(broadPhase.query(fresh.getBounds())).as("Nor offered to the collision pass").isEmpty();
+
+        // Execute - the first tick once gameplay runs again
+        manager.update();
+
+        // Verify - its init frame was the one it was brought in on
+        assertThat(fresh.getSpawnIntoSceneCount()).as("Initialised once").isEqualTo(1);
+        assertThat(fresh.getPosition().x()).isCloseTo(33, within(1e-9));
+    }
+
     // -------------------------------------------------------------------------
     // Leaving the screen
     // -------------------------------------------------------------------------
