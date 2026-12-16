@@ -157,10 +157,11 @@ class PortalTransitTest {
         runEngineQueue();
 
         // Verify
-        final InOrder inOrder = inOrder(fadingEngine, host, arrivingPlayer);
+        final InOrder inOrder = inOrder(fadingEngine, host, arrivingPlayer, gameEngine);
         inOrder.verify(host).swapLevelScene(destination, carryOver(RACCOON));
         inOrder.verify(arrivingPlayer).beginPipeExit(exit);
         inOrder.verify(arrivingPlayer).centreVerticalScrollOn(exit);
+        inOrder.verify(gameEngine).showActiveObjectsInViewThisFrame();
         inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
         verify(currentPlayer, never()).beginPipeExit(any());
         verify(host, never()).requestLevelSceneRestart();
@@ -181,9 +182,10 @@ class PortalTransitTest {
         // Verify
         verify(host, never()).swapLevelScene(any(), any());
         verifyNoInteractions(levelSceneService);
-        final InOrder inOrder = inOrder(currentPlayer, fadingEngine);
+        final InOrder inOrder = inOrder(currentPlayer, fadingEngine, gameEngine);
         inOrder.verify(currentPlayer).beginPipeExit(exit);
         inOrder.verify(currentPlayer).centreVerticalScrollOn(exit);
+        inOrder.verify(gameEngine).showActiveObjectsInViewThisFrame();
         inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
     }
 
@@ -266,8 +268,9 @@ class PortalTransitTest {
         runEngineQueue();
 
         // Verify
-        final InOrder inOrder = inOrder(currentPlayer, fadingEngine);
+        final InOrder inOrder = inOrder(currentPlayer, fadingEngine, gameEngine);
         inOrder.verify(currentPlayer).beginWarpArrival(exit);
+        inOrder.verify(gameEngine).showActiveObjectsInViewThisFrame();
         inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
         verify(currentPlayer, never()).beginPipeExit(any());
         verify(currentPlayer, never()).centreVerticalScrollOn(any());

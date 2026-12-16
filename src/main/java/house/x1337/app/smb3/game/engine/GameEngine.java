@@ -99,15 +99,16 @@ public final class GameEngine extends GameEngineCapabilities {
     private final PlayerData playerData;
     private final List<Player> allPlayers = new ArrayList<>();
 
+    private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
     private LevelScene levelScene;
-    private WorldMapRun worldMapRun;
+    private ObjectSpawner objectSpawner;
+    private StaticEnvironmentCollisionGrid collisionGrid;
     private WorldMapBrotherSprites worldMapBrotherSprites;
     private WorldMapClearEffectSprite worldMapClearEffectSprite;
-    private boolean mapMusicHeld;
+    private WorldMapRun worldMapRun;
     private WorldMapScreen worldMapScreen;
-    private StaticEnvironmentCollisionGrid collisionGrid;
-    private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
-    private ObjectSpawner objectSpawner;
+    private boolean mapMusicHeld;
+    private boolean showingActiveObjectsInView;
 
     private GameContext gameContext = LEVEL_SCENE;
     private HeadsUpDisplay headsUpDisplay;
@@ -558,11 +559,33 @@ public final class GameEngine extends GameEngineCapabilities {
         final double alpha = simulationAccumulator / SIMULATION_DT;
         allPlayers.forEach(player -> player.interpolateVisualPosition(alpha));
         cameraState.placeOnTarget();
+        if (showingActiveObjectsInView && gameContext == LEVEL_SCENE) {
+            showingActiveObjectsInView = false;
+            showActiveObjectsInView();
+        }
         if (gameContext == WORLD_MAP && worldMapScreen != null) {
             worldMapScreen.follow(cameraState.getPosition());
         }
 
         headsUpDisplay.update(timePerFrame);
+    }
+
+    /**
+     * Shows the active objects in the view at the end of this frame, once the camera is placed, standing still until
+     * gameplay runs again: a player arriving in a scene comes out of its portal while gameplay is halted, and the
+     * surrounding objects would otherwise show only once it is out.
+     */
+    public void showActiveObjectsInViewThisFrame() {
+        showingActiveObjectsInView = true;
+    }
+
+    private void showActiveObjectsInView() {
+        activeObjectGrid.spawnEnemiesInView();
+        if (objectSpawner != null) {
+            objectSpawner.spawnPlacementsInView();
+        }
+        levelCompletion.spawnCardComingIntoView();
+        motionManagers.forEach(MotionManager::bringSpawnedIntoScene);
     }
 
     public void setupLevel(final LevelScene levelScene) {

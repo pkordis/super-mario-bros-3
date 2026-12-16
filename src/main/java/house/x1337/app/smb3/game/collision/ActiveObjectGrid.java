@@ -169,6 +169,11 @@ public final class ActiveObjectGrid<T extends ActiveLevelObject> {
         enemySpawner.spawnPlacementsComingIntoView();
     }
 
+    /** Spawns every unspawned placed enemy in the view, as on the opening screen, wherever the view is now. */
+    public void spawnEnemiesInView() {
+        enemySpawner.spawnPlacementsInView();
+    }
+
     /**
      * A live enemy has left the screen or the level: its placement may spawn it again.
      *

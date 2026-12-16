@@ -32,7 +32,7 @@ import static java.util.concurrent.TimeUnit.NANOSECONDS;
  *   <li>On the engine frame after it is black, the destination scene replaces the current one, unless the link stays
  *   inside the scene.</li>
  *   <li>The player starts coming out of the linked portal, with the camera on it: out of its pipe for a pipe portal,
- *   rising out of the ground below it for a warp portal.</li>
+ *   rising out of the ground below it for a warp portal. The active objects in the view are shown, standing still.</li>
  *   <li>The screen fades in. The exit plays out once it has.</li>
  * </ol>
  */
@@ -110,6 +110,7 @@ public final class PortalTransit implements PortalLinkRulesAware {
                     player.beginWarpArrival(destination);
                 }
             });
+            gameEngine.showActiveObjectsInViewThisFrame();
             fadingEngine.fadeIn(STANDARD, () -> running.set(false));
         } catch (final RuntimeException e) {
             log.error("Pipe trip to portal {} failed; restarting the level", destination.getId(), e);

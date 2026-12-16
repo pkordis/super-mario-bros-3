@@ -217,6 +217,48 @@ class EnemySpawnerTest {
     }
 
     @Test
+    @DisplayName("Spawning in view, after the opening screen, spawns the whole new view and nothing already live")
+    void spawningInViewCoversTheWholeNewView() {
+        // Prepare - the opening screen at x = 0 spawns column 2; the view then jumps to x = 1600 (100 to 116)
+        givenAPlacedGoombaAt(PLACED_COLUMN);
+        givenAPlacedGoombaAt(97);
+        givenAPlacedGoombaAt(98);
+        givenAPlacedGoombaAt(117);
+        givenAPlacedGoombaAt(118);
+        enemySpawner.spawn();
+        givenTheScreenAt(0);
+        enemySpawner.spawnPlacementsComingIntoView();
+        givenTheScreenAt(1600);
+
+        // Execute
+        enemySpawner.spawnPlacementsInView();
+
+        // Verify - the look-ahead runs from 1568 (column 98) to 1872 (column 117)
+        assertThat(goombaMotionManager.getActiveInstances()).hasSize(3);
+        staticBeanFactory.verify(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(PLACED_COLUMN)));
+        staticBeanFactory.verify(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(98)));
+        staticBeanFactory.verify(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(117)));
+    }
+
+    @Test
+    @DisplayName("Spawning in view before the first tick stands in for the opening screen")
+    void spawningInViewStandsInForTheOpeningScreen() {
+        // Prepare - column 18 starts at x = 288, past the right look-ahead of a view at x = 0
+        givenAPlacedGoombaAt(PLACED_COLUMN);
+        givenAPlacedGoombaAt(18);
+        enemySpawner.spawn();
+        givenTheScreenAt(0);
+        enemySpawner.spawnPlacementsInView();
+
+        // Execute - the first tick, with the view where it was
+        enemySpawner.spawnPlacementsComingIntoView();
+
+        // Verify - no second opening pass, and the placement spawned in view is not spawned again
+        assertThat(goombaMotionManager.getActiveInstances()).hasSize(1);
+        staticBeanFactory.verify(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(PLACED_COLUMN)));
+    }
+
+    @Test
     @DisplayName("A released placement in the look-ahead column respawns at once, even while the screen is still")
     void aReleasedPlacementAtTheLookAheadRespawnsAtOnce() {
         // Prepare - spawned at the right look-ahead, then deleted alive while the screen held still
