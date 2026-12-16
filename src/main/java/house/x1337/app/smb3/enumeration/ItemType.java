@@ -4,8 +4,7 @@ import house.x1337.app.smb3.util.EnumValuesMatcher;
 
 public enum ItemType implements EnumValuesMatcher<ItemType> {
     ANCHOR,
-    COIN_MULTIPLE,
-    COIN_SINGLE,
+    COIN,
     FIRE_FLOWER,
     FROG_SUIT,
     HAMMER,
@@ -15,9 +14,9 @@ public enum ItemType implements EnumValuesMatcher<ItemType> {
     MUSIC_BOX,
     ONE_UP_MUSHROOM,
     POWER_WING,
+    STARMAN,
     SUPER_LEAF,
     SUPER_MUSHROOM,
-    STARMAN,
     SWITCH_BLOCK,
     TANOOKI_SUIT
 }

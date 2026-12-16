@@ -13,7 +13,7 @@ import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.ItemType.COIN_SINGLE;
+import static house.x1337.app.smb3.enumeration.ItemType.COIN;
 import static house.x1337.app.smb3.enumeration.ItemType.ONE_UP_MUSHROOM;
 import static house.x1337.app.smb3.enumeration.ItemType.STARMAN;
 import static house.x1337.app.smb3.enumeration.ItemType.SWITCH_BLOCK;
@@ -38,13 +38,13 @@ public interface RewardDispensingLevelObject extends LevelObject {
         final LevelScenePlayer levelScenePlayer,
         final RewardDispenseSide side
     ) {
-        if (levelScenePlayer.isSmall() && getReward().isNoneOf(COIN_SINGLE, ONE_UP_MUSHROOM, STARMAN, SWITCH_BLOCK)) {
+        if (levelScenePlayer.isSmall() && getReward().isNoneOf(COIN, ONE_UP_MUSHROOM, STARMAN, SWITCH_BLOCK)) {
             onSuperMushroomDispensed(levelScenePlayer, GROWING_CAPABLE, side);
             return;
         }
 
         switch (getReward()) {
-            case COIN_SINGLE:
+            case COIN:
                 onCoinDispensed(levelScenePlayer);
                 break;
             case SUPER_LEAF:

@@ -33,6 +33,8 @@ not, build it in that directory so it is reusable by the next agent.
   - [level/export_level.py](dev-toolbox/03-tool-catalogue-18-level-exportlevel-py.md)
   - [level/export_scroll_mode.py](dev-toolbox/03-tool-catalogue-19-level-exportscrollmode-py.md)
   - [kb/kb_index.py](dev-toolbox/03-tool-catalogue-20-kb-kbindex-py.md)
+  - [image/generate_coin_count_overlays.py](dev-toolbox/03-tool-catalogue-21-image-generatecoincountoverlays-py.md)
+  - [db/rename_coin_rewards.py](dev-toolbox/03-tool-catalogue-22-db-renamecoinrewards-py.md)
 - [How to add a new tool](dev-toolbox/04-how-to-add-a-new-tool.md)
 - [Worked example — coin pop trajectory](dev-toolbox/05-worked-example-coin-pop-trajectory.md)
 - [Relationship to other KB documents](dev-toolbox/06-relationship-to-other-kb-documents.md)
