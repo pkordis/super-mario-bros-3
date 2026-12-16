@@ -37,7 +37,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static house.x1337.app.smb3.enumeration.BlockType.NOTE_BLOCK_NO_REWARD;
 import static house.x1337.app.smb3.enumeration.BlockType.NOTE_BLOCK_WITH_REWARD;
-import static house.x1337.app.smb3.enumeration.ItemType.COIN_SINGLE;
+import static house.x1337.app.smb3.enumeration.ItemType.COIN;
 import static house.x1337.app.smb3.enumeration.ItemType.ONE_UP_MUSHROOM;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -240,8 +240,8 @@ class NoteBlockRewardTest {
     @DisplayName("A coin comes out above the block whichever side it is struck on")
     void aCoinIsAlwaysAbove() {
         // Prepare
-        final Block fromBelow = noteBlock("COIN_SINGLE");
-        final Block fromAbove = noteBlock("COIN_SINGLE");
+        final Block fromBelow = noteBlock("COIN");
+        final Block fromAbove = noteBlock("COIN");
         final LevelScenePlayer player = player(false);
         when(collisionGrid.getBumpProbeY()).thenReturn(0);
         when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
@@ -296,7 +296,7 @@ class NoteBlockRewardTest {
         // Verify
         assertThat(oneUp.getReward()).isEqualTo(ONE_UP_MUSHROOM);
         assertThat(oneUp.getBlockType()).isEqualTo(NOTE_BLOCK_WITH_REWARD);
-        assertThat(unconfigured.getReward()).as("A coin, by default").isEqualTo(COIN_SINGLE);
+        assertThat(unconfigured.getReward()).as("A coin, by default").isEqualTo(COIN);
     }
 
     private Block noteBlock(final String reward) {

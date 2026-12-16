@@ -16,7 +16,8 @@ distinguishes. They share the vast majority of their behaviour, so they live in 
   <li><b>{@code BRICK_BLOCK_WITH_REWARD}</b> — <em>identical</em> reward behaviour to the question
       block (dispense → become an {@link EmptyBlock} → bounce), but wearing the plain brick look
       and shimmer of the breakable brick ({@link BrickBlockAnimator}). A brick that contains an item
-      never breaks — it spends its contents and turns solid, exactly like a "?" block.</li>
+      never breaks — it spends its contents and turns solid, exactly like a "?" block. A coin brick with {@code numberOfCoins} stays a brick while
+      coins are left and its run lasts; see {@code kb/coin-brick.md}.</li>
   <li><b>{@code BRICK_BLOCK_NO_REWARD}</b> — breakable brick: large Mario shatters it into four
       fragments; small Mario bounces it in place.</li>
   <li><b>{@code BRICK_SWITCH_BLOCK_SPAWNER} / {@code QUESTION_SWITCH_BLOCK_SPAWNER}</b> — reward

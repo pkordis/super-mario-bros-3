@@ -20,6 +20,7 @@ import house.x1337.app.smb3.game.object.level.block.animator.QuestionBlockAnimat
 import house.x1337.app.smb3.game.object.level.block.animator.SwitchBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.animator.WarpNoteBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.animator.WoodBlockAnimator;
+import house.x1337.app.smb3.game.object.level.block.motion.BrickBlockMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.NoteBlockBounceMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.WoodBlockBounceMotionManager;
@@ -47,7 +48,6 @@ import static house.x1337.app.smb3.enumeration.BlockType.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.BlockType.QUESTION_SWITCH_BLOCK_SPAWNER;
 import static house.x1337.app.smb3.enumeration.BlockType.WOOD_BLOCK_NO_REWARD;
 import static house.x1337.app.smb3.enumeration.BlockType.WOOD_BLOCK_WITH_REWARD;
-import static house.x1337.app.smb3.enumeration.ItemType.COIN_SINGLE;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
 import static house.x1337.app.smb3.enumeration.RewardDispenseSide.ABOVE;
 import static house.x1337.app.smb3.enumeration.RewardDispenseSide.BELOW;
@@ -67,6 +67,8 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 @Prototype
 @RequiredArgsConstructor
 public class Block implements AnimatableLevelObject, BreakableBrickCapabilities, RewardDispensingLevelObject {
+    private static final String NUMBER_OF_COINS = "numberOfCoins";
+
     private final QuestionBlockAnimator questionBlockAnimator = getBean(QuestionBlockAnimator.class);
     private final BrickBlockAnimator brickBlockAnimator = getBean(BrickBlockAnimator.class);
     private final NoteBlockAnimator noteBlockAnimator = getBean(NoteBlockAnimator.class);
@@ -81,6 +83,8 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     );
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final LevelObjectService levelObjectService = getBean(LevelObjectService.class);
+    private final BrickBlockMotionManager brickBlockMotionManager = getBean(BrickBlockMotionManager.class);
+    private final MultiCoinRun multiCoinRun = getBean(MultiCoinRun.class);
 
     private final GameEngine gameEngine;
     private final ImageResource imageResource;
@@ -90,6 +94,8 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     private ItemType reward;
     private BlockType blockType;
     private boolean invisible;
+    private int numberOfCoins = 1;
+    private int coinsGiven;
 
     @Override
     public void configure(final LevelObjectData data) {
@@ -115,11 +121,13 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             return;
         }
         if (!hasReward()) {
+            warnIfNumberOfCoinsIsSet(data);
             return;
         }
         reward = data
             .getEnum(ItemType.class, "reward")
-            .orElse(COIN_SINGLE);
+            .orElse(ItemType.COIN);
+        configureNumberOfCoins(data);
         log.debug(
             "Reward block {} at {}x{}, configured with reward {}",
             blockType,
@@ -127,6 +135,30 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             offset.y(),
             reward
         );
+    }
+
+    /** A coin brick gives up to {@code numberOfCoins} coins, 1 when the value is missing or unusable. */
+    private void configureNumberOfCoins(final LevelObjectData data) {
+        if (blockType != BRICK_BLOCK_WITH_REWARD || reward != ItemType.COIN) {
+            warnIfNumberOfCoinsIsSet(data);
+            return;
+        }
+        numberOfCoins = data.getInteger(NUMBER_OF_COINS).orElse(1);
+        if (numberOfCoins < 1) {
+            log.warn("Coin brick at {}x{} has numberOfCoins {}, using 1", offset.x(), offset.y(), numberOfCoins);
+            numberOfCoins = 1;
+        }
+    }
+
+    private void warnIfNumberOfCoinsIsSet(final LevelObjectData data) {
+        if (data.asMap() != null && data.asMap().containsKey(NUMBER_OF_COINS)) {
+            log.warn(
+                "Block {} at {}x{} is not a coin brick, numberOfCoins disregarded",
+                blockType,
+                offset.x(),
+                offset.y()
+            );
+        }
     }
 
     @Override
@@ -248,6 +280,15 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     }
 
     private void hit(final LevelScenePlayer levelScenePlayer) {
+        if (coinsGiven > 0 && brickBlockMotionManager.isBlockBumpActiveAt(offset)) {
+            // A coin brick still bouncing from its last coin gives nothing
+            return;
+        }
+        if (keepsCoinsAfterThisOne()) {
+            giveACoinAndStay(levelScenePlayer);
+            return;
+        }
+        multiCoinRun.end(this);
         invisible = false;
         final StaticEnvironmentCollisionGrid collisionGrid = levelScenePlayer.getCollisionGrid();
         final GameEngine gameEngine = levelScenePlayer.getGameEngine();
@@ -276,6 +317,28 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         emptyBlock.triggerBounce(gameEngine);
 
         // Step 5: Dispense the reward based on configured type.
+        dispenseReward(levelScenePlayer, ABOVE);
+    }
+
+    /**
+     * Whether the coin of this hit leaves the coin brick in place: coins are left after it, and the brick's run is on.
+     * The first hit starts the run.
+     */
+    private boolean keepsCoinsAfterThisOne() {
+        if (numberOfCoins - coinsGiven <= 1) {
+            return false;
+        }
+        if (coinsGiven == 0) {
+            multiCoinRun.start(this);
+            return true;
+        }
+        return multiCoinRun.isRunningFor(this);
+    }
+
+    private void giveACoinAndStay(final LevelScenePlayer levelScenePlayer) {
+        revealIfHidden();
+        bumpBrick();
+        coinsGiven++;
         dispenseReward(levelScenePlayer, ABOVE);
     }
 
@@ -393,8 +456,9 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     }
 
     /**
-     * A hidden warp note block shows itself as a note block. Its look is baked into its cell before the bounce starts,
-     * as the bounce keeps the cell's pixels to put them back when it ends.
+     * A hidden block that stays in place once struck (a warp note block, a coin brick with coins left) shows itself.
+     * Its look is baked into its cell before the bounce starts, as the bounce keeps the cell's pixels to put them back
+     * when it ends.
      */
     private void revealIfHidden() {
         if (!invisible) {
@@ -409,7 +473,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             offset,
             animator.getCurrentFramePixels()
         );
-        log.debug("Warp note block revealed at {}x{}", offset.x(), offset.y());
+        log.debug("{} revealed at {}x{}", blockType, offset.x(), offset.y());
     }
 
     private boolean isWoodBlock() {
