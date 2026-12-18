@@ -27,6 +27,7 @@ import java.util.List;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
+import static house.x1337.app.smb3.game.engine.fade.FadingEngine.BACKGROUND;
 
 public interface GameEngineRenderer extends Application, GameRenderer {
     default void renderLevelTiles(final Node cameraTarget) {
@@ -43,6 +44,7 @@ public interface GameEngineRenderer extends Application, GameRenderer {
         for (final LevelScene.LevelSceneLayer layer : layers) {
             final Geometry layerGeometry = bakeLayerGeometry(layer, dimensions);
             layerGeometry.setLocalTranslation(0, 0, layer.getType().getZ());
+            layerGeometry.setUserData(BACKGROUND, true);
             gameEngine.getRootNode().attachChild(layerGeometry);
         }
 

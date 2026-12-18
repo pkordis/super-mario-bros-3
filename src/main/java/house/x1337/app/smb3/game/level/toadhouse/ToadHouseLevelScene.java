@@ -59,6 +59,14 @@ public final class ToadHouseLevelScene implements LevelSceneContext {
         messageBoard.show(gameEngine);
     }
 
+    /** A walk started on the scene's one free frame shows its first picture as Toad's message freezes the player. */
+    @Override
+    public void onPlayerSpawned(final Player player) {
+        if (player instanceof final LevelScenePlayer levelPlayer) {
+            levelPlayer.startWalkCycle();
+        }
+    }
+
     /** The award plays on while it halts everything else; the message waits only while a blocking fade halts it. */
     @Override
     public void tick() {
@@ -71,6 +79,7 @@ public final class ToadHouseLevelScene implements LevelSceneContext {
         message.tick().ifPresent(getBean(SoundPlayer.class)::play);
         if (findPlayerOne().orElse(null) instanceof final LevelScenePlayer levelPlayer) {
             levelPlayer.getInputHandler().holdPlayerInput(message.isHoldingThePlayer());
+            levelPlayer.setFrozen(message.isHoldingThePlayer());
         }
     }
 
@@ -116,6 +125,7 @@ public final class ToadHouseLevelScene implements LevelSceneContext {
     public Optional<ToadHouse> findToadHouse() {
         return Optional.ofNullable(visit).map(ToadHouseVisit::getToadHouse);
     }
+
 
     private Optional<Player> findPlayerOne() {
         final List<Player> players = gameEngine.getAllPlayers();

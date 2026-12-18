@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.game.level.toadhouse;
+package house.x1337.app.smb3.game.hud;
 
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
@@ -28,7 +28,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.lang.Math.floor;
 
 /**
- * Draws a Toad House award in flight over the whole window, since it flies from the level down into the status bar.
+ * Draws an inventory award in flight over the whole window, since it flies from the playfield down into the status bar.
  * A post view, like the fade, created before the fade so a fade darkens it; its node is settled after every change.
  */
 @Prototype
@@ -65,17 +65,14 @@ public class InventoryItemFlightOverlayState extends BaseAppState implements Ove
 
     @Override
     public void update(final float timePerFrame) {
-        final Optional<ToadHouse> toadHouse =
-                gameEngine.getLevelSceneContext() instanceof final ToadHouseLevelScene scene
-                    ? scene.findToadHouse()
-                    : Optional.empty();
-        final Optional<InventoryItemFlight> flight = toadHouse.flatMap(ToadHouse::findFlight);
+        final InventoryAward award = gameEngine.getInventoryAward();
+        final Optional<InventoryItemFlight> flight = award == null ? Optional.empty() : award.findFlight();
         if (flight.isEmpty()) {
             quad.setCullHint(CullHint.Always);
             settle();
             return;
         }
-        final ItemType item = toadHouse.get().getAward();
+        final ItemType item = award.getItem();
         if (item != shownItem) {
             shownItem = item;
             inventoryItemService.findPicture(item).ifPresent(pixels -> material.setTexture(

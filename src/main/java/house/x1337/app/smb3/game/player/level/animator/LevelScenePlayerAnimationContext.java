@@ -43,6 +43,12 @@ public class LevelScenePlayerAnimationContext {
         }
     }
 
+    public void startWalkCycle() {
+        if (activeAnimator != null) {
+            activeAnimator.startWalkCycle();
+        }
+    }
+
     public void update(final LevelScenePlayer levelScenePlayer) {
         // The death throe owns rendering for its whole duration: the dead frame replaces every other
         // sprite until the level restarts. Checked first because a dying

@@ -2,86 +2,120 @@
   "ANCHOR": {
     "label": "Anchor",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "COIN": {
     "label": "Coin",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "FIRE_FLOWER": {
     "label": "Fire Flower",
     "context": ["LEVEL_SCENE", "WORLD_MAP"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": "NORMAL",
+    "useSound": "POWER_UP"
   },
   "FROG_SUIT": {
     "label": "Frog Suit",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "HAMMER": {
     "label": "Hammer",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "HAMMER_SUIT": {
     "label": "Hammer Suit",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "LAKITU_CLOUD": {
     "label": "Lakitu Cloud",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "MAGIC_BALL": {
     "label": "Magic Ball",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "MUSIC_BOX": {
     "label": "Music Box",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "ONE_UP_MUSHROOM": {
     "label": "1-Up Mushroom",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "POWER_WING": {
     "label": "P-Wing",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": true
+    "filledSilhouette": true,
+    "powerUp": null,
+    "useSound": null
   },
   "STARMAN": {
     "label": "Starman",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "SUPER_LEAF": {
     "label": "Super Leaf",
     "context": ["LEVEL_SCENE", "WORLD_MAP"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": "RACCOON",
+    "useSound": "TANOOKI"
   },
   "SUPER_MUSHROOM": {
     "label": "Super Mushroom",
     "context": ["LEVEL_SCENE", "WORLD_MAP"],
-    "filledSilhouette": true
+    "filledSilhouette": true,
+    "powerUp": "NORMAL",
+    "useSound": "POWER_UP"
   },
   "SWITCH_BLOCK": {
     "label": "Switch Block",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "TANOOKI_SUIT": {
     "label": "Tanooki Suit",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   },
   "WARP_WHISTLE": {
     "label": "Warp Whistle",
     "context": ["LEVEL_SCENE"],
-    "filledSilhouette": false
+    "filledSilhouette": false,
+    "powerUp": null,
+    "useSound": null
   }
 }

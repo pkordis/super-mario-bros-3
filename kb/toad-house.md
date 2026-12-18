@@ -63,20 +63,17 @@ message on a green board as the scene starts (section 8).
 
 ## 4. The award
 
-- **`ToadHouse.open`:** draws the item (`ToadHouseLevelScene`'s `Random`), takes `inventory.nextSlot()` as its slot and opens
-  the panel on that slot's bank. `INVENTORY_FLIP` plays.
-- **`ToadHouse.tick`:** counts the visit's frames. Once the panel is fully open, it asks `ToadHouseVisit.plan` for the
-  flight and steps it each frame. When the item lands it goes into the inventory, over the last item when the
-  inventory is full, and the slot flashes: in full colour, then as its silhouette (`kb/inventory.md`, section 7).
-- **The flight** (`InventoryItemFlight`, screen pixels of the 256 x 240 window):
-  - It starts at the chest's top, centred on the chest, with Y velocity -3 px a frame. Each frame it moves, then
-    gravity adds 2/16.
-  - It lands at y 208: the status bar starts at 192, and the items' row is 16 below that.
-  - The X velocity is `(slotX - startX) / frames`, where `frames` is how long the fall takes, so it lands exactly on
-    the slot. The slot's x is its HUD x times 256 / 240, since the 240 px HUD fills the window's width.
-  - From 144 the flight is 65 frames and peaks 37.5 px up.
-  - `InventoryItemFlightOverlayState`, a post view over the whole window, draws it in whole pixels. It is created
-    before the fade, so a fade darkens it.
+The award is an `InventoryAward` (`kb/inventory.md`, "Awards"), the same as a grant on the map.
+
+- **`ToadHouse.open`:** draws the item (`ToadHouseLevelScene`'s `Random`), takes `inventory.nextSlot()` as its slot,
+  makes the `InventoryAward` (none when nothing can be given) and opens the panel on that slot's bank.
+  `INVENTORY_FLIP` plays. `ToadHouseVisit` hands the award to the engine (`GameEngine.inventoryAward`), which the
+  flight's overlay draws from.
+- **`ToadHouse.tick`:** counts the visit's frames and ticks the award with `ToadHouseVisit.plan`. When the item lands
+  it goes into the inventory, over the last item when the inventory is full, and the slot flashes: in full colour,
+  then as its silhouette (`kb/inventory.md`, section 7).
+- **The flight** (`kb/inventory.md`, "Awards") starts at the chest's top, centred on the chest
+  (`InventoryItemFlightPlanner.toColumn`).
 - **The end:** `VISIT_END_FRAMES` (255) frames after the chest opened, `ToadHouseVisit` publishes `LevelCompleted`
   with the player's identity once. The world map session then returns to the map with the house cleared, and the
   house poofs (`kb/world-map-runtime.md`, section 15). The award is in the inventory by then: the flip and the
@@ -130,6 +127,20 @@ stops the timer the same way in `ObjInit_Toad`.
 
 - **Init** (`ObjInit_Toad`, prg002): `Player_HaltTick = $FF` (the player is not updated for 255 frames, only drawn;
   objects keep running), `ToadTalk_CPos = 0`, VRAM address `$28C8`.
+- **One frame of play first** (SMB3-123): the scene's fade-in (`Palette_FadeIn`, prg030 before the level loop) runs no
+  gameplay. Each level frame then runs `Player_DoGameplay` before `Objects_HandleScrollAndUpdate` (prg030, after
+  `PRG030_8EE7`), and Toad is spawned and initialised inside the latter. So the player gets one frame with the pad
+  before the halt: an arrow held as the scene opens starts a walk (the walking frame, a first bit of speed). With
+  `Player_HaltTick` set, `Player_Update` skips the player's physics and animation altogether (prg008, `PRG008_A3FA`),
+  so that walking frame stays on screen, frozen, with its speed kept for when the halt ends.
+- **No sprites during the fade-in** (every level, `kb/screen-fades.md`, "Sprites during a level's fade-in"): the
+  house fades in empty, and Mario and Toad appear together on the loop's first frame, Mario already in the pose that
+  frame gave him, as the board starts.
+- **Which walking frame:** the level start clears `Player_WalkFrame` ($75-$F4 are cleared, prg030 after `PRG030_8964`),
+  but not `Player_WalkAnimTicks` ($0552, unused on the map, so left from the last level). On that one frame
+  `Player_CommonGroundAnims` (prg008) draws `Player_WalkFramesByPUp` from walk frame 0: `$0C` for Super Mario
+  (`walking_1.png`), `$3E` for small Mario (his standing picture). Only when the leftover ticks are one short of
+  `Player_WalkAnimTickMax` does it step to frame 1 instead; the port does not reproduce that.
 - **The box** (`Toad_DrawDiagBox`): one row of 17 patterns per frame, for 8 frames: `TDiagBox_R1` (top border),
   `TDiagBox_R2` six times (side borders around `$FE` blanks), `TDiagBox_R3` (bottom border). It is written into the
   lower nametable, which holds the scene's rows 15-26, at tile column 8, row 6. On a 27-row scene scrolled to its
@@ -166,8 +177,17 @@ stops the timer the same way in `ObjInit_Toad`.
 - **`ToadHouseLevelScene`** builds both in `setUp` (section 10). Its `tick` moves the message on every
   level frame, halted gameplay or not, unless a blocking fade halts the scene, so the message waits for the fade-in.
   While the message holds the player, `PlayerInputHandler.holdPlayerInput(true)`: every key reads as released and a
-  press made meanwhile is used up. Physics still run, so the player just stands, and no chest can be opened. A
-  restart (R) starts the message over.
+  press made meanwhile is used up, so no chest can be opened. The player is also frozen (`LevelScenePlayer.frozen`):
+  `updateFrame` returns at once, so it is only drawn, in the pose, place and speed it had. The engine ticks the players
+  before the scene, so the first frame after the fade-in still reads the keys and moves the player once, then the
+  message's first tick freezes it: an arrow held as the scene opens leaves the walking frame on screen until the hold
+  ends. That walk shows its first picture (`walking_1.png` for Super Mario; for small Mario it is his standing
+  picture): the scene's `onPlayerSpawned` (a `LevelSceneContext` hook the engine calls after every spawn) calls
+  `LevelScenePlayer.startWalkCycle`, which puts the animator's walk on its first picture. Otherwise a walk from standing
+  starts on the standing picture, since the spawn's first draw stands the player still. Standing on that frame undoes
+  it. Like every level, the house fades in with its sprites hidden (`kb/screen-fades.md`, "Sprites during a level's
+  fade-in"): the player and Toad first show on the render after that free frame, the player already in its pose, as
+  the board starts. The board and the open lid are background. A restart (R) starts the message over.
 
 ## 9. Tests
 
@@ -175,7 +195,7 @@ stops the timer the same way in `ObjInit_Toad`.
 `InventoryItemFlightTest`, `ToadHouseTypeTest`, `ToadHouseTreasureTest`, `ToadNpcTest`, `LevelWindowTest`,
 `WorldMapEditorTabLevelTest.paintingAToadHouseOpensItsWindow`, `SpawnPointAndRenderingStarterPlacementTest` for
 Toad's spawn point, `ToadMessageTest`, `ToadMessageBoardTest`, `PlayerInputHandlerHoldTest`,
-`LevelSceneServiceToadHouseTest`, `SetToadHouseWindowTest`, `LevelWindowTest.aToadHouseRunsTheToadHouseScene` and
+`LevelSceneServiceToadHouseTest`, `SetToadHouseWindowTest`, `ToadHouseLevelSceneHoldTest`, `PlayerFrozenTest`, `PlayerWalkCycleStartTest`, `LevelWindowTest.aToadHouseRunsTheToadHouseScene` and
 `WorldMapTesterSessionTest.aToadHouseEntersTheToadHouseScene` and `GameEngineLevelSceneContextTest`.
 
 ## 10. Where it runs
@@ -194,5 +214,6 @@ scene, `DefaultLevelScene` (which adds nothing) for any other. It tears the prev
 - `tearDown`: detaches the chest lid, Toad and the board.
 
 So chests and Toad work only in the Toad House scene: a `DEFAULT` scene still draws its chest tiles, but none opens,
-and no Toad appears at a Toad spawn point. `InventoryItemFlightOverlayState` finds the award through
-`ToadHouseLevelScene.findToadHouse`. The inventory panel stays on the engine, since the map shows it too.
+and no Toad appears at a Toad spawn point. `InventoryItemFlightOverlayState` finds the award on the engine
+(`GameEngine.inventoryAward`), where `ToadHouseVisit` puts it. The inventory panel stays on the engine, since the map
+shows it too.

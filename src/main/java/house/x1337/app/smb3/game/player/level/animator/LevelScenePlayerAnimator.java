@@ -135,6 +135,10 @@ public interface LevelScenePlayerAnimator<A extends PlayerAnimatorAssets>
     default void resetState() {
     }
 
+    /** A walk started next shows its first picture, not the standing one a walk from standing starts on. */
+    default void startWalkCycle() {
+    }
+
     void setAssets(final A animatorAssets);
     void update(LevelScenePlayer levelScenePlayer);
 }

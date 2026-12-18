@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.game.level.toadhouse;
 
+import house.x1337.app.smb3.game.hud.InventoryItemFlight;
 import house.x1337.app.smb3.game.hud.InventoryPanel;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
 import house.x1337.app.smb3.game.player.Inventory;

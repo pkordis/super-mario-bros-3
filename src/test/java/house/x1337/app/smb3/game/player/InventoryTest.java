@@ -69,4 +69,39 @@ class InventoryTest {
         assertThat(inventory.nextBank(0, -1)).isZero();
         assertThat(inventory.isBankEmpty(0)).isTrue();
     }
+
+    @Test
+    @DisplayName("Taking an item out moves every item after it one slot back, across banks")
+    void removingAnItemShiftsTheRestOver() {
+        // Prepare
+        for (int slot = 0; slot < BANK_SIZE; slot++) {
+            inventory.add(SUPER_MUSHROOM);
+        }
+        inventory.add(FIRE_FLOWER);
+
+        // Execute
+        inventory.remove(2);
+
+        // Verify
+        assertThat(inventory.get(BANK_SIZE - 1)).as("The second bank's first item moved into the first bank")
+            .isEqualTo(FIRE_FLOWER);
+        assertThat(inventory.get(BANK_SIZE)).isNull();
+        assertThat(inventory.nextSlot()).isEqualTo(BANK_SIZE);
+    }
+
+    @Test
+    @DisplayName("Taking the last slot's item out of a full inventory leaves the last slot empty")
+    void removingTheLastSlotEmptiesIt() {
+        // Prepare
+        for (int slot = 0; slot < SLOTS; slot++) {
+            inventory.add(SUPER_MUSHROOM);
+        }
+
+        // Execute
+        inventory.remove(SLOTS - 1);
+
+        // Verify
+        assertThat(inventory.get(SLOTS - 1)).isNull();
+        assertThat(inventory.get(SLOTS - 2)).isEqualTo(SUPER_MUSHROOM);
+    }
 }

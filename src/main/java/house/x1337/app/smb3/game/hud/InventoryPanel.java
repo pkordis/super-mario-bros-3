@@ -143,7 +143,24 @@ public final class InventoryPanel {
         return selecting ? selectedSlot() : -1;
     }
 
-    /** The item in {@code slot} blinks from now on, until the panel is reset. */
+    /**
+     * Follows the selected item being used and taken out of {@code inventory}: a bank left with an empty first slot
+     * gives way to the bank before it, the first column is selected again, and it blinks until the panel closes.
+     */
+    public void showItemUsed(final Inventory inventory) {
+        while (bank > 0 && inventory.get(bank * Inventory.BANK_SIZE) == null) {
+            bank--;
+        }
+        selectedColumn = 0;
+        flash(selectedSlot());
+    }
+
+    /** Flips an inventory that is fully open shut, the same as {@link #toggle()} does. */
+    public boolean close() {
+        return isFullyOpen() && toggle();
+    }
+
+    /** The item in {@code slot} blinks from now on, until the panel flips shut or is reset. */
     public void flash(final int slot) {
         flashingSlot = slot;
         revision++;
@@ -213,6 +230,9 @@ public final class InventoryPanel {
         open = opening;
         this.bank = bank;
         framesFlipped = 0;
+        if (!opening) {
+            flashingSlot = -1;
+        }
         revision++;
     }
 }

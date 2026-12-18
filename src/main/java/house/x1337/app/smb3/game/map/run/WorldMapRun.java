@@ -161,6 +161,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         return enteredLevel != null;
     }
 
+    public void takePowerUp(final PlayerMode powerUp) {
+        mode = powerUp;
+    }
+
     /**
      * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel will
      * flip over to its clearer's initial, a Toad House or a spade panel poof into it, a fortress crumble to rubble, and

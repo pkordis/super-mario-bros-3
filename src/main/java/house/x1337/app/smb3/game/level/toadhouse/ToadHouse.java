@@ -1,6 +1,8 @@
 package house.x1337.app.smb3.game.level.toadhouse;
 
 import house.x1337.app.smb3.enumeration.ItemType;
+import house.x1337.app.smb3.game.hud.InventoryAward;
+import house.x1337.app.smb3.game.hud.InventoryItemFlight;
 import house.x1337.app.smb3.game.hud.InventoryPanel;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
 import house.x1337.app.smb3.game.player.Inventory;
@@ -34,7 +36,7 @@ public final class ToadHouse {
     private ToadHouseChest openedChest;
     private ItemType award;
     private int awardSlot = -1;
-    private InventoryItemFlight flight;
+    private InventoryAward inventoryAward;
     private int framesSinceOpening;
 
     public boolean isOpened() {
@@ -64,6 +66,9 @@ public final class ToadHouse {
             openedChest = opened;
             award = treasure.itemFor(opened.number(), roll.getAsInt(), onboarded);
             awardSlot = inventory.nextSlot();
+            if (award != null) {
+                inventoryAward = new InventoryAward(award, awardSlot, inventory, panel);
+            }
             panel.openOn(inventory.bankOf(awardSlot));
         });
         return chest;
@@ -74,21 +79,16 @@ public final class ToadHouse {
             return;
         }
         framesSinceOpening++;
-        if (award == null || awardSlot < 0) {
-            return;
-        }
-        if (flight == null && panel.isFullyOpen()) {
-            flight = planner.apply(openedChest, awardSlot % Inventory.BANK_SIZE);
-        }
-        if (flight != null && flight.step()) {
-            final int slot = inventory.add(award);
-            panel.flash(slot);
-            flight = null;
-            awardSlot = -1;
+        if (inventoryAward != null) {
+            inventoryAward.tick(column -> planner.apply(openedChest, column));
         }
     }
 
+    public Optional<InventoryAward> findInventoryAward() {
+        return Optional.ofNullable(inventoryAward);
+    }
+
     public Optional<InventoryItemFlight> findFlight() {
-        return Optional.ofNullable(flight);
+        return findInventoryAward().flatMap(InventoryAward::findFlight);
     }
 }

@@ -1,4 +1,4 @@
-package house.x1337.app.smb3.game.level.toadhouse;
+package house.x1337.app.smb3.game.hud;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

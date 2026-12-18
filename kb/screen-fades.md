@@ -30,8 +30,9 @@ is the closing border, below.
 
 - `FadeProfile` is an enum of the profiles above (`getSteps()`, `getFramesPerStep()`, `isBlocking()`); a new context
   with its own timing is a new constant.
-- `FadingEngine` (`@Singleton`, no jME types): `fadeOut(profile, onComplete)`, `fadeIn(profile, onComplete)`,
-  `tick()`, `getDarkness()`, `isFading()`, `isHaltingGameplay()`, `reset()`.
+- `FadingEngine` (`@Singleton`): `fadeOut(profile, onComplete)`, `fadeIn(profile, onComplete)`,
+  `tick()`, `getDarkness()`, `isFading()`, `isFadingIn()`, `isHaltingGameplay()`, `updateSprites(scene, levelScene)`,
+  `reset()` (which also forgets the sprites it hid). Its only jME types are the scene's spatials, for the sprites.
   - Darkness is the share of the four brightness rows the colours are down: out `min(4, steps done) / 4`, in
     `max(0, 3 - steps done) / 4`. A standard fade-out reads 0, ¼, ½, ¾, 1 on ticks 1-3, 4-7, 8-11, 12-15, 16+; a
     fade-in reads ¾ from the moment it starts, then ½, ¼, 0 from tick 12.
@@ -54,6 +55,37 @@ is the closing border, below.
   So the fade darkens the tail-flash sprites, and frame captures (key 9) record the fade.
 - The hues are not exact: the NES darkens each entry within its own colour, a black overlay dims everything evenly.
   Exact colour would need a palette shader.
+
+## Sprites during a level's fade-in (SMB3-123)
+
+### What the ROM does
+
+- A level load clears every sprite (`Sprite_RAM_Clear`, prg030, after `LevelLoad_ByTileset` and after `PRG030_89AB`).
+- `Palette_FadeIn` (prg026, called at `PRG030_8B9A` for a level and its areas) is a loop of its own: it brightens the
+  palette and waits for each vblank, and runs no game frame. So nothing draws a sprite until it is over.
+- The scene fades in as background only: tiles, blocks, pipes and coins (all background tiles). The player, enemies,
+  platforms, Toad and every effect appear together on the level loop's first frame, already where and how that frame
+  puts them.
+- This holds for every level fade-in: entering a level from the map, a Toad House, and the far side of a pipe or a
+  warp (the area reloads through `PRG030_897B` and fades in the same way).
+
+### The port
+
+- `GameEngine.isLevelSceneFadingIn()`: a level scene (`GameContext.LEVEL_SCENE`) under a blocking fade-in
+  (`FadingEngine.isFadingIn()`: blocking, running, direction in). A fade-out never counts; the map neither.
+- **Hidden:** `FadingEngine.updateSprites(rootNode, levelScene)` runs last in every rendered frame
+  (`GameEngine.simpleUpdate`). While the scene fades in, it culls every child of the root node that is not marked as
+  background, each frame, so a sprite spawned or re-shown meanwhile is hidden too. It keeps each one's own cull hint
+  from before and gives it back once the fade is over, so a sprite that was hidden for its own reasons stays hidden.
+- **Background** is a spatial carrying the user data `FadingEngine.BACKGROUND` = `true`: the baked tile
+  layers (`GameEngineRenderer.renderLevelTiles`; the shimmer and the coin animations are drawn into them), the Toad
+  House's message board and its open chest lid. Anything else attached to the root node is a sprite.
+- **The player waits:** `LevelScenePlayer.updateFrame` returns at once while the scene fades in (after holding the
+  scroll), whatever it was doing, so a pipe exit or a warp rise starts once the scene shows, as in the ROM.
+- **The first frame:** the fade-in completes inside the tick's `FadingEngine.tick()`, before the players update, so
+  that tick runs the player, and the render after it is the first to show the sprites.
+- **Tests:** `FadingEngineSpritesTest`, `FadingEngineTest.onlyABlockingFadeInCountsAsFadingIn`,
+  `PlayerFrozenTest.thePlayerWaitsForTheFadeIn`.
 
 ## The closing border (SMB3-110)
 

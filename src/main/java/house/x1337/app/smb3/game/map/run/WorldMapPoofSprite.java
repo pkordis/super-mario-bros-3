@@ -18,8 +18,8 @@ import java.util.OptionalInt;
  * {@link ClearedPanel}. The puff is drawn over the player's badge; the picture sits where the tile is.
  */
 public final class WorldMapPoofSprite implements GameRenderer, WorldMapClearEffectSprite {
-    static final String FRAME_PATH = "sprites/map/level/poof/frame_%d.png";
-    static final int FRAMES = 5;
+    public static final String FRAME_PATH = "sprites/map/level/poof/frame_%d.png";
+    public static final int FRAMES = 5;
     static final String NAME = "WorldMapPoof";
     static final String PANEL_NAME = "WorldMapPoofPanel";
 

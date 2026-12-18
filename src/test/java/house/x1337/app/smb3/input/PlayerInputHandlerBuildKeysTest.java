@@ -19,6 +19,10 @@ import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.GameEngineMode.BUILD;
 import static house.x1337.app.smb3.enumeration.GameEngineMode.RUN;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CONTROL;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_FIRE_FLOWER;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_SUPER_LEAF;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_SUPER_MUSHROOM;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_JUMP;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LAYER_TOGGLE;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEVEL_COMPLETE;
@@ -28,7 +32,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-/** The layer switch, the power-up cycle and the level completion work only while the engine runs in BUILD. */
+/**
+ * The layer switch, the power-up cycle, the level completion and the item grants work only while the engine runs in
+ * BUILD; a grant key counts only while Ctrl is held.
+ */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PlayerInputHandlerBuildKeysTest {
     private final List<LevelScenePlayerSwitchedLayer> published = new ArrayList<>();
@@ -82,6 +89,60 @@ class PlayerInputHandlerBuildKeysTest {
 
         // Verify
         assertThat(handler.isActive(key)).isFalse();
+        assertThat(handler.consumePress(key)).isFalse();
+    }
+
+    List<String> grantKeys() {
+        return List.of(HANDLER_GRANT_SUPER_MUSHROOM, HANDLER_GRANT_FIRE_FLOWER, HANDLER_GRANT_SUPER_LEAF);
+    }
+
+    @ParameterizedTest
+    @MethodSource("grantKeys")
+    @DisplayName("In BUILD a grant key's press with Ctrl held is there to take")
+    void grantKeysWorkWithControlInBuild(final String key) {
+        // Prepare
+        final PlayerInputHandler handler = handlerIn(BUILD);
+        handler.onAction(HANDLER_CONTROL, true, 0f);
+
+        // Execute
+        handler.onAction(key, true, 0f);
+
+        // Verify
+        assertThat(handler.consumePress(key)).isTrue();
+    }
+
+    @ParameterizedTest
+    @MethodSource("grantKeys")
+    @DisplayName("A grant key's press without Ctrl is dropped, and so is one after Ctrl was let go")
+    void grantKeysNeedControl(final String key) {
+        // Prepare
+        final PlayerInputHandler handler = handlerIn(BUILD);
+
+        // Execute
+        handler.onAction(key, true, 0f);
+        final boolean takenAlone = handler.consumePress(key);
+        handler.onAction(key, false, 0f);
+        handler.onAction(HANDLER_CONTROL, true, 0f);
+        handler.onAction(HANDLER_CONTROL, false, 0f);
+        handler.onAction(key, true, 0f);
+
+        // Verify
+        assertThat(takenAlone).as("Without Ctrl").isFalse();
+        assertThat(handler.consumePress(key)).as("After Ctrl was let go").isFalse();
+    }
+
+    @ParameterizedTest
+    @MethodSource("grantKeys")
+    @DisplayName("In RUN a grant key's press is dropped, Ctrl held or not")
+    void grantKeysAreDroppedInRun(final String key) {
+        // Prepare
+        final PlayerInputHandler handler = handlerIn(RUN);
+        handler.onAction(HANDLER_CONTROL, true, 0f);
+
+        // Execute
+        handler.onAction(key, true, 0f);
+
+        // Verify
         assertThat(handler.consumePress(key)).isFalse();
     }
 

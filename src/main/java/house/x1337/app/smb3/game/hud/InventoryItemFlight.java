@@ -1,11 +1,11 @@
-package house.x1337.app.smb3.game.level.toadhouse;
+package house.x1337.app.smb3.game.hud;
 
 import lombok.Getter;
 
 /**
- * The flight of an item out of a chest into its inventory slot, in screen pixels: launched upwards, pulled down by
+ * The flight of an awarded item into its inventory slot, in screen pixels: launched upwards, pulled down by
  * {@value #GRAVITY} px per frame every frame, and moving sideways at the one speed that lands it on the slot. See
- * kb/toad-house.md, "The flight".
+ * kb/inventory.md, "Awards".
  */
 @Getter
 public final class InventoryItemFlight {

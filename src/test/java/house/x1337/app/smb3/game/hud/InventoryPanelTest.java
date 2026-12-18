@@ -207,6 +207,48 @@ class InventoryPanelTest {
         assertThat(panel.lookOf(Inventory.BANK_SIZE)).isEqualTo(FULL);
     }
 
+    @Test
+    @DisplayName("Using the second bank's only item goes back to the first bank, selects its first item and blinks it")
+    void usingAnItemFollowsTheShiftOver() {
+        // Prepare
+        final Inventory inventory = new Inventory();
+        for (int slot = 0; slot < Inventory.BANK_SIZE + 1; slot++) {
+            inventory.add(SUPER_MUSHROOM);
+        }
+        panel.toggle();
+        flip();
+        panel.changeBank(1, inventory);
+        inventory.remove(Inventory.BANK_SIZE);
+
+        // Execute
+        panel.showItemUsed(inventory);
+
+        // Verify
+        assertThat(panel.getBank()).isZero();
+        assertThat(panel.getSelectedSlot()).isZero();
+        assertThat(panel.getFlashingSlot()).isZero();
+    }
+
+    @Test
+    @DisplayName("Close flips a fully open panel shut and stops its blinking, and is ignored before it is open")
+    void closeFlipsAnOpenPanelShut() {
+        // Prepare
+        panel.toggle();
+        final boolean whileOpening = panel.close();
+        flip();
+        panel.flash(0);
+
+        // Execute
+        final boolean closed = panel.close();
+
+        // Verify
+        assertThat(whileOpening).isFalse();
+        assertThat(closed).isTrue();
+        assertThat(panel.isOpen()).isFalse();
+        assertThat(panel.isFlipping()).isTrue();
+        assertThat(panel.getFlashingSlot()).isEqualTo(-1);
+    }
+
     private void flip() {
         for (int frame = 0; frame < FLIP_FRAMES; frame++) {
             panel.tick();

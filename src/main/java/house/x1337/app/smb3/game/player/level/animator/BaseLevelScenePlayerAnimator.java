@@ -224,6 +224,12 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
         wasSomersaulting = false;
     }
 
+    @Override
+    public void startWalkCycle() {
+        walkFrameIndex = 0;
+        walkAnimTicks = 0;
+    }
+
     static int pipePoseFrame(final PlayerRuntimeState runtimeState, final int[] walkFrameSequence) {
         if (runtimeState.isEnteringSidePipe() || runtimeState.isExitingSidePipe()) {
             return walkFrameSequence[runtimeState.getPipeWalkBeat() % walkFrameSequence.length];

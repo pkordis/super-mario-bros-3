@@ -52,3 +52,5 @@
   original's frame sprites would cover a puff at the window's edge, here the puff covers the frame there). The tile
   under it shows until the puff is gone; then the picture shows at the flip's z, and later builds draw it into Paths
   and Levels (`WorldMapRun.findClearedPanelOf`, `WorldMapPicture`), as for a flipped panel.
+- **The same puff over the player** when a power-up is used from the inventory (`WorldMapPowerUpPoof`,
+  `kb/inventory.md`, "Using an item"): the same five frames, on the player's cell, for 20 frames.
