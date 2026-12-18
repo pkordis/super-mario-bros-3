@@ -16,6 +16,11 @@ import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISI
 import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_FALLING;
 import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_RISING;
 
+/**
+ * What a tile is, which decides how it collides and the layer it is painted on. The constants are grouped by kind, and
+ * this enum is the one exception to declaring constants alphabetically: keep the groups and add a new constant to the
+ * group it belongs to. No code relies on the order.
+ */
 @Getter
 @GameEnum
 public enum TileType {
@@ -37,6 +42,9 @@ public enum TileType {
     // Panel
     PANEL_WALKABLE_TOP,
     PANEL_TRANSPARENT,
+
+    // Toad House
+    TOAD_HOUSE_CHEST,
 
     // Solid
     LAKITU_CLOUD,

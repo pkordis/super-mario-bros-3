@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static house.x1337.app.smb3.GameConstants.PMETER_LEVELS;
+import static java.lang.System.arraycopy;
 import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 import static lombok.AccessLevel.NONE;
@@ -33,6 +34,7 @@ public final class PlayerData {
     private int lives = 4;
     private int world = 1;
     private final PlayerTimer playerTimer = new PlayerTimer();
+    private final Inventory inventory = new Inventory();
 
     @Getter(NONE)
     private final LevelCompletionCardType[] cards = new LevelCompletionCardType[CARD_SLOTS];
@@ -86,7 +88,7 @@ public final class PlayerData {
                 return;
             }
         }
-        System.arraycopy(cards, 1, cards, 0, CARD_SLOTS - 1);
+        arraycopy(cards, 1, cards, 0, CARD_SLOTS - 1);
         cards[CARD_SLOTS - 1] = card;
     }
 

@@ -66,3 +66,16 @@ dasm evidence for the 41-frame pace:
 Applied in `GameEngine.buildLevel` when the timer restarts (`start.restartTimer()`): a fresh start (new test session,
 restart after a death) takes the pace saved last; a run carried through a pipe keeps the pace it started with.
 `PlayerTimer` holds the pace (default `REAL_TIME`) and compares `frameTick` with `pace.getTicksPerStep()`.
+
+### 2.2 Level time (SMB3-121)
+
+The countdown a level starts with is counted in *time units*, which are timer steps at the pace above: real seconds at
+`REAL_TIME`, 41-frame game seconds at `STANDARD`. Each world map Level has its own (`Level.time`, default 300, 0 to
+999, set in the Level window; `kb/world-map-editor.md`, section 14). `WorldMapTesterSession` hands it to the engine
+(`GameEngine.setLevelTime`) on entering the Level, and a scene run straight from the editor keeps 300.
+`buildLevel` gives it to `PlayerTimer.setInitialTime` when the timer restarts.
+
+- **0 is no limit.** `PlayerTimer.start` with no initial time sets `unlimited`: the timer is shown (`000`), never
+  becomes active, never steps, so no hurry-up and no time-out, and the time bonus at the level's end is 0.
+  `clear` forgets it.
+- **Toad Houses** always have 0.

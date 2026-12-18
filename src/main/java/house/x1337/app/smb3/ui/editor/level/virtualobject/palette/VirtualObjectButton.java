@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.ui.editor.level.palette.LayerGatedToggleButton;
+import house.x1337.app.smb3.ui.editor.level.virtualobject.SpawnPointSprite;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -11,11 +12,13 @@ import javax.swing.ImageIcon;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
+import static house.x1337.app.smb3.enumeration.VirtualObjectCategory.SPAWN_POINT;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 
 @Getter
@@ -26,12 +29,13 @@ public class VirtualObjectButton extends LayerGatedToggleButton {
     static final int BORDER_THICKNESS = 4;
     private static final Color CELL_LINE_COLOR = new Color(0, 0, 0, 40);
 
+    private final SpawnPointSprite spawnPointSprite = new SpawnPointSprite();
     private VirtualObjectType virtualObjectType;
 
     public static VirtualObjectButton fromType(final VirtualObjectType type) {
         final VirtualObjectButton button = getBean(VirtualObjectButton.class);
         button.virtualObjectType = type;
-        button.setThumbnail(new ImageIcon(toThumbnail(type)));
+        button.setThumbnail(new ImageIcon(button.toThumbnail(type)));
         button.setMargin(new Insets(2, 2, 2, 2));
         button.setBaseTooltip("%s — %d x %d tiles, placed by its lower-left tile".formatted(
             type.getLabel(),
@@ -46,7 +50,8 @@ public class VirtualObjectButton extends LayerGatedToggleButton {
         return OWNING_LAYER;
     }
 
-    static BufferedImage toThumbnail(final VirtualObjectType type) {
+    /** The object's footprint and border, with the figure a spawn point puts in the scene drawn inside. */
+    BufferedImage toThumbnail(final VirtualObjectType type) {
         final int width = type.getColumns() * TILE_SIZE;
         final int height = type.getRows() * TILE_SIZE;
         final BufferedImage image = new BufferedImage(width, height, TYPE_INT_ARGB);
@@ -57,6 +62,9 @@ public class VirtualObjectButton extends LayerGatedToggleButton {
         }
         for (int row = 1; row < type.getRows(); row++) {
             graphics.drawLine(0, row * TILE_SIZE, width - 1, row * TILE_SIZE);
+        }
+        if (type.getCategory() == SPAWN_POINT) {
+            spawnPointSprite.draw(type, graphics, new Rectangle(0, 0, width, height));
         }
         graphics.setColor(type.getColour());
         graphics.fillRect(0, 0, width, BORDER_THICKNESS);

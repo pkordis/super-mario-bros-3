@@ -64,7 +64,7 @@ A death starts at `MARCH`: the march, then the 8 ticks. `WorldMapRun.holdsThePla
   card covers it in the original; `WorldMapClearEffect.coversTheBadge`), so it shows again over the cleared panel.
   A puff is drawn over it instead (section 15).
 - **The music** (`WorldMapRun.holdsTheMusic`): after a clear `buildWorldMap` stops the music instead of playing the
-  map's, and `tickTheMap` plays it on the first tick the sequence is over. After a death the music starts on the build,
+  map's, and `WorldMapContext.tick` plays it on the first tick the sequence is over. After a death the music starts on the build,
   as before.
 
 ### Not built

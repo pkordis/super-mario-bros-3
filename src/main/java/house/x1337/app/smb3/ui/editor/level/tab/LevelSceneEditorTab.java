@@ -58,9 +58,10 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_O
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory.forTab;
 import static java.awt.BorderLayout.CENTER;
@@ -91,6 +92,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
     private Coordinates levelCompletionCard = null;
     private Coordinates renderingStarter = null;
     private Coordinates spawnPoint = null;
+    private Coordinates toadSpawnPoint = null;
     private EnemyPlacement selectedEnemyPlacement = null;
     private ObjectPlacement selectedObjectPlacement = null;
     private LevelSceneDimensions levelSceneDimensions;
@@ -161,6 +163,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
         selectedObjectPlacement = null;
         renderingStarter = null;
         spawnPoint = null;
+        toadSpawnPoint = null;
         levelCompletionCard = null;
         portals = new ArrayList<>();
     }
@@ -226,7 +229,13 @@ public class LevelSceneEditorTab extends BaseEditorTab
             .filter(cell -> isCut(cell, newColumns, cutTopRows))
             .toList();
         if (!cutSpawnPointCells.isEmpty()) {
-            cut.put(SPAWN_POINT.getLabel(), cutSpawnPointCells);
+            cut.put(MARIO_SPAWN_POINT.getLabel(), cutSpawnPointCells);
+        }
+        final List<Coordinates> cutToadSpawnPointCells = toadSpawnPointCells().stream()
+            .filter(cell -> isCut(cell, newColumns, cutTopRows))
+            .toList();
+        if (!cutToadSpawnPointCells.isEmpty()) {
+            cut.put(TOAD_SPAWN_POINT.getLabel(), cutToadSpawnPointCells);
         }
         if (renderingStarter != null && isCut(renderingStarter, newColumns, cutTopRows)) {
             cut.put(RENDERING_STARTER.getLabel(), List.of(renderingStarter));
@@ -288,6 +297,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
         }
         renderingStarter = shiftedCell(renderingStarter, rowShift);
         spawnPoint = shiftedCell(spawnPoint, rowShift);
+        toadSpawnPoint = shiftedCell(toadSpawnPoint, rowShift);
         levelCompletionCard = shiftedCell(levelCompletionCard, rowShift);
         for (final Portal portal : portals) {
             portal.setCoordinates(of(portal.getCoordinates().x(), portal.getCoordinates().y() + rowShift));
@@ -361,7 +371,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
                 case CARD -> placeLevelCompletionCard(cell);
                 case PLATFORM_BEHAVIOUR -> placePlatformBehaviour(cell);
                 case RENDERING_STARTER -> placeRenderingStarter(cell);
-                case SPAWN_POINT -> placeSpawnPoint(cell);
+                case SPAWN_POINT -> placeSpawnPoint(selectedVirtualObject, cell);
             }
             return;
         }
@@ -398,7 +408,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
     /**
      * Clears a cell of the active layer, the click falling on {@code levelPixel} inside it. On the NPC layer, a
      * virtual object, an enemy or an object there is removed instead and the layer's tiles are left alone. Objects
-     * drawn on top go first: the card, then the rendering starter, then the spawn point, then the portals, then a
+     * drawn on top go first: the card, then the rendering starter, then the spawn points, then the portals, then a
      * platform's behaviour, then the topmost enemy whose box holds the pixel, then the topmost object. A warp note
      * block's own portal stays: it goes with its block only.
      */
@@ -407,6 +417,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
             if (removeLevelCompletionCardAt(cell)
                 || removeRenderingStarterAt(cell)
                 || removeSpawnPointAt(cell)
+                || removeToadSpawnPointAt(cell)
                 || removePortalAt(cell)
                 || removePlatformBehaviourAt(cell)
                 || removeEnemyAt(levelPixel)
@@ -561,15 +572,31 @@ public class LevelSceneEditorTab extends BaseEditorTab
     }
 
     /**
-     * Puts the scene's one spawn point with its lower cell on the clicked one, on the NPC layer only, moving it if
-     * already placed. A click on the top row places nothing, as the upper cell would fall outside the scene.
+     * Puts the scene's one spawn point of {@code type}, Mario's or Toad's, with its lower cell on the clicked one, on
+     * the NPC layer only, moving it if already placed. A click on the top row places nothing, as the upper cell would
+     * fall outside the scene.
      */
-    private void placeSpawnPoint(final Coordinates cell) {
+    private void placeSpawnPoint(
+        final VirtualObjectType type,
+        final Coordinates cell
+    ) {
         final Coordinates upperCell = of(cell.x(), cell.y() - 1);
         if (isNpcLayerActive() && spawnPointFits(upperCell)) {
-            spawnPoint = upperCell;
+            if (type == TOAD_SPAWN_POINT) {
+                toadSpawnPoint = upperCell;
+            } else {
+                spawnPoint = upperCell;
+            }
             levelSceneEditorGrid.repaint();
         }
+    }
+
+    private boolean removeToadSpawnPointAt(final Coordinates cell) {
+        if (!isNpcLayerActive() || !toadSpawnPointCells().contains(cell)) {
+            return false;
+        }
+        toadSpawnPoint = null;
+        return true;
     }
 
     private boolean removeSpawnPointAt(final Coordinates cell) {

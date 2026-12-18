@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.ui.editor.map.tab;
 
+import house.x1337.app.smb3.game.map.LevelSpot;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -9,6 +10,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 
 /**
@@ -33,8 +35,13 @@ public interface WorldMapPaintingCapabilities extends WorldMapLevelCapabilities 
         if (tiles[cell.y()][cell.x()] != selected && !releaseTileLevel(cell)) {
             return;
         }
+        final boolean newToadHouse = tiles[cell.y()][cell.x()] != selected && selected.getType() == MAP_TOAD_HOUSE;
         tiles[cell.y()][cell.x()] = selected;
         getGrid().repaintCell(cell);
+        // A new Toad House asks at once what its chests give
+        if (newToadHouse && getActiveLayerType() == PATHS_AND_LEVELS && this instanceof final WorldMapEditorTab tab) {
+            levelEditing().openWindow(tab, new LevelSpot(TILE, cell, false, true));
+        }
     }
 
     default void eraseAt(final Coordinates cell) {

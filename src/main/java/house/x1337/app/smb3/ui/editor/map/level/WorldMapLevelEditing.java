@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.map.level;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.LevelSpot;
+import house.x1337.app.smb3.service.InventoryItemService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.LevelService;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
@@ -34,7 +35,16 @@ public class WorldMapLevelEditing {
             return;
         }
         refreshSceneTitles(tab);
-        getBean(LevelWindow.class, getFrameForComponent(tab), tab, spot, this).setVisible(true);
+        final LevelWindow levelWindow = getBean(
+            LevelWindow.class,
+            getFrameForComponent(tab),
+            tab,
+            spot,
+            this,
+            getBean(InventoryItemService.class),
+            getBean(LevelSceneService.class)
+        );
+        levelWindow.setVisible(true);
     }
 
     public void refreshSceneTitles(final WorldMapEditorTab tab) {

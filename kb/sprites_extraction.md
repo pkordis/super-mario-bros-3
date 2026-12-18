@@ -24,3 +24,4 @@ disassembly CHR data and from gameplay captures, without repeating prior researc
 - [13. The Boomerang Brother and the boomerang (SMB3-113)](sprites_extraction/13-the-boomerang-brother-and-the-boomerang.md)
 - [14. The wood block (SMB3-114)](sprites_extraction/14-the-wood-block.md)
 - [15. The world map's poof, coloured initials and rubble (SMB3-111)](sprites_extraction/15-the-world-map-s-poof-coloured.md)
+- [16. Toad, the opened chest and the inventory panel (SMB3-121)](sprites_extraction/16-toad-the-opened-chest-and-the-inventory.md)

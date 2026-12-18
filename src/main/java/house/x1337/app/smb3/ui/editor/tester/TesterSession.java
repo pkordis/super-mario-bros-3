@@ -25,10 +25,12 @@ import java.awt.Dimension;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameEngineMode.BUILD;
 
 /**
- * A game engine run in the editor, with its tester tab and debugger panel, that restarts the running level scene on
- * request and takes the player through pipes to other scenes.
+ * A game engine run in the editor, under {@link house.x1337.app.smb3.enumeration.GameEngineMode#BUILD}, with its
+ * tester tab and debugger panel, that restarts the running level scene on request and takes the player through pipes
+ * to other scenes.
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class TesterSession implements TestSessionEventListener, LevelSceneHost {
@@ -53,6 +55,7 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
         middlePane.revalidate();
         middlePane.repaint();
 
+        gameEngine.setEngineMode(BUILD);
         gameEngine.start();
 
         levelSceneTabs.addTesterTab(getBean(GameEngineTesterTab.class, gameEngine, this));

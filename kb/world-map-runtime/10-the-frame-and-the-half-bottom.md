@@ -18,7 +18,7 @@ The same on every map, so nothing is set in the editor.
   0.4, over everything on the map but the player: the player's sprite (`WorldMapPlayer.PLAYER_Z`) sits a layer step above
   the frame, so a large player on the window's top row, whose upper half reaches into the frame, is not cut. The
   original's sprite border covers the player there; this project shows the whole sprite on purpose.
-- **The camera.** `CameraState.setFramedBounds(columns, rows, margins)` with `GameEngine.WORLD_MAP_MARGINS` (left and
+- **The camera.** `CameraState.setFramedBounds(columns, rows, margins)` with `WorldMapContext.MARGINS` (left and
   right one cell, top two, from `WorldMapScreen.WINDOW_*`): the camera may look that far past the map's left, right
   and top, and no further than its bottom. A 14 x 10 map fills the window exactly and does not scroll; a larger one
   scrolls inside it; a smaller one is held at the window's top left corner rather than centred.

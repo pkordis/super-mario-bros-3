@@ -69,6 +69,13 @@
     "channel": "PLAYER",
     "channelRule": "CUTS"
   },
+  "FONT_BEEP": {
+    "path": "sound/effects/font_beep.ogg",
+    "label": "Font Beep",
+    "context": "LEVEL_SCENE",
+    "channel": "LEVEL_1",
+    "channelRule": "CUTS"
+  },
   "HAMMER_BRO_MOVEMENT": {
     "path": "sound/effects/hammer_bro_movement.ogg",
     "label": "Hammer Bro Movement",

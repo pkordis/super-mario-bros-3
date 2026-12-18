@@ -120,7 +120,24 @@ class WorldMapEditorTabLevelTest {
         final Optional<LevelSpot> spot = tab.findLevelSpotAt(CELL, PIXEL_IN_CELL);
 
         // Verify
-        assertThat(spot).contains(new LevelSpot(TILE, CELL, type == MAP_LEVEL));
+        assertThat(spot).contains(new LevelSpot(TILE, CELL, type == MAP_LEVEL, type == MAP_TOAD_HOUSE));
+    }
+
+    @Test
+    @DisplayName("Painting a Toad House opens the Level window on it at once; painting it again does not")
+    void paintingAToadHouseOpensItsWindow() {
+        // Prepare
+        final Tile toadHouse = Tile.builder().id(2002).type(MAP_TOAD_HOUSE).build();
+        when(paletteSelectionService.getSelectedTile()).thenReturn(toadHouse);
+        tab.setActiveLayerType(PATHS_AND_LEVELS);
+
+        // Execute
+        tab.paintAt(CELL);
+        tab.paintAt(CELL);
+
+        // Verify
+        verify(levelEditing).openWindow(tab, new LevelSpot(TILE, CELL, false, true));
+        assertThat(tab.getLayer(PATHS_AND_LEVELS).getTiles()[CELL.y()][CELL.x()]).isSameAs(toadHouse);
     }
 
     Stream<TileType> otherTileTypes() {

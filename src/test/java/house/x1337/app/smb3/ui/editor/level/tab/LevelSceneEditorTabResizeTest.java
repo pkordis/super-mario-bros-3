@@ -31,7 +31,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -155,7 +155,7 @@ class LevelSceneEditorTabResizeTest {
             Map.entry(AIR.getLabel(), List.of(of(0, 2))),
             Map.entry(STATIC_ENVIRONMENT.getLabel(), List.of(of(17, 3), of(25, 10))),
             Map.entry(NON_PLAYABLE_CHARACTERS.getLabel(), npcCells),
-            Map.entry(SPAWN_POINT.getLabel(), List.of(of(1, 1), of(1, 2))),
+            Map.entry(MARIO_SPAWN_POINT.getLabel(), List.of(of(1, 1), of(1, 2))),
             Map.entry(RENDERING_STARTER.getLabel(), List.of(of(29, 0)))
         );
     }

@@ -34,7 +34,7 @@ import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
@@ -175,7 +175,7 @@ class LevelSceneEditorGridPreviewTest {
     @DisplayName("A spawn point shows above the hovered cell, and nothing on the top row")
     void spawnPointShowsAboveTheHoveredCell() {
         // Prepare
-        when(selection.getSelectedVirtualObject()).thenReturn(SPAWN_POINT);
+        when(selection.getSelectedVirtualObject()).thenReturn(MARIO_SPAWN_POINT);
         activate(NON_PLAYABLE_CHARACTERS);
         final BufferedImage before = paint();
 

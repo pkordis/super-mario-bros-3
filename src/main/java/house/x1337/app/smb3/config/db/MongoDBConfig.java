@@ -13,6 +13,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.repository.CameraTimelineEntryRecord;
 import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
+import house.x1337.app.smb3.model.repository.InventoryItemRecord;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
@@ -83,6 +84,9 @@ public class MongoDBConfig {
     @Value("${spring.data.mongodb.collection.levels:levels}")
     private String levelsCollection;
 
+    @Value("${spring.data.mongodb.collection.inventory-items:inventoryItems}")
+    private String inventoryItemsCollection;
+
     @Value("${spring.data.mongodb.collection.configuration:configuration}")
     private String configurationCollection;
 
@@ -138,6 +142,7 @@ public class MongoDBConfig {
                     .register(WorldMapRecord.WorldMapLayerData.class)
                     .register(LevelRecord.class)
                     .register(WorldMapObjectRecord.class)
+                    .register(InventoryItemRecord.class)
                     .build()
             )
         );
@@ -204,6 +209,11 @@ public class MongoDBConfig {
     @Bean
     MongoCollection<WorldMapObjectRecord> worldMapObjectMongoCollection(final MongoDatabase mongoDatabase) {
         return mongoDatabase.getCollection(worldMapObjectsCollection, WorldMapObjectRecord.class);
+    }
+
+    @Bean
+    MongoCollection<InventoryItemRecord> inventoryItemMongoCollection(final MongoDatabase mongoDatabase) {
+        return mongoDatabase.getCollection(inventoryItemsCollection, InventoryItemRecord.class);
     }
 
     @Bean

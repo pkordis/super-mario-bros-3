@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.repository.nitrite;
 
+import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.repository.LevelSceneRepository;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +63,15 @@ public class NitriteLevelSceneRepository implements LevelSceneRepository {
             titles.put(record.getId(), record.getTitle());
         }
         return titles;
+    }
+
+    /** Reads every scene whole, as {@link #findTitlesById()} does. */
+    @Override
+    public List<String> findIdsByType(final LevelSceneType type) {
+        return stream(levelSceneObjectRepository.find().spliterator(), false)
+            .filter(record -> record.getType() == type)
+            .map(LevelSceneRecord::getId)
+            .toList();
     }
 
     @Override

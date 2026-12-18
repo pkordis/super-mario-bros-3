@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.virtualobject;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.DefaultResourceLoader;
 
@@ -9,29 +10,41 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 import javax.imageio.ImageIO;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POINT;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 
 /**
- * The standing player drawn inside the spawn point on the editor grid: trimmed to its opaque pixels, mirrored, and
- * drawn at the tile scale, bottom-aligned and centred in the spawn point's box.
+ * The figure drawn inside a spawn point on the editor grid and on its palette button: the standing player for Mario's
+ * spawn point, mirrored to face right, and Toad for his. Each is trimmed to its opaque pixels and drawn at the tile
+ * scale, bottom-aligned and centred in the spawn point's box.
  */
 @Slf4j
 @Singleton
 public class SpawnPointSprite {
     static final String RESOURCE = "classpath:sprites/player/mario/level/normal/still.png";
+    static final String TOAD_RESOURCE = "classpath:sprites/npc/toad/standing.png";
 
-    private BufferedImage image;
-    private boolean loaded;
+    private final Map<VirtualObjectType, Optional<BufferedImage>> images = new EnumMap<>(VirtualObjectType.class);
 
     public void draw(final Graphics2D graphics, final Rectangle box) {
-        final BufferedImage sprite = getImage();
+        draw(VirtualObjectType.MARIO_SPAWN_POINT, graphics, box);
+    }
+
+    public void draw(
+        final VirtualObjectType type,
+        final Graphics2D graphics,
+        final Rectangle box
+    ) {
+        final BufferedImage sprite = getImage(type);
         if (sprite == null) {
             return;
         }
@@ -47,20 +60,28 @@ public class SpawnPointSprite {
         );
     }
 
-    /** @return the trimmed, mirrored sprite at its own size, or {@code null} when it cannot be read */
+    /** @return Mario's trimmed, mirrored sprite at its own size, or {@code null} when it cannot be read */
     public BufferedImage getImage() {
-        if (!loaded) {
-            loaded = true;
-            image = read().map(this::mirrored).orElse(null);
-        }
-        return image;
+        return getImage(VirtualObjectType.MARIO_SPAWN_POINT);
     }
 
-    private Optional<BufferedImage> read() {
-        try (final InputStream input = new DefaultResourceLoader().getResource(RESOURCE).getInputStream()) {
+    /** @return the trimmed sprite of the spawn point at its own size, or {@code null} when it cannot be read */
+    public BufferedImage getImage(final VirtualObjectType type) {
+        return images.computeIfAbsent(type, this::load).orElse(null);
+    }
+
+    private Optional<BufferedImage> load(final VirtualObjectType type) {
+        if (type == TOAD_SPAWN_POINT) {
+            return read(TOAD_RESOURCE);
+        }
+        return read(RESOURCE).map(this::mirrored);
+    }
+
+    private Optional<BufferedImage> read(final String resource) {
+        try (final InputStream input = new DefaultResourceLoader().getResource(resource).getInputStream()) {
             return Optional.ofNullable(ImageIO.read(input)).map(this::trimmed);
         } catch (final IOException e) {
-            log.error("Failed to load the spawn point sprite: {}", RESOURCE, e);
+            log.error("Failed to load the spawn point sprite: {}", resource, e);
             return Optional.empty();
         }
     }

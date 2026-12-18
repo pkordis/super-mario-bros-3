@@ -23,3 +23,5 @@
   `WorldMapRun.returnFromLevel(cleared, mode, clearer)`, which keeps it per Level (`levelClearers`; `null` when it is
   not known). A cleared numbered panel then flips over to that player's initial (section 12).
 - **R on the map** does nothing; so does a level end that arrives while the map shows or a swap is under way.
+- **C on the map** (a build key, `kb/engine-mode.md`) clears the uncleared Level under the standing player as if its
+  card had been taken, without running the level.

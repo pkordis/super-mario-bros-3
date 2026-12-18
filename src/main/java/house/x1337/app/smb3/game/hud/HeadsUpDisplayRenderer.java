@@ -6,16 +6,22 @@ import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
 import com.jme3.texture.Texture2D;
 import com.jme3.util.BufferUtils;
+import house.x1337.app.smb3.enumeration.InventoryItemLook;
+import house.x1337.app.smb3.enumeration.ItemType;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
 import house.x1337.app.smb3.enumeration.PlayerIdentityType;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
+import house.x1337.app.smb3.game.player.Inventory;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.enumeration.HeadsUpDisplayGlyph;
+import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.util.GameMath;
 
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static com.jme3.material.RenderState.BlendMode.Off;
 import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
@@ -89,6 +95,11 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
     int FIRST_CARD_X = 168;
     int CARD_SPACING = 3 * CELL_WIDTH;
 
+    // Inventory items (both sub-rows, y=16-31)
+    int FIRST_ITEM_X = 64;
+    int ITEM_SPACING = 3 * CELL_WIDTH;
+    int BLANK_ROW_COLOUR = 0xFF000000;
+
     /** @return whether the timer is drawn even while no level clock runs, as on the world map */
     default boolean isTimerAlwaysShown() {
         return false;
@@ -131,6 +142,75 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
         return clonedBaseImagePixels;
     }
 
+    /** @return the picture the inventory is drawn on, {@code null} when there is none and the bar never flips */
+    default ImageResource getInventoryBaseImage() {
+        return null;
+    }
+
+    default Optional<int[]> findItemPicture(
+        final ItemType item,
+        final InventoryItemLook look
+    ) {
+        return Optional.empty();
+    }
+
+    /**
+     * Renders the open inventory: the world, the player, the lives and the items of the panel's bank, each in the look
+     * the panel gives it.
+     */
+    default int[] renderInventoryToPixels(
+        final PlayerData data,
+        final InventoryPanel panel
+    ) {
+        final int[] pixels = getInventoryBaseImage().copy().getRgbData();
+        blitGlyph(pixels, digitGlyph(clampDigit(data.getWorld())), WORLD_NUM_X, TOP_Y);
+        renderPlayerIcon(pixels, data.getIdentity().getType());
+        renderLives(pixels, data.getLives());
+        final Inventory inventory = data.getInventory();
+        final int bank = panel.getBank();
+        for (int column = 0; column < Inventory.BANK_SIZE; column++) {
+            final int slot = bank * Inventory.BANK_SIZE + column;
+            final ItemType item = inventory.get(slot);
+            if (item != null) {
+                final int x = FIRST_ITEM_X + column * ITEM_SPACING;
+                findItemPicture(item, panel.lookOf(slot))
+                    .ifPresent(picture -> blit(pixels, picture, CARD_SIZE, CARD_SIZE, x, TOP_Y));
+            }
+        }
+        return pixels;
+    }
+
+    /**
+     * Renders the bar as {@code panel} has it: the status bar, the inventory, or a frame of the flip between them.
+     * See kb/inventory.md, "The flip".
+     */
+    default int[] renderBarToPixels(
+        final PlayerData data,
+        final InventoryPanel panel
+    ) {
+        if (panel == null || !panel.isShowing() || getInventoryBaseImage() == null) {
+            return renderToPixels(data);
+        }
+        final int[] inventory = renderInventoryToPixels(data, panel);
+        if (!panel.isFlipping()) {
+            return inventory;
+        }
+        final int[] status = renderToPixels(data);
+        final int[] newPicture = panel.isOpen() ? inventory : status;
+        final int[] oldPicture = panel.isOpen() ? status : inventory;
+        final int[] pixels = newPicture.clone();
+        for (int row = InventoryPanel.FIRST_BAR_ROW; row <= InventoryPanel.LAST_BAR_ROW; row++) {
+            switch (panel.rowContent(row)) {
+                case BLANK -> fillRow(pixels, row);
+                case BOTTOM_BAR -> copyRow(newPicture, InventoryPanel.LAST_BAR_ROW, pixels, row);
+                case NEW_ROW -> copyRow(newPicture, row, pixels, row);
+                case OLD_ROW -> copyRow(oldPicture, row, pixels, row);
+                case TOP_BAR -> copyRow(newPicture, InventoryPanel.FIRST_BAR_ROW, pixels, row);
+            }
+        }
+        return pixels;
+    }
+
     /**
      * Creates or updates a jME3 {@link Geometry} from the given player state,
      * scaling it by {@code TILE_SCALE} for display in the HUD viewport.
@@ -139,7 +219,13 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
         final Node hudRoot,
         final PlayerData state
     ) {
-        final int[] pixels = renderToPixels(state);
+        renderPixelsToGeometry(hudRoot, renderToPixels(state));
+    }
+
+    default void renderPixelsToGeometry(
+        final Node hudRoot,
+        final int[] pixels
+    ) {
         final int scaledWidth = HUD_WIDTH * TILE_SCALE;
         final int scaledHeight = HUD_HEIGHT * TILE_SCALE;
         final ByteBuffer buffer = BufferUtils.createByteBuffer(scaledWidth * scaledHeight * 4);
@@ -170,6 +256,28 @@ public interface HeadsUpDisplayRenderer extends HeadsUpDisplayFontRenderer, Game
         material.getAdditionalRenderState().setBlendMode(Off);
         geometry.setMaterial(material);
         hudRoot.attachChild(geometry);
+    }
+
+    private void fillRow(
+        final int[] pixels,
+        final int row
+    ) {
+        Arrays.fill(pixels, row * CELL_HEIGHT * HUD_WIDTH, (row + 1) * CELL_HEIGHT * HUD_WIDTH, BLANK_ROW_COLOUR);
+    }
+
+    private void copyRow(
+        final int[] source,
+        final int sourceRow,
+        final int[] destination,
+        final int destinationRow
+    ) {
+        System.arraycopy(
+            source,
+            sourceRow * CELL_HEIGHT * HUD_WIDTH,
+            destination,
+            destinationRow * CELL_HEIGHT * HUD_WIDTH,
+            CELL_HEIGHT * HUD_WIDTH
+        );
     }
 
     private void renderPMeter(final int[] pixels, final int pMeter, final boolean full) {

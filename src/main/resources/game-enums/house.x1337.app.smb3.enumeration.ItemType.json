@@ -1,0 +1,87 @@
+{
+  "ANCHOR": {
+    "label": "Anchor",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "COIN": {
+    "label": "Coin",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "FIRE_FLOWER": {
+    "label": "Fire Flower",
+    "context": ["LEVEL_SCENE", "WORLD_MAP"],
+    "filledSilhouette": false
+  },
+  "FROG_SUIT": {
+    "label": "Frog Suit",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "HAMMER": {
+    "label": "Hammer",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "HAMMER_SUIT": {
+    "label": "Hammer Suit",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "LAKITU_CLOUD": {
+    "label": "Lakitu Cloud",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "MAGIC_BALL": {
+    "label": "Magic Ball",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "MUSIC_BOX": {
+    "label": "Music Box",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "ONE_UP_MUSHROOM": {
+    "label": "1-Up Mushroom",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "POWER_WING": {
+    "label": "P-Wing",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": true
+  },
+  "STARMAN": {
+    "label": "Starman",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "SUPER_LEAF": {
+    "label": "Super Leaf",
+    "context": ["LEVEL_SCENE", "WORLD_MAP"],
+    "filledSilhouette": false
+  },
+  "SUPER_MUSHROOM": {
+    "label": "Super Mushroom",
+    "context": ["LEVEL_SCENE", "WORLD_MAP"],
+    "filledSilhouette": true
+  },
+  "SWITCH_BLOCK": {
+    "label": "Switch Block",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "TANOOKI_SUIT": {
+    "label": "Tanooki Suit",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  },
+  "WARP_WHISTLE": {
+    "label": "Warp Whistle",
+    "context": ["LEVEL_SCENE"],
+    "filledSilhouette": false
+  }
+}

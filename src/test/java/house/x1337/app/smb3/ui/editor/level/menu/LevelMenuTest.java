@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.menu;
 
 import house.x1337.app.smb3.file.importer.PngFileImporter;
+import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.component.GridResizer;
 import house.x1337.app.smb3.ui.editor.level.browse.LevelSceneCatalog;
@@ -17,6 +18,7 @@ import house.x1337.app.smb3.ui.editor.level.menu.scene.LayerVisibilityMenu;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.LevelSceneSizeRules;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.NewLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.SetLevelSceneSizeMenuItem;
+import house.x1337.app.smb3.ui.editor.level.menu.scene.SetToadHouseMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.TestLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.toolbar.LevelSceneTestRunTarget;
@@ -61,7 +63,7 @@ class LevelMenuTest {
     }
 
     @Test
-    @DisplayName("Scene lists New, Browse and Import, then Clear and Set Size, then the layers, then Test")
+    @DisplayName("Scene lists New, Browse and Import, then Clear, Set Size and Set Toad House, then the layers, then Test")
     void sceneItemsInOrder() {
         // Prepare
         final List<JMenuItem> expected = new ArrayList<>();
@@ -77,9 +79,9 @@ class LevelMenuTest {
         }
         assertThat(items).as("A null entry is a separator").containsExactly(
             expected.get(0), expected.get(1), expected.get(2), null,
-            expected.get(3), expected.get(4), null,
-            expected.get(5), expected.get(6), null,
-            expected.get(7)
+            expected.get(3), expected.get(4), expected.get(5), null,
+            expected.get(6), expected.get(7), null,
+            expected.get(8)
         );
     }
 
@@ -97,14 +99,17 @@ class LevelMenuTest {
             sizeRules,
             new GridResizer()
         );
+        final SetToadHouseMenuItem setToadHouse = new SetToadHouseMenuItem(mock(LevelSceneService.class));
         final ActiveLayerMenu activeLayer = new ActiveLayerMenu(levelSceneTabs, mock(EnemiesPalettePanel.class));
         final LayerVisibilityMenu layerVisibility = new LayerVisibilityMenu(levelSceneTabs);
         final TestLevelSceneMenuItem test = new TestLevelSceneMenuItem(
             levelSceneTabs,
             mock(LevelSceneTestRunTarget.class)
         );
-        items.addAll(List.of(newScene, browse, importFromPng, clear, setSize, activeLayer, layerVisibility, test));
-        return new LevelSceneMenu(newScene, browse, importFromPng, clear, setSize, activeLayer, layerVisibility, test);
+        items.addAll(List.of(
+            newScene, browse, importFromPng, clear, setSize, setToadHouse, activeLayer, layerVisibility, test));
+        return new LevelSceneMenu(
+            newScene, browse, importFromPng, clear, setSize, setToadHouse, activeLayer, layerVisibility, test);
     }
 
     private LevelObjectsMenu objectsMenu(final List<JMenuItem> items) {

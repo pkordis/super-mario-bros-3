@@ -130,7 +130,7 @@ final class PlacementPreview implements GridBoxDrawing {
         }
         return Optional.of(new Preview(area.toPixelArea(), (graphics, box) -> {
             if (type.getCategory() == SPAWN_POINT) {
-                spawnPointSprite.draw(graphics, box);
+                spawnPointSprite.draw(type, graphics, box);
             }
             drawBorder(graphics, type.getColour(), box);
         }));

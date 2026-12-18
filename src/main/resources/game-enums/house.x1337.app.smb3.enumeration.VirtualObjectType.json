@@ -7,6 +7,14 @@
     "label": "Level Completion Card",
     "pipe": false
   },
+  "MARIO_SPAWN_POINT": {
+    "category": "SPAWN_POINT",
+    "colour": "java.awt.Color#GREEN",
+    "rows": 2,
+    "columns": 1,
+    "label": "Mario Spawn Point",
+    "pipe": false
+  },
   "PORTAL_HORIZONTAL": {
     "category": "PORTAL",
     "colour": "java.awt.Color#RED",
@@ -39,12 +47,12 @@
     "label": "Rendering Starter",
     "pipe": false
   },
-  "SPAWN_POINT": {
+  "TOAD_SPAWN_POINT": {
     "category": "SPAWN_POINT",
-    "colour": "java.awt.Color#GREEN",
+    "colour": "java.awt.Color#PINK",
     "rows": 2,
     "columns": 1,
-    "label": "Spawn Point",
+    "label": "Toad Spawn Point",
     "pipe": false
   },
   "WOODEN_PLATFORM_BEHAVIOUR": {

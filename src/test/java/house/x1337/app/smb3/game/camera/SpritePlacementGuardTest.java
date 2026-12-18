@@ -30,6 +30,8 @@ class SpritePlacementGuardTest {
         entry("house/x1337/app/smb3/game/engine/GameEngineRenderer.java", 2),
         // The fade's bands, laid out in the screen's own space
         entry("house/x1337/app/smb3/game/engine/fade/FadeOverlayState.java", 1),
+        // A Toad House award in flight, in whole pixels of the window's own space
+        entry("house/x1337/app/smb3/game/level/toadhouse/InventoryItemFlightOverlayState.java", 1),
         // The map's layers and its NPC node at the origin
         entry("house/x1337/app/smb3/game/map/run/WorldMapScene.java", 2),
         // The frame and the intro's pieces, in whole pixels inside the screen node

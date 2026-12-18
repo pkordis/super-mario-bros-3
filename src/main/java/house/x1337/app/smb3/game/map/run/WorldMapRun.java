@@ -253,6 +253,12 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         return Optional.ofNullable(clearEffect);
     }
 
+    public boolean isToadHouse(final Level level) {
+        return level.getAnchor() == TILE
+            && isOnTheMap(level.getCell())
+            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_TOAD_HOUSE).isPresent();
+    }
+
     public boolean isCleared(final Level level) {
         return levelClearers.containsKey(level.getId());
     }

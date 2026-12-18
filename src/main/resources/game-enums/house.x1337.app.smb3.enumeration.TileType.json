@@ -292,5 +292,12 @@
     "levelSceneLayerOwningType": null,
     "context": ["WORLD_MAP"],
     "worldMapLayerOwningType": "PATHS_AND_LEVELS"
+  },
+  "TOAD_HOUSE_CHEST": {
+    "label": "Toad House Chest",
+    "category": "NON_COLLIDING",
+    "levelSceneLayerOwningType": "INTERACTIVE_OBJECTS",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
   }
 }

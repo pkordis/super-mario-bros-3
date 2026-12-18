@@ -4,27 +4,29 @@ import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import com.jme3.scene.Node;
-import com.jme3.scene.Spatial.CullHint;
 import com.jme3.system.AppSettings;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
+import house.x1337.app.smb3.enumeration.GameEngineMode;
+import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.fade.FadeOverlayState;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
+import house.x1337.app.smb3.game.engine.level.DefaultLevelScene;
+import house.x1337.app.smb3.game.engine.level.LevelSceneContext;
+import house.x1337.app.smb3.game.engine.map.WorldMapContext;
 import house.x1337.app.smb3.game.hud.HeadsUpDisplay;
+import house.x1337.app.smb3.game.hud.InventoryPanel;
 import house.x1337.app.smb3.game.hud.factory.HeadsUpDisplayFactory;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
-import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
-import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
-import house.x1337.app.smb3.game.map.run.WorldMapBrotherSprites;
-import house.x1337.app.smb3.game.map.run.WorldMapClearEffectSprite;
+import house.x1337.app.smb3.game.level.toadhouse.InventoryItemFlightOverlayState;
+import house.x1337.app.smb3.game.level.toadhouse.ToadHouseLevelScene;
+import house.x1337.app.smb3.game.map.Level;
+import house.x1337.app.smb3.game.map.ToadHouseTreasure;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
-import house.x1337.app.smb3.game.map.run.WorldMapScene;
-import house.x1337.app.smb3.game.map.run.WorldMapScreen;
-import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.object.level.placement.ObjectSpawner;
@@ -43,13 +45,10 @@ import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.jme3.core.DepthOrderedGeometryComparator;
-import house.x1337.app.smb3.jme3.core.ViewMargins;
 import house.x1337.app.smb3.model.event.GameEngineStopped;
 import house.x1337.app.smb3.model.event.GameplayHalted;
 import house.x1337.app.smb3.model.event.GameplayResumed;
 import house.x1337.app.smb3.model.event.PlayerPowerLost;
-import house.x1337.app.smb3.model.game.Coordinates;
-import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.service.GameSettingsService;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -64,12 +63,13 @@ import static com.jme3.renderer.queue.RenderQueue.Bucket.Transparent;
 import static house.x1337.app.smb3.GameConstants.BLACK;
 import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.SIMULATION_DT;
-import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_HEIGHT;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_WIDTH;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.GameEngineMode.RUN;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CAPTURE_TOGGLE;
 import static lombok.AccessLevel.PRIVATE;
@@ -79,15 +79,7 @@ import static lombok.AccessLevel.PRIVATE;
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public final class GameEngine extends GameEngineCapabilities {
-    private static final ViewMargins WORLD_MAP_MARGINS = new ViewMargins(
-        (float) WorldMapScreen.WINDOW_LEFT / TILE_SPRITE_SIZE,
-        (float) WorldMapScreen.WINDOW_RIGHT_MARGIN / TILE_SPRITE_SIZE,
-        (float) WorldMapScreen.WINDOW_TOP / TILE_SPRITE_SIZE
-    );
-
     private final List<? extends MotionManager> motionManagers = getBean(MotionManager.Registry.class).getAll();
-    private final List<WorldMapObjectAnimator> worldMapObjectAnimators = getBean(Animator.Registry.class)
-        .getWorldMapObjectAnimators();
     private final FadingEngine fadingEngine = getBean(FadingEngine.class);
     private final LevelFrameCounter levelFrameCounter = getBean(LevelFrameCounter.class);
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
@@ -98,19 +90,21 @@ public final class GameEngine extends GameEngineCapabilities {
     private final CameraState cameraState;
     private final PlayerData playerData;
     private final List<Player> allPlayers = new ArrayList<>();
+    private final InventoryPanel inventoryPanel = getBean(InventoryPanel.class);
 
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
     private LevelScene levelScene;
+    private LevelSceneContext levelSceneContext = new DefaultLevelScene();
     private ObjectSpawner objectSpawner;
     private StaticEnvironmentCollisionGrid collisionGrid;
-    private WorldMapBrotherSprites worldMapBrotherSprites;
-    private WorldMapClearEffectSprite worldMapClearEffectSprite;
+    private ToadHouseTreasure toadHouseTreasure;
+    private WorldMapContext worldMapContext;
     private WorldMapRun worldMapRun;
-    private WorldMapScreen worldMapScreen;
-    private boolean mapMusicHeld;
     private boolean showingActiveObjectsInView;
+    private int levelTime = Level.DEFAULT_TIME;
 
     private GameContext gameContext = LEVEL_SCENE;
+    private GameEngineMode engineMode = RUN;
     private HeadsUpDisplay headsUpDisplay;
     private FrameCaptureState frameCaptureState;
 
@@ -137,6 +131,9 @@ public final class GameEngine extends GameEngineCapabilities {
      */
     public boolean isGameplayHalted() {
         if (fadingEngine.isHaltingGameplay()) {
+            return true;
+        }
+        if (levelSceneContext.isHaltingGameplay()) {
             return true;
         }
         for (final Player player : allPlayers) {
@@ -234,6 +231,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // states build theirs when they initialise, in the order they are attached.
         getBean(ForemostSpriteOverlay.class).prepare(this);
         stateManager.attach(getBean(LevelCompletionMessageOverlayState.class, levelCompletion));
+        stateManager.attach(getBean(InventoryItemFlightOverlayState.class, this));
         stateManager.attach(getBean(FadeOverlayState.class, fadingEngine));
 
         // Frame-capture state — toggled by pressing 9.
@@ -298,6 +296,10 @@ public final class GameEngine extends GameEngineCapabilities {
         // enemy is duplicated.
         setupLevel(levelScene);
         collisionGrid.eraseHiddenObjects();
+        inventoryPanel.reset();
+        levelSceneContext.tearDown();
+        levelSceneContext = createLevelSceneContext();
+        levelSceneContext.setUp();
 
         // Every run starts its level frame counter phases over, with the end-level card uncollected and every sound
         // effect heard again, after a completion has muted them.
@@ -305,39 +307,17 @@ public final class GameEngine extends GameEngineCapabilities {
         levelCompletion.reset();
         getBean(SoundPlayer.class).unmuteEffects();
 
-        // Retire the previous player's input listener before the respawn attaches a new one. The key
-        // mappings are shared and stay (PlayerInputHandler.init registers them once per engine); only
-        // the per-player listener must be swapped, or a dead player's handler keeps receiving input.
-        // Input events are dispatched on this thread, between frames, so none can arrive mid-swap.
-        final PlayerInputHandler previousInput = retireInputOfPlayerOne();
-
-        // Create and attach the player at its spawn. A fresh LevelScenePlayer re-reads the spawn point
-        // and builds a fresh vertical scroll, so the camera returns to the level start.
         playerData.setIdentity(MARIO.identity());
         // A fresh start begins with an empty P-meter; a run carried through a pipe keeps its charge
         if (!start.isCarryOver() && playerData.resetPowerMeter()) {
             publish(new PlayerPowerLost());
         }
-        playerOne = PlayerFactory.spawn(
-            playerData,
-            onSpawn -> {
-                onSpawn.setMode(start.mode());
-                onSpawn.renderPlayer();
-                onSpawn.updateInCameraState(cameraState);
-            },
-            this
-        );
-        allPlayers.clear();
-        allPlayers.add(playerOne);
-
-        // Keys held through the rebuild stay held for the new player
-        if (previousInput != null && playerOne instanceof final LevelScenePlayer spawnedLevelPlayer) {
-            spawnedLevelPlayer.getInputHandler().carryOverFrom(previousInput);
-        }
-        replaceHeadsUpDisplay();
+        // A fresh LevelScenePlayer re-reads the spawn point and builds a fresh vertical scroll, so the camera returns
+        // to the level start.
+        spawnPlayerOne(start.mode());
         if (start.restartTimer()) {
             playerData.getPlayerTimer().clear();
-            playerData.getPlayerTimer().setInitialTime(300);
+            playerData.getPlayerTimer().setInitialTime(levelTime);
             // A fresh start takes the pace saved last; a run carried through a pipe keeps the pace it started with
             playerData.getPlayerTimer().setPace(gameSettingsService.getSettings().getTimerPace());
             playerData.getPlayerTimer().start();
@@ -353,44 +333,41 @@ public final class GameEngine extends GameEngineCapabilities {
      */
     public void buildWorldMap() {
         gameContext = WORLD_MAP;
+        levelSceneContext.tearDown();
+        levelSceneContext = new DefaultLevelScene();
+        inventoryPanel.reset();
         motionManagers.forEach(MotionManager::reset);
         powerSwitchTimeWindow.reset();
         levelCompletion.reset();
         getBean(SoundPlayer.class).unmuteEffects();
 
-        final WorldMapDimensions dimensions = worldMapRun.getWorldMap().getDimensions();
-        final WorldMapScene worldMapScene = new WorldMapScene();
-        final Node worldMapNode = worldMapScene.build(assetManager, worldMapRun, screenPixelGrid);
-        worldMapBrotherSprites = worldMapScene.getBrotherSprites();
-        worldMapClearEffectSprite = worldMapScene.getClearEffectSprite();
-        rootNode.attachChild(worldMapNode);
-        getBean(WorldMapObjectLoader.class).load(worldMapNode, worldMapRun.getWorldMap());
-        cameraState.setFramedBounds(dimensions.columns(), dimensions.rows(), WORLD_MAP_MARGINS);
-
-        final PlayerInputHandler previousInput = retireInputOfPlayerOne();
         playerData.setIdentity(MARIO.identity());
-        // The intro card and the status bar show the map's world
-        playerData.setWorld(worldMapRun.worldNumberOr(playerData.getWorld()));
+        worldMapContext = new WorldMapContext(this, worldMapRun);
+        worldMapContext.build();
         // The map's status bar shows an empty P-meter, whatever the level ended with
         if (playerData.resetPowerMeter()) {
             publish(new PlayerPowerLost());
         }
-        worldMapScreen = new WorldMapScreen(
-            assetManager,
-            screenPixelGrid,
-            worldMapRun.getIntro(),
-            new WorldMapScreen.CardText(
-                playerData.getIdentity().getName(),
-                playerData.getWorld(),
-                playerData.getLives(),
-                worldMapRun.getMode()
-            )
-        );
-        worldMapNode.attachChild(worldMapScreen.getNode());
+        spawnPlayerOne(worldMapRun.getMode());
+        playerData.getPlayerTimer().clear();
+        worldMapContext.startMusic();
+    }
+
+    /**
+     * Spawns player one in the given mode in place of the previous player, and the HUD with it. The previous player's
+     * input listener is retired before the new one attaches, and the keys it held stay held for the new player. The
+     * key mappings are shared and stay; input events are dispatched on this thread, between frames, so none can
+     * arrive mid-swap.
+     */
+    private void spawnPlayerOne(final PlayerMode mode) {
+        final PlayerInputHandler previousInput = findInputHandler(playerOne);
+        if (previousInput != null) {
+            previousInput.detachInput();
+        }
         playerOne = PlayerFactory.spawn(
             playerData,
             onSpawn -> {
-                onSpawn.setMode(worldMapRun.getMode());
+                onSpawn.setMode(mode);
                 onSpawn.renderPlayer();
                 onSpawn.updateInCameraState(cameraState);
             },
@@ -398,60 +375,19 @@ public final class GameEngine extends GameEngineCapabilities {
         );
         allPlayers.clear();
         allPlayers.add(playerOne);
-        if (previousInput != null && playerOne instanceof final WorldMapPlayer worldMapPlayer) {
-            worldMapPlayer.getInputHandler().carryOverFrom(previousInput);
+        final PlayerInputHandler spawnedInput = findInputHandler(playerOne);
+        if (previousInput != null && spawnedInput != null) {
+            spawnedInput.carryOverFrom(previousInput);
         }
         replaceHeadsUpDisplay();
-        playerData.getPlayerTimer().clear();
-
-        mapMusicHeld = worldMapRun.holdsTheMusic();
-        if (mapMusicHeld) {
-            getBean(SoundPlayer.class).stopMusic();
-        } else {
-            worldMapRun.getWorldMap().playBackgroundMusic();
-        }
     }
 
-    /**
-     * The map's own sequence (the world intro, the sequence after a level, the brothers) waits while a blocking fade
-     * halts the map, as the player does. The brothers are not shown during the intro, and music held back after a
-     * clear starts once that sequence is over.
-     */
-    private void tickTheMap() {
-        if (worldMapBrotherSprites == null) {
-            return;
-        }
-        if (!fadingEngine.isHaltingGameplay()) {
-            final Coordinates playerOnScreen = worldMapScreen.toScreen(
-                worldMapRun.getWalk().getCoordinates(),
-                cameraState.getPosition(),
-                worldMapRun.getWorldMap().getDimensions().rows()
-            );
-            worldMapRun.tick(playerOnScreen).ifPresent(getBean(SoundPlayer.class)::play);
-        }
-        if (mapMusicHeld && !worldMapRun.holdsTheMusic()) {
-            mapMusicHeld = false;
-            worldMapRun.getWorldMap().playBackgroundMusic();
-        }
-        worldMapBrotherSprites.update();
-        worldMapBrotherSprites.getNode()
-            .setCullHint(worldMapRun.getIntro().isUnderway() ? CullHint.Always : CullHint.Inherit);
-        if (worldMapClearEffectSprite != null) {
-            worldMapClearEffectSprite.update();
-        }
-    }
-
-    /** Detaches the current player's input listener, so a retired player no longer receives input. */
-    private PlayerInputHandler retireInputOfPlayerOne() {
-        final PlayerInputHandler previousInput = switch (playerOne) {
+    private PlayerInputHandler findInputHandler(final Player player) {
+        return switch (player) {
             case final LevelScenePlayer levelPlayer -> levelPlayer.getInputHandler();
             case final WorldMapPlayer mapPlayer -> mapPlayer.getInputHandler();
             case null, default -> null;
         };
-        if (previousInput != null) {
-            previousInput.detachInput();
-        }
-        return previousInput;
     }
 
     /** Each HUD has its own viewport, so the one it replaces must stop rendering. */
@@ -495,13 +431,14 @@ public final class GameEngine extends GameEngineCapabilities {
             // First, and outside the halt branch below: a blocking fade halts gameplay, so a fade ticked from
             // anything the halt skips would never finish.
             fadingEngine.tick();
+            inventoryPanel.tick();
             allPlayers.forEach(Player::updateFrame);
 
-            if (gameContext == WORLD_MAP) {
-                worldMapObjectAnimators.forEach(WorldMapObjectAnimator::update);
-                tickTheMap();
+            if (gameContext == WORLD_MAP && worldMapContext != null) {
+                worldMapContext.tick();
             }
             if (gameContext == LEVEL_SCENE) {
+                levelSceneContext.tick();
                 // While any player is halting gameplay (e.g. the small→Super grow
                 // transition), freeze the countdown timer and the whole active-object
                 // pipeline EXCEPT the rising score captions, which keep animating (the
@@ -523,6 +460,7 @@ public final class GameEngine extends GameEngineCapabilities {
                 }
 
                 playerData.getPlayerTimer().tick();
+                levelSceneContext.tickGameplay();
 
                 // Active-object tick, split into phases so a single scene-wide broadphase can serve
                 // every manager: (1) clear the shared grid and spawn the placed enemies the scroll's
@@ -559,12 +497,15 @@ public final class GameEngine extends GameEngineCapabilities {
         final double alpha = simulationAccumulator / SIMULATION_DT;
         allPlayers.forEach(player -> player.interpolateVisualPosition(alpha));
         cameraState.placeOnTarget();
+        if (gameContext == LEVEL_SCENE) {
+            levelSceneContext.update();
+        }
         if (showingActiveObjectsInView && gameContext == LEVEL_SCENE) {
             showingActiveObjectsInView = false;
             showActiveObjectsInView();
         }
-        if (gameContext == WORLD_MAP && worldMapScreen != null) {
-            worldMapScreen.follow(cameraState.getPosition());
+        if (gameContext == WORLD_MAP && worldMapContext != null) {
+            worldMapContext.update();
         }
 
         headsUpDisplay.update(timePerFrame);
@@ -586,6 +527,12 @@ public final class GameEngine extends GameEngineCapabilities {
         }
         levelCompletion.spawnCardComingIntoView();
         motionManagers.forEach(MotionManager::bringSpawnedIntoScene);
+    }
+
+    LevelSceneContext createLevelSceneContext() {
+        return levelScene.getType() == TOAD_HOUSE
+            ? new ToadHouseLevelScene(this, toadHouseTreasure)
+            : new DefaultLevelScene();
     }
 
     public void setupLevel(final LevelScene levelScene) {

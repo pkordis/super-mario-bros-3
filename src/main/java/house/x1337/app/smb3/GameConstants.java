@@ -121,7 +121,7 @@ public final class GameConstants {
 
     public static final Tile NULL_TILE = Tile
         .builder()
-        .id(TileType.NULL.ordinal())
+        .id(0)
         .type(TileType.NULL)
         .argbData(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE])
         .build();
@@ -136,6 +136,7 @@ public final class GameConstants {
     public static final float Z_DEPTH_PLATFORM = 0.04f;
     public static final float Z_DEPTH_POOF = 0.045f;
     public static final float Z_DEPTH_BRICK_BLOCK_BOUNCE = 0.05f;
+    public static final float Z_DEPTH_TOAD_MESSAGE_BOARD = 0.055f;
     public static final float Z_DEPTH_ITEM_REWARD = 0.06f;
     public static final float Z_DEPTH_PROJECTILE = 0.065f;
 

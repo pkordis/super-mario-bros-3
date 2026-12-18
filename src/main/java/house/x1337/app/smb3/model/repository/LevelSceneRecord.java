@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.model.repository;
 
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -16,6 +17,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 
+import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 
 @Entity(
@@ -35,10 +37,13 @@ public final class LevelSceneRecord implements Serializable {
     private long updatedAt;
     private Coordinates renderingStarter;
     private Coordinates spawnPoint;
+    private Coordinates toadSpawnPoint;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
     @Builder.Default
     private ScrollMode scrollMode = PLAYER_DRIVEN;
+    @Builder.Default
+    private LevelSceneType type = DEFAULT;
     private List<CameraTimelineEntryRecord> cameraTimeline;
     @Singular
     private Map<String, LevelSceneLayerData> layers;
