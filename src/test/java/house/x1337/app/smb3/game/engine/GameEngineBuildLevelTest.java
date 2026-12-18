@@ -150,6 +150,23 @@ class GameEngineBuildLevelTest {
     }
 
     @Test
+    @DisplayName("A fresh start counts down from the Level's time, and a time of 0 is no limit at all")
+    void aFreshStartTakesTheLevelsTime() {
+        // Prepare
+        final PlayerTimer timer = playerData.getPlayerTimer();
+        gameEngine.setLevelTime(0);
+
+        // Execute
+        gameEngine.buildLevel();
+
+        // Verify
+        assertThat(timer.getTime()).isZero();
+        assertThat(timer.isActive()).as("No clock runs").isFalse();
+        assertThat(timer.isShown()).as("The status bar shows 000").isTrue();
+        assertThat(timer.tick()).isFalse();
+    }
+
+    @Test
     @DisplayName("A rebuild retires the previous player's listener and hands its held keys to the new player")
     void aRebuildKeepsTheKeysHeld() {
         // Prepare - the first run's player is holding right and run when the scene is swapped

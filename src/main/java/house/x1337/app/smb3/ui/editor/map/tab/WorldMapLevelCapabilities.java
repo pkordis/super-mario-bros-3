@@ -17,6 +17,7 @@ import java.util.Set;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.game.map.LevelNumberOverlay.HIGHEST_NUMBER;
@@ -60,7 +61,8 @@ public interface WorldMapLevelCapabilities extends WorldMapNpcCapabilities {
             return Optional.empty();
         }
         if (getActiveLayerType() == PATHS_AND_LEVELS) {
-            return levelTileTypeAt(cell).map(type -> new LevelSpot(TILE, cell, type.isNumberedLevelTile()));
+            return levelTileTypeAt(cell)
+                .map(type -> new LevelSpot(TILE, cell, type.isNumberedLevelTile(), type == MAP_TOAD_HOUSE));
         }
         if (getActiveLayerType() == ACTIVE_MAP_OBJECTS) {
             return findEnemyAt(levelPixel).map(enemy -> new LevelSpot(NPC, enemy.rendererCell(), false));

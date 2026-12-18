@@ -2,6 +2,7 @@ package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.game.level.portal.PortalPlacementRules;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -15,11 +16,14 @@ import house.x1337.app.smb3.util.provider.TilesProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
 import static java.lang.System.currentTimeMillis;
 
 @Slf4j
@@ -31,9 +35,14 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
     private final PortalService portalService;
     private final LevelObjectService levelObjectService;
 
+    /** Saves the scene with the type it has stored, {@code DEFAULT} when new: only {@link #setToadHouse} sets it. */
     public void save(final LevelScene levelScene) {
         final LevelSceneRecord levelSceneRecord = normalize(toLevelSceneRecord(levelScene));
         levelSceneRecord.setUpdatedAt(currentTimeMillis());
+        levelSceneRecord.setType(Optional.ofNullable(levelSceneRecord.getId())
+            .flatMap(levelSceneRepository::findById)
+            .map(LevelSceneRecord::getType)
+            .orElse(DEFAULT));
         levelSceneRepository.upsert(levelSceneRecord);
         portalService.replaceAll(levelSceneRecord.getId(), levelScene.getPortals());
         log.info(
@@ -74,6 +83,52 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
 
     public Map<String, String> findTitlesById() {
         return levelSceneRepository.findTitlesById();
+    }
+
+    public Optional<String> findToadHouseId() {
+        return levelSceneRepository.findIdsByType(TOAD_HOUSE).stream().findFirst();
+    }
+
+    /** @return the titles of the stored scenes that are not the Toad House, by id */
+    public Map<String, String> findDefaultTitlesById() {
+        final Map<String, String> titles = new HashMap<>(findTitlesById());
+        levelSceneRepository.findIdsByType(TOAD_HOUSE).forEach(titles::remove);
+        return titles;
+    }
+
+    /** @return the scene every Toad House Level runs, if one is set */
+    public Optional<LevelScene> findToadHouse() {
+        return findToadHouseId().flatMap(this::findById);
+    }
+
+    public LevelSceneType findTypeOf(final String id) {
+        return id != null && findToadHouseId().filter(id::equals).isPresent() ? TOAD_HOUSE : DEFAULT;
+    }
+
+    /**
+     * Makes the stored scene {@code id} the one Toad House scene; the one it replaces, if any, becomes a plain scene.
+     * Both keep their {@code updatedAt}.
+     *
+     * @return whether a scene with that id is stored
+     */
+    public boolean setToadHouse(final String id) {
+        final Optional<LevelSceneRecord> stored = levelSceneRepository.findById(id);
+        if (stored.isEmpty()) {
+            return false;
+        }
+        for (final String previous : levelSceneRepository.findIdsByType(TOAD_HOUSE)) {
+            if (!previous.equals(id)) {
+                levelSceneRepository.findById(previous).ifPresent(record -> {
+                    record.setType(DEFAULT);
+                    levelSceneRepository.upsert(record);
+                });
+            }
+        }
+        final LevelSceneRecord record = stored.get();
+        record.setType(TOAD_HOUSE);
+        levelSceneRepository.upsert(record);
+        log.info("Set the Toad House scene: id={}, title={}", id, record.getTitle());
+        return true;
     }
 
     public void delete(final String id) {

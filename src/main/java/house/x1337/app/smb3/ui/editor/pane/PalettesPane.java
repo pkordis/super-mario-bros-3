@@ -37,6 +37,19 @@ public abstract class PalettesPane extends JTabbedPane {
         return new ImageIcon(img);
     }
 
+    /** A small red mushroom cap, the objects palettes' tab icon. */
+    protected ImageIcon createObjectsIcon() {
+        final int size = 12;
+        final BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        final Graphics2D g2 = img.createGraphics();
+        g2.setColor(new Color(200, 40, 30));
+        g2.fillArc(0, 0, size, size, 0, 180);
+        g2.setColor(new Color(240, 220, 190));
+        g2.fillRect(3, size / 2, size - 6, size / 2 - 1);
+        g2.dispose();
+        return new ImageIcon(img);
+    }
+
     /** A small Goomba-brown silhouette, the enemy palettes' tab icon in every pane. */
     protected ImageIcon createEnemyIcon() {
         final int size = 12;

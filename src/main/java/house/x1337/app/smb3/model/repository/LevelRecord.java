@@ -11,6 +11,7 @@ import org.dizitart.no2.repository.annotations.Entity;
 import org.dizitart.no2.repository.annotations.Id;
 
 import java.io.Serializable;
+import java.util.List;
 
 @Entity(
     value = "levels"
@@ -28,4 +29,8 @@ public final class LevelRecord implements Serializable {
     private Coordinates cell;
     private int number;
     private String levelSceneId;
+    private Integer time;
+    private String toadHouseTreasureMode;
+    private List<String> toadHouseChestItems;
+    private String toadHouseType;
 }

@@ -9,11 +9,12 @@ import java.awt.Color;
 @GameEnum
 public enum VirtualObjectType {
     LEVEL_COMPLETION_CARD,
+    MARIO_SPAWN_POINT,
     PORTAL_HORIZONTAL,
     PORTAL_VERTICAL,
     PORTAL_WARP,
     RENDERING_STARTER,
-    SPAWN_POINT,
+    TOAD_SPAWN_POINT,
     WOODEN_PLATFORM_BEHAVIOUR;
 
     private VirtualObjectCategory category;

@@ -73,3 +73,14 @@
    as a flag elsewhere; mask with `$7F` before indexing.
 
 ---
+
+12. **Palette index 0 is PNG transparency, background tiles included.** Index 0 is the "no colour" pixel: for a
+    sprite it is see-through, and for a background tile it shows the backdrop colour. Write it as a fully transparent
+    pixel (alpha 0), never as the backdrop's colour (black, sky blue, ...) or any other colour backing it. The game
+    draws its own backdrop and the layers behind through it. Where a sprite stands in for background tiles (the Toad
+    House message board, the opened chest lid), the game clears the tiles it replaces from the baked layers
+    (`BakedLayerEraser`), so the transparent pixels show what is behind, not the old tiles. `export_level.py`'s
+    `Scene.render(tiles, transparent_backdrop=True)` follows the rule; the level exports themselves stay opaque.
+    **Fonts are the exception:** a font is for use anywhere, so its ink is written opaque black and its paper (the
+    colour of the blank character) transparent, whatever palette indices they had. The game picks the ink's colour
+    when it writes (`DialogFont`).

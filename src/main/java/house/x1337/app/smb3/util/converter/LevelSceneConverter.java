@@ -13,6 +13,7 @@ import house.x1337.app.smb3.util.normalizer.LevelSceneRecordNormalizer;
 import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.*;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 
@@ -29,9 +30,11 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .updatedAt(levelSceneRecord.getUpdatedAt())
             .renderingStarter(levelSceneRecord.getRenderingStarter())
             .spawnPoint(levelSceneRecord.getSpawnPoint())
+            .toadSpawnPoint(levelSceneRecord.getToadSpawnPoint())
             .levelCompletionCard(levelSceneRecord.getLevelCompletionCard())
             .backgroundMusic(levelSceneRecord.getBackgroundMusic())
             .scrollMode(scrollMode)
+            .type(levelSceneRecord.getType() == null ? DEFAULT : levelSceneRecord.getType())
             .cameraTimeline(scrollMode == XY_TO_TIME_FUNCTION
                 ? toCameraTimeline(levelSceneRecord.getCameraTimeline())
                 : null)
@@ -54,9 +57,11 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .updatedAt(System.currentTimeMillis())
             .renderingStarter(levelScene.getRenderingStarter())
             .spawnPoint(levelScene.getSpawnPoint())
+            .toadSpawnPoint(levelScene.getToadSpawnPoint())
             .levelCompletionCard(levelScene.getLevelCompletionCard())
             .backgroundMusic(levelScene.getBackgroundMusic())
             .scrollMode(levelScene.getScrollMode())
+            .type(levelScene.getType())
             .cameraTimeline(toCameraTimelineRecords(levelScene.getCameraTimeline()));
         for (final LevelSceneLayerType type : values()) {
             builder.layer(type.name(), toLayerData(type, levelScene.getLayer(type)));

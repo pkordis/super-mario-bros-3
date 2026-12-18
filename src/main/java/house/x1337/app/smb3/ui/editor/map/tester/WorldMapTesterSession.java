@@ -12,7 +12,9 @@ import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.model.event.LevelCompleted;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
 import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.model.game.player.PlayerIdentity;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
@@ -55,6 +57,7 @@ public class WorldMapTesterSession extends TesterSession {
     @PostConstruct
     void subscribeToTheMap() {
         getGameEventBus().subscribe(WorldMapLevelEntryRequested.class, this::onLevelEntryRequested);
+        getGameEventBus().subscribe(WorldMapLevelCompletionRequested.class, this::onLevelCompletionRequested);
     }
 
     @Override
@@ -80,22 +83,50 @@ public class WorldMapTesterSession extends TesterSession {
     }
 
     /**
-     * Enters the Level's scene behind the closing border; a Level whose scene is no longer stored does nothing.
+     * Enters the Level's scene behind the closing border; a Toad House enters the Toad House scene, whatever the
+     * Level holds. A Level whose scene is no longer stored, or a Toad House while none is set, does nothing.
      */
     void onLevelEntryRequested(final WorldMapLevelEntryRequested event) {
         if (travelling || worldMapRun.isInLevel()) {
             return;
         }
         final Level level = event.getLevel();
-        final Optional<LevelScene> levelScene = levelSceneService.findById(level.getLevelSceneId());
+        final Optional<LevelScene> levelScene = worldMapRun.isToadHouse(level)
+            ? levelSceneService.findToadHouse()
+            : levelSceneService.findById(level.getLevelSceneId());
         if (levelScene.isEmpty()) {
             return;
         }
         travelling = true;
         worldMapRun.enter(level);
+        getGameEngine().setLevelTime(level.getTime());
+        getGameEngine().setToadHouseTreasure(level.getToadHouseTreasure());
         getSoundPlayer().stopMusic();
         getSoundPlayer().play(LEVEL_START);
         fadingEngine().closeTheBorder(() -> getGameEngine().enqueue(() -> arriveInTheLevel(levelScene.get())));
+    }
+
+    /**
+     * Clears the Level without playing it: the map fades out and comes back as after the Level's card was taken by
+     * the map's player, with the power-up kept, so the clear effect and the brothers' march run as usual.
+     */
+    void onLevelCompletionRequested(final WorldMapLevelCompletionRequested event) {
+        if (travelling || worldMapRun.isInLevel()) {
+            return;
+        }
+        travelling = true;
+        worldMapRun.enter(event.getLevel());
+        final PlayerMode mode = worldMapRun.getMode();
+        final PlayerIdentity identity = getGameEngine().getPlayerData().getIdentity();
+        final PlayerIdentityType clearer = identity == null ? null : identity.getType();
+        getSoundPlayer().stopMusic();
+        fadingEngine().fadeOut(
+            STANDARD,
+            () -> getGameEngine().enqueue(() -> {
+                detachTheMap();
+                arriveOnTheMap(true, mode, clearer);
+            })
+        );
     }
 
     void returnToTheMap(final boolean cleared, final PlayerIdentityType clearer) {

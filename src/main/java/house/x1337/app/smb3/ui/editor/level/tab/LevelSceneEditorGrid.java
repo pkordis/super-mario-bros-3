@@ -43,8 +43,9 @@ import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETION_CARD;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLACK;
@@ -423,13 +424,21 @@ public class LevelSceneEditorGrid extends JPanel
     }
 
     private void drawSpawnPoint(final Graphics2D graphics) {
-        final Coordinates upperCell = tab.getSpawnPoint();
+        drawSpawnPoint(graphics, MARIO_SPAWN_POINT, tab.getSpawnPoint());
+        drawSpawnPoint(graphics, TOAD_SPAWN_POINT, tab.getToadSpawnPoint());
+    }
+
+    private void drawSpawnPoint(
+        final Graphics2D graphics,
+        final VirtualObjectType type,
+        final Coordinates upperCell
+    ) {
         if (!isNpcLayerVisible() || upperCell == null) {
             return;
         }
-        final Rectangle box = cellBox(upperCell, SPAWN_POINT);
-        spawnPointSprite.draw(graphics, box);
-        drawBorder(graphics, SPAWN_POINT.getColour(), box);
+        final Rectangle box = cellBox(upperCell, type);
+        spawnPointSprite.draw(type, graphics, box);
+        drawBorder(graphics, type.getColour(), box);
     }
 
     private void drawRenderingStarter(final Graphics2D graphics) {

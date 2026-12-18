@@ -35,6 +35,7 @@ public enum SoundEffect implements SoundTrack {
     COIN,
     ENEMY_STOMP,
     FIREBALL,
+    FONT_BEEP,
     HAMMER_BRO_MOVEMENT,
     INVENTORY_FLIP,
     JUMP,

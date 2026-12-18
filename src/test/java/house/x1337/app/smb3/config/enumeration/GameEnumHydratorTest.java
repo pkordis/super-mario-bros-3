@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.config.enumeration;
 
+import house.x1337.app.smb3.enumeration.ItemType;
 import house.x1337.app.smb3.enumeration.LevelAnchor;
 import house.x1337.app.smb3.enumeration.LevelCompletionCardType;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
@@ -10,6 +11,7 @@ import house.x1337.app.smb3.enumeration.PortalType;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.enumeration.ToadHouseType;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.enumeration.WoodenPlatformBehaviour;
@@ -116,7 +118,7 @@ class GameEnumHydratorTest {
         // Execute & Verify
         assertThat(LevelObjectTypeMultiTiled.GOOMBA.getInstanceType()).isEqualTo(Goomba.class);
         assertThat(VirtualLevelObjectType.LEVEL_COMPLETION_CARD.getLabel()).isEqualTo("Level Completion Card");
-        assertThat(VirtualObjectType.SPAWN_POINT.getColour()).isEqualTo(Color.GREEN);
+        assertThat(VirtualObjectType.MARIO_SPAWN_POINT.getColour()).isEqualTo(Color.GREEN);
         assertThat(EnemyType.GOOMBA_RED.getLevelObjectType()).isEqualTo(LevelObjectTypeMultiTiled.GOOMBA);
         assertThat(EnemyType.GOOMBA_RED.getMode()).isEqualTo(GoombaMode.RED);
         assertThat(LevelObjectTypeSingleTiled.SUPER_MUSHROOM.getVariantData())
@@ -186,6 +188,7 @@ class GameEnumHydratorTest {
             EnemyType.class,
             FadeProfile.class,
             FireworksFade.class,
+            ItemType.class,
             LevelAnchor.class,
             LevelCompletionCardType.class,
             LevelObjectTypeMultiTiled.class,
@@ -199,6 +202,7 @@ class GameEnumHydratorTest {
             SlopeProfile.class,
             SoundEffect.class,
             TileType.class,
+            ToadHouseType.class,
             VirtualLevelObjectType.class,
             VirtualObjectType.class,
             WorldMapLayerType.class,

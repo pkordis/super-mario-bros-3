@@ -139,6 +139,13 @@
     "faster": true,
     "context": "LEVEL_SCENE"
   },
+  "TOAD_HOUSE": {
+    "path": "sound/music/toad_house.ogg",
+    "label": "Toad House",
+    "looping": true,
+    "faster": false,
+    "context": "LEVEL_SCENE"
+  },
   "UNDERGROUND": {
     "path": "sound/music/underground.ogg",
     "label": "Underground",

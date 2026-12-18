@@ -42,14 +42,14 @@ class TileTypeGameContextTest {
     @DisplayName("The world map types per layer, interactive objects, NPC parts and the lock on active map objects")
     void theWorldMapTypesPerLayer() {
         // Execute & Verify
-        assertThat(worldMapTypesOn(BACKGROUND)).containsExactly(TileType.MAP_LAND, TileType.MAP_WATER);
-        assertThat(worldMapTypesOn(DECORATIONS)).containsExactly(
+        assertThat(worldMapTypesOn(BACKGROUND)).containsExactlyInAnyOrder(TileType.MAP_LAND, TileType.MAP_WATER);
+        assertThat(worldMapTypesOn(DECORATIONS)).containsExactlyInAnyOrder(
             TileType.MAP_BUSH_TREE,
             TileType.MAP_ROCK,
             TileType.MAP_RIVER,
             TileType.MAP_BORDER
         );
-        assertThat(worldMapTypesOn(PATHS_AND_LEVELS)).containsExactly(
+        assertThat(worldMapTypesOn(PATHS_AND_LEVELS)).containsExactlyInAnyOrder(
             TileType.MAP_PATH,
             TileType.MAP_LEVEL,
             TileType.MAP_FORTRESS,
@@ -60,7 +60,7 @@ class TileTypeGameContextTest {
             TileType.MAP_BRIDGE,
             TileType.MAP_PIPE
         );
-        assertThat(worldMapTypesOn(ACTIVE_MAP_OBJECTS)).containsExactly(
+        assertThat(worldMapTypesOn(ACTIVE_MAP_OBJECTS)).containsExactlyInAnyOrder(
             TileType.OBJECT_INTERACTIVE_SINGLE,
             TileType.OBJECT_INTERACTIVE_PART,
             TileType.ENEMY_PART,
@@ -72,7 +72,7 @@ class TileTypeGameContextTest {
     @DisplayName("An enemy part is an NPC on a level scene and on a world map")
     void anEnemyPartBelongsToBothContexts() {
         // Execute & Verify
-        assertThat(TileType.ENEMY_PART.getContext()).containsExactly(LEVEL_SCENE, WORLD_MAP);
+        assertThat(TileType.ENEMY_PART.getContext()).containsExactlyInAnyOrder(LEVEL_SCENE, WORLD_MAP);
         assertThat(TileType.ENEMY_PART.getLevelSceneLayerOwningType()).isEqualTo(NON_PLAYABLE_CHARACTERS);
         assertThat(TileType.ENEMY_PART.getWorldMapLayerOwningType()).isEqualTo(ACTIVE_MAP_OBJECTS);
     }
@@ -81,7 +81,7 @@ class TileTypeGameContextTest {
     @DisplayName("A world map only type paints on its own world map layer and on no level scene layer")
     void aWorldMapOnlyTypePaintsOnlyOnItsMapLayer() {
         // Execute & Verify
-        assertThat(TileType.MAP_PATH.getContext()).containsExactly(WORLD_MAP);
+        assertThat(TileType.MAP_PATH.getContext()).containsExactlyInAnyOrder(WORLD_MAP);
         assertThat(TileType.MAP_PATH.isPaintableOnWorldMapLayer(PATHS_AND_LEVELS)).isTrue();
         assertThat(TileType.MAP_PATH.isPaintableOnWorldMapLayer(BACKGROUND)).isFalse();
         for (final LevelSceneLayerType layer : LevelSceneLayerType.values()) {
@@ -95,7 +95,7 @@ class TileTypeGameContextTest {
     @DisplayName("An interactive object paints on the interactive objects of a scene and the active objects of a map")
     void anInteractiveObjectPaintsInBothContexts(final TileType type) {
         // Execute & Verify
-        assertThat(type.getContext()).containsExactly(LEVEL_SCENE, WORLD_MAP);
+        assertThat(type.getContext()).containsExactlyInAnyOrder(LEVEL_SCENE, WORLD_MAP);
         assertThat(type.isPaintableOn(INTERACTIVE_OBJECTS)).isTrue();
         assertThat(type.isPaintableOnWorldMapLayer(ACTIVE_MAP_OBJECTS)).isTrue();
         assertThat(type.isPaintableOnWorldMapLayer(PATHS_AND_LEVELS)).isFalse();

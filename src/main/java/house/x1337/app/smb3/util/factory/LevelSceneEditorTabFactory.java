@@ -48,6 +48,7 @@ public interface LevelSceneEditorTabFactory {
         tab.applyImportedLayers(result.grid());
         tab.setRenderingStarter(null);
         tab.setSpawnPoint(null);
+        tab.setToadSpawnPoint(null);
         tab.setLevelCompletionCard(null);
         tab.setSceneTitle(generateTemporarySceneTitle());
         tab.setSceneDescription(null);
@@ -89,6 +90,7 @@ public interface LevelSceneEditorTabFactory {
         }
         levelScene.setRenderingStarter(editor.getRenderingStarter());
         levelScene.setSpawnPoint(editor.getSpawnPoint());
+        levelScene.setToadSpawnPoint(editor.getToadSpawnPoint());
         levelScene.setLevelCompletionCard(editor.getLevelCompletionCard());
         levelScene.setPortals(copyOf(editor.getPortals()));
         return levelScene;
@@ -120,6 +122,8 @@ public interface LevelSceneEditorTabFactory {
         // Test Level Scene asks for a new one.
         final Coordinates storedSpawnPoint = placedOrNull(levelScene.getSpawnPoint());
         tab.setSpawnPoint(storedSpawnPoint != null && tab.spawnPointFits(storedSpawnPoint) ? storedSpawnPoint : null);
+        final Coordinates storedToad = placedOrNull(levelScene.getToadSpawnPoint());
+        tab.setToadSpawnPoint(storedToad != null && tab.spawnPointFits(storedToad) ? storedToad : null);
         tab.setLevelCompletionCard(placedOrNull(levelScene.getLevelCompletionCard()));
         tab.setSceneTitle(levelScene.getTitle());
         tab.setSceneDescription(levelScene.getDescription());

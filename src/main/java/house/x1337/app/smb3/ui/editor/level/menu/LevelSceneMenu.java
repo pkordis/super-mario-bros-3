@@ -8,6 +8,7 @@ import house.x1337.app.smb3.ui.editor.level.menu.scene.ImportFromPngLevelSceneMe
 import house.x1337.app.smb3.ui.editor.level.menu.scene.LayerVisibilityMenu;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.NewLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.SetLevelSceneSizeMenuItem;
+import house.x1337.app.smb3.ui.editor.level.menu.scene.SetToadHouseMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.TestLevelSceneMenuItem;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class LevelSceneMenu extends JMenu {
     private final ImportFromPngLevelSceneMenuItem importFromPngLevelSceneMenuItem;
     private final ClearLevelSceneMenuItem clearLevelSceneMenuItem;
     private final SetLevelSceneSizeMenuItem setLevelSceneSizeMenuItem;
+    private final SetToadHouseMenuItem setToadHouseMenuItem;
     private final ActiveLayerMenu activeLayerMenu;
     private final LayerVisibilityMenu layerVisibilityMenu;
     private final TestLevelSceneMenuItem testLevelSceneMenuItem;
@@ -35,6 +37,7 @@ public class LevelSceneMenu extends JMenu {
         addSeparator();
         add(clearLevelSceneMenuItem);
         add(setLevelSceneSizeMenuItem);
+        add(setToadHouseMenuItem);
         addSeparator();
         add(activeLayerMenu);
         add(layerVisibilityMenu);

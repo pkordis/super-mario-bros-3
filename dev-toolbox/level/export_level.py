@@ -602,7 +602,8 @@ class Scene:
                 NES_PALETTE[c & 0x3F] & 0xFF) for c in colors]
         return [[rgb[0]] + rgb[group * 4 + 1:group * 4 + 4] for group in range(4)]
 
-    def render(self, tiles: list[list[int]]) -> Image.Image:
+    def render(self, tiles: list[list[int]], transparent_backdrop: bool = False) -> Image.Image:
+        """Draws the tiles; with `transparent_backdrop`, palette index 0 is PNG transparency, not its colour."""
         layout_pointer = self.rom.prg_word(
             FIXED_BANK_8000, self.symbols["TileLayout_ByTileset"] + self.tileset * 2)
         layout = self.rom.prg(self.a000_bank, layout_pointer, 1024)
@@ -620,7 +621,7 @@ class Scene:
             return cache[key]
 
         height, width = len(tiles), len(tiles[0])
-        image = Image.new("RGB", (width * 16, height * 16))
+        image = Image.new("RGBA" if transparent_backdrop else "RGB", (width * 16, height * 16))
         pixels = image.load()
         for row in range(height):
             for column in range(width):
@@ -633,7 +634,12 @@ class Scene:
                     for y in range(8):
                         line = bits[y]
                         for x in range(8):
-                            pixels[column * 16 + dx + x, row * 16 + dy + y] = palette[line[x]]
+                            index = line[x]
+                            if transparent_backdrop:
+                                colour = (0, 0, 0, 0) if index == 0 else tuple(palette[index]) + (255,)
+                            else:
+                                colour = palette[index]
+                            pixels[column * 16 + dx + x, row * 16 + dy + y] = colour
         return image
 
 

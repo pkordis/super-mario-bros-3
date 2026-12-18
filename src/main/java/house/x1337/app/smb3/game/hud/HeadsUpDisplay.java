@@ -6,19 +6,25 @@ import com.jme3.renderer.Camera;
 import com.jme3.renderer.ViewPort;
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.InventoryItemLook;
+import house.x1337.app.smb3.enumeration.ItemType;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.service.InventoryItemService;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.Optional;
+
 import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.PMETER_LEVELS;
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.game.player.PlayerData.CARD_SLOTS;
 
@@ -37,7 +43,8 @@ import static house.x1337.app.smb3.game.player.PlayerData.CARD_SLOTS;
  * <p>The HUD scene graph is independent of the main game scene — nothing from
  * the game renders into the HUD region and vice versa.
  *
- * <p>The status bar updates the P-meter, coins, lives, score, and time each frame.
+ * <p>The status bar updates the P-meter, coins, lives, score, and time each frame. It flips over to the inventory as the
+ * engine's {@link InventoryPanel} says.
  */
 @Slf4j
 @Getter
@@ -51,6 +58,11 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
     @Value("classpath:/hud/hud_base.png")
     private ImageResource baseImage;
 
+    @Value("classpath:/hud/inventory_base.png")
+    private ImageResource inventoryBaseImage;
+
+    private final InventoryItemService inventoryItemService = getBean(InventoryItemService.class);
+
     private Camera hudCamera;
     private Node hudRoot;
     private ViewPort hudViewPort;
@@ -59,6 +71,7 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
     private boolean lastPowerMeterFull;
     private int hiddenCardSlots;
     private int lastPowerMeter = -1;
+    private int lastPanelRevision = -1;
     private int maxPowerTick;
 
     @PostConstruct
@@ -73,7 +86,7 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
         hudRoot = new Node("HudRoot");
 
         // Perform the initial render of the HUD texture
-        renderToGeometry(hudRoot, playerData);
+        renderPixelsToGeometry(hudRoot, renderBarToPixels(playerData, gameEngine.getInventoryPanel()));
 
         hudViewPort = gameEngine.getRenderManager().createMainView("HUD", hudCamera);
         hudViewPort.attachScene(hudRoot);
@@ -98,6 +111,14 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
     }
 
     @Override
+    public Optional<int[]> findItemPicture(
+        final ItemType item,
+        final InventoryItemLook look
+    ) {
+        return inventoryItemService.findPicture(item, look);
+    }
+
+    @Override
     public boolean isCardSlotHidden(final int slot) {
         return (hiddenCardSlots & 1 << slot) != 0;
     }
@@ -113,7 +134,7 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
 
         // Only re-render the texture when state actually changed
         if (dirty) {
-            renderToGeometry(hudRoot, playerData);
+            renderPixelsToGeometry(hudRoot, renderBarToPixels(playerData, gameEngine.getInventoryPanel()));
             dirty = false;
         }
 
@@ -133,6 +154,13 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
 
         dirty = !playerDataSnapshot.equals(playerData);
         playerDataSnapshot.updateFrom(playerData);
+
+        // The inventory panel counts every change of what it shows
+        final int panelRevision = gameEngine.getInventoryPanel().getRevision();
+        if (panelRevision != lastPanelRevision) {
+            lastPanelRevision = panelRevision;
+            dirty = true;
+        }
 
         // The level completion can leave any card slot empty for a while
         int hidden = 0;

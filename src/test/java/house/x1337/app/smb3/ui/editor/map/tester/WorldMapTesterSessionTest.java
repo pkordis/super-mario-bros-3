@@ -15,11 +15,14 @@ import house.x1337.app.smb3.game.map.run.WorldMapClearEffect;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.player.Player;
+import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.model.event.LevelCompleted;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
 import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.game.player.PlayerIdentity;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
@@ -31,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,6 +50,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_START;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +70,7 @@ import static org.mockito.Mockito.when;
  */
 class WorldMapTesterSessionTest {
     private static final Coordinates LEVEL_CELL = of(4, 2);
+    private static final Coordinates TOAD_HOUSE_CELL = of(6, 2);
     private static final int FADE_TICKS = 60;
 
     private final GameEngine gameEngine = mock(GameEngine.class);
@@ -132,6 +138,8 @@ class WorldMapTesterSessionTest {
         verify(soundPlayer).play(LEVEL_START);
         verify(gameEngine).setLevelScene(levelScene);
         verify(gameEngine).buildLevel(new LevelRunStart(SHRUNK, true));
+        verify(gameEngine).setLevelTime(level.getTime());
+        verify(gameEngine).setToadHouseTreasure(level.getToadHouseTreasure());
         assertThat(run.isInLevel()).isTrue();
         assertThat(rootNode.getChild(WorldMapScene.NODE_NAME)).as("The map is taken down").isNull();
         assertThat(fadingEngine.isHaltingGameplay()).as("Faded back in").isFalse();
@@ -191,6 +199,23 @@ class WorldMapTesterSessionTest {
     }
 
     @Test
+    @DisplayName("A Toad House enters the Toad House scene, whichever scene its Level holds")
+    void aToadHouseEntersTheToadHouseScene() {
+        // Prepare
+        final LevelScene toadHouse = mock(LevelScene.class);
+        when(levelSceneService.findToadHouse()).thenReturn(Optional.of(toadHouse));
+        final Level house = level.toBuilder().id("house").cell(TOAD_HOUSE_CELL).number(0).build();
+
+        // Execute
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(house));
+        runTheFades();
+
+        // Verify
+        verify(gameEngine).setLevelScene(toadHouse);
+        verify(levelSceneService, never()).findById("scene-1");
+    }
+
+    @Test
     @DisplayName("A Level whose scene is gone is not entered")
     void aMissingSceneDoesNothing() {
         // Prepare
@@ -217,6 +242,50 @@ class WorldMapTesterSessionTest {
         // Verify
         verify(gameEngine, never()).enqueue(any(Runnable.class));
         verify(gameEngine, never()).buildWorldMap();
+    }
+
+    @Test
+    @DisplayName("Completing a Level from the map clears it for the map's player, power-up kept, without running it")
+    void completingFromTheMapClearsTheLevel() {
+        // Prepare
+        final PlayerIdentity identity = mock(PlayerIdentity.class);
+        when(identity.getType()).thenReturn(LUIGI);
+        final PlayerData playerData = new PlayerData();
+        playerData.setIdentity(identity);
+        when(gameEngine.getPlayerData()).thenReturn(playerData);
+        ReflectionTestUtils.setField(run, "mode", NORMAL);
+
+        // Execute
+        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequested(level));
+        runTheFades();
+
+        // Verify
+        verify(soundPlayer).stopMusic();
+        verify(gameEngine, never()).buildLevel(any());
+        verify(gameEngine).buildWorldMap();
+        assertThat(run.isInLevel()).isFalse();
+        assertThat(run.isCleared(level)).isTrue();
+        assertThat(run.getMode()).isEqualTo(NORMAL);
+        assertThat(run.getClearEffect())
+            .map(WorldMapClearEffect::getClearedPanel)
+            .contains(new ClearedPanel(LUIGI));
+        assertThat(rootNode.getChild(WorldMapScene.NODE_NAME)).as("The old map is taken down").isNull();
+        assertThat(fadingEngine.isHaltingGameplay()).as("Faded back in").isFalse();
+    }
+
+    @Test
+    @DisplayName("A completion asked for from inside a level does nothing")
+    void completingFromInsideALevelDoesNothing() {
+        // Prepare
+        enterTheLevel();
+
+        // Execute
+        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequested(level));
+        runTheFades();
+
+        // Verify
+        verify(gameEngine, never()).buildWorldMap();
+        assertThat(run.isInLevel()).isTrue();
     }
 
     @Test
@@ -252,6 +321,10 @@ class WorldMapTesterSessionTest {
         layers.get(PATHS_AND_LEVELS).getTiles()[LEVEL_CELL.y()][LEVEL_CELL.x()] = Tile.builder()
             .id(2001)
             .type(MAP_LEVEL)
+            .build();
+        layers.get(PATHS_AND_LEVELS).getTiles()[TOAD_HOUSE_CELL.y()][TOAD_HOUSE_CELL.x()] = Tile.builder()
+            .id(2002)
+            .type(MAP_TOAD_HOUSE)
             .build();
         return WorldMap.builder().dimensions(new WorldMapDimensions(8, 5)).layers(layers).build();
     }

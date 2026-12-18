@@ -1,0 +1,30 @@
+{
+  "FROG_SUIT_HOUSE": {
+    "label": "Frog Suit",
+    "items": ["FROG_SUIT"]
+  },
+  "HAMMER_SUIT_HOUSE": {
+    "label": "Hammer Suit",
+    "items": ["HAMMER_SUIT"]
+  },
+  "POWER_UP_DRAW": {
+    "label": "Random: Super Mushroom / Fire Flower / Super Leaf",
+    "items": ["SUPER_MUSHROOM", "FIRE_FLOWER", "SUPER_LEAF"]
+  },
+  "POWER_WING_HOUSE": {
+    "label": "P-Wing",
+    "items": ["POWER_WING"]
+  },
+  "SUIT_DRAW": {
+    "label": "Random: Frog / Tanooki / Hammer Suit",
+    "items": ["FROG_SUIT", "TANOOKI_SUIT", "HAMMER_SUIT"]
+  },
+  "TANOOKI_SUIT_HOUSE": {
+    "label": "Tanooki Suit",
+    "items": ["TANOOKI_SUIT"]
+  },
+  "WARP_WHISTLE_HOUSE": {
+    "label": "Warp Whistle",
+    "items": ["WARP_WHISTLE"]
+  }
+}

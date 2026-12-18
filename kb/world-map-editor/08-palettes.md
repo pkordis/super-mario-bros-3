@@ -16,3 +16,6 @@ How the left side of the editor follows the active tab is in `kb/editor.md`, sec
   A type that owns no world map layer cannot be armed.
 - **What fills the palette**: the `WORLD_MAP` tiles come from the import (section 10), and show once typed with a
   world map type (section 9). Its right click Edit is the shared tile form, set up for a world map tile (section 11).
+- **The Objects palette** (SMB3-121, third tab, `map.palette.WorldMapItemPalettePanel`): the onboarded inventory items,
+  each with its picture; right click Edit... opens `InventoryItemWindow`. Nothing is placed from it. See
+  `kb/inventory.md`, section 5, and Map > Import Item from PNG... there.

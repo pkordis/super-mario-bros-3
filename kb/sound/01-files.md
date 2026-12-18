@@ -9,11 +9,12 @@
 - `src/main/resources/sound/music/faster/` (12 files, SMB3-77): the faster versions played once a level is hurried,
   each named like its original. `MusicTrack.isFaster()` marks the tracks that have one and `getFasterPath()` points
   into this folder. See "Faster music after Hurry Up" below.
-- `src/main/resources/sound/effects/` (33 files). `SoundEffect` has one constant per file. `power_on.ogg` and
+- `src/main/resources/sound/effects/` (34 files). `SoundEffect` has one constant per file. `power_on.ogg` and
   `tail_wag.ogg` were added by the developer after SMB3-67, outside the numbered download. `twirl.ogg` is the world
   map's sound (`WORLD_MAP`); the raccoon's tail plays `tail_wag.ogg`. `skid.ogg` (SMB3-78) is a byte-for-byte copy of
   `twirl.ogg`: the twirl is the original's skid sound (see "The skid" below). `inventory_flip.ogg` (SMB3-111) is
-  rendered, not recorded: see "The inventory flip" below.
+  rendered, not recorded: see "The inventory flip" below. `font_beep.ogg` (SMB3-121), added by the developer, is the
+  beep of Toad's message as it is typed (`kb/toad-house.md`, "Toad's message").
 - Source: the developer's download in `~/Desktop/SMB3_resources/sounds`, named `NN - Koji Kondo - <Title>.ogg`.
   The rename table (track number to file name) is in the SMB3-67 description. Tracks 01-32 are music, 33-60 effects.
 - `SoundAssetsTest` keeps the enums and the folders one to one.

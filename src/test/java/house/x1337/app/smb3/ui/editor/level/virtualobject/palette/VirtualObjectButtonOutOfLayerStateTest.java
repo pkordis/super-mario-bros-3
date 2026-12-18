@@ -70,8 +70,8 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("The stamp is one 64 px cell per tile of the footprint")
     void thumbnailHasTheFootprintsSize() {
         // Execute
-        final BufferedImage horizontal = VirtualObjectButton.toThumbnail(PORTAL_HORIZONTAL);
-        final BufferedImage vertical = VirtualObjectButton.toThumbnail(PORTAL_VERTICAL);
+        final BufferedImage horizontal = new VirtualObjectButton().toThumbnail(PORTAL_HORIZONTAL);
+        final BufferedImage vertical = new VirtualObjectButton().toThumbnail(PORTAL_VERTICAL);
 
         // Verify
         assertThat(TILE_SIZE).as("16 x 16 at scale 4").isEqualTo(64);
@@ -89,7 +89,7 @@ class VirtualObjectButtonOutOfLayerStateTest {
         final int colour = type.getColour().getRGB();
 
         // Execute
-        final BufferedImage stamp = VirtualObjectButton.toThumbnail(type);
+        final BufferedImage stamp = new VirtualObjectButton().toThumbnail(type);
 
         // Verify
         final int width = stamp.getWidth();
@@ -124,7 +124,7 @@ class VirtualObjectButtonOutOfLayerStateTest {
     @DisplayName("The level completion card's stamp is one cell with a yellow border")
     void levelCompletionCardStampIsAYellowCell() {
         // Execute
-        final BufferedImage stamp = VirtualObjectButton.toThumbnail(LEVEL_COMPLETION_CARD);
+        final BufferedImage stamp = new VirtualObjectButton().toThumbnail(LEVEL_COMPLETION_CARD);
         final VirtualObjectButton button = fromType(LEVEL_COMPLETION_CARD);
 
         // Verify

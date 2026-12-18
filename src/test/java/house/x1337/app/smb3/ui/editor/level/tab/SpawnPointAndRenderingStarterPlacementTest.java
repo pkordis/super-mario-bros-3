@@ -30,11 +30,13 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETION_CARD;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.SPAWN_POINT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLUE;
 import static java.awt.Color.GREEN;
+import static java.awt.Color.PINK;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -95,11 +97,11 @@ class SpawnPointAndRenderingStarterPlacementTest {
     @DisplayName("The spawn point is one green column two tiles tall, the rendering starter one blue tile")
     void theirShapesAndColours() {
         // Execute & Verify
-        assertThat(SPAWN_POINT.getCategory()).isEqualTo(VirtualObjectCategory.SPAWN_POINT);
-        assertThat(SPAWN_POINT.getColour()).isEqualTo(GREEN);
-        assertThat(SPAWN_POINT.getRows()).isEqualTo(2);
-        assertThat(SPAWN_POINT.getColumns()).isEqualTo(1);
-        assertThat(SPAWN_POINT.getLabel()).isEqualTo("Spawn Point");
+        assertThat(MARIO_SPAWN_POINT.getCategory()).isEqualTo(VirtualObjectCategory.SPAWN_POINT);
+        assertThat(MARIO_SPAWN_POINT.getColour()).isEqualTo(GREEN);
+        assertThat(MARIO_SPAWN_POINT.getRows()).isEqualTo(2);
+        assertThat(MARIO_SPAWN_POINT.getColumns()).isEqualTo(1);
+        assertThat(MARIO_SPAWN_POINT.getLabel()).isEqualTo("Mario Spawn Point");
         assertThat(RENDERING_STARTER.getCategory()).isEqualTo(VirtualObjectCategory.RENDERING_STARTER);
         assertThat(RENDERING_STARTER.getColour()).isEqualTo(BLUE);
         assertThat(RENDERING_STARTER.getRows()).isEqualTo(1);
@@ -125,7 +127,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
     @DisplayName("A click places the spawn point's lower cell, so the stored cell is the one above it")
     void clickPlacesTheSpawnPointsLowerCell() {
         // Prepare
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
 
         // Execute
         tab.paintTile(of(3, 4));
@@ -140,7 +142,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
     @DisplayName("A click on the top row places no spawn point, as its upper cell would leave the scene")
     void topRowRefusesTheSpawnPoint() {
         // Prepare
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
 
         // Execute
         tab.paintTile(of(3, 0));
@@ -155,13 +157,13 @@ class SpawnPointAndRenderingStarterPlacementTest {
         // Prepare
         arm(RENDERING_STARTER);
         tab.paintTile(of(1, 1));
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(2, 5));
 
         // Execute
         arm(RENDERING_STARTER);
         tab.paintTile(of(6, 2));
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(7, 3));
 
         // Verify
@@ -178,7 +180,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
         // Execute
         arm(RENDERING_STARTER);
         tab.paintTile(of(5, 2));
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(5, 4));
 
         // Verify
@@ -191,7 +193,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
     @DisplayName("Right-clicking either of the spawn point's cells removes it and leaves the NPC tile alone")
     void rightClickOnEitherCellRemovesTheSpawnPoint() {
         // Prepare
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(3, 4));
         final Tile enemyPart = Tile.builder().id(500).type(ENEMY_PART).build();
         layers.get(NON_PLAYABLE_CHARACTERS).getTiles()[3][3] = enemyPart;
@@ -239,7 +241,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
         // Prepare
         arm(RENDERING_STARTER);
         tab.paintTile(of(2, 2));
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(4, 4));
         final Tile sky = Tile.builder().id(600).build();
         layers.get(AIR).getTiles()[2][2] = sky;
@@ -259,7 +261,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
     @DisplayName("Right-click on a cell holding the card, starter and spawn point removes them top down")
     void rightClickRemovesTheTopmostFirst() {
         // Prepare
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(3, 3));
         arm(RENDERING_STARTER);
         tab.paintTile(of(3, 3));
@@ -303,7 +305,7 @@ class SpawnPointAndRenderingStarterPlacementTest {
         // Prepare
         arm(RENDERING_STARTER);
         tab.paintTile(of(2, 2));
-        arm(SPAWN_POINT);
+        arm(MARIO_SPAWN_POINT);
         tab.paintTile(of(4, 4));
 
         // Execute
@@ -313,6 +315,62 @@ class SpawnPointAndRenderingStarterPlacementTest {
         assertThat(tab.hasRenderingStarter()).isFalse();
         assertThat(tab.hasSpawnPoint()).isFalse();
         assertThat(tab.spawnPointCells()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Toad's spawn point is a pink column two tiles tall, a spawn point like Mario's")
+    void toadsSpawnPointsShape() {
+        // Execute & Verify
+        assertThat(TOAD_SPAWN_POINT.getCategory()).isEqualTo(VirtualObjectCategory.SPAWN_POINT);
+        assertThat(TOAD_SPAWN_POINT.getColour()).isEqualTo(PINK);
+        assertThat(TOAD_SPAWN_POINT.getRows()).isEqualTo(2);
+        assertThat(TOAD_SPAWN_POINT.getColumns()).isEqualTo(1);
+        assertThat(TOAD_SPAWN_POINT.getLabel()).isEqualTo("Toad Spawn Point");
+    }
+
+    @Test
+    @DisplayName("Toad's spawn point is placed by its lower cell and leaves Mario's where it is")
+    void toadsSpawnPointIsPlacedApartFromMarios() {
+        // Prepare
+        arm(MARIO_SPAWN_POINT);
+        tab.paintTile(of(1, 4));
+        arm(TOAD_SPAWN_POINT);
+
+        // Execute
+        tab.paintTile(of(6, 4));
+
+        // Verify
+        assertThat(tab.getToadSpawnPoint()).isEqualTo(of(6, 3));
+        assertThat(tab.toadSpawnPointCells()).containsExactly(of(6, 3), of(6, 4));
+        assertThat(tab.getSpawnPoint()).as("Mario's stays").isEqualTo(of(1, 3));
+    }
+
+    @Test
+    @DisplayName("Right-clicking Toad's spawn point removes it")
+    void rightClickRemovesToadsSpawnPoint() {
+        // Prepare
+        arm(TOAD_SPAWN_POINT);
+        tab.paintTile(of(6, 4));
+
+        // Execute
+        tab.eraseTile(of(6, 3));
+
+        // Verify
+        assertThat(tab.getToadSpawnPoint()).isNull();
+    }
+
+    @Test
+    @DisplayName("Clearing the scene removes Toad's spawn point")
+    void clearingTheSceneRemovesToadsSpawnPoint() {
+        // Prepare
+        arm(TOAD_SPAWN_POINT);
+        tab.paintTile(of(6, 4));
+
+        // Execute
+        tab.clearScene();
+
+        // Verify
+        assertThat(tab.getToadSpawnPoint()).isNull();
     }
 
     private void arm(final VirtualObjectType type) {

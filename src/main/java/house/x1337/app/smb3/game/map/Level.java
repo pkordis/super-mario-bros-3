@@ -11,13 +11,17 @@ import java.util.UUID;
 
 /**
  * A place on a world map, a level tile or an NPC on {@link #cell}, linked to the level scene it starts. Only a Level
- * on a numbered level tile has a {@link #number} other than 0.
+ * on a numbered level tile has a {@link #number} other than 0. Its {@link #time} is the countdown the level starts
+ * with, in timer steps, 0 for none; a Toad House also keeps what its chests give.
  */
 @Data
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public final class Level {
+    public static final int DEFAULT_TIME = 300;
+    public static final int HIGHEST_TIME = 999;
+
     @Builder.Default
     private String id = UUID.randomUUID().toString();
     private String worldMapId;
@@ -25,6 +29,9 @@ public final class Level {
     private Coordinates cell;
     private int number;
     private String levelSceneId;
+    @Builder.Default
+    private int time = DEFAULT_TIME;
+    private ToadHouseTreasure toadHouseTreasure;
 
     public boolean isAt(final LevelAnchor anchor, final Coordinates cell) {
         return this.anchor == anchor && this.cell.equals(cell);

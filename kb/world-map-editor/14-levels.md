@@ -24,7 +24,8 @@ runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
   what the Level sits on, a dropdown of stored scenes by title (required), and the number: a 1 to 99 spinner starting
   at the lowest free number for a `MAP_LEVEL` tile, a read-only 0 otherwise. Save checks the rules
   (`findLevelProblem`); Delete Level asks first. The first click of the double click acts as a single click, so with
-  a different tile armed it paints and asks about the Level first.
+  a different tile armed it paints and asks about the Level first. A `MAP_TOAD_HOUSE` Level has no scene dropdown: it
+  runs the one Toad House scene (`kb/toad-house.md`, "The Toad House scene").
 - **Erasing.** A right click or right drag on a level tile with a Level, painting another tile over it, or removing an
   NPC with a Level asks: "This will also delete Level N: scene title from the database." OK deletes the Level and
   removes the tile or NPC; Cancel keeps both, and that cell is not asked about again until the next press
@@ -38,6 +39,20 @@ runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
   with the cell, what they sit on, the number, the scene and a problem ("Missing scene", "No level tile on its cell",
   "No NPC on its cell"); Open Scene opens the scene in a level scene tab, Delete asks first.
 - **Status bar**: hovering a cell names its Levels, the tile's first ("Level 3: World 1-3", "Level: Airship").
+
+### Time and Toad Houses (SMB3-121)
+
+- **Time.** Every Level has a time (`Level.time`, `LevelRecord.time`), set with the window's Time spinner, 0 to 999,
+  300 for a new Level; a record stored before reads as 300 (`LevelConverter`). 0 is no limit. The unit and the run
+  are in `kb/settings.md`, "Level time".
+- **A Toad House** (`LevelSpot.toadHouse`, a `MAP_TOAD_HOUSE` tile) shows a read-only time of 0 and stores 0. Its
+  window also has *Chests*, an enum dropdown (`ToadHouseTreasureMode`): *Item per chest* enables three dropdowns of the
+  onboarded items, and "(empty)", for chests 1 to 3 left to right; *By Toad House type* enables the house type
+  dropdown (`ToadHouseType`), where a house none of whose items is onboarded is greyed and refused on Save. The choice
+  is stored on the Level (`ToadHouseTreasure`; flat fields `toadHouseTreasureMode`, `toadHouseChestItems` with
+  "" for an empty chest, `toadHouseType`, by name). Painting a Toad House tile over another tile opens the window at
+  once (`WorldMapPaintingCapabilities.paintAt`); a map never saved gets "Map Not Saved" instead. See
+  `kb/toad-house.md`.
 
 ### The level number
 `game.map.LevelNumberOverlay` draws a number as a transparent 16 x 16 image laid over the tile when the cell is

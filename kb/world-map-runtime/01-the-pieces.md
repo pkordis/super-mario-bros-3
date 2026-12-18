@@ -23,14 +23,15 @@ Package `game.map.run`, plus the map player and the session:
 | `ui.editor.map.tester.WorldMapTesterSession` | A `TesterSession` (`ui.editor.tester`, shared with `LevelSceneTesterSession`) that starts on the map and swaps between the map and the levels (section 3). |
 
 `GameEngine` holds the run (`setWorldMapRun`). With a run set, `simpleInitApp` calls `buildWorldMap()` instead of
-`buildLevel()`. `buildWorldMap` sets the context to `WORLD_MAP`, clears the level's leftovers (the motion managers,
-the P-switch window, the level completion, muted effects), attaches the map node, sets the camera's framed bounds
-(section 10), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`) in the run's power-up, empties the
-P-meter (publishing `PlayerPowerLost` if it was full, section 13), builds the `WorldMapScreen`, replaces the HUD,
-clears the timer and plays the map's music (none stops the music; after a clear the music is held back until the
-sequence after the level ends, section 14). It also loads the map objects into their animators
-(section 8). `buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the
-players, the map object animators, the run's own sequence (`tickTheMap` calls `WorldMapRun.tick`: the intro, the
-sequence after a level, the brothers' patrol; not while a blocking fade halts the map) and the sprites, and the HUD
-only. After the ticks,
-each render frame moves the screen node onto the camera (`WorldMapScreen.follow`).
+`buildLevel()`. `buildWorldMap` sets the context to `WORLD_MAP`, tears down the level scene's context
+(`kb/toad-house.md`, section 10), clears the level's leftovers (the motion managers, the P-switch window, the level
+completion, muted effects), and hands the map itself to a fresh **`WorldMapContext`** (`game.engine.map`). Its
+`build` attaches the map node, loads the map objects into their animators (section 8), sets the camera's framed bounds
+(section 10) and builds the `WorldMapScreen` with the map's world. The engine then empties the P-meter (publishing
+`PlayerPowerLost` if it was full, section 13), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`)
+in the run's power-up, replaces the HUD and clears the timer, and the context's `startMusic` plays the map's music
+(none stops the music; after a clear the music is held back until the sequence after the level ends, section 14).
+`buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the players and
+`WorldMapContext.tick`: the map object animators, the run's own sequence (`WorldMapRun.tick`: the intro, the sequence
+after a level, the brothers' patrol; not while a blocking fade halts the map) and the sprites; then the HUD. After the
+ticks, each render frame `WorldMapContext.update` moves the screen node onto the camera (`WorldMapScreen.follow`).

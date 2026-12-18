@@ -13,17 +13,23 @@ import static house.x1337.app.smb3.enumeration.TimerPace.REAL_TIME;
 @Data
 @Slf4j
 public final class PlayerTimer implements GameEventBusAware {
-    private static final int DEFAULT_INITIAL_TIME = 300;
+    public static final int DEFAULT_INITIAL_TIME = 300;
     private static final int HURRY_UP_TIME = 100;
 
     private boolean active;
     private boolean paused;
+    private boolean unlimited;
     private int frameTick;
     private int initialTime = DEFAULT_INITIAL_TIME;
     private int time;
     private TimerPace pace = REAL_TIME;
 
+    /** Starts the countdown. With no initial time the level has no limit: the timer shows 000 and never runs. */
     public void start() {
+        if (initialTime == 0) {
+            unlimited = true;
+            return;
+        }
         if (!active) {
             if (time == 0) {
                 time = initialTime;
@@ -42,12 +48,13 @@ public final class PlayerTimer implements GameEventBusAware {
     }
 
     public boolean isShown() {
-        return active || paused;
+        return active || paused || unlimited;
     }
 
     public void clear() {
         active = false;
         paused = false;
+        unlimited = false;
         time = 0;
         frameTick = 0;
         publish(new PlayerTimerCleared());

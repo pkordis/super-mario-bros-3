@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.LevelAnchor;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.service.InventoryItemService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.LevelService;
 import house.x1337.app.smb3.service.TileService;
@@ -18,6 +19,7 @@ import house.x1337.app.smb3.ui.editor.map.level.WorldMapLevelEditing;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapMenuItem;
 import house.x1337.app.smb3.ui.editor.map.menu.file.SaveWorldMapWindow;
 import house.x1337.app.smb3.ui.editor.map.menu.file.WorldMapFileMenuContribution;
+import house.x1337.app.smb3.ui.editor.map.palette.WorldMapItemPalettePanel;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapNpcPalettePanel;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
@@ -186,6 +188,12 @@ class WorldMapMenuTest {
             mock(LevelSceneTabs.class)
         );
         levels.init();
+        final ImportInventoryItemMenuItem importItem = new ImportInventoryItemMenuItem(
+            mock(PngFileImporter.class),
+            mock(InventoryItemService.class),
+            mock(WorldMapItemPalettePanel.class)
+        );
+        importItem.init();
         final TestWorldMapMenuItem testWorldMap = new TestWorldMapMenuItem(
             worldMapTabs,
             mock(WorldMapTestRunTarget.class)
@@ -201,6 +209,7 @@ class WorldMapMenuTest {
             layerVisibility,
             npcs,
             createMapObject,
+            importItem,
             levels,
             testWorldMap
         );
@@ -210,7 +219,7 @@ class WorldMapMenuTest {
 
         // Verify
         assertThat(menu.getText()).isEqualTo("Map");
-        assertThat(menu.getItemCount()).isEqualTo(15);
+        assertThat(menu.getItemCount()).isEqualTo(16);
         assertThat(menu.getItem(0)).isSameAs(newMap);
         assertThat(menu.getItem(1)).isSameAs(browseMaps);
         assertThat(menu.getItem(2)).isSameAs(importFromPng);
@@ -223,9 +232,11 @@ class WorldMapMenuTest {
         assertThat(menu.getItem(9)).as("A separator").isNull();
         assertThat(menu.getItem(10)).isSameAs(npcs);
         assertThat(menu.getItem(11)).isSameAs(createMapObject);
-        assertThat(menu.getItem(12)).isSameAs(levels);
-        assertThat(menu.getItem(13)).as("A separator").isNull();
-        assertThat(menu.getItem(14)).isSameAs(testWorldMap);
+        assertThat(menu.getItem(12)).isSameAs(importItem);
+        assertThat(importItem.getText()).isEqualTo("Import Item from PNG...");
+        assertThat(menu.getItem(13)).isSameAs(levels);
+        assertThat(menu.getItem(14)).as("A separator").isNull();
+        assertThat(menu.getItem(15)).isSameAs(testWorldMap);
         assertThat(testWorldMap.getText()).isEqualTo("Test World Map");
         assertThat(testWorldMap.getAccelerator())
             .isEqualTo(KeyStroke.getKeyStroke(VK_F9, CTRL_DOWN_MASK | ALT_DOWN_MASK));

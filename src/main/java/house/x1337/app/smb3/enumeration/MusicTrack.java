@@ -41,6 +41,7 @@ public enum MusicTrack implements SoundTrack {
     PLAYER_DOWN,
     P_SWITCH,
     STAR,
+    TOAD_HOUSE,
     UNDERGROUND,
     VICTORY_FANFARE,
     WARP_ZONE,

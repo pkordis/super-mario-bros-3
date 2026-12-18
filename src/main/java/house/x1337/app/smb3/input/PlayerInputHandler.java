@@ -5,6 +5,7 @@ import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.GameEngineMode;
 import house.x1337.app.smb3.event.GameEventBusAware;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.model.event.LevelScenePlayerSwitchedLayer;
@@ -21,6 +22,9 @@ import java.util.UUID;
  * Input handler for player movement.
  * Registers player key mappings and maintains per-key pressed/consumed
  * state that is queried by the {@code Player} physics control each tick.
+ *
+ * <p>The {@link #BUILD_KEYS} (the layer switch, the power-up cycle and the level completion on the map) work only
+ * while the engine runs in {@link GameEngineMode#BUILD}; otherwise their presses are dropped.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -43,10 +47,18 @@ public final class PlayerInputHandler
     public static final String HANDLER_CAPTURE_TOGGLE = "PLAYER_CAPTURE_TOGGLE";
     public static final String HANDLER_RESET = "LEVEL_RESET";
     public static final String HANDLER_EXIT = "PLAYER_EXIT";
+    public static final String HANDLER_LEVEL_COMPLETE = "LEVEL_COMPLETE";
+
+    private static final Set<String> BUILD_KEYS = Set.of(
+        HANDLER_SIZE_TOGGLE,
+        HANDLER_LAYER_TOGGLE,
+        HANDLER_LEVEL_COMPLETE
+    );
 
     private final Set<String> activeKeys = new HashSet<>();
     private final Set<String> handledKeys = new HashSet<>();
     private boolean playerInputIgnored;
+    private boolean playerInputHeld;
 
     /**
      * Installs key mappings into the given {@link InputManager} and attaches this handler as their
@@ -72,6 +84,7 @@ public final class PlayerInputHandler
         registerMapping(inputManager, HANDLER_SIZE_TOGGLE, KeyInput.KEY_RETURN);
         registerMapping(inputManager, HANDLER_LAYER_TOGGLE, KeyInput.KEY_L);
         registerMapping(inputManager, HANDLER_RESET, KeyInput.KEY_R);
+        registerMapping(inputManager, HANDLER_LEVEL_COMPLETE, KeyInput.KEY_C);
 
         inputManager.addListener(
             this,
@@ -83,7 +96,8 @@ public final class PlayerInputHandler
             HANDLER_RUN,
             HANDLER_SIZE_TOGGLE,
             HANDLER_LAYER_TOGGLE,
-            HANDLER_RESET
+            HANDLER_RESET,
+            HANDLER_LEVEL_COMPLETE
         );
     }
 
@@ -117,6 +131,11 @@ public final class PlayerInputHandler
         playerInputIgnored = true;
     }
 
+    /** While held the player reads every key as released, and a press made meanwhile is used up, not kept for later. */
+    public void holdPlayerInput(final boolean held) {
+        playerInputHeld = held;
+    }
+
     public void carryOverFrom(final PlayerInputHandler previous) {
         activeKeys.clear();
         activeKeys.addAll(previous.activeKeys);
@@ -128,10 +147,10 @@ public final class PlayerInputHandler
      * Returns {@code true} if the key identified by {@code key} is currently held down.
      *
      * @param key one of the {@code HANDLER_*} constants
-     * @return whether the key is active (pressed); {@code false} for every key once input is ignored
+     * @return whether the key is active (pressed); {@code false} for every key once input is ignored, or while held
      */
     public boolean isActive(final String key) {
-        return !playerInputIgnored && activeKeys.contains(key);
+        return !playerInputIgnored && !playerInputHeld && activeKeys.contains(key);
     }
 
     /**
@@ -143,11 +162,11 @@ public final class PlayerInputHandler
      * @return whether a fresh (unconsumed) press is available
      */
     public boolean consumePress(final String key) {
-        if (!playerInputIgnored && activeKeys.contains(key) && !handledKeys.contains(key)) {
-            handledKeys.add(key);
-            return true;
+        if (playerInputIgnored || !activeKeys.contains(key) || handledKeys.contains(key)) {
+            return false;
         }
-        return false;
+        handledKeys.add(key);
+        return !playerInputHeld;
     }
 
     @Override
@@ -156,6 +175,9 @@ public final class PlayerInputHandler
         final boolean isPressed,
         final float timePerFrame
     ) {
+        if (BUILD_KEYS.contains(name) && !allowsBuildKeys()) {
+            return;
+        }
         if (isPressed) {
             if (!activeKeys.contains(name)) {
                 handledKeys.remove(name);
@@ -180,5 +202,10 @@ public final class PlayerInputHandler
         } else {
             activeKeys.remove(name);
         }
+    }
+
+    private boolean allowsBuildKeys() {
+        final GameEngineMode engineMode = gameEngine.getEngineMode();
+        return engineMode != null && engineMode.allowsBuildKeys();
     }
 }
