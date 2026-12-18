@@ -2,7 +2,9 @@ package house.x1337.app.smb3.game.level.toadhouse;
 
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.hud.HeadsUpDisplayRenderer;
+import house.x1337.app.smb3.game.engine.fade.FadingEngine;
+import house.x1337.app.smb3.game.hud.InventoryItemFlight;
+import house.x1337.app.smb3.game.hud.InventoryItemFlightPlanner;
 import house.x1337.app.smb3.game.level.scene.BakedLayerEraser;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
@@ -17,15 +19,12 @@ import house.x1337.app.smb3.util.GameRenderer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import static house.x1337.app.smb3.GameConstants.GAME_TILES_Y;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_PLATFORM;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
-import static house.x1337.app.smb3.game.hud.HeadsUpDisplayFontRenderer.HUD_WIDTH;
-import static house.x1337.app.smb3.game.hud.HeadsUpDisplayRenderer.TOP_Y;
-import static house.x1337.app.smb3.game.level.toadhouse.InventoryItemFlightOverlayState.SCREEN_WIDTH;
+import static house.x1337.app.smb3.game.engine.fade.FadingEngine.BACKGROUND;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
 
 /**
@@ -38,10 +37,10 @@ public final class ToadHouseVisit implements GameRenderer {
     static final String OPENED_TOP = "sprites/object/chest/opened_top.png";
     static final double PLAYER_PROBE_X = 8;
     static final double PLAYER_PROBE_Y = 24;
-    static final double LANDING_Y = GAME_TILES_Y * TILE_SPRITE_SIZE + TOP_Y;
 
     private final GameEngine gameEngine;
     private final ToadHouse toadHouse;
+    private final InventoryItemFlightPlanner flightPlanner = new InventoryItemFlightPlanner();
     private Geometry openedTop;
     private boolean runHeld = true;
     private boolean ended;
@@ -63,6 +62,7 @@ public final class ToadHouseVisit implements GameRenderer {
             final PlayerPosition position = player.getPosition();
             toadHouse.open(position.getX() + PLAYER_PROBE_X, position.getY() + PLAYER_PROBE_Y)
                 .ifPresent(this::showOpened);
+            toadHouse.findInventoryAward().ifPresent(gameEngine::setInventoryAward);
         }
         toadHouse.tick(this::plan);
         if (toadHouse.isOver() && !ended) {
@@ -83,12 +83,10 @@ public final class ToadHouseVisit implements GameRenderer {
         final int column
     ) {
         final AxisAlignedBoundingBox screen = gameEngine.getCameraState().getActiveObjectRegion(0);
-        final double slotX = HeadsUpDisplayRenderer.FIRST_ITEM_X + column * HeadsUpDisplayRenderer.ITEM_SPACING;
-        return new InventoryItemFlight(
+        return flightPlanner.toColumn(
             chest.left() + (ToadHouseChest.SIZE_PIXELS - TILE_SPRITE_SIZE) / 2.0 - screen.left(),
             chest.top() - screen.top(),
-            slotX * SCREEN_WIDTH / HUD_WIDTH,
-            LANDING_Y
+            column
         );
     }
 
@@ -106,6 +104,7 @@ public final class ToadHouseVisit implements GameRenderer {
             levelScene.getDimensions().rows() - chest.row() - 1f,
             Z_DEPTH_PLATFORM
         ).applyTo(openedTop, gameEngine.getScreenPixelGrid());
+        openedTop.setUserData(BACKGROUND, true);
         gameEngine.getRootNode().attachChild(openedTop);
     }
 

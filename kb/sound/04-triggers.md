@@ -18,6 +18,8 @@ The mapping (SMB3-68) is a best guess from the file titles; tune it here and in 
 | `POWER_UP_BLOCK` | `RewardDispensingLevelObject.onSuperMushroomDispensed` | A mushroom (growing or 1-up, including the mushroom a leaf block gives a small player) comes out of a block. Not a leaf or a P-switch: `onSuperLeafDispensed` and `Block.onSwitchBlockDispensed` play nothing, and both are heard as the `BLOCK` bump. |
 | `POWER_UP` / `TANOOKI` / `ONE_UP` | `LevelScenePlayer.onRewardConsumption` | `ONE_UP` for a 1-up mushroom, `TANOOKI` for the poof into a raccoon, `POWER_UP` otherwise (grow, points only). |
 | `TANOOKI` / `POWER_DOWN` | `LevelScenePlayerRuntimeStateAware.getHurtBy` | Suit lost / shrink. |
+| `POWER_UP` / `TANOOKI` | `WorldMapPlayer.useSelectedItem` | A power-up used from the inventory on the map: the item's `useSound` (`POWER_UP` for the Mushroom and the Fire Flower, `TANOOKI` for the Leaf). The panel's close after the puff is silent. |
+| `INVENTORY_FLIP` | `WorldMapPlayer.handleInventory`, `beginGrant`; `ToadHouseVisit` | The run key flipping the panel on the map, a grant build key opening it, a chest opening it. The panel's close after a grant is silent. |
 | `POWER_DOWN` | `beginPipeEntry`, `beginPipeExit` | Into a pipe, and out of one when there is an exit to play (not for an erased pipe). |
 | `CANNONBALL` | `SwitchBlock.onCollisionFromAbove` | The P-switch press ("Wham!"). |
 | `CASINO_BEEP` | `LevelCompletion.stepTheTimeBonus` | Each time-bonus step. |

@@ -15,8 +15,18 @@ their presses and releases unless `GameEngineMode.allowsBuildKeys()` (only `BUIL
 | L      | `HANDLER_LAYER_TOGGLE`               | Moves the level player between the foreground and the background layer.         |
 | Enter  | `HANDLER_SIZE_TOGGLE`                | Cycles the level player's power-up: small, Super, Raccoon, small.               |
 | C      | `HANDLER_LEVEL_COMPLETE`             | On the world map, clears the Level under the player without playing it.         |
+| Ctrl+1 | `HANDLER_GRANT_SUPER_MUSHROOM`       | On the world map, grants a Super Mushroom.                                       |
+| Ctrl+2 | `HANDLER_GRANT_FIRE_FLOWER`          | On the world map, grants a Fire Flower.                                          |
+| Ctrl+3 | `HANDLER_GRANT_SUPER_LEAF`           | On the world map, grants a Super Leaf.                                           |
 
 R (restart the level) and 9 (frame capture) are not build keys: they work in both modes.
+
+## Ctrl+1, Ctrl+2 and Ctrl+3 on the world map
+
+jME's key triggers know no modifiers, so `HANDLER_CONTROL` maps both Ctrl keys, and `onAction` drops a press of a key
+in `CONTROL_KEYS` (the three grants) unless Ctrl is held at that moment. In a level nothing reads them. On the map
+`WorldMapPlayer` grants the item through the inventory, the item flying from the middle of the playfield into its
+slot (`kb/inventory.md`, "Granting an item").
 
 ## C on the world map
 

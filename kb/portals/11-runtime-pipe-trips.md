@@ -33,7 +33,9 @@
   without a tick. They stand still until the halt ends; that frame is their init frame, so they move on the first
   running tick. The same pass covers same-scene trips and warp arrivals, where the spawner had already spawned its
   opening screen elsewhere. Placements already live are not spawned again.
-- **Exit waits for the fade-in:** `tickPipeExiting` only snapshots while `FadingEngine.isHaltingGameplay()`.
+- **Exit waits for the fade-in:** the player does nothing while the scene fades in (`GameEngine.isLevelSceneFadingIn`),
+  and every sprite, the player and the objects shown above included, is hidden until the fade is over
+  (`kb/screen-fades.md`, "Sprites during a level's fade-in"). The exit then plays with them all in view.
 - **`LevelRunStart`** (`game.engine`): `FRESH` (`SHRUNK`, timer restarted, P-meter emptied by
   `PlayerData.resetPowerMeter()`) is what `buildLevel()` uses; `carryOver(mode)` keeps the suit, the P-meter charge
   and leaves the timer running. Score, coins, lives and cards live on the shared `PlayerData` and carry over anyway.

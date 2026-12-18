@@ -7,7 +7,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CONTROL;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_FIRE_FLOWER;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_SUPER_LEAF;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_GRANT_SUPER_MUSHROOM;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_JUMP;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LAYER_TOGGLE;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
@@ -36,7 +40,8 @@ class PlayerInputHandlerRegistrationTest {
     private static final String[] MAPPINGS = {
         HANDLER_UP, HANDLER_DOWN, HANDLER_LEFT, HANDLER_RIGHT,
         HANDLER_JUMP, HANDLER_RUN, HANDLER_SIZE_TOGGLE, HANDLER_LAYER_TOGGLE, HANDLER_RESET,
-        HANDLER_LEVEL_COMPLETE
+        HANDLER_LEVEL_COMPLETE, HANDLER_CONTROL, HANDLER_GRANT_SUPER_MUSHROOM, HANDLER_GRANT_FIRE_FLOWER,
+        HANDLER_GRANT_SUPER_LEAF
     };
 
     private InputManager inputManager;

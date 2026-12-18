@@ -273,4 +273,24 @@ class FadingEngineTest {
         }
         return darkness;
     }
+
+    @Test
+    @DisplayName("Only a blocking fade-in counts as fading in, and only while it runs")
+    void onlyABlockingFadeInCountsAsFadingIn() {
+        // Prepare
+        fadingEngine.fadeOut(STANDARD, null);
+        final boolean duringAFadeOut = fadingEngine.isFadingIn();
+        fadingEngine.fadeIn(STANDARD, null);
+        final boolean duringTheFadeIn = fadingEngine.isFadingIn();
+
+        // Execute
+        for (int tick = 0; tick < STANDARD.totalFrames(); tick++) {
+            fadingEngine.tick();
+        }
+
+        // Verify
+        assertThat(duringAFadeOut).isFalse();
+        assertThat(duringTheFadeIn).isTrue();
+        assertThat(fadingEngine.isFadingIn()).as("Over").isFalse();
+    }
 }

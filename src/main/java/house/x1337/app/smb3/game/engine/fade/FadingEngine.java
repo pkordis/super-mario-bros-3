@@ -1,25 +1,37 @@
 package house.x1337.app.smb3.game.engine.fade;
 
+import com.jme3.scene.Node;
+import com.jme3.scene.Spatial;
+import com.jme3.scene.Spatial.CullHint;
 import house.x1337.app.smb3.annotation.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.game.engine.fade.FadeDirection.IN;
 import static house.x1337.app.smb3.game.engine.fade.FadeDirection.OUT;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.BRIGHTNESS_ROWS;
 
+/**
+ * The screen fades and the closing border, and what a level scene shows while it fades in: only its background, the
+ * spatials carrying {@link #BACKGROUND} as user data, set to {@code true}. See kb/screen-fades.md.
+ */
 @Slf4j
 @Singleton
 public final class FadingEngine {
-    private FadeProfile profile;
-    private FadeDirection direction;
+    public static final String BACKGROUND = "LevelSceneBackground";
+
+    private final Map<Spatial, CullHint> hiddenSprites = new IdentityHashMap<>();
     private ClosingBorder closingBorder;
+    private FadeDirection direction;
+    private FadeProfile profile;
     private Runnable onComplete;
-    private int elapsedTicks;
-    private boolean running;
-    private boolean heldBlack;
     private boolean blocking;
+    private boolean heldBlack;
+    private boolean running;
+    private int elapsedTicks;
 
     /**
      * Starts fading to black, replacing any fade under way.
@@ -113,6 +125,33 @@ public final class FadingEngine {
         return running;
     }
 
+    /** @return whether a blocking fade-in runs, the screen coming back from black over a halted game */
+    public boolean isFadingIn() {
+        return blocking && running && direction == IN;
+    }
+
+    /**
+     * One rendered frame of a level scene's sprites: while the scene fades in, every child of {@code scene} that is not
+     * background is hidden; once the fade is over, each gets back the cull hint it had.
+     *
+     * @param levelScene whether {@code scene} is a level scene; the world map's sprites are left alone
+     */
+    public void updateSprites(
+        final Node scene,
+        final boolean levelScene
+    ) {
+        if (levelScene && isFadingIn()) {
+            for (final Spatial child : scene.getChildren()) {
+                if (!Boolean.TRUE.equals(child.getUserData(BACKGROUND))) {
+                    hiddenSprites.putIfAbsent(child, child.getLocalCullHint());
+                    child.setCullHint(CullHint.Always);
+                }
+            }
+            return;
+        }
+        hiddenSprites.forEach(Spatial::setCullHint);
+        hiddenSprites.clear();
+    }
     /**
      * @return {@code true} while a blocking fade or a closing border runs, or while the screen is held black after
      *         one
@@ -133,6 +172,7 @@ public final class FadingEngine {
         running = false;
         heldBlack = false;
         blocking = false;
+        hiddenSprites.clear();
     }
 
     private boolean isComplete() {

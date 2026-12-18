@@ -111,6 +111,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     /** The state behind {@link LevelScenePlayerWarpCapabilities#isWarpTransitPublished()}, as for the pipe's. */
     private boolean warpTransitPublished;
 
+    /** While set, the player is drawn but not updated at all; see kb/toad-house.md, "Toad's message". */
+    private boolean frozen;
+
     public LevelScenePlayer(
         final GameEngine gameEngine,
         final PlayerData playerData
@@ -251,6 +254,11 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         return getBean(LevelSceneAutoScroll.class, getLevelScene(), gameEngine.getCameraState(), verticalScroll);
     }
 
+    /** A walk started next shows the walk's first picture. */
+    public void startWalkCycle() {
+        animationContext.startWalkCycle();
+    }
+
     @Override
     public void advanceAnimation() {
         animationContext.update(this);
@@ -279,6 +287,12 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         verticalScroll.hold();
         if (autoScroll != null) {
             autoScroll.hold();
+        }
+
+        // Nothing of the player runs while the scene fades in: it is not drawn, and it starts once the scene shows
+        if (gameEngine.isLevelSceneFadingIn()) {
+            position.snapshotPrevious();
+            return;
         }
 
         // The death throe owns the tick: it freezes gameplay and plays out its own rise-and-fall off
@@ -322,6 +336,12 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // Another player is mid-transition and has halted gameplay: freeze this player in place. Snapshot
         // so render interpolation holds steady rather than easing toward a stale target.
         if (gameEngine.isGameplayHalted()) {
+            position.snapshotPrevious();
+            return;
+        }
+
+        // Frozen by the scene: only drawn, in the pose, place and speed it was frozen with
+        if (frozen) {
             position.snapshotPrevious();
             return;
         }

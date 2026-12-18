@@ -18,11 +18,12 @@ import house.x1337.app.smb3.game.engine.level.DefaultLevelScene;
 import house.x1337.app.smb3.game.engine.level.LevelSceneContext;
 import house.x1337.app.smb3.game.engine.map.WorldMapContext;
 import house.x1337.app.smb3.game.hud.HeadsUpDisplay;
+import house.x1337.app.smb3.game.hud.InventoryAward;
+import house.x1337.app.smb3.game.hud.InventoryItemFlightOverlayState;
 import house.x1337.app.smb3.game.hud.InventoryPanel;
 import house.x1337.app.smb3.game.hud.factory.HeadsUpDisplayFactory;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
-import house.x1337.app.smb3.game.level.toadhouse.InventoryItemFlightOverlayState;
 import house.x1337.app.smb3.game.level.toadhouse.ToadHouseLevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
@@ -92,6 +93,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private final List<Player> allPlayers = new ArrayList<>();
     private final InventoryPanel inventoryPanel = getBean(InventoryPanel.class);
 
+    private InventoryAward inventoryAward;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
     private LevelScene levelScene;
     private LevelSceneContext levelSceneContext = new DefaultLevelScene();
@@ -297,6 +299,7 @@ public final class GameEngine extends GameEngineCapabilities {
         setupLevel(levelScene);
         collisionGrid.eraseHiddenObjects();
         inventoryPanel.reset();
+        inventoryAward = null;
         levelSceneContext.tearDown();
         levelSceneContext = createLevelSceneContext();
         levelSceneContext.setUp();
@@ -336,6 +339,7 @@ public final class GameEngine extends GameEngineCapabilities {
         levelSceneContext.tearDown();
         levelSceneContext = new DefaultLevelScene();
         inventoryPanel.reset();
+        inventoryAward = null;
         motionManagers.forEach(MotionManager::reset);
         powerSwitchTimeWindow.reset();
         levelCompletion.reset();
@@ -375,6 +379,7 @@ public final class GameEngine extends GameEngineCapabilities {
         );
         allPlayers.clear();
         allPlayers.add(playerOne);
+        levelSceneContext.onPlayerSpawned(playerOne);
         final PlayerInputHandler spawnedInput = findInputHandler(playerOne);
         if (previousInput != null && spawnedInput != null) {
             spawnedInput.carryOverFrom(previousInput);
@@ -507,6 +512,8 @@ public final class GameEngine extends GameEngineCapabilities {
         if (gameContext == WORLD_MAP && worldMapContext != null) {
             worldMapContext.update();
         }
+        // Last, so nothing drawn this frame shows a sprite before the scene has faded in
+        fadingEngine.updateSprites(rootNode, gameContext == LEVEL_SCENE);
 
         headsUpDisplay.update(timePerFrame);
     }
@@ -543,6 +550,11 @@ public final class GameEngine extends GameEngineCapabilities {
         activeObjectGrid.spawnPlacedEnemies();
         objectSpawner.spawn();
         levelScene.reset();
+    }
+
+    /** @return whether a level scene fades in: nothing but its background shows, and its player waits. */
+    public boolean isLevelSceneFadingIn() {
+        return gameContext == LEVEL_SCENE && fadingEngine.isFadingIn();
     }
 
     /** Publishes {@link GameplayHalted} or {@link GameplayResumed} on the tick gameplay stops or starts again. */

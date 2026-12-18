@@ -4,6 +4,7 @@ import com.jme3.input.InputManager;
 import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
+import com.jme3.input.controls.Trigger;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameEngineMode;
 import house.x1337.app.smb3.event.GameEventBusAware;
@@ -14,6 +15,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -23,8 +25,9 @@ import java.util.UUID;
  * Registers player key mappings and maintains per-key pressed/consumed
  * state that is queried by the {@code Player} physics control each tick.
  *
- * <p>The {@link #BUILD_KEYS} (the layer switch, the power-up cycle and the level completion on the map) work only
- * while the engine runs in {@link GameEngineMode#BUILD}; otherwise their presses are dropped.
+ * <p>The {@link #BUILD_KEYS} (the layer switch, the power-up cycle, the level completion and the item grants on the
+ * map) work only while the engine runs in {@link GameEngineMode#BUILD}; otherwise their presses are dropped. A press of
+ * a key in {@link #CONTROL_KEYS} counts only while Ctrl is held.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -48,11 +51,23 @@ public final class PlayerInputHandler
     public static final String HANDLER_RESET = "LEVEL_RESET";
     public static final String HANDLER_EXIT = "PLAYER_EXIT";
     public static final String HANDLER_LEVEL_COMPLETE = "LEVEL_COMPLETE";
+    public static final String HANDLER_CONTROL = "CONTROL";
+    public static final String HANDLER_GRANT_FIRE_FLOWER = "GRANT_FIRE_FLOWER";
+    public static final String HANDLER_GRANT_SUPER_LEAF = "GRANT_SUPER_LEAF";
+    public static final String HANDLER_GRANT_SUPER_MUSHROOM = "GRANT_SUPER_MUSHROOM";
 
     private static final Set<String> BUILD_KEYS = Set.of(
         HANDLER_SIZE_TOGGLE,
         HANDLER_LAYER_TOGGLE,
-        HANDLER_LEVEL_COMPLETE
+        HANDLER_LEVEL_COMPLETE,
+        HANDLER_GRANT_FIRE_FLOWER,
+        HANDLER_GRANT_SUPER_LEAF,
+        HANDLER_GRANT_SUPER_MUSHROOM
+    );
+    private static final Set<String> CONTROL_KEYS = Set.of(
+        HANDLER_GRANT_FIRE_FLOWER,
+        HANDLER_GRANT_SUPER_LEAF,
+        HANDLER_GRANT_SUPER_MUSHROOM
     );
 
     private final Set<String> activeKeys = new HashSet<>();
@@ -85,6 +100,10 @@ public final class PlayerInputHandler
         registerMapping(inputManager, HANDLER_LAYER_TOGGLE, KeyInput.KEY_L);
         registerMapping(inputManager, HANDLER_RESET, KeyInput.KEY_R);
         registerMapping(inputManager, HANDLER_LEVEL_COMPLETE, KeyInput.KEY_C);
+        registerMapping(inputManager, HANDLER_CONTROL, KeyInput.KEY_LCONTROL, KeyInput.KEY_RCONTROL);
+        registerMapping(inputManager, HANDLER_GRANT_SUPER_MUSHROOM, KeyInput.KEY_1);
+        registerMapping(inputManager, HANDLER_GRANT_FIRE_FLOWER, KeyInput.KEY_2);
+        registerMapping(inputManager, HANDLER_GRANT_SUPER_LEAF, KeyInput.KEY_3);
 
         inputManager.addListener(
             this,
@@ -97,7 +116,11 @@ public final class PlayerInputHandler
             HANDLER_SIZE_TOGGLE,
             HANDLER_LAYER_TOGGLE,
             HANDLER_RESET,
-            HANDLER_LEVEL_COMPLETE
+            HANDLER_LEVEL_COMPLETE,
+            HANDLER_CONTROL,
+            HANDLER_GRANT_SUPER_MUSHROOM,
+            HANDLER_GRANT_FIRE_FLOWER,
+            HANDLER_GRANT_SUPER_LEAF
         );
     }
 
@@ -107,11 +130,11 @@ public final class PlayerInputHandler
      *
      * @param inputManager the engine's shared input manager
      * @param name         the mapping name (a {@code HANDLER_*} constant)
-     * @param keyCode      the {@link KeyInput} code to bind
+     * @param keyCodes     the {@link KeyInput} codes to bind
      */
-    private static void registerMapping(final InputManager inputManager, final String name, final int keyCode) {
+    private void registerMapping(final InputManager inputManager, final String name, final int... keyCodes) {
         if (!inputManager.hasMapping(name)) {
-            inputManager.addMapping(name, new KeyTrigger(keyCode));
+            inputManager.addMapping(name, Arrays.stream(keyCodes).mapToObj(KeyTrigger::new).toArray(Trigger[]::new));
         }
     }
 
@@ -176,6 +199,9 @@ public final class PlayerInputHandler
         final float timePerFrame
     ) {
         if (BUILD_KEYS.contains(name) && !allowsBuildKeys()) {
+            return;
+        }
+        if (isPressed && CONTROL_KEYS.contains(name) && !activeKeys.contains(HANDLER_CONTROL)) {
             return;
         }
         if (isPressed) {

@@ -11,6 +11,7 @@ import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.util.GameRenderer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.DefaultResourceLoader;
 
@@ -21,6 +22,7 @@ import java.io.InputStream;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_TOAD_MESSAGE_BOARD;
+import static house.x1337.app.smb3.game.engine.fade.FadingEngine.BACKGROUND;
 
 /**
  * Draws {@link ToadMessage} on the green message board, in front of the scene's tiles and behind every sprite. The
@@ -31,6 +33,7 @@ import static house.x1337.app.smb3.GameConstants.Z_DEPTH_TOAD_MESSAGE_BOARD;
  * transparent pixels show the backdrop, not the tiles. The letters are written over the board in the dialog font.
  */
 @Slf4j
+@RequiredArgsConstructor
 public final class ToadMessageBoard implements GameRenderer {
     static final String BOARD = "classpath:sprites/npc/toad/message_board.png";
     static final int WIDTH = 136;
@@ -41,24 +44,16 @@ public final class ToadMessageBoard implements GameRenderer {
     static final float LEFT_CELLS = 4;
     static final float BOTTOM_CELLS = 5;
 
+    private final int[] board = read();
     private final ToadMessage message;
     private final DialogFont font;
-    private int[] board;
-    private Geometry sprite;
-    private Node rootNode;
-    private LevelSceneDimensions dimensions;
-    private int boardTop;
-    private int boardRowsShown = -1;
-    private int lettersShown = -1;
 
-    public ToadMessageBoard(
-        final ToadMessage message,
-        final DialogFont font
-    ) {
-        this.message = message;
-        this.font = font;
-        this.board = read();
-    }
+    private Geometry sprite;
+    private LevelSceneDimensions dimensions;
+    private Node rootNode;
+    private int boardRowsShown = -1;
+    private int boardTop;
+    private int lettersShown = -1;
 
     public void show(final GameEngine gameEngine) {
         sprite = fromTexture(
@@ -71,6 +66,7 @@ public final class ToadMessageBoard implements GameRenderer {
         rootNode = gameEngine.getRootNode();
         dimensions = gameEngine.getLevelScene().getDimensions();
         boardTop = (int) ((dimensions.rows() - BOTTOM_CELLS) * TILE_SPRITE_SIZE) - HEIGHT;
+        sprite.setUserData(BACKGROUND, true);
         rootNode.attachChild(sprite);
         eraseTilesUnderRows(0);
         remember();

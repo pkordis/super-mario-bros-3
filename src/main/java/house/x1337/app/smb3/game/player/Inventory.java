@@ -40,6 +40,12 @@ public final class Inventory {
         return slots[slot];
     }
 
+    /** Takes the item out of {@code slot}; every item after it moves one slot back, so no gap is left. */
+    public void remove(final int slot) {
+        System.arraycopy(slots, slot + 1, slots, slot, SLOTS - slot - 1);
+        slots[SLOTS - 1] = null;
+    }
+
     public List<ItemType> bank(final int bank) {
         return Arrays.asList(Arrays.copyOfRange(slots, bank * BANK_SIZE, (bank + 1) * BANK_SIZE));
     }
