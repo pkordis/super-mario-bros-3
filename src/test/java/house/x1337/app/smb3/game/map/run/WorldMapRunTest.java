@@ -482,6 +482,35 @@ class WorldMapRunTest {
     }
 
     @Test
+    @DisplayName("A spade panel is a Level of its own, with no record, that never blocks the way: entered, cleared and "
+        + "poofed into a red initial")
+    void aSpadePanelNeedsNoLevel() {
+        // Prepare
+        put(PATHS_AND_LEVELS, of(3, 0), MAP_SPADE_PANEL, RED_TILE_COLOUR);
+        final WorldMapRun run = run();
+        final Optional<Level> spade = run.findLevelAt(of(3, 0));
+        final boolean blocksBeforeItIsPlayed = run.blocksPassage(of(3, 0));
+
+        // Execute
+        run.enter(spade.orElseThrow());
+        run.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Verify
+        assertThat(blocksBeforeItIsPlayed).as("A spade panel can be walked past unplayed").isFalse();
+        assertThat(run.isSpadeGame(spade.get())).isTrue();
+        assertThat(spade.get().getNumber()).isZero();
+        assertThat(spade.get().getLevelSceneId()).isNull();
+        assertThat(run.isSpadeGame(tileLevel)).isFalse();
+        assertThat(run.isCleared(spade.get())).isTrue();
+        assertThat(run.blocksPassage(of(3, 0))).isFalse();
+        assertThat(run.getClearEffect()).containsInstanceOf(WorldMapPoof.class);
+        assertThat(run.getClearEffect()).map(WorldMapClearEffect::getClearedPanel)
+            .contains(new ClearedPanel(MARIO, RED, false));
+        assertThat(run.getLevelReturn()).map(WorldMapReturn::isTurnLost).contains(false);
+        assertThat(run.getLastSafePosition()).as("Not where a death skids back to").isEqualTo(START.toTileSpriteSize());
+    }
+
+    @Test
     @DisplayName("A cleared fortress puffs silently and crumbles to rubble with the crumbling sound on tick 39")
     void aFortressCrumblesToRubble() {
         // Prepare

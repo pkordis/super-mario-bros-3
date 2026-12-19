@@ -47,6 +47,7 @@ class WorldMapPlayerLevelCompleteTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(mock(SoundPlayer.class));
         when(gameEngine.getFadingEngine()).thenReturn(new FadingEngine());

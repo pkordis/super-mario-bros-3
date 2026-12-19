@@ -93,6 +93,7 @@ final class BoomerangBrotherTestWorld implements AutoCloseable {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getRootNode()).thenReturn(rootNode);

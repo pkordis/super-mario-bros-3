@@ -12,6 +12,7 @@ import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
+import house.x1337.app.smb3.game.engine.bonus.SpadeGameContext;
 import house.x1337.app.smb3.game.engine.fade.FadeOverlayState;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.engine.level.DefaultLevelScene;
@@ -69,6 +70,7 @@ import static house.x1337.app.smb3.GameConstants.SIMULATION_DT;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_HEIGHT;
 import static house.x1337.app.smb3.GameConstants.VIEWPORT_WIDTH;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.BONUS_GAME;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.GameEngineMode.RUN;
@@ -90,6 +92,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final GameSettingsService gameSettingsService = getBean(GameSettingsService.class);
     private final ScreenPixelGrid screenPixelGrid = getBean(ScreenPixelGrid.class);
+    private final SoundPlayer soundPlayer = getBean(SoundPlayer.class);
 
     private final CameraState cameraState;
     private final PlayerData playerData;
@@ -102,6 +105,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private LevelSceneContext levelSceneContext = new DefaultLevelScene();
     private ObjectSpawner objectSpawner;
     private StaticEnvironmentCollisionGrid collisionGrid;
+    private SpadeGameContext spadeGameContext;
     private ToadHouseTreasure toadHouseTreasure;
     private WorldMapContext worldMapContext;
     private WorldMapRun worldMapRun;
@@ -201,7 +205,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // The sound player is a singleton too: it plays through whichever engine attached itself last. The level
         // music and the P-meter sound subscribe here for the same reason as the death sequence above, and so does
         // this engine's level completion.
-        getBean(SoundPlayer.class).attach(this);
+        soundPlayer.attach(this);
         getBean(LevelMusic.class).subscribe();
         getBean(PowerMeterSound.class).subscribe();
         levelCompletion.subscribe();
@@ -271,6 +275,7 @@ public final class GameEngine extends GameEngineCapabilities {
      */
     public void buildLevel(final LevelRunStart start) {
         gameContext = LEVEL_SCENE;
+        tearDownTheSpadeGame();
         // Camera target node - the camera follows the player
         final Node cameraTarget = new Node("CameraTarget");
         rootNode.attachChild(cameraTarget);
@@ -314,7 +319,7 @@ public final class GameEngine extends GameEngineCapabilities {
         levelFrameCounter.reset();
         levelCompletion.reset();
         timeUp.reset();
-        getBean(SoundPlayer.class).unmuteEffects();
+        soundPlayer.unmuteEffects();
 
         playerData.setIdentity(MARIO.identity());
         // A fresh start begins with an empty P-meter; a run carried through a pipe keeps its charge
@@ -342,6 +347,7 @@ public final class GameEngine extends GameEngineCapabilities {
      */
     public void buildWorldMap() {
         gameContext = WORLD_MAP;
+        tearDownTheSpadeGame();
         levelSceneContext.tearDown();
         levelSceneContext = new DefaultLevelScene();
         inventoryPanel.reset();
@@ -350,7 +356,7 @@ public final class GameEngine extends GameEngineCapabilities {
         powerSwitchTimeWindow.reset();
         levelCompletion.reset();
         timeUp.reset();
-        getBean(SoundPlayer.class).unmuteEffects();
+        soundPlayer.unmuteEffects();
 
         playerData.setIdentity(MARIO.identity());
         worldMapContext = new WorldMapContext(this, worldMapRun);
@@ -362,6 +368,45 @@ public final class GameEngine extends GameEngineCapabilities {
         spawnPlayerOne(worldMapRun.getMode());
         playerData.getPlayerTimer().clear();
         worldMapContext.startMusic();
+    }
+
+    /**
+     * Builds the spade game in place of the map or a level: the map's or level's pieces are taken down, the player is
+     * retired with nothing spawned in its place, and the HUD stays, without a timer.
+     *
+     * @param mode the power-up the room shows the player in
+     */
+    public void buildSpadeGame(final PlayerMode mode) {
+        gameContext = BONUS_GAME;
+        tearDownTheSpadeGame();
+        levelSceneContext.tearDown();
+        levelSceneContext = new DefaultLevelScene();
+        inventoryPanel.reset();
+        inventoryAward = null;
+        motionManagers.forEach(MotionManager::reset);
+        powerSwitchTimeWindow.reset();
+        levelCompletion.reset();
+        timeUp.reset();
+        soundPlayer.unmuteEffects();
+        worldMapContext = null;
+
+        final PlayerInputHandler previousInput = findInputHandler(playerOne);
+        if (previousInput != null) {
+            previousInput.detachInput();
+        }
+        playerOne = null;
+        allPlayers.clear();
+        playerData.getPlayerTimer().clear();
+        spadeGameContext = new SpadeGameContext(this, mode);
+        spadeGameContext.build();
+        replaceHeadsUpDisplay();
+    }
+
+    private void tearDownTheSpadeGame() {
+        if (spadeGameContext != null) {
+            spadeGameContext.tearDown();
+            spadeGameContext = null;
+        }
     }
 
     /**
@@ -428,7 +473,7 @@ public final class GameEngine extends GameEngineCapabilities {
     @Override
     public void simpleUpdate(final float timePerFrame) {
         // A jingle that has ended is reported before this frame's ticks, which react to it
-        getBean(SoundPlayer.class).update(timePerFrame);
+        soundPlayer.update(timePerFrame);
         simulationAccumulator += timePerFrame;
 
         // jME3 fully runs simpleInitApp() — which spawns the player, builds its
@@ -448,6 +493,9 @@ public final class GameEngine extends GameEngineCapabilities {
 
             if (gameContext == WORLD_MAP && worldMapContext != null) {
                 worldMapContext.tick();
+            }
+            if (gameContext == BONUS_GAME && spadeGameContext != null) {
+                spadeGameContext.tick();
             }
             if (gameContext == LEVEL_SCENE) {
                 levelSceneContext.tick();
@@ -519,6 +567,9 @@ public final class GameEngine extends GameEngineCapabilities {
         }
         if (gameContext == WORLD_MAP && worldMapContext != null) {
             worldMapContext.update();
+        }
+        if (gameContext == BONUS_GAME && spadeGameContext != null) {
+            spadeGameContext.update();
         }
         // Last, so nothing drawn this frame shows a sprite before the scene has faded in
         fadingEngine.updateSprites(rootNode, gameContext == LEVEL_SCENE);

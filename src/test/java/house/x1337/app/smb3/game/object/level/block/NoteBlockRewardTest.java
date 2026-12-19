@@ -81,6 +81,7 @@ class NoteBlockRewardTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
             if (type == SoundPlayer.class) {

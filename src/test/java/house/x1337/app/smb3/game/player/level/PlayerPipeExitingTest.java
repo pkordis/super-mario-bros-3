@@ -123,6 +123,7 @@ class PlayerPipeExitingTest {
         when(levelScene.getStaticEnvironmentLayer()).thenReturn(LevelSceneLayer.builder().tiles(tiles).build());
         cameraState = mock(CameraState.class);
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getFadingEngine()).thenReturn(fadingEngine);

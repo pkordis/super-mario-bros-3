@@ -12,6 +12,7 @@ import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.animator.Goomb
 import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -301,6 +302,7 @@ class EnemySlopeContactTest {
         doCallRealMethod().when(cameraState).isBelowVisibleBottom(any());
 
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelFrameCounter()).thenReturn(new LevelFrameCounter());
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);

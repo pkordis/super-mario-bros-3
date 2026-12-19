@@ -23,6 +23,7 @@ public interface PlayerFactory {
                 playerData
             );
             case WORLD_MAP -> getBean(WorldMapPlayer.class, gameEngine, gameEngine.getWorldMapRun());
+            case BONUS_GAME -> throw new IllegalStateException("A bonus game has no player");
         };
         onSpawn.accept(player);
         return player;

@@ -78,6 +78,7 @@ class GoombaFamilyBlockBumpTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         activeObjectGrid = mock(ActiveObjectGrid.class);
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getActiveObjectGrid()).thenReturn(activeObjectGrid);

@@ -13,7 +13,6 @@ import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
 import house.x1337.app.smb3.game.player.PlayerData;
-import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.jme3.core.ViewMargins;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -79,7 +78,7 @@ public final class WorldMapContext {
     public void startMusic() {
         musicHeld = run.holdsTheMusic();
         if (musicHeld) {
-            getBean(SoundPlayer.class).stopMusic();
+            gameEngine.getSoundPlayer().stopMusic();
         } else {
             run.getWorldMap().playBackgroundMusic();
         }
@@ -102,8 +101,8 @@ public final class WorldMapContext {
                 cameraState.getPosition(),
                 run.getWorldMap().getDimensions().rows()
             );
-            run.tick(playerOnScreen).ifPresent(getBean(SoundPlayer.class)::play);
-            skidSound.update(run.isSkidding(), getBean(SoundPlayer.class));
+            run.tick(playerOnScreen).ifPresent(gameEngine.getSoundPlayer()::play);
+            skidSound.update(run.isSkidding(), gameEngine.getSoundPlayer());
         }
         if (musicHeld && !run.holdsTheMusic()) {
             musicHeld = false;

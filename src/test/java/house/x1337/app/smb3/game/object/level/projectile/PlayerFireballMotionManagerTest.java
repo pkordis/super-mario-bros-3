@@ -63,6 +63,7 @@ class PlayerFireballMotionManagerTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         final CameraState cameraState = mock(CameraState.class);

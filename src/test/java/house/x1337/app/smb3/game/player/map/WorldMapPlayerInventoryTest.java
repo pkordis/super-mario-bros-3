@@ -56,6 +56,7 @@ class WorldMapPlayerInventoryTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(soundPlayer);
         when(gameEngine.getFadingEngine()).thenReturn(new FadingEngine());

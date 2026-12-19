@@ -8,6 +8,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayerAware;
 
 import java.util.List;
@@ -49,5 +50,10 @@ public interface GameEngineAware extends SoundPlayerAware {
 
     default ScreenPixelGrid getScreenPixelGrid() {
         return getGameEngine().getScreenPixelGrid();
+    }
+
+    @Override
+    default SoundPlayer getSoundPlayer() {
+        return getGameEngine().getSoundPlayer();
     }
 }

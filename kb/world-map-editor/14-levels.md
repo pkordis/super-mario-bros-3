@@ -3,7 +3,8 @@
 A **Level** links a place on a world map to the stored level scene it starts (its entry point). It sits on one of:
 
 - the cell of a level tile on Paths and Levels: `MAP_LEVEL`, `MAP_CASTLE`, `MAP_FORTRESS`, `MAP_TOAD_HOUSE` or
-  `MAP_PIPE` (`TileType.isLevelTile`). The spade panel is not a level; it is left for later.
+  `MAP_PIPE` (`TileType.isLevelTile`). The spade panel takes no Level: a run makes one of its own for every spade
+  panel, which plays the spade game (`kb/spade-game.md`).
 - the cell of any NPC on Active Map Objects. Which NPCs get a Level is up to the author.
 
 A Level on a `MAP_LEVEL` tile (`TileType.isNumberedLevelTile`) has a number from 1 to 99, unique on its map; every

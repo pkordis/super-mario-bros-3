@@ -28,3 +28,4 @@ disassembly CHR data and from gameplay captures, without repeating prior researc
 - [17. Fire Mario, the player fireball and the Fire Flower (SMB3-124)](sprites_extraction/17-fire-mario-the-player-fireball-and.md)
 - [18. Mesen colours (SMB3-125)](sprites_extraction/18-mesen-colours.md)
 - [19. The TIME-UP message (SMB3-125)](sprites_extraction/19-the-time-up-message.md)
+- [20. The spade game (SMB3-126)](sprites_extraction/20-the-spade-game.md)

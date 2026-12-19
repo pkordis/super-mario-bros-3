@@ -133,6 +133,7 @@ class PlayerPipeEntryTest {
         when(levelScene.getStaticEnvironmentLayer()).thenReturn(LevelSceneLayer.builder().tiles(tiles).build());
         when(levelScene.getPortals()).thenReturn(ALL_PORTALS);
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(mock(CameraState.class));
         when(gameEngine.getRootNode()).thenReturn(new Node("Root"));

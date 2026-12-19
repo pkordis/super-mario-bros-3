@@ -32,8 +32,8 @@
   flips (section 12), a `MAP_TOAD_HOUSE` or `MAP_SPADE_PANEL` tile poofs (`WorldMapPoof`, not crumbling), a
   `MAP_FORTRESS` tile crumbles (`WorldMapPoof`, crumbling). Castles and pipes play nothing (a castle ends the world in
   the original; a pipe is a way through, not a clear). The flip and the poof need a known clearer for the initial; the
-  rubble plays without one. A spade panel cannot be entered yet (`kb/world-map-editor.md`, section 14), so only the Toad
-  House and the fortress are reached in a run.
+  rubble plays without one. A spade panel needs no Level: the run makes one, and it plays the spade game
+  (`kb/spade-game.md`).
 - **The timeline** (`WorldMapPoof`): frame 0 on ticks 1-8, frames 1, 2, 3, 4 on 9-12, 13-16, 17-20, 21-24 (the
   original's first step lasts 1 to 4 ticks by the frame counter's phase; four here, as the flip). It is over on tick 25.
   A poof asks for `TANOOKI` on tick 1 (the project's file of the original's poof); a crumbling one asks for
