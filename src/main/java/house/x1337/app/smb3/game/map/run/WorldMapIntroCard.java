@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.TANOOKI;
 import static java.lang.Math.clamp;
 
@@ -59,7 +60,7 @@ public final class WorldMapIntroCard {
         write(pixels, shownName, NAME_X, TEXT_Y);
         final int shownLives = clamp(lives, 0, MOST_LIVES);
         write(pixels, shownLives < 10 ? " " + shownLives : Integer.toString(shownLives), LIVES_X, TEXT_Y);
-        final String icon = ICON_PATH.formatted(mode == TANOOKI ? "tanooki" : "normal");
+        final String icon = ICON_PATH.formatted(iconOf(mode));
         blit(pixels, image(icon, ICON_PIXELS, ICON_PIXELS), ICON_PIXELS, ICON_X, ICON_Y);
         for (int x = 0; x < stripsWiped * STRIP_PIXELS && x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
@@ -67,6 +68,14 @@ public final class WorldMapIntroCard {
             }
         }
         return pixels;
+    }
+
+    /** The Tanooki and Fire suits have icons of their own; every other suit shows Super Mario's. */
+    String iconOf(final PlayerMode mode) {
+        if (mode == TANOOKI) {
+            return "tanooki";
+        }
+        return mode == FIRE ? "fire" : "normal";
     }
 
     private void write(

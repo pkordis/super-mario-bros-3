@@ -16,7 +16,11 @@ The mapping (SMB3-68) is a best guess from the file titles; tune it here and in 
 | `BREAKING_BLOCK` | `BreakableBrickCapabilities.smashBrick` | Any brick broken. |
 | `COIN` (+ `ONE_UP`) | `Coin.onCollisionWith`, `Block.onPlayerOverlap`, `Block.onCoinDispensed`, `CoinRewardMotionManager.spawnPoppedOutCoin` | Every coin. `PlayerData.addCoin()` returns true for the 100th, which also plays `ONE_UP`. The block coin plays outside the `whenCompleteAsync` callback, which runs on a pool thread. |
 | `POWER_UP_BLOCK` | `RewardDispensingLevelObject.onSuperMushroomDispensed` | A mushroom (growing or 1-up, including the mushroom a leaf block gives a small player) comes out of a block. Not a leaf or a P-switch: `onSuperLeafDispensed` and `Block.onSwitchBlockDispensed` play nothing, and both are heard as the `BLOCK` bump. |
-| `POWER_UP` / `TANOOKI` / `ONE_UP` | `LevelScenePlayer.onRewardConsumption` | `ONE_UP` for a 1-up mushroom, `TANOOKI` for the poof into a raccoon, `POWER_UP` otherwise (grow, points only). |
+| `POWER_UP` / `TANOOKI` / `ONE_UP` | `LevelScenePlayer.onRewardConsumption` | `ONE_UP` for a 1-up mushroom, `TANOOKI` for the poof into a raccoon, `POWER_UP` otherwise (grow, the flash into Fire Mario, points only). |
+| `POWER_UP_BLOCK` | `RewardDispensingLevelObject.onFireFlowerDispensed` | A Fire Flower comes out of a block (SMB3-124). |
+| `FIREBALL` | `LevelScenePlayerActionCapable.throwFireball` | Fire Mario throws a fireball (SMB3-124; `kb/fire-suit.md`). |
+| `BLOCK` | `PlayerFireballMotionManager`, `PlayerFireball.strikeObjects` | A player fireball absorbed by the world, or poofed by a fire-immune object (a power-up). |
+| `KOOPA_SHELL` | `PlayerFireball.strikeObjects` | A player fireball kills an enemy. |
 | `TANOOKI` / `POWER_DOWN` | `LevelScenePlayerRuntimeStateAware.getHurtBy` | Suit lost / shrink. |
 | `POWER_UP` / `TANOOKI` | `WorldMapPlayer.useSelectedItem` | A power-up used from the inventory on the map: the item's `useSound` (`POWER_UP` for the Mushroom and the Fire Flower, `TANOOKI` for the Leaf). The panel's close after the puff is silent. |
 | `INVENTORY_FLIP` | `WorldMapPlayer.handleInventory`, `beginGrant`; `ToadHouseVisit` | The run key flipping the panel on the map, a grant build key opening it, a chest opening it. The panel's close after a grant is silent. |
@@ -34,7 +38,7 @@ sweep included. This follows the original game as observed by the developer; das
 go on over the jingle until the meter drained.
 
 Not played: the skid (no file), the Venus Fire Trap's spit and picking up a shell (silent on
-purpose), and everything belonging to features not built yet (pause, fireballs, vines, most of the map, ...). The
+purpose), and everything belonging to features not built yet (pause, vines, most of the map, ...). The
 world map's first sounds (SMB3-107): `WorldMapPlayer` plays `MOVE_CURSOR` as a step starts and `BLOCK` for a direction
 pressed where no step can be taken (the original's `SND_MAPPATHMOVE` and `SND_PLAYERBUMP`), and
 `WorldMapTesterSession` plays `LEVEL_START` (`SND_MAPENTERLEVEL`) on entering a Level; see

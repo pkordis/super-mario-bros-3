@@ -74,6 +74,11 @@
     "instanceType": "house.x1337.app.smb3.game.object.level.reward.Coin",
     "variantData": null
   },
+  "FIRE_FLOWER": {
+    "label": "Fire Flower",
+    "instanceType": "house.x1337.app.smb3.game.object.level.reward.FireFlower",
+    "variantData": null
+  },
   "ONE_UP_MUSHROOM": {
     "label": "1UP Mushroom",
     "instanceType": "house.x1337.app.smb3.game.object.level.reward.SuperMushroom",

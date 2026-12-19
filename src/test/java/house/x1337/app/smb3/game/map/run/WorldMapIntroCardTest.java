@@ -9,7 +9,9 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
+import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.TANOOKI;
 import static house.x1337.app.smb3.game.map.run.WorldMapIntroCard.HEIGHT;
 import static house.x1337.app.smb3.game.map.run.WorldMapIntroCard.WIDTH;
@@ -50,6 +52,17 @@ class WorldMapIntroCardTest {
         assertThat(cell(pixels, 24, 40)).isEqualTo(glyph("u"));
         assertThat(cell(pixels, 96, 40)).isEqualTo(glyph("1"));
         assertThat(cell(pixels, 104, 40)).isEqualTo(glyph("2"));
+    }
+
+    @Test
+    @DisplayName("Fire Mario shows the fire icon, Tanooki its own and every other suit Super Mario's")
+    void theIconOfEachSuit() {
+        // Execute & Verify
+        assertThat(card.iconOf(FIRE)).isEqualTo("fire");
+        assertThat(card.iconOf(TANOOKI)).isEqualTo("tanooki");
+        assertThat(card.iconOf(NORMAL)).isEqualTo("normal");
+        assertThat(card.iconOf(RACCOON)).isEqualTo("normal");
+        assertThat(card.draw("MARIO", 1, 4, FIRE, 0)).isNotEqualTo(card.draw("MARIO", 1, 4, NORMAL, 0));
     }
 
     @Test

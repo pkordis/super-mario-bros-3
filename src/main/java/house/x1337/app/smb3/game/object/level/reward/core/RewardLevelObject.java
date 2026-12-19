@@ -37,6 +37,11 @@ public interface RewardLevelObject extends ActiveLevelObject, GameEngineAware, G
         // No motion by default
     }
 
+    /** Whether a player's fireball passes through it without touching it. */
+    default boolean isWeaponImmune() {
+        return false;
+    }
+
     default boolean isCollectable() {
         return true;
     }

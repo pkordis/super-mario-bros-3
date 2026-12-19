@@ -7,7 +7,6 @@ import house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
-import house.x1337.app.smb3.game.object.level.enemy.base.SlotPredecessor;
 import house.x1337.app.smb3.game.object.level.enemy.base.WalkAnimationClock;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.base.KoopaTroopaBody;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.animator.KoopaParaTroopaAnimator;
@@ -173,6 +172,16 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
         }
         handedOver = true;
         handOverToKoopaTroopa(NO_HIT_COOLDOWN_TICKS).onStruckByKickedObject(knockXVelocityFixedPoint);
+        expired = true;
+    }
+
+    @Override
+    public void onStruckByFireball(final int knockXVelocityFixedPoint) {
+        if (handedOver) {
+            return;
+        }
+        handedOver = true;
+        handOverToKoopaTroopa(NO_HIT_COOLDOWN_TICKS).onStruckByFireball(knockXVelocityFixedPoint);
         expired = true;
     }
 

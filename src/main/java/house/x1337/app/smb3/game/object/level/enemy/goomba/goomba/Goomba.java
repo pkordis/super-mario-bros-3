@@ -42,6 +42,7 @@ import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
 import static house.x1337.app.smb3.enumeration.SoundEffect.ENEMY_STOMP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.Direction.LEFT;
+import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.Direction.RIGHT;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.shellKill;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.strikeFrom;
@@ -253,6 +254,17 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
             return;
         }
         whamMotion = shellKill(knockXVelocityFixedPoint);
+    }
+
+    @Override
+    public void knockOutByFireball(final int knockXVelocityFixedPoint) {
+        if (squished || whamMotion != null) {
+            return;
+        }
+        whamMotion = new EnemyKnockMotion(new FixedPointVelocity(
+            knockXVelocityFixedPoint,
+            FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT
+        ));
     }
 
     @Override

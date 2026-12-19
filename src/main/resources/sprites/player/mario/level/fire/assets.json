@@ -1,0 +1,16 @@
+{
+  "still": "still.png",
+  "skid": "rapid_turn.png",
+  "duck": "ducking.png",
+  "slide": "sliding.png",
+  "faceForward": "facing_forward.png",
+  "hold": ["holding_1.png", "holding_2.png", "holding_3.png", "holding_2.png"],
+  "jump": "jumping.png",
+  "kick": "kicking.png",
+  "fastJump": "flying.png",
+  "somersault": ["somersault_1.png", "somersault_2.png", "somersault_3.png", "somersault_4.png"],
+  "walk": ["walking_1.png", "walking_2.png", "still.png"],
+  "run": ["running_1.png", "running_2.png", "running_3.png"],
+  "throwOnGround": ["throw_ground_1.png", "throw_ground_2.png", "throw_ground_3.png"],
+  "throwInAir": ["throw_air_1.png", "throw_air_2.png", "throw_air_3.png"]
+}

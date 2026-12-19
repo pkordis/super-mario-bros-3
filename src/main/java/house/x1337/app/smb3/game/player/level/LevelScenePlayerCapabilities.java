@@ -70,6 +70,19 @@ public sealed interface LevelScenePlayerCapabilities
     default void tickModeTransition() {
         final PlayerRuntimeState runtimeState = getRuntimeState();
         getPosition().snapshotPrevious();
+        if (runtimeState.isFlashingIntoFire()) {
+            // The suit changes at once, and the flash is the new suit drawn in the cycling palettes
+            if (getMode() != runtimeState.getQueuedMode()) {
+                onTransitionComplete(runtimeState.getQueuedMode());
+            }
+            advanceAnimation();
+            updateVisualPosition();
+            runtimeState.decrementFireFlash();
+            if (!runtimeState.isFlashingIntoFire()) {
+                completeTransition(runtimeState);
+            }
+            return;
+        }
         advanceAnimation();
         updateVisualPosition();
         if (runtimeState.isTurningToRaccoon()) {

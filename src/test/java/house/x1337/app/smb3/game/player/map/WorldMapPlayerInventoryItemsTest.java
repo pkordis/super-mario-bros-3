@@ -37,6 +37,7 @@ import static house.x1337.app.smb3.enumeration.ItemType.FIRE_FLOWER;
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_LEAF;
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_MUSHROOM;
 import static house.x1337.app.smb3.enumeration.ItemType.WARP_WHISTLE;
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
@@ -116,7 +117,7 @@ class WorldMapPlayerInventoryItemsTest {
     Stream<Arguments> powerUps() {
         return Stream.of(
             Arguments.of(SUPER_MUSHROOM, NORMAL, POWER_UP),
-            Arguments.of(FIRE_FLOWER, NORMAL, POWER_UP),
+            Arguments.of(FIRE_FLOWER, FIRE, POWER_UP),
             Arguments.of(SUPER_LEAF, RACCOON, TANOOKI)
         );
     }

@@ -4,6 +4,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayerRenderer;
 import house.x1337.app.smb3.game.player.level.animator.DeathAnimator;
 import house.x1337.app.smb3.game.player.level.animator.EmptyAnimator;
+import house.x1337.app.smb3.game.player.level.animator.FireAnimator;
 import house.x1337.app.smb3.game.player.level.animator.LevelScenePlayerAnimationContext;
 import house.x1337.app.smb3.game.player.level.animator.NormalAnimator;
 import house.x1337.app.smb3.game.player.level.animator.RaccoonAnimator;
@@ -24,6 +25,7 @@ public interface PlayerAnimatorFactory {
             LevelScenePlayerAnimationContext.class,
             getBean(ShrunkAnimator.class, e, i),
             getBean(NormalAnimator.class, e, i),
+            getBean(FireAnimator.class, e, i),
             getBean(RaccoonAnimator.class, e, i),
             getBean(SizeChangingAnimator.class, e, i),
             getBean(SuitLostPoofAnimator.class, e, i),

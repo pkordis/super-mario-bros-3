@@ -11,6 +11,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
+import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 
 import java.util.Optional;
@@ -21,6 +22,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
 import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.Direction.LEFT;
+import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.Direction.RIGHT;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.shellKill;
 import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.strikeFrom;
@@ -200,6 +202,19 @@ public interface ThrowingBrotherFamilyEnemy extends GroundWalkingEnemy, ClosestP
         if (isHittable()) {
             setKnockMotion(shellKill(knockXVelocityFixedPoint));
         }
+    }
+
+    @Override
+    default void knockOutByFireball(final int knockXVelocityFixedPoint) {
+        setKnockMotion(new EnemyKnockMotion(new FixedPointVelocity(
+            knockXVelocityFixedPoint,
+            FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT
+        )));
+    }
+
+    @Override
+    default DimensionsPixels getFireballHitBox() {
+        return FIREBALL_HIT_BOX_TALL;
     }
 
     default void onBumpedFromBelow() {

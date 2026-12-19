@@ -155,6 +155,16 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
     }
 
     @Override
+    public void onStruckByFireball(final int knockXVelocityFixedPoint) {
+        if (deWinged || tailStruck) {
+            return;
+        }
+        tailStruck = true;
+        replaceWithGroundGoomba(NO_HIT_COOLDOWN_TICKS).onStruckByFireball(knockXVelocityFixedPoint);
+        setExpired(true);
+    }
+
+    @Override
     public void onPlayerOverlap(final LevelScenePlayer levelScenePlayer) {
         hurt(levelScenePlayer);
     }

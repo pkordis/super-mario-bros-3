@@ -30,6 +30,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
 
     // Rewards
     COIN_FLIPPING,
+    FIRE_FLOWER,
     ONE_UP_MUSHROOM,
     STARMAN,
     SUPER_LEAF,

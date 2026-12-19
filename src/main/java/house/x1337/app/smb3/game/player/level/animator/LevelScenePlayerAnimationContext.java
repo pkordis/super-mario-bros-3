@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.player.level.animator;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.player.level.asset.FireAnimatorAssets;
 import house.x1337.app.smb3.model.game.player.level.asset.NormalAnimatorAssets;
 import house.x1337.app.smb3.model.game.player.level.asset.RaccoonAnimatorAssets;
 import house.x1337.app.smb3.model.game.player.level.asset.ShrunkAnimatorAssets;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class LevelScenePlayerAnimationContext {
     private final ShrunkAnimator shrunkAnimator;
     private final NormalAnimator normalAnimator;
+    private final FireAnimator fireAnimator;
     private final RaccoonAnimator raccoonAnimator;
     private final SizeChangingAnimator sizeChangingAnimator;
     private final SuitLostPoofAnimator suitLostPoofAnimator;
@@ -23,6 +25,7 @@ public class LevelScenePlayerAnimationContext {
 
     public void updateActiveAnimator(final LevelScenePlayer levelScenePlayer) {
         activeAnimator = switch (levelScenePlayer.getMode()) {
+            case FIRE -> fireAnimator;
             case SHRUNK -> shrunkAnimator;
             case NORMAL -> normalAnimator;
             case RACCOON -> raccoonAnimator;
@@ -83,6 +86,7 @@ public class LevelScenePlayerAnimationContext {
         SizeChangingAnimatorAssets.loadFor(sizeChangingAnimator);
         SuitLostPoofAnimatorAssets.loadFor(suitLostPoofAnimator);
         NormalAnimatorAssets.loadFor(normalAnimator);
+        FireAnimatorAssets.loadFor(fireAnimator);
         RaccoonAnimatorAssets.loadFor(raccoonAnimator);
     }
 }

@@ -22,6 +22,9 @@ public interface EnemyLevelObject extends ActiveLevelObject {
     int BOUNDING_BOX_LEFT_OFFSET = 1;
     int BOUNDING_BOX_TOP_OFFSET = 2;
     int BOUNDING_BOX_WIDTH = 13;
+    DimensionsPixels FIREBALL_HIT_BOX = new DimensionsPixels(16, 24);
+    DimensionsPixels FIREBALL_HIT_BOX_TALL = new DimensionsPixels(16, 40);
+    DimensionsPixels FIREBALL_HIT_BOX_MEDIUM = new DimensionsPixels(16, 32);
     int FLAT_WALK_ANIMATION_RATE = 128;
     int INVINCIBLE_KNOCK_VELOCITY = 8;
     int NO_HIT_COOLDOWN_TICKS = 0;
@@ -146,6 +149,42 @@ public interface EnemyLevelObject extends ActiveLevelObject {
 
     default boolean isWinged() {
         return false;
+    }
+
+    /** Whether a player's fireball passes through it without touching it. */
+    default boolean isWeaponImmune() {
+        return false;
+    }
+
+    /** Whether a player's fireball that touches it goes up in a poof without harming it. */
+    default boolean isFireImmune() {
+        return false;
+    }
+
+    /**
+     * The box a player's fireball must reach, measured from the enemy's position: a fireball hits when its test
+     * point lies inside it.
+     */
+    default DimensionsPixels getFireballHitBox() {
+        return FIREBALL_HIT_BOX;
+    }
+
+    /**
+     * A player's fireball kills the enemy outright for 100 points, knocking it the way the fireball flew.
+     *
+     * @param knockXVelocityFixedPoint the signed X velocity to die with, in 4.4 fixed point
+     */
+    default void onStruckByFireball(final int knockXVelocityFixedPoint) {
+        if (!isHittable()) {
+            return;
+        }
+        knockOutByFireball(knockXVelocityFixedPoint);
+        setPendingScoreReward(SCORE_100);
+    }
+
+    /** The death a fireball deals; by default the one a kicked shell deals. */
+    default void knockOutByFireball(final int knockXVelocityFixedPoint) {
+        onStruckByKickedObject(knockXVelocityFixedPoint);
     }
 
     @Override

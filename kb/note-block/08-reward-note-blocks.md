@@ -48,7 +48,7 @@ change with `BELOW`.
 - A leaf: `Leaf_YVels[0]` = `$04` and `Leaf_TimerVals[0]` = 8, spawn offset `$0C` (prg001:2417-2423). `ObjNorm_SuperLeaf`
   moves it by its Y velocity and adds one while the timer runs, then flutters. The timer is decremented before the
   handler, so the first tick after the spawn tick already counts: 7 falling ticks, the 8th flutters.
-- Not ported: the star and the fire flower (neither is in the project), and the two-bounce limit of §6.
+- Not ported: the star and the fire flower (both now dispensed by the shared reward path, SMB3-124, but no note block offers them yet), and the two-bounce limit of §6.
 
 ### Known edge
 

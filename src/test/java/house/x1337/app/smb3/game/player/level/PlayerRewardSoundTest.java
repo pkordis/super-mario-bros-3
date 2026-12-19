@@ -8,6 +8,7 @@ import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.game.object.level.reward.FireFlower;
 import house.x1337.app.smb3.game.object.level.reward.SuperLeaf;
 import house.x1337.app.smb3.game.object.level.reward.SuperMushroom;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
@@ -24,6 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.MockedStatic;
 
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
@@ -32,6 +34,8 @@ import static house.x1337.app.smb3.enumeration.Reward.SCORE_1000;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_UP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
+import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.FIRE_TRANSITION_TICKS;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -143,6 +147,69 @@ class PlayerRewardSoundTest {
         // Verify
         verify(player.getSoundPlayer(), times(1)).play(SoundEffect.ONE_UP);
         verify(player.getSoundPlayer(), never()).play(POWER_UP);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = PlayerMode.class, names = {"NORMAL", "RACCOON"})
+    @DisplayName("A large player taking a Fire Flower plays the power-up sound and flashes into Fire Mario")
+    void aFireFlowerTurnsALargePlayerFire(final PlayerMode mode) {
+        // Prepare
+        final LevelScenePlayer player = player(mode);
+
+        // Execute
+        player.onRewardConsumption(reward(FireFlower.class, SCORE_1000));
+
+        // Verify
+        verify(player.getSoundPlayer(), times(1)).play(POWER_UP);
+        assertThat(player.getRuntimeState().getQueuedMode()).isEqualTo(FIRE);
+        assertThat(player.getRuntimeState().getFireFlashCounter()).isEqualTo(FIRE_TRANSITION_TICKS);
+        assertThat(player.getRuntimeState().isTransitioning()).as("The flash halts gameplay").isTrue();
+    }
+
+    @Test
+    @DisplayName("The suit changes on the flash's first tick, and the flash ends after 31 ticks")
+    void theFlashChangesTheSuitAtOnce() {
+        // Prepare
+        final LevelScenePlayer player = player(NORMAL);
+        player.onRewardConsumption(reward(FireFlower.class, SCORE_1000));
+
+        // Execute & Verify
+        player.tickModeTransition();
+        assertThat(player.getMode()).isEqualTo(FIRE);
+        for (int tick = 1; tick < FIRE_TRANSITION_TICKS; tick++) {
+            assertThat(player.getRuntimeState().isFlashingIntoFire()).as("Tick %d", tick).isTrue();
+            player.tickModeTransition();
+        }
+        assertThat(player.getRuntimeState().isFlashingIntoFire()).isFalse();
+        assertThat(player.getMode()).isEqualTo(FIRE);
+    }
+
+    @Test
+    @DisplayName("Fire Mario taking a Fire Flower only plays the power-up sound")
+    void aFireFlowerForFireMarioIsPointsOnly() {
+        // Prepare
+        final LevelScenePlayer player = player(FIRE);
+
+        // Execute
+        player.onRewardConsumption(reward(FireFlower.class, SCORE_1000));
+
+        // Verify
+        verify(player.getSoundPlayer(), times(1)).play(POWER_UP);
+        assertThat(player.getRuntimeState().isTransitioning()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A small player taking a Fire Flower grows into Super Mario")
+    void aFireFlowerGrowsASmallPlayer() {
+        // Prepare
+        final LevelScenePlayer player = player(SHRUNK);
+
+        // Execute
+        player.onRewardConsumption(reward(FireFlower.class, SCORE_1000));
+
+        // Verify
+        assertThat(player.getRuntimeState().getQueuedMode()).isEqualTo(NORMAL);
+        assertThat(player.getRuntimeState().isChangingSize()).isTrue();
     }
 
     private LevelScenePlayer player(final PlayerMode mode) {

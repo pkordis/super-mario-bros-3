@@ -21,6 +21,7 @@ import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KICKED;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KILLED;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.NORMAL;
 import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.SHELLED;
+import static house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion.FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 import static java.lang.Integer.signum;
@@ -427,10 +428,22 @@ public interface KoopaTroopaShellCapabilities extends KoopaTroopaBody, Carriable
         if (getState() == KICKED) {
             setPendingScoreReward(resolveKillReward());
         }
+        dieFlipped(new FixedPointVelocity(knockXVelocityFixedPoint, SHELL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT));
+    }
+
+    @Override
+    default void knockOutByFireball(final int knockXVelocityFixedPoint) {
+        if (getState() != KILLED) {
+            dieFlipped(new FixedPointVelocity(knockXVelocityFixedPoint, FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT));
+        }
+    }
+
+    private void dieFlipped(final FixedPointVelocity launchVelocity) {
         endCarry();
         setState(KILLED);
+        setUpsideDown(true);
         setKillTally(0);
-        setVelocity(new FixedPointVelocity(knockXVelocityFixedPoint, SHELL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT));
+        setVelocity(launchVelocity);
         setGrounded(false);
         showGeometryForState();
         positionSprite();
@@ -449,6 +462,7 @@ public interface KoopaTroopaShellCapabilities extends KoopaTroopaBody, Carriable
     private void crushUpward() {
         setPendingScoreReward(SCORE_100);
         setState(KILLED);
+        setUpsideDown(true);
         setVelocity(new FixedPointVelocity(0, CRUSH_LAUNCH_Y_VELOCITY_FIXED_POINT));
         setGrounded(false);
         showGeometryForState();
