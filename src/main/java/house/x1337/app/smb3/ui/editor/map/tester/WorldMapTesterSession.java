@@ -11,9 +11,11 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
-import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.game.player.PlayerData;
+import house.x1337.app.smb3.model.event.GameOverEvent;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequestedEvent;
+import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequestedEvent;
 import house.x1337.app.smb3.model.game.player.PlayerIdentity;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
@@ -29,9 +31,10 @@ import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_START;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 
 /**
- * A world map run in the tester: the map first, then each Level entered from it, and back to the map on the Level's
- * cell once the level is finished or the player has died. A level restarts on R as in Run Level; R on the map does
- * nothing. See kb/world-map-runtime.md, "Entering a level and coming back".
+ * A world map run in the tester: the map first, then each Level entered from it, and back to the map once the level
+ * is finished or the player has died. A death costs a life while the screen is black; a death with no lives left is
+ * the game over, which closes the tester. A level restarts on R as in Run Level; R on the map does nothing. See
+ * kb/world-map-runtime.md, "Entering a level and coming back".
  */
 @Getter
 @Prototype
@@ -56,8 +59,13 @@ public class WorldMapTesterSession extends TesterSession {
 
     @PostConstruct
     void subscribeToTheMap() {
-        getGameEventBus().subscribe(WorldMapLevelEntryRequested.class, this::onLevelEntryRequested);
-        getGameEventBus().subscribe(WorldMapLevelCompletionRequested.class, this::onLevelCompletionRequested);
+        getGameEventBus().subscribe(WorldMapLevelEntryRequestedEvent.class, this::onLevelEntryRequested);
+        getGameEventBus().subscribe(WorldMapLevelCompletionRequestedEvent.class, this::onLevelCompletionRequested);
+        getGameEventBus().subscribe(GameOverEvent.class, event -> onGameOver());
+    }
+
+    void onGameOver() {
+        getGameEngine().stop();
     }
 
     @Override
@@ -78,7 +86,7 @@ public class WorldMapTesterSession extends TesterSession {
     }
 
     @Override
-    public void onLevelCompleted(final LevelCompleted event) {
+    public void onLevelCompleted(final LevelCompletedEvent event) {
         returnToTheMap(true, event.getCollector());
     }
 
@@ -86,7 +94,7 @@ public class WorldMapTesterSession extends TesterSession {
      * Enters the Level's scene behind the closing border; a Toad House enters the Toad House scene, whatever the
      * Level holds. A Level whose scene is no longer stored, or a Toad House while none is set, does nothing.
      */
-    void onLevelEntryRequested(final WorldMapLevelEntryRequested event) {
+    void onLevelEntryRequested(final WorldMapLevelEntryRequestedEvent event) {
         if (travelling || worldMapRun.isInLevel()) {
             return;
         }
@@ -110,7 +118,7 @@ public class WorldMapTesterSession extends TesterSession {
      * Clears the Level without playing it: the map fades out and comes back as after the Level's card was taken by
      * the map's player, with the power-up kept, so the clear effect and the brothers' march run as usual.
      */
-    void onLevelCompletionRequested(final WorldMapLevelCompletionRequested event) {
+    void onLevelCompletionRequested(final WorldMapLevelCompletionRequestedEvent event) {
         if (travelling || worldMapRun.isInLevel()) {
             return;
         }
@@ -137,8 +145,24 @@ public class WorldMapTesterSession extends TesterSession {
         final PlayerMode modeAtTheEnd = getGameEngine().getAllPlayers().getFirst().getMode();
         fadingEngine().fadeOut(
             STANDARD,
-            () -> getGameEngine().enqueue(() -> arriveOnTheMap(cleared, modeAtTheEnd, clearer))
+            () -> getGameEngine().enqueue(() -> {
+                if (!cleared && !loseALife()) {
+                    publish(new GameOverEvent());
+                    return;
+                }
+                arriveOnTheMap(cleared, modeAtTheEnd, clearer);
+            })
         );
+    }
+
+    /** @return whether the player had a life to lose; with none left the game is over */
+    private boolean loseALife() {
+        final PlayerData playerData = getGameEngine().getPlayerData();
+        if (playerData.getLives() == 0) {
+            return false;
+        }
+        playerData.addLives(-1);
+        return true;
     }
 
     private void arriveInTheLevel(final LevelScene levelScene) {

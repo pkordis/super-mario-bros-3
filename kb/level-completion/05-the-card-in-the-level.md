@@ -18,7 +18,7 @@
     tick, halted or not, and `buildLevel` resets it, so each run of the level replays the same phases.
   - `game.level.completion.LevelCompletion`, one per engine (`GameEngine.getLevelCompletion()`), reset by
     `buildLevel`. It owns a `LevelCompletionCardSpawner` and runs the touch once per run, publishing
-    `LevelCardCollected(card)`. `isUnderway()` and `getCollectedCard()` are for SMB3-45 to SMB3-49.
+    `LevelCardCollectedEvent(card)`. `isUnderway()` and `getCollectedCard()` are for SMB3-45 to SMB3-49.
   - `game.object.level.card.LevelCompletionCardSpawner` places the card while its column lies between the enemies'
     look-ahead columns (32 px past the screen's left edge, 16 px past its right edge,
     `ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_*`), and again after it was deleted. That window is inside the

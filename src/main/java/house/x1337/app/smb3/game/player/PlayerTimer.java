@@ -2,9 +2,9 @@ package house.x1337.app.smb3.game.player;
 
 import house.x1337.app.smb3.enumeration.TimerPace;
 import house.x1337.app.smb3.event.GameEventBusAware;
-import house.x1337.app.smb3.model.event.PlayerTimerCleared;
-import house.x1337.app.smb3.model.event.PlayerTimerExpired;
-import house.x1337.app.smb3.model.event.PlayerTimerHurryUp;
+import house.x1337.app.smb3.model.event.PlayerTimerClearedEvent;
+import house.x1337.app.smb3.model.event.PlayerTimerExpiredEvent;
+import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,6 +19,7 @@ public final class PlayerTimer implements GameEventBusAware {
     private boolean active;
     private boolean paused;
     private boolean unlimited;
+    private boolean expired;
     private int frameTick;
     private int initialTime = DEFAULT_INITIAL_TIME;
     private int time;
@@ -36,6 +37,7 @@ public final class PlayerTimer implements GameEventBusAware {
             }
             active = true;
             paused = false;
+            expired = false;
             frameTick = 0;
         }
     }
@@ -48,16 +50,17 @@ public final class PlayerTimer implements GameEventBusAware {
     }
 
     public boolean isShown() {
-        return active || paused || unlimited;
+        return active || paused || unlimited || expired;
     }
 
     public void clear() {
         active = false;
         paused = false;
         unlimited = false;
+        expired = false;
         time = 0;
         frameTick = 0;
-        publish(new PlayerTimerCleared());
+        publish(new PlayerTimerClearedEvent());
     }
 
     public void takeOff(final int seconds) {
@@ -70,8 +73,9 @@ public final class PlayerTimer implements GameEventBusAware {
     /**
      * Counts one simulation tick, and one timer step every {@link TimerPace#getTicksPerStep()} ticks of its pace: once
      * a second at {@link TimerPace#REAL_TIME}. The step that brings the time down to 100 publishes
-     * {@link PlayerTimerHurryUp}, and the one that brings it to 0 publishes {@link PlayerTimerExpired} and stops the
-     * timer. A run that starts at 100 or less, or time taken off by the time bonus, never publishes the hurry-up.
+     * {@link PlayerTimerHurryUpEvent}, and the one that brings it to 0 publishes {@link PlayerTimerExpiredEvent} and
+     * stops the timer. A run that starts at 100 or less, or time taken off by the time bonus, never publishes the
+     * hurry-up.
      *
      * @return whether a step went by on this tick
      */
@@ -86,12 +90,13 @@ public final class PlayerTimer implements GameEventBusAware {
             time--;
 
             if (time == HURRY_UP_TIME) {
-                publish(new PlayerTimerHurryUp());
+                publish(new PlayerTimerHurryUpEvent());
             }
             if (time <= 0) {
                 time = 0;
                 active = false;
-                publish(new PlayerTimerExpired());
+                expired = true;
+                publish(new PlayerTimerExpiredEvent());
             }
             log.debug("Player time left: {}", time);
             return true;

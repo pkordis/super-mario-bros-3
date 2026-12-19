@@ -7,7 +7,7 @@ import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.level.pipe.PipeEntryRulesAware;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.input.PlayerInputHandler;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.DirectionalProbes;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -214,7 +214,7 @@ public interface LevelScenePlayerPipeUsingCapabilities
                 setPipeTransitPublished(true);
                 final Portal entered = runtimeState.getEnteredPortal();
                 getGameEngine().publish(
-                    PortalTransitRequested.builder()
+                    PortalTransitRequestedEvent.builder()
                         .portalId(entered == null ? null : entered.getId())
                         .inputHandlerId(getInputHandler().getId())
                         .build()

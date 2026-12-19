@@ -3,8 +3,8 @@ package house.x1337.app.smb3.game.player.level;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.input.PlayerInputHandler;
-import house.x1337.app.smb3.model.event.PlayerPowerLost;
-import house.x1337.app.smb3.model.event.PlayerPowerReached;
+import house.x1337.app.smb3.model.event.PlayerPowerLostEvent;
+import house.x1337.app.smb3.model.event.PlayerPowerReachedEvent;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 
@@ -17,8 +17,8 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
 import static java.lang.Math.abs;
 
 /**
- * The player's P-meter and flight time. The meter becoming full publishes {@link PlayerPowerReached}, and a full meter
- * draining a step or emptied when its flight ends publishes {@link PlayerPowerLost}.
+ * The player's P-meter and flight time. The meter becoming full publishes {@link PlayerPowerReachedEvent}, and a full
+ * meter draining a step or emptied when its flight ends publishes {@link PlayerPowerLostEvent}.
  *
  * <p>From the touch of the end-level card, while the player runs off the level, the meter is frozen at the level it
  * had: it neither charges nor drains, and a flight running out leaves it as it is. So a full meter stays full, its
@@ -38,7 +38,7 @@ public interface LevelScenePlayerDataAware extends LevelScenePlayerRuntimeStateA
                     getPlayerData().setPlayerPower(0);
                     getPlayerData().setPowerThrottle(0);
                     if (wasFull) {
-                        getGameEngine().publish(new PlayerPowerLost());
+                        getGameEngine().publish(new PlayerPowerLostEvent());
                     }
                 }
             }
@@ -69,7 +69,7 @@ public interface LevelScenePlayerDataAware extends LevelScenePlayerRuntimeStateA
                         playerData.setPlayerPower(power + 1);
                         playerData.setPowerThrottle(PMETER_CHARGE_FRAMES);
                         if (power + 1 == PMETER_LEVELS) {
-                            getGameEngine().publish(new PlayerPowerReached());
+                            getGameEngine().publish(new PlayerPowerReachedEvent());
                         }
                     } else {
                         playerData.setPowerThrottle(PMETER_FULL_HOLD_FRAMES);
@@ -79,7 +79,7 @@ public interface LevelScenePlayerDataAware extends LevelScenePlayerRuntimeStateA
                         playerData.setPlayerPower(power - 1);
                         playerData.setPowerThrottle(PMETER_DRAIN_FRAMES);
                         if (power == PMETER_LEVELS) {
-                            getGameEngine().publish(new PlayerPowerLost());
+                            getGameEngine().publish(new PlayerPowerLostEvent());
                         }
                     }
                 }

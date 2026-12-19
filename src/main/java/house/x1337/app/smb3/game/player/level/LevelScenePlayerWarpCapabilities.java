@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player.level;
 
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.camera.LevelSceneAutoScroll;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
@@ -75,7 +75,7 @@ public interface LevelScenePlayerWarpCapabilities extends LevelScenePlayerPipeUs
             setWarpTransitPublished(true);
             final Portal portal = runtimeState.getWarpPortal();
             getGameEngine().publish(
-                PortalTransitRequested.builder()
+                PortalTransitRequestedEvent.builder()
                     .portalId(portal == null ? null : portal.getId())
                     .inputHandlerId(getInputHandler().getId())
                     .build()

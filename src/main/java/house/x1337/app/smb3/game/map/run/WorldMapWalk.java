@@ -27,7 +27,6 @@ public final class WorldMapWalk {
     private int pixelsLeft;
     private WorldMapDirection heading;
     private WorldMapDirection lastStep;
-    private Coordinates stepStart;
     private int holdTicks = RELEASED;
 
     public WorldMapWalk(final Coordinates startPixel) {
@@ -68,13 +67,6 @@ public final class WorldMapWalk {
         holdTicks = RELEASED;
     }
 
-    public void returnToStepStart() {
-        if (stepStart != null) {
-            coordinates.add(stepStart.x() - coordinates.x(), stepStart.y() - coordinates.y());
-        }
-        stand();
-    }
-
     private void countHold(final WorldMapPad pad) {
         if (holdTicks != HOLD_REPEAT_TICKS) {
             holdTicks++;
@@ -105,7 +97,6 @@ public final class WorldMapWalk {
         }
         heading = direction.get();
         lastStep = heading;
-        stepStart = cell().toTileSpriteSize();
         pixelsLeft = STEP_CELLS * TILE_SPRITE_SIZE;
         return true;
     }

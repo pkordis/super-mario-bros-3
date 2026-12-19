@@ -2,8 +2,9 @@
 ### image/extract_chr_sprite.py
 
 Composes a sprite from the original game's CHR banks (`~/Projects/smb3dasm/CHR/chrNNN.pcx`) and colours it with
-Mesen's default palette, read from `level/export_level.py` (`NES_PALETTE`), so extracted sprites match Mesen
-screenshots and the level exports. Index 0 is transparent.
+Mesen's default palette, read from `level/export_level.py` (`NES_PALETTE`) through `image/nes_colours.py`, so
+extracted sprites match Mesen screenshots and the level exports, except white, written `FFFFFF`. Index 0 is
+transparent.
 
 ```
 python image/extract_chr_sprite.py --bank 78 --first-pattern 80 --layout "B1 B3 / B5 B7" \
@@ -20,8 +21,7 @@ python image/extract_chr_sprite.py --bank 78 --first-pattern 80 --layout "B1 B3 
 | `--canvas`, `--at` | the composite's size, `0,0` | Paste the composite on a larger transparent canvas |
 | `--dasm` | `~/Projects/smb3dasm` | |
 
-Used for the Boomerang Brother and the boomerang (`kb/sprites_extraction.md`, section 13). The older image scripts
-(`extract_player_frame.py`, `generate_mini_goomba_sprite.py`, `generate_star_sprites.py`) still hard-code their RGB
-values.
+Used for the Boomerang Brother and the boomerang (`kb/sprites_extraction.md`, section 13) and the TIME-UP message
+(section 19). The older image scripts colour through `nes_colours.py` too (SMB3-125).
 
 ---

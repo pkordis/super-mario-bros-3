@@ -22,10 +22,10 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.animator.LevelScenePlayerAnimationContext;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.event.PlayerDeathFallEnded;
-import house.x1337.app.smb3.model.event.PlayerDeathStarted;
-import house.x1337.app.smb3.model.event.StarInvincibilityMusicEnded;
-import house.x1337.app.smb3.model.event.StarInvincibilityStarted;
+import house.x1337.app.smb3.model.event.PlayerDeathFallEndedEvent;
+import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityStartedEvent;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerOrientation;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -100,8 +100,8 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     private Node node;
 
     /**
-     * Guards the one-shot {@link PlayerDeathFallEnded} publish at the end of the death throe, so the body's fall is
-     * reported exactly once even though {@link #tickDeath()} keeps running until the engine swaps the scene out.
+     * Guards the one-shot {@link PlayerDeathFallEndedEvent} publish at the end of the death throe, so the body's fall
+     * is reported exactly once even though {@link #tickDeath()} keeps running until the engine swaps the scene out.
      */
     private boolean deathEventPublished;
 
@@ -551,7 +551,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
 
         if (!deathEventPublished && hasFallenOffLevel(position, getLevelScene().getDimensions().rows())) {
             deathEventPublished = true;
-            gameEngine.publish(new PlayerDeathFallEnded());
+            gameEngine.publish(new PlayerDeathFallEndedEvent());
         }
     }
 
@@ -576,7 +576,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     public void announceDeath(final PlayerDeathKind kind) {
         // A death closes the P-Switch window at once, quietly: the death music is about to silence the level anyway
         gameEngine.getCollisionGrid().getPowerSwitchTimeWindow().reset();
-        gameEngine.publish(new PlayerDeathStarted(kind));
+        gameEngine.publish(new PlayerDeathStartedEvent(kind));
         endStarInvincibility();
     }
 
@@ -587,13 +587,13 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
     /** Starts the star invincibility over, and the star music with it, whether or not it was already running. */
     public void startStarInvincibility() {
         runtimeState.startStarInvincibility();
-        gameEngine.publish(new StarInvincibilityStarted());
+        gameEngine.publish(new StarInvincibilityStartedEvent());
     }
 
     public void endStarInvincibility() {
         if (runtimeState.isStarInvincible()) {
             runtimeState.endStarInvincibility();
-            gameEngine.publish(new StarInvincibilityMusicEnded());
+            gameEngine.publish(new StarInvincibilityMusicEndedEvent());
         }
     }
 

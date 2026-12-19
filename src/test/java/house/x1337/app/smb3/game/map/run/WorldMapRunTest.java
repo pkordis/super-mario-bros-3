@@ -278,7 +278,8 @@ class WorldMapRunTest {
     }
 
     @Test
-    @DisplayName("After a death the map player's badge shows through the march and 8 ticks; the music is not held")
+    @DisplayName("After a death the player skids back, then their badge shows through the march and 8 ticks; the music "
+        + "waits for it all")
     void theSequenceAfterADeath() {
         // Prepare
         final WorldMapRun run = run();
@@ -286,18 +287,86 @@ class WorldMapRunTest {
         run.returnFromLevel(false, SHRUNK, MARIO);
 
         // Execute
-        final Optional<WorldMapBadge> badge = run.findBadge(LUIGI);
+        final Optional<WorldMapBadge> badgeOnTheBuild = run.findBadge(LUIGI);
+        final boolean badgeShownDuringTheSkid = run.showsTheBadge();
         final boolean musicHeld = run.holdsTheMusic();
+        tick(run, 32);
+        final boolean badgeShownAfterTheSkid = run.showsTheBadge();
         tick(run, 8);
-        final boolean heldOnTick8 = run.holdsThePlayer() && run.showsTheBadge();
+        final boolean heldOnTick40 = run.holdsThePlayer() && run.showsTheBadge() && run.holdsTheMusic();
         tick(run, 1);
 
         // Verify
-        assertThat(badge).as("No clearer after a death").contains(new WorldMapBadge(LUIGI));
-        assertThat(musicHeld).isFalse();
-        assertThat(heldOnTick8).isTrue();
-        assertThat(run.holdsThePlayer()).as("A 1-tick march with no brother, then 8 ticks").isFalse();
+        assertThat(badgeOnTheBuild)
+            .as("The map is built before the skid, so the badge is there from the start; no clearer after a death")
+            .contains(new WorldMapBadge(LUIGI));
+        assertThat(badgeShownDuringTheSkid).as("The player shows while skidding").isFalse();
+        assertThat(musicHeld).isTrue();
+        assertThat(badgeShownAfterTheSkid).isTrue();
+        assertThat(heldOnTick40).isTrue();
+        assertThat(run.holdsThePlayer()).as("32 ticks of skid, a 1-tick march with no brother, then 8 ticks").isFalse();
         assertThat(run.showsTheBadge()).isFalse();
+        assertThat(run.holdsTheMusic()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A death with no Level cleared skids the player back to the start in 32 ticks")
+    void aDeathSkidsBackToTheStart() {
+        // Prepare
+        final WorldMapRun run = run();
+        walkRight(run);
+        run.enter(tileLevel);
+        run.returnFromLevel(false, SHRUNK, MARIO);
+
+        // Execute
+        tick(run, 31);
+        final Coordinates onTick31 = run.getWalk().cell();
+        tick(run, 1);
+
+        // Verify
+        assertThat(onTick31).isEqualTo(of(2, 2));
+        assertThat(run.getWalk().getCoordinates()).isEqualTo(START.toTileSpriteSize());
+    }
+
+    @Test
+    @DisplayName("A death skids the player back to the last cleared Level, wherever it is")
+    void aDeathSkidsBackToTheLastClearedLevel() {
+        // Prepare
+        final WorldMapRun run = runWithASecondLevel();
+        walkRight(run);
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        tick(run, 100);
+        walkRight(run);
+        run.enter(run.findLevelAt(of(6, 2)).orElseThrow());
+
+        // Execute
+        run.returnFromLevel(false, SHRUNK, MARIO);
+        tick(run, 32);
+
+        // Verify
+        assertThat(run.getWalk().getCoordinates()).isEqualTo(LEVEL_CELL.toTileSpriteSize());
+    }
+
+    @Test
+    @DisplayName("A cleared Toad House is never where a death skids back to")
+    void aToadHouseIsNotWhereADeathSkidsBackTo() {
+        // Prepare
+        put(PATHS_AND_LEVELS, LEVEL_CELL, MAP_TOAD_HOUSE);
+        final WorldMapRun run = runWithASecondLevel();
+        walkRight(run);
+        run.enter(tileLevel);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        tick(run, 100);
+        walkRight(run);
+        run.enter(run.findLevelAt(of(6, 2)).orElseThrow());
+
+        // Execute
+        run.returnFromLevel(false, SHRUNK, MARIO);
+        tick(run, 32);
+
+        // Verify
+        assertThat(run.getWalk().getCoordinates()).isEqualTo(START.toTileSpriteSize());
     }
 
     @Test
@@ -312,11 +381,11 @@ class WorldMapRunTest {
 
         // Execute
         run.returnFromLevel(false, SHRUNK, LUIGI);
+        tick(run, 32);
 
         // Verify
         assertThat(run.findBadge(MARIO)).contains(new WorldMapBadge(MARIO));
     }
-
     @Test
     @DisplayName("Back from a level the brothers stand on their cells, and stay there until they march")
     void theBrothersStandOnTheirCells() {
@@ -530,8 +599,8 @@ class WorldMapRunTest {
     }
 
     @Test
-    @DisplayName("Losing to a brother sends the player back to the cell their last step set off from")
-    void losingToABrotherStepsBack() {
+    @DisplayName("Losing to a brother skids the player back to the start when nothing was cleared")
+    void losingToABrotherSkidsBack() {
         // Prepare
         final Level brotherLevel = npcLevelAt(LEVEL_CELL);
         levels.add(brotherLevel);
@@ -546,6 +615,7 @@ class WorldMapRunTest {
 
         // Execute
         run.returnFromLevel(false, RACCOON, MARIO);
+        tick(run, 32);
 
         // Verify
         assertThat(metOn).isEqualTo(LEVEL_CELL);
@@ -584,6 +654,19 @@ class WorldMapRunTest {
         run.enter(tileLevel);
         run.returnFromLevel(false, SHRUNK, MARIO);
         assertThat(run.getLevelReturn()).map(WorldMapReturn::isTurnLost).contains(true);
+    }
+
+    private void walkRight(final WorldMapRun run) {
+        run.getWalk().tick(new WorldMapPad(Set.of(RIGHT), true), run);
+        for (int tick = 1; tick < 16; tick++) {
+            run.getWalk().tick(WorldMapPad.RELEASED, run);
+        }
+    }
+
+    private WorldMapRun runWithASecondLevel() {
+        put(PATHS_AND_LEVELS, of(6, 2), MAP_LEVEL);
+        levels.add(tileLevel.toBuilder().id("second").cell(of(6, 2)).number(2).build());
+        return run();
     }
 
     private void tick(final WorldMapRun run, final int ticks) {

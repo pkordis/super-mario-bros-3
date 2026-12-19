@@ -26,3 +26,5 @@ disassembly CHR data and from gameplay captures, without repeating prior researc
 - [15. The world map's poof, coloured initials and rubble (SMB3-111)](sprites_extraction/15-the-world-map-s-poof-coloured.md)
 - [16. Toad, the opened chest and the inventory panel (SMB3-121)](sprites_extraction/16-toad-the-opened-chest-and-the-inventory.md)
 - [17. Fire Mario, the player fireball and the Fire Flower (SMB3-124)](sprites_extraction/17-fire-mario-the-player-fireball-and.md)
+- [18. Mesen colours (SMB3-125)](sprites_extraction/18-mesen-colours.md)
+- [19. The TIME-UP message (SMB3-125)](sprites_extraction/19-the-time-up-message.md)

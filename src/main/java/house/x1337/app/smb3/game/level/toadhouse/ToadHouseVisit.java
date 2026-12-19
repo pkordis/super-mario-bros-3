@@ -2,14 +2,13 @@ package house.x1337.app.smb3.game.level.toadhouse;
 
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.hud.InventoryItemFlight;
 import house.x1337.app.smb3.game.hud.InventoryItemFlightPlanner;
 import house.x1337.app.smb3.game.level.scene.BakedLayerEraser;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
-import house.x1337.app.smb3.model.event.LevelCompleted;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -67,7 +66,7 @@ public final class ToadHouseVisit implements GameRenderer {
         toadHouse.tick(this::plan);
         if (toadHouse.isOver() && !ended) {
             ended = true;
-            gameEngine.publish(new LevelCompleted(gameEngine.getPlayerData().getIdentity().getType()));
+            gameEngine.publish(new LevelCompletedEvent(gameEngine.getPlayerData().getIdentity().getType()));
         }
     }
 

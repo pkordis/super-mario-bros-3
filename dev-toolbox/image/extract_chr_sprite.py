@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Compose a sprite from the original game's CHR banks and colour it with Mesen's default palette.
+Compose a sprite from the original game's CHR banks and colour it with Mesen's default palette, white kept as
+FFFFFF (`nes_colours.py`).
 
 A layout is rows of sprites separated by "/". Each sprite is a pattern number in hex (8x16 mode: the even tile
 over the odd one), optionally followed by "h", "v" or "hv" to flip it, or "-" for a blank sprite. The composite is
@@ -18,8 +19,8 @@ from pathlib import Path
 
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "level"))
-from export_level import NES_PALETTE  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nes_colours import project_rgb  # noqa: E402
 
 DEFAULT_DASM = Path.home() / "Projects" / "smb3dasm"
 TILES_PER_ROW = 16
@@ -77,7 +78,7 @@ def to_image(pixels: list[list[int]], colours: list[int]) -> Image.Image:
             index = pixels[y][x]
             if index == 0:
                 continue
-            rgb = NES_PALETTE[colours[index - 1]]
+            rgb = project_rgb(colours[index - 1])
             image.putpixel((x, y), ((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 255))
     return image
 

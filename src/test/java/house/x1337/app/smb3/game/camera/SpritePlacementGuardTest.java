@@ -38,6 +38,8 @@ class SpritePlacementGuardTest {
         entry("house/x1337/app/smb3/game/map/run/WorldMapScreen.java", 2),
         // The quads, in whole pixels inside the player node
         entry("house/x1337/app/smb3/game/player/level/animator/LevelScenePlayerAnimator.java", 2),
+        // The TIME-UP message, in whole pixels of the game area's own space
+        entry("house/x1337/app/smb3/game/player/level/death/TimeUpOverlayState.java", 1),
         // The badge, half a tile inside the player node, and the puff, centred on the player's cell
         entry("house/x1337/app/smb3/game/player/map/WorldMapPlayer.java", 2)
     );

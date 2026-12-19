@@ -1,11 +1,11 @@
 package house.x1337.app.smb3.event;
 
 import house.x1337.app.smb3.game.engine.GameEngineAware;
-import house.x1337.app.smb3.model.event.GameEngineStopped;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PlayerDied;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.GameEngineStoppedEvent;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.LevelSceneResetRequestedEvent;
+import house.x1337.app.smb3.model.event.PlayerDiedEvent;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 
@@ -13,22 +13,22 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
     @PostConstruct
     default void subscribeListeners() {
         final GameEventBus gameEventBus = getGameEventBus();
-        gameEventBus.subscribe(GameEngineStopped.class, event -> onGameEngineStopped());
-        gameEventBus.subscribe(PlayerDied.class, event -> onPlayerDied());
-        gameEventBus.subscribe(LevelSceneResetRequested.class, event -> requestLevelSceneRestart());
-        gameEventBus.subscribe(LevelCompleted.class, this::onLevelCompleted);
-        gameEventBus.subscribe(PortalTransitRequested.class, this::onPortalTransitRequested);
+        gameEventBus.subscribe(GameEngineStoppedEvent.class, event -> onGameEngineStopped());
+        gameEventBus.subscribe(PlayerDiedEvent.class, event -> onPlayerDied());
+        gameEventBus.subscribe(LevelSceneResetRequestedEvent.class, event -> requestLevelSceneRestart());
+        gameEventBus.subscribe(LevelCompletedEvent.class, this::onLevelCompleted);
+        gameEventBus.subscribe(PortalTransitRequestedEvent.class, this::onPortalTransitRequested);
     }
 
     @PreDestroy
     default void unsubscribeListeners() {
-        getGameEventBus().unsubscribe(GameEngineStopped.class);
+        getGameEventBus().unsubscribe(GameEngineStoppedEvent.class);
     }
 
     void onGameEngineStopped();
     void onLevelSceneRestart();
     void requestLevelSceneRestart();
-    void onPortalTransitRequested(PortalTransitRequested event);
+    void onPortalTransitRequested(PortalTransitRequestedEvent event);
 
     default void onPlayerDied() {
         requestLevelSceneRestart();
@@ -38,7 +38,7 @@ public interface TestSessionEventListener extends GameEventBusAware, GameEngineA
         requestLevelSceneRestart();
     }
 
-    default void onLevelCompleted(final LevelCompleted event) {
+    default void onLevelCompleted(final LevelCompletedEvent event) {
         onLevelCompleted();
     }
 }

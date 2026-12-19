@@ -4,7 +4,7 @@ import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.GameEngineMode;
 import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.model.event.LevelScenePlayerSwitchedLayer;
+import house.x1337.app.smb3.model.event.LevelScenePlayerSwitchedLayerEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PlayerInputHandlerBuildKeysTest {
-    private final List<LevelScenePlayerSwitchedLayer> published = new ArrayList<>();
+    private final List<LevelScenePlayerSwitchedLayerEvent> published = new ArrayList<>();
     private final GameEngine gameEngine = mock(GameEngine.class);
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
@@ -47,7 +47,7 @@ class PlayerInputHandlerBuildKeysTest {
     void prepare() {
         published.clear();
         final GameEventBus gameEventBus = new GameEventBus();
-        gameEventBus.subscribe(LevelScenePlayerSwitchedLayer.class, published::add);
+        gameEventBus.subscribe(LevelScenePlayerSwitchedLayerEvent.class, published::add);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(GameEventBus.class))

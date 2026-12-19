@@ -3,7 +3,7 @@ package house.x1337.app.smb3.game.player;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.TimerPace;
 import house.x1337.app.smb3.event.GameEventBus;
-import house.x1337.app.smb3.model.event.PlayerTimerExpired;
+import house.x1337.app.smb3.model.event.PlayerTimerExpiredEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.mockStatic;
  */
 class PlayerTimerPaceTest {
     private final GameEventBus gameEventBus = new GameEventBus();
-    private final List<PlayerTimerExpired> expiries = new ArrayList<>();
+    private final List<PlayerTimerExpiredEvent> expiries = new ArrayList<>();
     private final PlayerTimer timer = new PlayerTimer();
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
@@ -35,7 +35,7 @@ class PlayerTimerPaceTest {
     void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(GameEventBus.class)).thenReturn(gameEventBus);
-        gameEventBus.subscribe(PlayerTimerExpired.class, expiries::add);
+        gameEventBus.subscribe(PlayerTimerExpiredEvent.class, expiries::add);
     }
 
     @AfterEach

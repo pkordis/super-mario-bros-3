@@ -16,7 +16,8 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-import extract_player_frame as frames
+import extract_player_frame as frames  # noqa: E402
+from nes_colours import rgba  # noqa: E402
 
 RESOURCES = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'sprites')
 SOMERSAULT_PATTERNS = [
@@ -26,7 +27,7 @@ SOMERSAULT_PATTERNS = [
     [0x25, 0x27, 0x29, 0x2B, 0x2D, 0x2F],
 ]
 SUIT_BANKS = {'normal': 85, 'raccoon': 1}
-STARMAN_NORMAL = [(0, 0, 0, 0), (0, 0, 0, 255), (252, 252, 252, 255), (181, 49, 32, 255)]
+STARMAN_NORMAL = [(0, 0, 0, 0), rgba(0x0F), rgba(0x30), rgba(0x16)]
 STARMAN_RED = frames.COLOURS
 
 

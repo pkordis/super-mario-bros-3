@@ -33,7 +33,7 @@ slot (`kb/inventory.md`, "Granting an item").
 `WorldMapPlayer` takes the press while the player stands and the map does not hold them (not during the world intro,
 the sequence after a level, or while the inventory shows). It looks up the Level on the cell with
 `WorldMapRun.findLevelAt`, the same as A does, skips a Level already cleared, and publishes
-`WorldMapLevelCompletionRequested`.
+`WorldMapLevelCompletionRequestedEvent`.
 
 `WorldMapTesterSession.onLevelCompletionRequested` then takes the same way back as a level whose card was taken
 (`kb/world-map-runtime/03-entering-a-level-and-coming-back.md`, "Coming back"), without the level in between: it marks

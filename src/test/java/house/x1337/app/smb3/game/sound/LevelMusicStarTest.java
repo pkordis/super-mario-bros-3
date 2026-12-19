@@ -4,10 +4,10 @@ import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.PowerSwitchActivated;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
-import house.x1337.app.smb3.model.event.StarInvincibilityMusicEnded;
-import house.x1337.app.smb3.model.event.StarInvincibilityStarted;
+import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityStartedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ class LevelMusicStarTest {
     @DisplayName("Collecting a star plays the star music")
     void aStarPlaysItsMusic() {
         // Execute
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
 
         // Verify
         verify(soundPlayer).play(STAR, false);
@@ -52,10 +52,10 @@ class LevelMusicStarTest {
     @DisplayName("Collecting another star starts the star music over")
     void anotherStarRestartsTheMusic() {
         // Prepare
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
 
         // Execute
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
 
         // Verify
         verify(soundPlayer, times(2)).play(STAR, false);
@@ -65,10 +65,10 @@ class LevelMusicStarTest {
     @DisplayName("The level's music comes back when the star's music ends")
     void theLevelMusicReturns() {
         // Prepare
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
 
         // Execute
-        gameEventBus.publish(new StarInvincibilityMusicEnded());
+        gameEventBus.publish(new StarInvincibilityMusicEndedEvent());
 
         // Verify
         verify(soundPlayer).play(OVERWORLD, false);
@@ -78,7 +78,7 @@ class LevelMusicStarTest {
     @DisplayName("The star's music ending with no star music playing changes nothing")
     void anEndWithoutAStarChangesNothing() {
         // Execute
-        gameEventBus.publish(new StarInvincibilityMusicEnded());
+        gameEventBus.publish(new StarInvincibilityMusicEndedEvent());
 
         // Verify
         verify(soundPlayer, never()).play(OVERWORLD, false);
@@ -88,11 +88,11 @@ class LevelMusicStarTest {
     @DisplayName("A star collected while the P-switch runs leaves the P-switch music playing")
     void thePowerSwitchMusicWins() {
         // Prepare
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
 
         // Verify
         verify(soundPlayer, never()).play(STAR, false);
@@ -102,12 +102,12 @@ class LevelMusicStarTest {
     @DisplayName("When the P-switch ends the star music resumes if the star's music is still running")
     void theStarMusicResumesAfterThePowerSwitch() {
         // Prepare
-        gameEventBus.publish(new PowerSwitchActivated());
-        gameEventBus.publish(new StarInvincibilityStarted());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         verify(soundPlayer).play(STAR, false);
@@ -117,13 +117,13 @@ class LevelMusicStarTest {
     @DisplayName("When the P-switch ends the level's music returns if the star's music ended meanwhile")
     void theLevelMusicReturnsAfterThePowerSwitch() {
         // Prepare
-        gameEventBus.publish(new PowerSwitchActivated());
-        gameEventBus.publish(new StarInvincibilityStarted());
-        gameEventBus.publish(new StarInvincibilityMusicEnded());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
+        gameEventBus.publish(new StarInvincibilityStartedEvent());
+        gameEventBus.publish(new StarInvincibilityMusicEndedEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         verify(soundPlayer).play(OVERWORLD, false);

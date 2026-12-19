@@ -277,6 +277,7 @@ public final class GameConstants {
      * begin.
      */
     public static final int PLAYER_DEATH_PAUSE_TICKS = 48;
+    public static final int PLAYER_TIME_UP_DEATH_PAUSE_TICKS = 80;
 
     /**
      * Per-tick gravity applied to the death throe: {@code +2} in 4.4 fixed-point, i.e. {@code 2/16}

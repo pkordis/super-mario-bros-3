@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.collision;
 
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,14 +41,14 @@ class CollisionGridPowerSwitchCountdownTest {
         }
         assertThat(powerSwitchTimeWindow.isActive()).as("One tick before the end").isTrue();
         assertThat(powerSwitchTimeWindow.getTicksRemaining()).isEqualTo(1);
-        verify(gameEngine, never()).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine, never()).publish(any(PowerSwitchExpiredEvent.class));
 
         grid.countDownPowerSwitchTimeWindow();
         assertThat(powerSwitchTimeWindow.isActive()).as("On the last tick").isFalse();
-        verify(gameEngine, times(1)).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine, times(1)).publish(any(PowerSwitchExpiredEvent.class));
 
         grid.countDownPowerSwitchTimeWindow();
-        verify(gameEngine, times(1)).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine, times(1)).publish(any(PowerSwitchExpiredEvent.class));
     }
 
     @Test
@@ -64,6 +64,6 @@ class CollisionGridPowerSwitchCountdownTest {
 
         // Verify
         assertThat(powerSwitchTimeWindow.isActive()).isFalse();
-        verify(gameEngine, times(1)).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine, times(1)).publish(any(PowerSwitchExpiredEvent.class));
     }
 }

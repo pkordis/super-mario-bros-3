@@ -29,9 +29,9 @@
   - `TimeBonus.convertStep` is one `DoTimeBonus` step. `PlayerTimer.takeOff` takes the time off without expiring
     the timer, so the paused clock shows 000.
   - The time bonus waits for the course-clear jingle to play to its end. The touch sets `courseClearPlaying`, and
-    `SoundPlayComplete(COURSE_CLEAR)` clears it (`LevelCompletion.subscribe()`, called by `GameEngine.simpleInitApp`
+    `SoundPlayCompleteEvent(COURSE_CLEAR)` clears it (`LevelCompletion.subscribe()`, called by `GameEngine.simpleInitApp`
     once per engine; SMB3-68 replaced a 255-tick stand-in). `LevelMusic` plays the jingle itself on
-    `LevelCardCollected`. Each bonus step plays `CASINO_BEEP`. Tests call the package-private
+    `LevelCardCollectedEvent`. Each bonus step plays `CASINO_BEEP`. Tests call the package-private
     `onSoundPlayComplete` to end the jingle on the tick they choose.
   - **How long the wait is (SMB3-73).** The ROM's wait is exactly the jingle: `SndCur_Music1` clears when Square 2
     reaches the segment's `$00` (`Music_EndSegment` → `Music_StopAll`, prg031.asm). `MUS1_COURSECLEAR` is

@@ -27,6 +27,7 @@ import java.awt.Component;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 
 /**
@@ -41,6 +42,8 @@ import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGL
  *
  * <p>Replacing gives a tile with a type the pixels of a new, unresolved one, which is then deleted. See
  * {@code kb/editor.md}, "Replacing an existing tile".
+ *
+ * <p>Replace With... puts one palette tile in place of another for good. See {@code kb/editor.md}, "Replace With".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -152,6 +155,64 @@ public class TileEditing {
             }
         }
         return true;
+    }
+
+    /**
+     * Puts {@code target} in place of {@code source} for good, once the author confirms: every stored level scene and
+     * world map and every open tab get {@code target} in its cells, the tiles linked to {@code source} are linked to
+     * {@code target}, {@code source} leaves the palette, and a later import of its pixels gets {@code target}.
+     *
+     * @return {@code false} when the two cannot replace each other or the author cancelled; nothing changed then
+     */
+    public boolean replaceWith(
+        final Component parent,
+        final Tile source,
+        final Tile target
+    ) {
+        if (!canReplace(source, target)) {
+            return false;
+        }
+        final int areas = tileReferenceReplacement.countAreas();
+        if (!tileWindows.confirmReplaceWith(parent, replaceWithMessage(source, target, areas), source, target)) {
+            return false;
+        }
+        tileService.markReplaced(source, target);
+        mergeInto(parent, source, target, areas);
+        tilePalettes.showTile(source);
+        if (target.getContext() == WORLD_MAP) {
+            worldMapTabs.getWorldMapTabs().stream()
+                .filter(tab -> tab.importsTile(target.getId()))
+                .forEach(WorldMapEditorTab::reRouteImportedLayers);
+        } else {
+            levelSceneTabs.getLevelSceneTabs().stream()
+                .filter(tab -> tab.importsTile(target.getId()))
+                .forEach(LevelSceneEditorTab::reRouteImportedLayers);
+        }
+        return true;
+    }
+
+    /** Two different tiles of one context, neither an enemy part, and no replacement leading back to the first. */
+    boolean canReplace(
+        final Tile source,
+        final Tile target
+    ) {
+        return source.getId() != target.getId()
+            && source.getContext() == target.getContext()
+            && source.getType() != ENEMY_PART
+            && target.getType() != ENEMY_PART
+            && tileService.findReplacement(target).orElse(target).getId() != source.getId();
+    }
+
+    String replaceWithMessage(
+        final Tile source,
+        final Tile target,
+        final int areas
+    ) {
+        return "<html>Tile " + nameOf(source) + " is replaced with tile " + nameOf(target) + " in the " + areas
+            + " saved level scene(s) and world map(s) and in the open tabs.<br>"
+            + "Tile #" + source.getId() + " leaves the palette for good, and a later import of its pixels gets tile #"
+            + target.getId() + ".<br><br>"
+            + "Replace it?</html>";
     }
 
     String referenceUpdateMessage(
@@ -337,6 +398,11 @@ public class TileEditing {
                 tilePalettes.showTile(other);
             }
         }
+    }
+
+    private String nameOf(final Tile tile) {
+        final String description = tile.getDescription();
+        return "#" + tile.getId() + (description == null || description.isBlank() ? "" : " (" + description + ")");
     }
 
     private TileType linkedTileType(final LevelObjectRecord levelObject) {

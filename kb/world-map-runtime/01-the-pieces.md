@@ -28,7 +28,7 @@ Package `game.map.run`, plus the map player and the session:
 completion, muted effects), and hands the map itself to a fresh **`WorldMapContext`** (`game.engine.map`). Its
 `build` attaches the map node, loads the map objects into their animators (section 8), sets the camera's framed bounds
 (section 10) and builds the `WorldMapScreen` with the map's world. The engine then empties the P-meter (publishing
-`PlayerPowerLost` if it was full, section 13), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`)
+`PlayerPowerLostEvent` if it was full, section 13), spawns a `WorldMapPlayer` (`PlayerFactory` builds one for `WORLD_MAP`)
 in the run's power-up, replaces the HUD and clears the timer, and the context's `startMusic` plays the map's music
 (none stops the music; after a clear the music is held back until the sequence after the level ends, section 14).
 `buildLevel` sets the context back to `LEVEL_SCENE`. In `WORLD_MAP` the engine's tick runs the fade, the players and

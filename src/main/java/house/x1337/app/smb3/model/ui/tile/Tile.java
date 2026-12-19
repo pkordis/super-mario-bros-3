@@ -22,4 +22,5 @@ public final class Tile implements TileCapabilities {
     private int[] originalArgbData;
     private int[] argbData;
     private Integer levelObjectId;
+    private Integer replacedByTileId;
 }

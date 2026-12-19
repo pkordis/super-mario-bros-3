@@ -11,8 +11,12 @@ Dependencies: Pillow  (pip install pillow)
 """
 
 import os
+import sys
 
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nes_colours import rgba  # noqa: E402
 
 CHR_DIRECTORY = os.path.expanduser('~/Projects/smb3dasm/CHR')
 OUTPUT = os.path.join(
@@ -20,7 +24,7 @@ OUTPUT = os.path.join(
 )
 BANK = 79
 TILES = (0x3E, 0x3F)
-COLOURS = [(0, 0, 0, 0), (0, 0, 0, 255), (255, 220, 211, 255), (247, 164, 20, 255)]
+COLOURS = [(0, 0, 0, 0), rgba(0x0F), rgba(0x36), rgba(0x27)]
 
 
 def render():

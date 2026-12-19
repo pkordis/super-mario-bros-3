@@ -1,8 +1,8 @@
 package house.x1337.app.smb3.event;
 
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class TestSessionEventListenerLevelCompletedTest {
     @Test
-    @DisplayName("LevelCompleted asks the session to restart the level, as R does")
+    @DisplayName("LevelCompletedEvent asks the session to restart the level, as R does")
     void levelCompletedRestartsTheLevel() {
         // Prepare
         final GameEventBus bus = new GameEventBus();
@@ -21,7 +21,7 @@ class TestSessionEventListenerLevelCompletedTest {
         session.subscribeListeners();
 
         // Execute
-        bus.publish(new LevelCompleted());
+        bus.publish(new LevelCompletedEvent());
 
         // Verify
         assertThat(session.restartRequests).isEqualTo(1);
@@ -59,7 +59,7 @@ class TestSessionEventListenerLevelCompletedTest {
         }
 
         @Override
-        public void onPortalTransitRequested(final PortalTransitRequested event) {
+        public void onPortalTransitRequested(final PortalTransitRequestedEvent event) {
         }
     }
 }

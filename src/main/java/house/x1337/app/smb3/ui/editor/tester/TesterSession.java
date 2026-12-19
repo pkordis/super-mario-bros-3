@@ -9,7 +9,7 @@ import house.x1337.app.smb3.game.engine.LevelRunStart;
 import house.x1337.app.smb3.game.level.portal.LevelSceneHost;
 import house.x1337.app.smb3.game.level.portal.PortalTransit;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.PortalService;
 import house.x1337.app.smb3.ui.editor.level.tab.GameEngineTesterTab;
@@ -117,7 +117,7 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
     }
 
     @Override
-    public void onPortalTransitRequested(final PortalTransitRequested event) {
+    public void onPortalTransitRequested(final PortalTransitRequestedEvent event) {
         portalTransit().onPortalTransitRequested(event);
     }
 

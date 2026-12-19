@@ -9,6 +9,7 @@ import house.x1337.app.smb3.ui.editor.component.WrapLayout;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileContextMenu;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.TileReplacementPicker;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileWindows;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +63,7 @@ class TilePalettePanelShowTileTest {
             tileService,
             mock(LevelSceneTabs.class),
             paletteSelectionService,
-            new TileContextMenu(mock(TileWindows.class))
+            new TileContextMenu(mock(TileWindows.class), mock(TileReplacementPicker.class))
         );
         palette.init();
     }

@@ -15,6 +15,7 @@ import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.NONE;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
+import static house.x1337.app.smb3.enumeration.PlayerDeathKind.TIME_UP;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.FALLING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.FLYING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.JUMPING;
@@ -217,6 +218,10 @@ public class PlayerRuntimeState implements KillTallyAware {
         deathKind = FELL_OFF;
     }
 
+    public void startTimeUpDeath() {
+        deathKind = TIME_UP;
+    }
+
     public boolean isDying() {
         return deathKind != NONE;
     }
@@ -225,8 +230,12 @@ public class PlayerRuntimeState implements KillTallyAware {
         return deathKind == FELL_OFF;
     }
 
+    public boolean isDyingByTimeUp() {
+        return deathKind == TIME_UP;
+    }
+
     public boolean isDeathPausing() {
-        return deathKind == THROE && deathPauseCounter > 0;
+        return (deathKind == THROE || deathKind == TIME_UP) && deathPauseCounter > 0;
     }
 
     public void decrementDeathPause() {

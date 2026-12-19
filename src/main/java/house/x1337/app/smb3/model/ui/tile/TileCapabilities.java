@@ -27,6 +27,7 @@ public sealed interface TileCapabilities permits Tile {
             .originalArgbData(tile.getOriginalArgbData())
             .argbData(tile.getArgbData())
             .levelObjectId(tile.getLevelObjectId())
+            .replacedByTileId(tile.getReplacedByTileId())
             .build();
     }
 
@@ -72,7 +73,7 @@ public sealed interface TileCapabilities permits Tile {
 
     default boolean isUnresolved() {
         final Tile tile = (Tile) this;
-        return tile.getType() == null && tile.getLevelObjectId() == null;
+        return tile.getType() == null && tile.getLevelObjectId() == null && tile.getReplacedByTileId() == null;
     }
 
     default boolean isVirtual() {

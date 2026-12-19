@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.map.tester;
 import com.jme3.scene.Node;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
+import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelRunStart;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
@@ -17,9 +18,10 @@ import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
-import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.model.event.GameOverEvent;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequestedEvent;
+import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequestedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerIdentity;
@@ -56,6 +58,7 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -65,8 +68,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * The round trip from the map into a Level's scene and back: entering closes the border and fades into the scene with
- * the player's power-up, and finishing or dying fades back to the map on the Level's cell, the card's taker kept as
- * the Level's clearer. A missing scene, and R on the map, do nothing.
+ * the player's power-up, and finishing or dying fades back to the map, the card's taker kept as the Level's clearer.
+ * A death costs a life once the screen is black, and a death with none left is the game over, which closes the tester.
+ * A missing scene, and R on the map, do nothing.
  */
 class WorldMapTesterSessionTest {
     private static final Coordinates LEVEL_CELL = of(4, 2);
@@ -79,6 +83,8 @@ class WorldMapTesterSessionTest {
     private final LevelSceneService levelSceneService = mock(LevelSceneService.class);
     private final LevelScene levelScene = mock(LevelScene.class);
     private final Player player = mock(Player.class);
+    private final PlayerData playerData = new PlayerData();
+    private final GameEventBus gameEventBus = mock(GameEventBus.class);
     private final Node rootNode = new Node("Root");
     private final Level level = Level.builder()
         .id("level-1")
@@ -96,6 +102,8 @@ class WorldMapTesterSessionTest {
     void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(soundPlayer);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(GameEventBus.class)).thenReturn(gameEventBus);
+        when(gameEngine.getPlayerData()).thenReturn(playerData);
         when(gameEngine.getFadingEngine()).thenReturn(fadingEngine);
         when(gameEngine.getRootNode()).thenReturn(rootNode);
         when(gameEngine.getAllPlayers()).thenReturn(List.of(player));
@@ -130,7 +138,7 @@ class WorldMapTesterSessionTest {
     @DisplayName("Entering a Level plays its sound, closes the border, then runs its scene with the player's power-up")
     void enteringALevelRunsItsScene() {
         // Execute
-        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(level));
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequestedEvent(level));
         runTheFades();
 
         // Verify
@@ -172,7 +180,7 @@ class WorldMapTesterSessionTest {
         when(player.getMode()).thenReturn(NORMAL);
 
         // Execute
-        session.onLevelCompleted(new LevelCompleted(LUIGI));
+        session.onLevelCompleted(new LevelCompletedEvent(LUIGI));
         runTheFades();
 
         // Verify
@@ -199,6 +207,83 @@ class WorldMapTesterSessionTest {
     }
 
     @Test
+    @DisplayName("A death costs a life once the level has faded out, so the level shows N and the map N - 1")
+    void dyingCostsALife() {
+        // Prepare
+        enterTheLevel();
+        playerData.setLives(4);
+
+        // Execute
+        session.onPlayerDied();
+        final int livesWhileFading = playerData.getLives();
+        runTheFades();
+
+        // Verify
+        assertThat(livesWhileFading).isEqualTo(4);
+        assertThat(playerData.getLives()).isEqualTo(3);
+        verify(gameEngine).buildWorldMap();
+        verify(gameEventBus, never()).publish(isA(GameOverEvent.class));
+    }
+
+    @Test
+    @DisplayName("Dying with one life left comes back with none, and the game goes on")
+    void dyingOnTheLastLife() {
+        // Prepare
+        enterTheLevel();
+        playerData.setLives(1);
+
+        // Execute
+        session.onPlayerDied();
+        runTheFades();
+
+        // Verify
+        assertThat(playerData.getLives()).isZero();
+        verify(gameEngine).buildWorldMap();
+    }
+
+    @Test
+    @DisplayName("Dying with no lives left is the game over: no map is built")
+    void dyingWithNoLivesLeftIsTheGameOver() {
+        // Prepare
+        enterTheLevel();
+        playerData.setLives(0);
+
+        // Execute
+        session.onPlayerDied();
+        runTheFades();
+
+        // Verify
+        verify(gameEventBus).publish(isA(GameOverEvent.class));
+        verify(gameEngine, never()).buildWorldMap();
+        assertThat(playerData.getLives()).isZero();
+    }
+
+    @Test
+    @DisplayName("Finishing a level costs no life")
+    void finishingCostsNoLife() {
+        // Prepare
+        enterTheLevel();
+        playerData.setLives(2);
+        when(player.getMode()).thenReturn(NORMAL);
+
+        // Execute
+        session.onLevelCompleted();
+        runTheFades();
+
+        // Verify
+        assertThat(playerData.getLives()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("The game over closes the tester")
+    void theGameOverClosesTheTester() {
+        // Execute
+        session.onGameOver();
+
+        // Verify
+        verify(gameEngine).stop();
+    }
+    @Test
     @DisplayName("A Toad House enters the Toad House scene, whichever scene its Level holds")
     void aToadHouseEntersTheToadHouseScene() {
         // Prepare
@@ -207,7 +292,7 @@ class WorldMapTesterSessionTest {
         final Level house = level.toBuilder().id("house").cell(TOAD_HOUSE_CELL).number(0).build();
 
         // Execute
-        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(house));
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequestedEvent(house));
         runTheFades();
 
         // Verify
@@ -222,7 +307,7 @@ class WorldMapTesterSessionTest {
         final Level orphan = level.toBuilder().levelSceneId("deleted").build();
 
         // Execute
-        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(orphan));
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequestedEvent(orphan));
         runTheFades();
 
         // Verify
@@ -256,7 +341,7 @@ class WorldMapTesterSessionTest {
         ReflectionTestUtils.setField(run, "mode", NORMAL);
 
         // Execute
-        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequested(level));
+        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequestedEvent(level));
         runTheFades();
 
         // Verify
@@ -280,7 +365,7 @@ class WorldMapTesterSessionTest {
         enterTheLevel();
 
         // Execute
-        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequested(level));
+        session.onLevelCompletionRequested(new WorldMapLevelCompletionRequestedEvent(level));
         runTheFades();
 
         // Verify
@@ -296,7 +381,7 @@ class WorldMapTesterSessionTest {
     }
 
     private void enterTheLevel() {
-        session.onLevelEntryRequested(new WorldMapLevelEntryRequested(level));
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequestedEvent(level));
         runTheFades();
     }
 

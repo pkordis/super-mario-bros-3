@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player.level;
 
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
-import house.x1337.app.smb3.model.event.StarInvincibilityMusicEnded;
+import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -70,7 +70,7 @@ class LevelScenePlayerStarInvincibilityCapableTest {
         }
 
         // Verify
-        verify(gameEngine, times(1)).publish(any(StarInvincibilityMusicEnded.class));
+        verify(gameEngine, times(1)).publish(any(StarInvincibilityMusicEndedEvent.class));
         assertThat(447 - cueFrame).as("Frames left after the cue").isEqualTo(64);
     }
 

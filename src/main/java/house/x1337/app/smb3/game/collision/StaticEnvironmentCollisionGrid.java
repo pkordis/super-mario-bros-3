@@ -12,7 +12,7 @@ import house.x1337.app.smb3.game.object.level.platform.MovingSolidMotionManager;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -100,13 +100,13 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     }
 
     /**
-     * Counts the P-Switch window down by one tick and publishes {@link PowerSwitchExpired} on the tick it runs out.
-     * Besides {@link #tick()}, the engine calls it on the ticks a player halts gameplay, as the window keeps counting
-     * while the player goes through a pipe or grows.
+     * Counts the P-Switch window down by one tick and publishes {@link PowerSwitchExpiredEvent} on the tick it runs
+     * out. Besides {@link #tick()}, the engine calls it on the ticks a player halts gameplay, as the window keeps
+     * counting while the player goes through a pipe or grows.
      */
     public void countDownPowerSwitchTimeWindow() {
         if (powerSwitchTimeWindow.tick()) {
-            gameEngine.publish(new PowerSwitchExpired());
+            gameEngine.publish(new PowerSwitchExpiredEvent());
         }
     }
 

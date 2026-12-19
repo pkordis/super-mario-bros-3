@@ -11,7 +11,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.event.PlayerPowerLost;
+import house.x1337.app.smb3.model.event.PlayerPowerLostEvent;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -71,12 +71,12 @@ class PlayerRunOffTest {
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private GameEngine gameEngine;
     private StaticEnvironmentCollisionGrid grid;
-    private final List<PlayerPowerLost> powerLosses = new ArrayList<>();
+    private final List<PlayerPowerLostEvent> powerLosses = new ArrayList<>();
 
     @BeforeEach
     void prepare() {
         final GameEventBus bus = new GameEventBus();
-        bus.subscribe(PlayerPowerLost.class, powerLosses::add);
+        bus.subscribe(PlayerPowerLostEvent.class, powerLosses::add);
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getSpawnPoint()).thenReturn(of(0, 0));
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));

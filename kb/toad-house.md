@@ -74,7 +74,7 @@ The award is an `InventoryAward` (`kb/inventory.md`, "Awards"), the same as a gr
   then as its silhouette (`kb/inventory.md`, section 7).
 - **The flight** (`kb/inventory.md`, "Awards") starts at the chest's top, centred on the chest
   (`InventoryItemFlightPlanner.toColumn`).
-- **The end:** `VISIT_END_FRAMES` (255) frames after the chest opened, `ToadHouseVisit` publishes `LevelCompleted`
+- **The end:** `VISIT_END_FRAMES` (255) frames after the chest opened, `ToadHouseVisit` publishes `LevelCompletedEvent`
   with the player's identity once. The world map session then returns to the map with the house cleared, and the
   house poofs (`kb/world-map-runtime.md`, section 15). The award is in the inventory by then: the flip and the
   flight take 78 frames.

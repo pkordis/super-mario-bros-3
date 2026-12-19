@@ -19,6 +19,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -77,7 +78,8 @@ public class TileService implements TilesProvider {
 
                 final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, sha256));
                 if (existing != null) {
-                    grid[row][col] = findMergeTarget(existing).orElse(existing);
+                    final Tile standIn = findReplacement(existing).orElse(existing);
+                    grid[row][col] = findMergeTarget(standIn).orElse(standIn);
                 } else {
                     final Tile tile = fromPixels(sha256, pixels, context);
                     tileRepository.insert(tile.toRecord());
@@ -173,7 +175,7 @@ public class TileService implements TilesProvider {
             .stream()
             .filter(t -> t.getContext() == context)
             .filter(t -> t.getType() != null && !t.isVirtual() && t.getType() != ENEMY_PART)
-            .filter(t -> findMergeTarget(t).isEmpty())
+            .filter(t -> findMergeTarget(t).isEmpty() && findReplacement(t).isEmpty())
             .sorted(comparing(Tile::getType).thenComparing(Tile::getId))
             .toList();
     }
@@ -192,6 +194,36 @@ public class TileService implements TilesProvider {
         return Optional
             .ofNullable(tileCache.get(linkedId))
             .filter(target -> target.getContext() == tile.getContext());
+    }
+
+    /**
+     * The tile that stands for {@code tile} since it was replaced: the end of its chain of replacements, each replaced
+     * tile naming the one that replaced it, within its context.
+     *
+     * @return empty when {@code tile} was never replaced
+     */
+    public Optional<Tile> findReplacement(final Tile tile) {
+        final Set<Integer> visited = new HashSet<>();
+        Tile current = tile;
+        while (current.getReplacedByTileId() != null && visited.add(current.getId())) {
+            final Tile next = tileCache.get(current.getReplacedByTileId());
+            if (next == null || next.getContext() != tile.getContext()) {
+                break;
+            }
+            current = next;
+        }
+        return current == tile ? Optional.empty() : Optional.of(current);
+    }
+
+    /** Records that {@code target} replaces {@code source} from now on: in the palettes and in later imports. */
+    public void markReplaced(
+        final Tile source,
+        final Tile target
+    ) {
+        source.setReplacedByTileId(target.getId());
+        tileRepository.updateReplacedBy(source.getId(), target.getId());
+        tileCache.put(source.getId(), source);
+        log.info("Tile {} is replaced by tile {}.", source.getId(), target.getId());
     }
 
     public List<Tile> getUnresolvedTiles() {

@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player.level;
 
 import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.player.level.animator.StarSpritePalette;
-import house.x1337.app.smb3.model.event.StarInvincibilityMusicEnded;
+import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -60,7 +60,7 @@ public interface LevelScenePlayerStarInvincibilityCapable
         }
         runtimeState.decrementStarInvincibility();
         if (runtimeState.getStarInvincibilityCounter() == STAR_MUSIC_END_COUNT) {
-            getGameEngine().publish(new StarInvincibilityMusicEnded());
+            getGameEngine().publish(new StarInvincibilityMusicEndedEvent());
         }
     }
 }

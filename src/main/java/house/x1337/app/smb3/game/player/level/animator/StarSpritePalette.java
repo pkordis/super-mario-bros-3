@@ -33,15 +33,15 @@ public final class StarSpritePalette {
     private static final int COLOUR_CHANNELS = 255;
 
     private static final int[] PRIMARY = {181, 49, 32};
-    private static final int[] SECONDARY = {255, 204, 197};
+    private static final int[] SECONDARY = {254, 204, 197};
     private static final int[] OUTLINE = {0, 0, 0};
 
     private static final int[] BLACK = {0, 0, 0};
-    private static final int[] WHITE = {252, 252, 252};
+    private static final int[] WHITE = {255, 255, 255};
     private static final int[] RED = {181, 49, 32};
-    private static final int[] GREEN = {76, 220, 72};
-    private static final int[] AMBER = {252, 152, 56};
+    private static final int[] GREEN = {92, 228, 48};
     private static final int[] ORANGE = {234, 158, 34};
+    private static final int[] AMBER = ORANGE;
 
     private static final int[][] SUIT_COLOURS = {PRIMARY, SECONDARY, OUTLINE};
     private static final int[][] FIRE_COLOURS = {ORANGE, SECONDARY, PRIMARY};

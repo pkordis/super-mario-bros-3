@@ -29,7 +29,7 @@ The mapping (SMB3-68) is a best guess from the file titles; tune it here and in 
 | `CASINO_BEEP` | `LevelCompletion.stepTheTimeBonus` | Each time-bonus step. |
 | `ONE_UP` | `EnemyMotionManager.postCollision`, `CoinRewardMotionManager.landPoppedOutCoin` | A kill-chain reward that carries a life. |
 | `ONE_UP` | `LivesBonus.payOut` | Each life three cards pay out at the level's end (SMB3-48), the next one 48 ticks later, the 1-up sound's length. |
-| `POWER_ON` (looped) | `PowerMeterSound` | Looped while the P-meter is full (the HUD's [P] flashes) and gameplay is not halted; stopped otherwise. A halt (death, pipe, suit change, blocking fade) silences it with the meter still full. It follows `PlayerPowerReached` / `PlayerPowerLost` and `GameplayHalted` / `GameplayResumed`. The card touch mutes it (SMB3-49), though the frozen meter stays full. |
+| `POWER_ON` (looped) | `PowerMeterSound` | Looped while the P-meter is full (the HUD's [P] flashes) and gameplay is not halted; stopped otherwise. A halt (death, pipe, suit change, blocking fade) silences it with the meter still full. It follows `PlayerPowerReachedEvent` / `PlayerPowerLostEvent` and `GameplayHaltedEvent` / `GameplayResumedEvent`. The card touch mutes it (SMB3-49), though the frozen meter stays full. |
 
 **From the card touch to the level's end** (SMB3-49) only the course-clear jingle and the `CASINO_BEEP` steps are
 heard, and from the lives payout on (SMB3-48) the `ONE_UP` of each life too (`muteEffectsExcept(CASINO_BEEP, ONE_UP)`):
@@ -47,12 +47,12 @@ a block plays no bump (only `TAIL_WAG` at the swing's start), unlike the head; s
 by the tail is silent. Adding a bump there must not go through `Block.onTailAttack`, which the kicked shell also reaches (through
 `resolveTailAttack`) after playing its own `BLOCK`.
 
-**The P-meter events.** `LevelScenePlayerDataAware` publishes `PlayerPowerReached` when the meter steps from 6 to 7
-and `PlayerPowerLost` when a full meter drains a step or is emptied as its flight ends. `GameEngine.buildLevel`
-publishes `PlayerPowerLost` too when a fresh start (`LevelRunStart.FRESH`) empties a full meter
+**The P-meter events.** `LevelScenePlayerDataAware` publishes `PlayerPowerReachedEvent` when the meter steps from 6 to 7
+and `PlayerPowerLostEvent` when a full meter drains a step or is emptied as its flight ends. `GameEngine.buildLevel`
+publishes `PlayerPowerLostEvent` too when a fresh start (`LevelRunStart.FRESH`) empties a full meter
 (`PlayerData.resetPowerMeter()` returns whether it was full), so a death at full power leaves no loop behind. A pipe
-trip keeps the charge, and the loop resumes on the `GameplayResumed` after the exit. `GameEngine` publishes
-`GameplayHalted` / `GameplayResumed` on the tick `isGameplayHalted()` changes (`announceHaltChange`, in the level
+trip keeps the charge, and the loop resumes on the `GameplayResumedEvent` after the exit. `GameEngine` publishes
+`GameplayHaltedEvent` / `GameplayResumedEvent` on the tick `isGameplayHalted()` changes (`announceHaltChange`, in the level
 branch of the tick, after the players have moved).
 
 **How the sound player is reached.** Through `SoundPlayerAware.getSoundPlayer()`, a default method that returns
@@ -95,3 +95,6 @@ own code, such as `getHurtBy` or `handleVerticalMovement`.
   plain copy: `SoundEffectTrimmer` cuts the silences at load, leaving about 106 ms, 6.3 frames.
 - **In the code.** `SoundEffect.SKID` on `LEVEL_2` with `PLAYS_THROUGH`, played from `refinePlayerState` wherever the
   movement becomes `SKIDDING`. The original's water exclusion does not apply yet: there is no water.
+- **On the map (SMB3-125).** The skid back after a death loops `SKID` for its 32 ticks (`WorldMapSkidSound`), so
+  the bursts follow each other with no gap, as the original's slide-back. Asking for it on every tick, as in a level,
+  left audible gaps between the bursts (`kb/world-map-runtime.md`, section 14).

@@ -36,6 +36,8 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.factory.PlayerFactory;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.player.level.death.PlayerDeathSequence;
+import house.x1337.app.smb3.game.player.level.death.TimeUp;
+import house.x1337.app.smb3.game.player.level.death.TimeUpOverlayState;
 import house.x1337.app.smb3.game.player.map.WorldMapPlayer;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.sound.LevelMusic;
@@ -46,10 +48,10 @@ import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.jme3.core.DepthOrderedGeometryComparator;
-import house.x1337.app.smb3.model.event.GameEngineStopped;
-import house.x1337.app.smb3.model.event.GameplayHalted;
-import house.x1337.app.smb3.model.event.GameplayResumed;
-import house.x1337.app.smb3.model.event.PlayerPowerLost;
+import house.x1337.app.smb3.model.event.GameEngineStoppedEvent;
+import house.x1337.app.smb3.model.event.GameplayHaltedEvent;
+import house.x1337.app.smb3.model.event.GameplayResumedEvent;
+import house.x1337.app.smb3.model.event.PlayerPowerLostEvent;
 import house.x1337.app.smb3.service.GameSettingsService;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -84,6 +86,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private final FadingEngine fadingEngine = getBean(FadingEngine.class);
     private final LevelFrameCounter levelFrameCounter = getBean(LevelFrameCounter.class);
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
+    private final TimeUp timeUp = getBean(TimeUp.class, this);
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final GameSettingsService gameSettingsService = getBean(GameSettingsService.class);
     private final ScreenPixelGrid screenPixelGrid = getBean(ScreenPixelGrid.class);
@@ -166,7 +169,7 @@ public final class GameEngine extends GameEngineCapabilities {
     public void stop() {
         if (context != null) {
             super.stop();
-            final GameEngineStopped event = new GameEngineStopped();
+            final GameEngineStoppedEvent event = new GameEngineStoppedEvent();
             publish(event);
         }
     }
@@ -190,9 +193,9 @@ public final class GameEngine extends GameEngineCapabilities {
         stateManager.attach(cameraState);
         viewPort.setBackgroundColor(BLACK);
 
-        // A death ends when its music and its body are both gone (PlayerDeathStarted, SoundPlayComplete and, for a
-        // throe, PlayerDeathFallEnded -> PlayerDied). The sequence is a singleton that outlives this engine, and
-        // destroy() purges the bus, so each engine subscribes it once here rather than in @PostConstruct.
+        // A death ends when its music and its body are both gone (PlayerDeathStartedEvent, SoundPlayCompleteEvent and,
+        // for a throe, PlayerDeathFallEndedEvent -> PlayerDiedEvent). The sequence is a singleton that outlives this
+        // engine, and destroy() purges the bus, so each engine subscribes it once here rather than in @PostConstruct.
         getBean(PlayerDeathSequence.class).subscribe();
 
         // The sound player is a singleton too: it plays through whichever engine attached itself last. The level
@@ -202,6 +205,7 @@ public final class GameEngine extends GameEngineCapabilities {
         getBean(LevelMusic.class).subscribe();
         getBean(PowerMeterSound.class).subscribe();
         levelCompletion.subscribe();
+        timeUp.subscribe();
 
         // The fading engine is a singleton too, so a fade left running (or the screen held black) by a previous engine
         // must not carry into this one.
@@ -227,12 +231,13 @@ public final class GameEngine extends GameEngineCapabilities {
             buildLevel();
         }
 
-        // Post views render in the order they are created, and four are stacked over the finished frame: the
-        // foremost sprites, then the level completion's messages, then the fade (which must darken them both), then
-        // frame capture (which must record the fade). The foremost overlay is built here, at once; the three app
-        // states build theirs when they initialise, in the order they are attached.
+        // Post views render in the order they are created, and these are stacked over the finished frame: the
+        // foremost sprites, then the level completion's messages and the TIME-UP message, then the fade (which must
+        // darken them all), then frame capture (which must record the fade). The foremost overlay is built here, at
+        // once; the app states build theirs when they initialise, in the order they are attached.
         getBean(ForemostSpriteOverlay.class).prepare(this);
         stateManager.attach(getBean(LevelCompletionMessageOverlayState.class, levelCompletion));
+        stateManager.attach(getBean(TimeUpOverlayState.class, timeUp));
         stateManager.attach(getBean(InventoryItemFlightOverlayState.class, this));
         stateManager.attach(getBean(FadeOverlayState.class, fadingEngine));
 
@@ -308,12 +313,13 @@ public final class GameEngine extends GameEngineCapabilities {
         // effect heard again, after a completion has muted them.
         levelFrameCounter.reset();
         levelCompletion.reset();
+        timeUp.reset();
         getBean(SoundPlayer.class).unmuteEffects();
 
         playerData.setIdentity(MARIO.identity());
         // A fresh start begins with an empty P-meter; a run carried through a pipe keeps its charge
         if (!start.isCarryOver() && playerData.resetPowerMeter()) {
-            publish(new PlayerPowerLost());
+            publish(new PlayerPowerLostEvent());
         }
         // A fresh LevelScenePlayer re-reads the spawn point and builds a fresh vertical scroll, so the camera returns
         // to the level start.
@@ -343,6 +349,7 @@ public final class GameEngine extends GameEngineCapabilities {
         motionManagers.forEach(MotionManager::reset);
         powerSwitchTimeWindow.reset();
         levelCompletion.reset();
+        timeUp.reset();
         getBean(SoundPlayer.class).unmuteEffects();
 
         playerData.setIdentity(MARIO.identity());
@@ -350,7 +357,7 @@ public final class GameEngine extends GameEngineCapabilities {
         worldMapContext.build();
         // The map's status bar shows an empty P-meter, whatever the level ended with
         if (playerData.resetPowerMeter()) {
-            publish(new PlayerPowerLost());
+            publish(new PlayerPowerLostEvent());
         }
         spawnPlayerOne(worldMapRun.getMode());
         playerData.getPlayerTimer().clear();
@@ -444,6 +451,7 @@ public final class GameEngine extends GameEngineCapabilities {
             }
             if (gameContext == LEVEL_SCENE) {
                 levelSceneContext.tick();
+                timeUp.tick();
                 // While any player is halting gameplay (e.g. the small→Super grow
                 // transition), freeze the countdown timer and the whole active-object
                 // pipeline EXCEPT the rising score captions, which keep animating (the
@@ -557,16 +565,19 @@ public final class GameEngine extends GameEngineCapabilities {
         return gameContext == LEVEL_SCENE && fadingEngine.isFadingIn();
     }
 
-    /** Publishes {@link GameplayHalted} or {@link GameplayResumed} on the tick gameplay stops or starts again. */
+    /**
+     * Publishes {@link GameplayHaltedEvent} or {@link GameplayResumedEvent} on the tick gameplay stops or starts
+     * again.
+     */
     private void announceHaltChange(final boolean halted) {
         if (halted == gameplayHalted) {
             return;
         }
         gameplayHalted = halted;
         if (halted) {
-            publish(new GameplayHalted());
+            publish(new GameplayHaltedEvent());
         } else {
-            publish(new GameplayResumed());
+            publish(new GameplayResumedEvent());
         }
     }
 }

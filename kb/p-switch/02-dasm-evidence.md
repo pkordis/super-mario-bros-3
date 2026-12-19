@@ -95,7 +95,7 @@ restores music via `Level_MusicQueueRestore`, or the invincibility song (`$0A`) 
 
 Port: `GameEngine.buildLevel` resets the window only for a non-carry-over start; `GameEngine.simpleUpdate` calls
 `StaticEnvironmentCollisionGrid.countDownPowerSwitchTimeWindow()` on halted ticks unless
-`FadingEngine.isHaltingGameplay()`; `LevelScenePlayer.announceDeath` resets it silently (no `PowerSwitchExpired`);
+`FadingEngine.isHaltingGameplay()`; `LevelScenePlayer.announceDeath` resets it silently (no `PowerSwitchExpiredEvent`);
 `BrickBlockAnimator` / `CoinAnimator.updateWhileHalted` repaint on the open/close edge so an expiry inside a halt is
 visible at once (the ROM's bank pin at `PRG030_8E24` is not gated by the halt either). `LevelMusic.start` already keeps
 the P-switch track playing across a carry-over build.

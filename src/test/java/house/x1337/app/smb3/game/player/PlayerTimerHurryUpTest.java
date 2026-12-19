@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.player;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.event.GameEventBus;
-import house.x1337.app.smb3.model.event.PlayerTimerHurryUp;
+import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +30,7 @@ class PlayerTimerHurryUpTest {
     void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(GameEventBus.class)).thenReturn(gameEventBus);
-        gameEventBus.subscribe(PlayerTimerHurryUp.class, event -> hurryUpTimes.add(timer.getTime()));
+        gameEventBus.subscribe(PlayerTimerHurryUpEvent.class, event -> hurryUpTimes.add(timer.getTime()));
     }
 
     @AfterEach

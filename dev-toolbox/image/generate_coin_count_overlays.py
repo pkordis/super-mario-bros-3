@@ -27,6 +27,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "level"))
 from export_level import DEFAULT_DASM, NES_PALETTE, Rom, build_rom  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nes_colours import rgba  # noqa: E402
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = PROJECT_ROOT / "captures" / "output" / "coin_overlays"
 BRICK_FRAME = PROJECT_ROOT / "src" / "main" / "resources" / "sprites" / "object" / "brick" / "plain" / "frame_0.png"
@@ -44,7 +47,7 @@ PANEL_DIGIT_INDEX = 2
 TIMES_PATTERN = 0xFB
 TIMES_INDEX = 1
 
-WHITE = (255, 254, 255, 255)
+WHITE = rgba(0x30)
 BLACK = (0, 0, 0, 255)
 TILE = 16
 TEXT_TOP = 9

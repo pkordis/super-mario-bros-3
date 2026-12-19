@@ -38,6 +38,7 @@ not, build it in that directory so it is reusable by the next agent.
   - [level/export_toad_house_chest.py](dev-toolbox/03-tool-catalogue-23-level-exporttoadhousechest-py.md)
   - [image/compose_inventory_panel.py](dev-toolbox/03-tool-catalogue-24-image-composeinventorypanel-py.md)
   - [level/export_toad_house_message.py](dev-toolbox/03-tool-catalogue-25-level-exporttoadhousemessage-py.md)
+  - [image/mesen_recolour.py](dev-toolbox/03-tool-catalogue-26-image-mesenrecolour-py.md)
 - [How to add a new tool](dev-toolbox/04-how-to-add-a-new-tool.md)
 - [Worked example — coin pop trajectory](dev-toolbox/05-worked-example-coin-pop-trajectory.md)
 - [Relationship to other KB documents](dev-toolbox/06-relationship-to-other-kb-documents.md)

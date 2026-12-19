@@ -9,8 +9,8 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameEngineMode;
 import house.x1337.app.smb3.event.GameEventBusAware;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.model.event.LevelScenePlayerSwitchedLayer;
-import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
+import house.x1337.app.smb3.model.event.LevelScenePlayerSwitchedLayerEvent;
+import house.x1337.app.smb3.model.event.LevelSceneResetRequestedEvent;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -211,7 +211,7 @@ public final class PlayerInputHandler
             activeKeys.add(name);
             if (name.equals(HANDLER_LAYER_TOGGLE)) {
                 publish(
-                    LevelScenePlayerSwitchedLayer
+                    LevelScenePlayerSwitchedLayerEvent
                         .builder()
                         .inputHandlerId(id)
                         .build()
@@ -219,7 +219,7 @@ public final class PlayerInputHandler
             }
             if (name.equals(HANDLER_RESET)) {
                 publish(
-                    LevelSceneResetRequested
+                    LevelSceneResetRequestedEvent
                         .builder()
                         .inputHandlerId(id)
                         .build()

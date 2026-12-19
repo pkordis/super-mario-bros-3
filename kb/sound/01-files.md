@@ -39,7 +39,7 @@ Every jingle but `hurry_up.ogg` was recorded with about 1 s of silence after the
 | `king_restored.ogg` | 7360.7 ms | 6361.6 ms | not cut yet |
 | `hurry_up.ogg` | 2784.3 ms | 2784.3 ms | no silence |
 
-Anything that waits for a jingle's end (`SoundPlayComplete`) waits through that silence. The cut is made with
+Anything that waits for a jingle's end (`SoundPlayCompleteEvent`) waits through that silence. The cut is made with
 `dev-toolbox/audio/trim_ogg_end.py`, without re-encoding: the Vorbis packets past the cut are dropped and the last
 page's granule (the total sample count) is set to the cut. What stays is bit for bit the same audio, checked by
 comparing the decodes; the part dropped from the two files peaked at -76 and -84 dBFS.

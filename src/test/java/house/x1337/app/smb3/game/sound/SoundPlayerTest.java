@@ -12,8 +12,8 @@ import com.jme3.util.BufferUtils;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.event.GameEventBus;
-import house.x1337.app.smb3.model.event.GameEngineStopped;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.GameEngineStoppedEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -76,11 +76,11 @@ class SoundPlayerTest {
         new SoundEffectTrimmer(),
         new OggTrackLength()
     );
-    private final List<SoundPlayComplete> completions = new ArrayList<>();
+    private final List<SoundPlayCompleteEvent> completions = new ArrayList<>();
 
     @BeforeEach
     void prepare() {
-        gameEventBus.subscribe(SoundPlayComplete.class, completions::add);
+        gameEventBus.subscribe(SoundPlayCompleteEvent.class, completions::add);
         when(assetManager.loadAsset(any(AudioKey.class))).thenAnswer(invocation -> {
             final AudioKey key = invocation.getArgument(0);
             return key.isStream() ? mock(AudioData.class) : decodedEffect();
@@ -488,7 +488,7 @@ class SoundPlayerTest {
         // Prepare
         soundPlayer.attach(application);
         soundPlayer.play(JUMP);
-        gameEventBus.publish(new GameEngineStopped());
+        gameEventBus.publish(new GameEngineStoppedEvent());
 
         // Execute
         soundPlayer.play(JUMP);
@@ -570,7 +570,7 @@ class SoundPlayerTest {
     }
 
     @Test
-    @DisplayName("A jingle that plays to its end publishes SoundPlayComplete once, on the frame its node stops")
+    @DisplayName("A jingle that plays to its end publishes SoundPlayCompleteEvent once, on the frame its node stops")
     void aJingleThatEndsPublishesItsCompletionOnce() {
         // Prepare
         soundPlayer.attach(application);
@@ -581,14 +581,14 @@ class SoundPlayerTest {
 
         // Execute
         soundPlayer.update(FRAME_SECONDS);
-        final List<SoundPlayComplete> whilePlaying = List.copyOf(completions);
+        final List<SoundPlayCompleteEvent> whilePlaying = List.copyOf(completions);
         node.getValue().setStatus(Stopped);
         soundPlayer.update(FRAME_SECONDS);
         soundPlayer.update(FRAME_SECONDS);
 
         // Verify
         assertThat(whilePlaying).as("Not while it plays").isEmpty();
-        assertThat(completions).as("Once, at its end").containsExactly(new SoundPlayComplete(COURSE_CLEAR));
+        assertThat(completions).as("Once, at its end").containsExactly(new SoundPlayCompleteEvent(COURSE_CLEAR));
     }
 
     @Test
@@ -619,12 +619,12 @@ class SoundPlayerTest {
 
         // Execute
         soundPlayer.update(2.7f);
-        final List<SoundPlayComplete> beforeItsEnd = List.copyOf(completions);
+        final List<SoundPlayCompleteEvent> beforeItsEnd = List.copyOf(completions);
         soundPlayer.update(0.1f);
 
         // Verify
         assertThat(beforeItsEnd).as("2.7 s in").isEmpty();
-        assertThat(completions).as("2.8 s in").containsExactly(new SoundPlayComplete(HURRY_UP));
+        assertThat(completions).as("2.8 s in").containsExactly(new SoundPlayCompleteEvent(HURRY_UP));
         assertThat(soundPlayer.getCurrentTrack()).as("Still the last track started").isEqualTo(HURRY_UP);
         verifyNoInteractions(assetManager, audioRenderer);
     }

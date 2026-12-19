@@ -8,7 +8,7 @@ import com.jme3.input.event.KeyInputEvent;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
+import house.x1337.app.smb3.model.event.LevelSceneResetRequestedEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,11 +31,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Pins R the way the layer toggle works: the handler publishes a {@link LevelSceneResetRequested} carrying
+ * Pins R the way the layer toggle works: the handler publishes a {@link LevelSceneResetRequestedEvent} carrying
  * its own id on the press, and nothing on the release or while R is held.
  */
 class PlayerInputHandlerResetTest {
-    private final List<LevelSceneResetRequested> published = new ArrayList<>();
+    private final List<LevelSceneResetRequestedEvent> published = new ArrayList<>();
 
     private GameEngine gameEngine;
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
@@ -43,7 +43,7 @@ class PlayerInputHandlerResetTest {
     @BeforeEach
     void prepare() {
         final GameEventBus gameEventBus = new GameEventBus();
-        gameEventBus.subscribe(LevelSceneResetRequested.class, published::add);
+        gameEventBus.subscribe(LevelSceneResetRequestedEvent.class, published::add);
         gameEngine = mock(GameEngine.class);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory

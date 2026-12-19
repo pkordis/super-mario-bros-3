@@ -48,7 +48,7 @@ gameplay: the timer and the enemies go on.
 - The camera holds on both axes, flight time or not: X by `hold()`, Y because the vertical scroll's `hold()` runs every
   tick and its `update` is not called; an auto-scroll does not advance.
 - When the feet (Y + 32) are above the view's top (`getViewTopPixels`: the vertical scroll's `getViewTop`, or the
-  auto-scroll's top), `PortalTransitRequested(portal id, input handler id)` is published once
+  auto-scroll's top), `PortalTransitRequestedEvent(portal id, input handler id)` is published once
   (`warpTransitPublished`), and the player waits where it is for the fade.
 
 ### The arrival

@@ -89,6 +89,62 @@ class HeadsUpDisplayTimerRenderingTest {
         assertThat(timer(pixels)).isNotEqualTo(timer(basePixels));
     }
 
+    @Test
+    @DisplayName("A running time under 100 keeps its leading zero: 90 reads 090")
+    void aShortTimeIsZeroPadded() {
+        // Prepare
+        final TestRenderer renderer = new TestRenderer(baseImage, false);
+        renderer.initFontRenderer();
+        final PlayerData playerData = player();
+        playerData.getPlayerTimer().setInitialTime(90);
+        playerData.getPlayerTimer().start();
+
+        // Execute
+        final int[] pixels = renderer.renderToPixels(playerData);
+
+        // Verify
+        assertDigit(pixels, renderer, 0, 0);
+        assertDigit(pixels, renderer, 1, 9);
+        assertDigit(pixels, renderer, 2, 0);
+    }
+
+    @Test
+    @DisplayName("A timer that ran out still reads 000 in a level")
+    void anExpiredTimerReadsZero() {
+        // Prepare
+        final TestRenderer renderer = new TestRenderer(baseImage, false);
+        renderer.initFontRenderer();
+        final PlayerData playerData = player();
+        playerData.getPlayerTimer().setInitialTime(1);
+        playerData.getPlayerTimer().start();
+        while (playerData.getTimer() > 0) {
+            playerData.getPlayerTimer().tick();
+        }
+
+        // Execute
+        final int[] pixels = renderer.renderToPixels(playerData);
+
+        // Verify
+        for (int digit = 0; digit < TIMER_DIGITS; digit++) {
+            assertDigit(pixels, renderer, digit, 0);
+        }
+    }
+
+    private void assertDigit(
+        final int[] pixels,
+        final TestRenderer renderer,
+        final int position,
+        final int value
+    ) {
+        final int[] glyph = renderer.pixels(renderer.digitGlyph(value));
+        final int[] cell = cell(pixels, TIMER_X + position * CELL_WIDTH);
+        for (int index = 0; index < cell.length; index++) {
+            if (glyph[index] >>> 24 > 0) {
+                assertThat(cell[index]).as("Digit %d, pixel %d", position, index).isEqualTo(glyph[index]);
+            }
+        }
+    }
+
     private PlayerData player() {
         final PlayerData playerData = new PlayerData();
         playerData.setIdentity(MARIO.identity());

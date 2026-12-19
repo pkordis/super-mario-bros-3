@@ -28,4 +28,5 @@ public final class TileRecord implements TileRecordCapabilities, Serializable {
     private int[] originalArgbData;
     private int[] argbData;
     private Integer levelObjectId;
+    private Integer replacedByTileId;
 }

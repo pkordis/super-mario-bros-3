@@ -8,6 +8,7 @@ import house.x1337.app.smb3.game.map.run.WorldMapClearEffectSprite;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.map.run.WorldMapScreen;
+import house.x1337.app.smb3.game.map.run.WorldMapSkidSound;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectAnimator;
 import house.x1337.app.smb3.game.object.map.WorldMapObjectLoader;
@@ -40,6 +41,7 @@ public final class WorldMapContext {
         .getWorldMapObjectAnimators();
     private final GameEngine gameEngine;
     private final WorldMapRun run;
+    private final WorldMapSkidSound skidSound = new WorldMapSkidSound();
 
     private WorldMapBrotherSprites brotherSprites;
     private WorldMapClearEffectSprite clearEffectSprite;
@@ -101,6 +103,7 @@ public final class WorldMapContext {
                 run.getWorldMap().getDimensions().rows()
             );
             run.tick(playerOnScreen).ifPresent(getBean(SoundPlayer.class)::play);
+            skidSound.update(run.isSkidding(), getBean(SoundPlayer.class));
         }
         if (musicHeld && !run.holdsTheMusic()) {
             musicHeld = false;

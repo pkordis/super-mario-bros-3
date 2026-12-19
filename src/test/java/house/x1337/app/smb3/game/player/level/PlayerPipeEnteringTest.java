@@ -12,8 +12,8 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.event.GameEvent;
-import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.LevelSceneResetRequestedEvent;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 import house.x1337.app.smb3.model.game.portal.Portal;
@@ -279,7 +279,7 @@ class PlayerPipeEnteringTest {
         assertThat(published)
             .as("Tick 60")
             .containsExactly(
-                PortalTransitRequested.builder()
+                PortalTransitRequestedEvent.builder()
                     .portalId(HORIZONTAL_PORTAL.getId())
                     .inputHandlerId("player-one")
                     .build()
@@ -288,7 +288,7 @@ class PlayerPipeEnteringTest {
             player.updateFrame();
         }
         assertThat(published).as("Still one while the trip runs").hasSize(1);
-        assertThat(published).noneMatch(LevelSceneResetRequested.class::isInstance);
+        assertThat(published).noneMatch(LevelSceneResetRequestedEvent.class::isInstance);
         assertThat(player.isHaltingGameplay()).as("Still halting until then").isTrue();
     }
 

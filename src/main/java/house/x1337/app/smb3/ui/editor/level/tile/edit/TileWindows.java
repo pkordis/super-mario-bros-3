@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 
+import javax.swing.Box;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -22,12 +23,14 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.util.factory.NewTilesReviewWindowFactory.fromTiles;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
+import static java.awt.BorderLayout.SOUTH;
 import static java.awt.Dialog.ModalityType.APPLICATION_MODAL;
 import static java.lang.Math.max;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.JOptionPane.INFORMATION_MESSAGE;
 import static javax.swing.JOptionPane.OK_CANCEL_OPTION;
 import static javax.swing.JOptionPane.OK_OPTION;
+import static javax.swing.JOptionPane.QUESTION_MESSAGE;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showConfirmDialog;
 import static javax.swing.JOptionPane.showMessageDialog;
@@ -91,6 +94,25 @@ public class TileWindows {
         final String message
     ) {
         return showConfirmDialog(parent, message, "Replace Tile", OK_CANCEL_OPTION, WARNING_MESSAGE) == OK_OPTION;
+    }
+
+    /** @return whether the author chose to go ahead, shown both tiles side by side above the message */
+    public boolean confirmReplaceWith(
+        final Component parent,
+        final String message,
+        final Tile source,
+        final Tile target
+    ) {
+        final JPanel tiles = new JPanel();
+        tiles.add(new JLabel(source.toThumbnail()));
+        tiles.add(Box.createHorizontalStrut(8));
+        tiles.add(new JLabel("→"));
+        tiles.add(Box.createHorizontalStrut(8));
+        tiles.add(new JLabel(target.toThumbnail()));
+        final JPanel content = new JPanel(new BorderLayout(8, 8));
+        content.add(tiles, NORTH);
+        content.add(new JLabel(message), SOUTH);
+        return showConfirmDialog(parent, content, "Replace With", OK_CANCEL_OPTION, QUESTION_MESSAGE) == OK_OPTION;
     }
 
     /**

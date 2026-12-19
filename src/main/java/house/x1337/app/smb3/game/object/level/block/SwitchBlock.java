@@ -8,7 +8,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.animator.SwitchBlockAnimator;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.PowerSwitchActivated;
+import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -84,7 +84,7 @@ public class SwitchBlock implements AnimatableLevelObject {
         // The screen shakes straight after the pressed tile is placed.
         levelSceneVibration.powerShake();
         powerSwitchTimeWindow.activate();
-        gameEngine.publish(new PowerSwitchActivated());
+        gameEngine.publish(new PowerSwitchActivatedEvent());
         getSoundPlayer().play(CANNONBALL);
         log.debug("Switch block pressed at {}x{}", offset.x(), offset.y());
     }

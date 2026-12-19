@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class LevelCompletionCardSpinAwayPicturesTest {
     private static final int SIZE = 16;
-    private static final int WHITE = 0xFFFCFCFC;
+    private static final int WHITE = 0xFFFFFFFF;
     private static final int FRAMES = 9;
     private static final int PICTURES_PER_FACE = 3;
     private static final String[] FACES = {"mushroom", "flower", "star"};

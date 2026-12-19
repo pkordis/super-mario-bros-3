@@ -25,6 +25,7 @@ import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObjec
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
+import house.x1337.app.smb3.game.object.level.projectile.PlayerFireballMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.PlayerTimer;
@@ -33,9 +34,9 @@ import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.event.GameEvent;
-import house.x1337.app.smb3.model.event.LevelCardCollected;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -232,15 +233,15 @@ class LevelCompletionTest {
     }
 
     @Test
-    @DisplayName("Only the first touch of a run counts, and LevelCardCollected is published once")
+    @DisplayName("Only the first touch of a run counts, and LevelCardCollectedEvent is published once")
     void onlyTheFirstTouchCounts() {
         // Execute
         levelCompletion.collect(FLOWER, player);
         levelCompletion.collect(STAR, player);
 
         // Verify
-        verify(gameEngine, times(1)).publish(any(LevelCardCollected.class));
-        verify(gameEngine).publish(new LevelCardCollected(FLOWER, false));
+        verify(gameEngine, times(1)).publish(any(LevelCardCollectedEvent.class));
+        verify(gameEngine).publish(new LevelCardCollectedEvent(FLOWER, false));
         assertThat(playerData.getCards()).containsExactly(FLOWER, null, null);
         assertThat(levelCompletion.getCollectedCard()).isEqualTo(FLOWER);
     }
@@ -329,18 +330,18 @@ class LevelCompletionTest {
     @DisplayName("Only the course-clear jingle's end lets the bonus start, and only after the card is touched")
     void onlyTheCourseClearJinglesEndCounts() {
         // Prepare - the jingle's end heard before the touch, then the touch
-        levelCompletion.onSoundPlayComplete(new SoundPlayComplete(MusicTrack.COURSE_CLEAR));
+        levelCompletion.onSoundPlayComplete(new SoundPlayCompleteEvent(MusicTrack.COURSE_CLEAR));
         startTheTimerAt(287);
         position.setX(EXIT_X);
         levelCompletion.collect(FLOWER, player);
 
         // Execute & Verify
-        levelCompletion.onSoundPlayComplete(new SoundPlayComplete(MusicTrack.HURRY_UP));
+        levelCompletion.onSoundPlayComplete(new SoundPlayCompleteEvent(MusicTrack.HURRY_UP));
         for (int tick = 0; tick < 300; tick++) {
             levelCompletion.tick();
         }
         assertThat(playerData.getTimer()).as("Still waiting for the jingle").isEqualTo(287);
-        levelCompletion.onSoundPlayComplete(new SoundPlayComplete(MusicTrack.COURSE_CLEAR));
+        levelCompletion.onSoundPlayComplete(new SoundPlayCompleteEvent(MusicTrack.COURSE_CLEAR));
         levelCompletion.tick();
         assertThat(playerData.getTimer()).as("The jingle has ended").isEqualTo(277);
     }
@@ -397,7 +398,7 @@ class LevelCompletionTest {
     }
 
     @Test
-    @DisplayName("LevelCompleted is published once, 128 ticks after the exit begins")
+    @DisplayName("LevelCompletedEvent is published once, 128 ticks after the exit begins")
     void theLevelEndsAfterTheExitTimer() {
         // Prepare
         final List<GameEvent> published = recordPublishedEvents();
@@ -408,12 +409,12 @@ class LevelCompletionTest {
 
         // Execute & Verify
         tick(EXIT_TICKS - 1);
-        assertThat(published).as("Still exiting").noneMatch(LevelCompleted.class::isInstance);
+        assertThat(published).as("Still exiting").noneMatch(LevelCompletedEvent.class::isInstance);
         tick(1);
-        assertThat(published).as("Ended").filteredOn(LevelCompleted.class::isInstance).hasSize(1);
+        assertThat(published).as("Ended").filteredOn(LevelCompletedEvent.class::isInstance).hasSize(1);
         assertThat(levelCompletion.isCompleted()).isTrue();
         tick(200);
-        assertThat(published).as("Once").filteredOn(LevelCompleted.class::isInstance).hasSize(1);
+        assertThat(published).as("Once").filteredOn(LevelCompletedEvent.class::isInstance).hasSize(1);
     }
 
     @Test
@@ -472,7 +473,7 @@ class LevelCompletionTest {
         tick(1000);
         assertThat(levelCompletion.getPhase()).as("Dying").isEqualTo(CARD_FLYING_OFF);
         assertThat(playerData.getTimer()).isEqualTo(287);
-        assertThat(published).noneMatch(LevelCompleted.class::isInstance);
+        assertThat(published).noneMatch(LevelCompletedEvent.class::isInstance);
     }
 
     @Test
@@ -533,7 +534,7 @@ class LevelCompletionTest {
     }
 
     @Test
-    @DisplayName("Every special object goes: the piranha fireballs and the switch-block puffs")
+    @DisplayName("Every special object goes: the piranha fireballs, the player's fireballs and the switch-block puffs")
     void theSpecialObjectsAreRemoved() {
         // Prepare
         final SweepManagers managers = sweepManagers(new ArrayList<>(), new ArrayList<>());
@@ -543,6 +544,7 @@ class LevelCompletionTest {
 
         // Verify
         verify(managers.fireballs()).removeAll();
+        verify(managers.playerFireballs()).removeAll();
         verify(managers.poofs()).removeSwitchPuffs();
     }
 
@@ -692,7 +694,7 @@ class LevelCompletionTest {
         verify(player).standStill();
         verify(player, never()).startRunningOff();
         verify(tileAnimator, never()).freeze();
-        verify(gameEngine).publish(new LevelCardCollected(STAR, true));
+        verify(gameEngine).publish(new LevelCardCollectedEvent(STAR, true));
         assertThat(levelCompletion.isCardSlotHidden(2)).as("The third card is not on the status bar yet").isTrue();
         assertThat(levelCompletion.isCardSlotHidden(0)).as("The first two are").isFalse();
     }
@@ -821,7 +823,7 @@ class LevelCompletionTest {
         ticksUntil(FANFARE_MESSAGE);
 
         // Execute & Verify
-        levelCompletion.onSoundPlayComplete(new SoundPlayComplete(MusicTrack.COURSE_CLEAR));
+        levelCompletion.onSoundPlayComplete(new SoundPlayCompleteEvent(MusicTrack.COURSE_CLEAR));
         tick(FANFARE_MESSAGE_TICKS + 10);
         assertThat(playerData.getTimer()).as("Still playing").isEqualTo(287);
         assertThat(levelCompletion.getPhase()).isEqualTo(FANFARE_MESSAGE);
@@ -1001,6 +1003,7 @@ class LevelCompletionTest {
         CoinRewardMotionManager coins,
         PoofMotionManager poofs,
         PiranhaFireballMotionManager fireballs,
+        PlayerFireballMotionManager playerFireballs,
         ActiveObjectGrid<ActiveLevelObject> grid,
         List<ActiveLevelObject> cards
     ) {
@@ -1023,11 +1026,12 @@ class LevelCompletionTest {
         final CoinRewardMotionManager coins = mock(CoinRewardMotionManager.class);
         final PoofMotionManager poofs = mock(PoofMotionManager.class);
         final PiranhaFireballMotionManager fireballs = mock(PiranhaFireballMotionManager.class);
-        doReturn(List.of(enemyManager, rewardManager, cardManager, coins, poofs, fireballs))
+        final PlayerFireballMotionManager playerFireballs = mock(PlayerFireballMotionManager.class);
+        doReturn(List.of(enemyManager, rewardManager, cardManager, coins, poofs, fireballs, playerFireballs))
             .when(gameEngine).getMotionManagers();
         final ActiveObjectGrid<ActiveLevelObject> grid = mock(ActiveObjectGrid.class);
         when(gameEngine.getActiveObjectGrid()).thenReturn(grid);
-        return new SweepManagers(coins, poofs, fireballs, grid, cards);
+        return new SweepManagers(coins, poofs, fireballs, playerFireballs, grid, cards);
     }
 
     private static EnemyLevelObject enemyAt(final double x, final double y) {
@@ -1111,7 +1115,7 @@ class LevelCompletionTest {
                 musicTicks--;
             }
             if (musicTicks == 0) {
-                levelCompletion.onSoundPlayComplete(new SoundPlayComplete(
+                levelCompletion.onSoundPlayComplete(new SoundPlayCompleteEvent(
                     levelCompletion.isFanfare() ? MusicTrack.VICTORY_FANFARE : MusicTrack.COURSE_CLEAR
                 ));
             }
