@@ -7,6 +7,7 @@ import lombok.experimental.Accessors;
 
 @RequiredArgsConstructor
 public enum PlayerMode implements EnumValuesMatcher<PlayerMode> {
+    FIRE,
     NORMAL,
     RACCOON,
     SHRUNK,
@@ -34,6 +35,10 @@ public enum PlayerMode implements EnumValuesMatcher<PlayerMode> {
 
     public boolean isSmall() {
         return !isLarge();
+    }
+
+    public boolean throwsFireballs() {
+        return this == FIRE;
     }
 
     public boolean initHasTail() {

@@ -17,7 +17,7 @@
     "label": "Fire Flower",
     "context": ["LEVEL_SCENE", "WORLD_MAP"],
     "filledSilhouette": false,
-    "powerUp": "NORMAL",
+    "powerUp": "FIRE",
     "useSound": "POWER_UP"
   },
   "FROG_SUIT": {

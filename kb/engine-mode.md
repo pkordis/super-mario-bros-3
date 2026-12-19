@@ -13,7 +13,7 @@ their presses and releases unless `GameEngineMode.allowsBuildKeys()` (only `BUIL
 | Key    | Mapping                              | What it does in `BUILD`                                                         |
 |--------|--------------------------------------|---------------------------------------------------------------------------------|
 | L      | `HANDLER_LAYER_TOGGLE`               | Moves the level player between the foreground and the background layer.         |
-| Enter  | `HANDLER_SIZE_TOGGLE`                | Cycles the level player's power-up: small, Super, Raccoon, small.               |
+| Enter  | `HANDLER_SIZE_TOGGLE`                | Cycles the level player's power-up: small, Super, Fire, Raccoon, small.         |
 | C      | `HANDLER_LEVEL_COMPLETE`             | On the world map, clears the Level under the player without playing it.         |
 | Ctrl+1 | `HANDLER_GRANT_SUPER_MUSHROOM`       | On the world map, grants a Super Mushroom.                                       |
 | Ctrl+2 | `HANDLER_GRANT_FIRE_FLOWER`          | On the world map, grants a Fire Flower.                                          |

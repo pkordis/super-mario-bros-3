@@ -8,6 +8,7 @@ import java.util.Arrays;
 import static house.x1337.app.smb3.enumeration.ItemType.FIRE_FLOWER;
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_LEAF;
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_MUSHROOM;
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_UP;
@@ -21,7 +22,7 @@ class ItemTypeTest {
         // Execute & Verify
         assertThat(SUPER_MUSHROOM.getPowerUp()).isEqualTo(NORMAL);
         assertThat(SUPER_MUSHROOM.getUseSound()).isEqualTo(POWER_UP);
-        assertThat(FIRE_FLOWER.getPowerUp()).as("Super until the fire suit exists").isEqualTo(NORMAL);
+        assertThat(FIRE_FLOWER.getPowerUp()).isEqualTo(FIRE);
         assertThat(FIRE_FLOWER.getUseSound()).isEqualTo(POWER_UP);
         assertThat(SUPER_LEAF.getPowerUp()).isEqualTo(RACCOON);
         assertThat(SUPER_LEAF.getUseSound()).isEqualTo(TANOOKI);

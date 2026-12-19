@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import static com.jme3.texture.Image.Format.RGBA8;
 import static com.jme3.texture.image.ColorSpace.sRGB;
 import static com.jme3.util.BufferUtils.createByteBuffer;
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
+import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The colours the player's sprites take on while the star invincibility cycles. */
@@ -32,7 +34,7 @@ class StarSpritePaletteTest {
     @DisplayName("Palette 0 leaves the sprite as authored")
     void paletteZeroIsTheOriginal() {
         // Execute
-        palette.applyTo(node, 0);
+        palette.applyTo(node, 0, NORMAL);
 
         // Verify
         assertThat(shown()).isSameAs(original);
@@ -42,7 +44,7 @@ class StarSpritePaletteTest {
     @DisplayName("Palette 1 swaps red, skin and black for black, white and red")
     void paletteOneIsBlackWhiteAndRed() {
         // Execute
-        palette.applyTo(node, 1);
+        palette.applyTo(node, 1, NORMAL);
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
@@ -54,7 +56,7 @@ class StarSpritePaletteTest {
     @DisplayName("Palette 2 swaps red, skin and black for black, white and green")
     void paletteTwoIsBlackWhiteAndGreen() {
         // Execute
-        palette.applyTo(node, 2);
+        palette.applyTo(node, 2, NORMAL);
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
@@ -66,7 +68,7 @@ class StarSpritePaletteTest {
     @DisplayName("Palette 3 swaps red and black for black and amber, and keeps the skin")
     void paletteThreeIsBlackSkinAndAmber() {
         // Execute
-        palette.applyTo(node, 3);
+        palette.applyTo(node, 3, NORMAL);
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
@@ -78,10 +80,10 @@ class StarSpritePaletteTest {
     @DisplayName("Going from one palette to another is made from the original, and palette 0 gives it back")
     void switchingAlwaysStartsFromTheOriginal() {
         // Execute
-        palette.applyTo(node, 1);
-        palette.applyTo(node, 3);
+        palette.applyTo(node, 1, NORMAL);
+        palette.applyTo(node, 3, NORMAL);
         final Texture third = shown();
-        palette.applyTo(node, 0);
+        palette.applyTo(node, 0, NORMAL);
 
         // Verify
         assertThat(pixelsOf(third)[2]).isEqualTo(rgb(252, 152, 56));
@@ -92,10 +94,10 @@ class StarSpritePaletteTest {
     @DisplayName("A recoloured copy is made once and reused")
     void aVariantIsReused() {
         // Execute
-        palette.applyTo(node, 1);
+        palette.applyTo(node, 1, NORMAL);
         final Texture first = shown();
-        palette.applyTo(node, 2);
-        palette.applyTo(node, 1);
+        palette.applyTo(node, 2, NORMAL);
+        palette.applyTo(node, 1, NORMAL);
 
         // Verify
         assertThat(shown()).isSameAs(first);
@@ -105,7 +107,7 @@ class StarSpritePaletteTest {
     @DisplayName("Transparent pixels stay transparent")
     void transparentPixelsAreKept() {
         // Execute
-        palette.applyTo(node, 1);
+        palette.applyTo(node, 1, NORMAL);
 
         // Verify
         final ColorRGBA corner = new ColorRGBA();
@@ -116,6 +118,26 @@ class StarSpritePaletteTest {
     private Texture shown() {
         final Geometry geometry = (Geometry) node.getChild(0);
         return geometry.getMaterial().getTextureParam("ColorMap").getTextureValue();
+    }
+
+    @Test
+    @DisplayName("Fire Mario's orange, skin and red take palette 1's black, white and red")
+    void fireSuitColoursAreMatchedByTheirPlace() {
+        // Prepare
+        final Texture fire = sprite(rgb(234, 158, 34), SKIN, RED);
+        final Node fireNode = nodeShowing(fire);
+
+        // Execute
+        palette.applyTo(fireNode, 1, FIRE);
+
+        // Verify
+        assertThat(pixelsOf(textureOf(fireNode))).containsExactly(
+            rgb(0, 0, 0), rgb(252, 252, 252), rgb(181, 49, 32)
+        );
+    }
+
+    private Texture textureOf(final Node holder) {
+        return ((Geometry) holder.getChild(0)).getMaterial().getTextureParam("ColorMap").getTextureValue();
     }
 
     private ColorRGBA[] pixelsOf(final Texture texture) {
@@ -133,11 +155,19 @@ class StarSpritePaletteTest {
     }
 
     private Texture sprite() {
+        return sprite(RED, SKIN, BLACK);
+    }
+
+    private Texture sprite(
+        final ColorRGBA first,
+        final ColorRGBA second,
+        final ColorRGBA third
+    ) {
         final Image image = new Image(RGBA8, 4, 1, createByteBuffer(4 * 4), sRGB);
         final ImageRaster raster = ImageRaster.create(image);
-        raster.setPixel(0, 0, RED);
-        raster.setPixel(1, 0, SKIN);
-        raster.setPixel(2, 0, BLACK);
+        raster.setPixel(0, 0, first);
+        raster.setPixel(1, 0, second);
+        raster.setPixel(2, 0, third);
         raster.setPixel(3, 0, new ColorRGBA(0, 0, 0, 0));
         return new Texture2D(image);
     }

@@ -58,7 +58,7 @@ block.
   from a ? block hit from below. The small-player swap and the leaf pop-up are `RewardDispensingLevelObject`'s.
 - `Block.dispenseTheRewardOnce` (shared with the reward note block) then turns the block into a `WOOD_BLOCK_NO_REWARD`
   in place: `blockType`, `type` and `reward` change, the animator registration and the bump stay.
-- A fire flower is not handled by the dispenser (a big player gets a logged warning), as for the other blocks.
+- A fire flower rises out of the block for a big player, as from the other blocks (SMB3-124).
 
 ## 2. Graphics
 

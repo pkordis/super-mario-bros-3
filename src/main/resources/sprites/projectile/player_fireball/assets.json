@@ -1,0 +1,4 @@
+{
+  "frames": ["fireball_1.png", "fireball_2.png"],
+  "poof": ["poof/poof_1.png", "poof/poof_2.png", "poof/poof_3.png", "poof/poof_4.png"]
+}

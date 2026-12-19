@@ -8,6 +8,7 @@ import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.animator.PiranhaPlantFamilyAnimator;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -21,6 +22,7 @@ import static house.x1337.app.smb3.GameConstants.Z_DEPTH_PIPE_PLANT;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_POOF;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
+import static house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode.GREEN;
 import static house.x1337.app.smb3.enumeration.enemy.PiranhaPlantState.HIDDEN;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.lang.Math.abs;
@@ -252,6 +254,11 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
             return;
         }
         killInAPoof();
+    }
+
+    @Override
+    default DimensionsPixels getFireballHitBox() {
+        return getMode() == GREEN ? FIREBALL_HIT_BOX_TALL : FIREBALL_HIT_BOX_MEDIUM;
     }
 
     default void killInAPoof() {

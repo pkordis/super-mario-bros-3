@@ -18,6 +18,7 @@ import static house.x1337.app.smb3.GameConstants.PLAYER_SKID_VELOCITY_THRESHOLD;
 import static house.x1337.app.smb3.GameConstants.PLAYER_SPREAD_EAGLE_THRESHOLD;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
@@ -39,6 +40,7 @@ import static house.x1337.app.smb3.game.object.level.KillTallyAware.MAX_KILL_TAL
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
+import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.FIRE_TRANSITION_TICKS;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.HURT_INVINCIBILITY_TICKS;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.NORMAL_TRANSITION_TICKS;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.RACCOON_TRANSITION_TICKS;
@@ -195,7 +197,16 @@ public interface LevelScenePlayerRuntimeStateAware
     }
 
     /**
-     * Begins the Normal→Shrunk shrink a damaging hit causes: the suit is queued as small, the grow counter is
+     * Begins the turn into Fire Mario: gameplay halts for {@link PlayerRuntimeState#FIRE_TRANSITION_TICKS} ticks while
+     * the new suit flashes through the star's palettes.
+     */
+    default void turnToFire() {
+        getRuntimeState().setQueuedMode(FIRE);
+        getRuntimeState().setFireFlashCounter(FIRE_TRANSITION_TICKS);
+        neutraliseMotionForTransition();
+    }
+
+    /** a damaging hit causes: the suit is queued as small, the grow counter is
      * set to {@link PlayerRuntimeState#NORMAL_TRANSITION_TICKS} and the flashing invincibility to
      * {@link PlayerRuntimeState#HURT_INVINCIBILITY_TICKS}.
      *

@@ -5,12 +5,14 @@ import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.SoundEffect.FIREBALL;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TAIL_WAG;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
+import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.FIREBALL_THROW_POSE_TICKS;
 
 public interface LevelScenePlayerActionCapable
     extends
@@ -35,6 +37,26 @@ public interface LevelScenePlayerActionCapable
         // In air: ducking flag is frozen (if already
         // ducking when airborne, keep it; if not, keep it unset). No action
         // needed — the flag persists from whatever it was before takeoff.
+    }
+
+    /**
+     * Whether a fireball may be thrown now: the fire key was pressed on this tick, and the player is Fire Mario, not
+     * ducking, kicking or in a pipe.
+     */
+    default boolean canThrowFireball() {
+        final PlayerRuntimeState runtimeState = getRuntimeState();
+        return runtimeState.isFireballThrowRequested()
+            && getMode().throwsFireballs()
+            && !runtimeState.isDucking()
+            && !runtimeState.isKicking()
+            && !runtimeState.isInPipe();
+    }
+
+    /** Takes the throwing pose, with the throw sound; the fireball itself is its manager's. */
+    default void throwFireball() {
+        getRuntimeState().setFireballThrowRequested(false);
+        getRuntimeState().setFireballThrowCountdown(FIREBALL_THROW_POSE_TICKS);
+        getSoundPlayer().play(FIREBALL);
     }
 
     default void tickTailAttackCountdown() {

@@ -24,6 +24,8 @@ import static java.lang.Math.clamp;
 @Data
 @Prototype
 public class PlayerRuntimeState implements KillTallyAware {
+    public static final int FIRE_TRANSITION_TICKS = 31;
+    public static final int FIREBALL_THROW_POSE_TICKS = 11;
     public static final int HURT_INVINCIBILITY_TICKS = 113;
     public static final int KICK_POSE_TICKS = 13;
     public static final int MAX_SLIDE_VELOCITY = 64;
@@ -54,6 +56,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private PlayerMovement movement = STILL;
     private boolean airFlipping;
     private boolean ducking;
+    private boolean fireballThrowRequested;
     private boolean hitCeiling;
     private boolean noteBlockBoosted;
     private boolean ridingNoteBlock;
@@ -67,6 +70,8 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean warpAscending;
     private boolean wasCarrying;
     private int deathPauseCounter;
+    private int fireFlashCounter;
+    private int fireballThrowCountdown;
     private int flyTimeToggle;
     private int growShrinkCounter;
     private int hurtInvincibilityCounter;
@@ -181,7 +186,27 @@ public class PlayerRuntimeState implements KillTallyAware {
     }
 
     public boolean isTransitioning() {
-        return isChangingSize() || isTurningToRaccoon();
+        return isChangingSize() || isTurningToRaccoon() || isFlashingIntoFire();
+    }
+
+    public boolean isFlashingIntoFire() {
+        return fireFlashCounter > 0;
+    }
+
+    public void decrementFireFlash() {
+        if (fireFlashCounter > 0) {
+            fireFlashCounter--;
+        }
+    }
+
+    public boolean isThrowingFireball() {
+        return fireballThrowCountdown > 0;
+    }
+
+    public void decrementFireballThrow() {
+        if (fireballThrowCountdown > 0) {
+            fireballThrowCountdown--;
+        }
     }
 
     public void startDying() {

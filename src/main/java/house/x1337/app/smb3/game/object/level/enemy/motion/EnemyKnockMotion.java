@@ -10,6 +10,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @RequiredArgsConstructor
 public final class EnemyKnockMotion {
     public static final int BUMP_LAUNCH_Y_VELOCITY_FIXED_POINT = -48;
+    public static final int FIREBALL_KILL_LAUNCH_Y_VELOCITY_FIXED_POINT = -52;
     public static final int GRAVITY_FIXED_POINT = 3;
     public static final int KNOCK_X_VELOCITY_FIXED_POINT = 8;
     public static final int LAUNCH_Y_VELOCITY_FIXED_POINT = -80;

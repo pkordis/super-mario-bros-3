@@ -14,6 +14,8 @@ import house.x1337.app.smb3.game.camera.LevelSceneVerticalScroll;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.CarriableLevelObject;
+import house.x1337.app.smb3.game.object.level.projectile.PlayerFireballMotionManager;
+import house.x1337.app.smb3.game.object.level.reward.FireFlower;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.object.level.reward.SuperLeaf;
 import house.x1337.app.smb3.game.player.PlayerData;
@@ -34,6 +36,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.GameConstants.PLAYER_DEATH_FALL_MAX;
 import static house.x1337.app.smb3.GameConstants.PLAYER_DEATH_GRAVITY;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
@@ -280,6 +283,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // advanced is a lag flag that lies, and this one gates every pickup.
         advanceCarryLag();
 
+        // A throw is asked for only on a tick that reaches the throw check below
+        runtimeState.setFireballThrowRequested(false);
+
         // The vertical scroll, for the same reason: every tick starts from a camera at rest, and only a tick that
         // reaches updateVerticalScroll below moves it. A tick that returns early would otherwise leave the previous
         // tick's camera move in place, and the render frames between ticks would keep easing across it, so the view
@@ -455,6 +461,13 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             // broadphase pass, keeping the player and object passes separate.
             resolveTailAttackAgainstBlocks();
         }
+        if (mode.throwsFireballs()) {
+            // The fireballs' manager throws it once every object has moved this tick
+            if (inputHandler.consumePress(HANDLER_RUN)) {
+                runtimeState.setFireballThrowRequested(true);
+                getBean(PlayerFireballMotionManager.class).requestThrow(this);
+            }
+        }
 
         // Special tiles such as pipes are handled after solid-tile and tail-block collision.
         // Going into a pipe ends the tick there: the player is drawn and the rest of the update is skipped.
@@ -482,6 +495,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         // The kick pose timer, decremented in that same block right after the frame was chosen and so for
         // the same reason.
         tickKickPose();
+        runtimeState.decrementFireballThrow();
 
         // Advance the vertical camera scroll (locked at the level bottom unless
         // flying/climbing).
@@ -502,6 +516,8 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             if (getMode() == SHRUNK) {
                 setMode(NORMAL);
             } else if (getMode() == NORMAL) {
+                setMode(FIRE);
+            } else if (getMode() == FIRE) {
                 setMode(RACCOON);
             } else {
                 setMode(SHRUNK);
@@ -593,6 +609,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             getSoundPlayer().play(SoundEffect.ONE_UP);
         } else if (mode == SHRUNK) {
             turnToNormal();
+            getSoundPlayer().play(POWER_UP);
+        } else if (reward instanceof FireFlower && mode != FIRE) {
+            turnToFire();
             getSoundPlayer().play(POWER_UP);
         } else if (reward instanceof SuperLeaf && mode != RACCOON) {
             turnToRaccoon();

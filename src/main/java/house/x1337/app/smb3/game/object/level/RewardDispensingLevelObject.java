@@ -3,9 +3,11 @@ package house.x1337.app.smb3.game.object.level;
 import house.x1337.app.smb3.enumeration.ItemType;
 import house.x1337.app.smb3.enumeration.RewardDispenseSide;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
+import house.x1337.app.smb3.game.object.level.reward.FireFlower;
 import house.x1337.app.smb3.game.object.level.reward.Starman;
 import house.x1337.app.smb3.game.object.level.reward.SuperLeaf;
 import house.x1337.app.smb3.game.object.level.reward.SuperMushroom;
+import house.x1337.app.smb3.game.object.level.reward.motion.FireFlowerMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.motion.StarmanMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.motion.SuperLeafMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.motion.SuperMushroomMotionManager;
@@ -47,6 +49,9 @@ public interface RewardDispensingLevelObject extends LevelObject {
             case COIN:
                 onCoinDispensed(levelScenePlayer);
                 break;
+            case FIRE_FLOWER:
+                onFireFlowerDispensed(levelScenePlayer, side);
+                break;
             case SUPER_LEAF:
                 onSuperLeafDispensed(levelScenePlayer, side);
                 break;
@@ -85,6 +90,19 @@ public interface RewardDispensingLevelObject extends LevelObject {
             superLeaf.dropOutOfTheBlockBelow();
         }
         getBean(SuperLeafMotionManager.class).spawn(superLeaf);
+    }
+
+    /** Dispenses a Fire Flower, which rises out of the block like a mushroom. */
+    default void onFireFlowerDispensed(
+        final LevelScenePlayer levelScenePlayer,
+        final RewardDispenseSide side
+    ) {
+        final FireFlower fireFlower = getBean(FireFlower.class, levelScenePlayer.getGameEngine(), getOffset());
+        if (side == BELOW) {
+            fireFlower.dropOutOfTheBlockBelow();
+        }
+        getBean(FireFlowerMotionManager.class).spawn(fireFlower);
+        getSoundPlayer().play(POWER_UP_BLOCK);
     }
 
     /** Dispenses a star. It is never swapped for a mushroom, whatever the player's size. */

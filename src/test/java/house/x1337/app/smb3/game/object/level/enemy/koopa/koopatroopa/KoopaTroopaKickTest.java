@@ -561,6 +561,36 @@ class KoopaTroopaKickTest {
         verify(bystander, never()).onStruckByKickedObject(anyInt());
     }
 
+    @Test
+    @DisplayName("A troopa killed by a rolling shell falls away as an upside-down shell")
+    void aShellKillTurnsTheTroopaUpsideDown() {
+        // Prepare
+        final KoopaTroopa troopa = troopaAt(SHELL_COLUMN, SHELL_ROW);
+
+        // Execute
+        troopa.onStruckByKickedObject(CHAIN_KNOCK);
+
+        // Verify
+        assertThat(troopa.getState()).isEqualTo(KILLED);
+        assertThat(troopa.isShellShowing()).isTrue();
+        assertThat(troopa.isUpsideDown()).isTrue();
+    }
+
+    @Test
+    @DisplayName("A troopa killed by a fireball falls away as an upside-down shell")
+    void aFireballKillTurnsTheTroopaUpsideDown() {
+        // Prepare
+        final KoopaTroopa troopa = troopaAt(SHELL_COLUMN, SHELL_ROW);
+
+        // Execute
+        troopa.onStruckByFireball(CHAIN_KNOCK);
+
+        // Verify
+        assertThat(troopa.getState()).isEqualTo(KILLED);
+        assertThat(troopa.isShellShowing()).isTrue();
+        assertThat(troopa.isUpsideDown()).isTrue();
+    }
+
     // -------------------------------------------------------------------------
     // Hurting the player
     // -------------------------------------------------------------------------

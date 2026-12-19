@@ -116,6 +116,11 @@ public final class Coin implements AnimatableLevelObject, BreakableBrickCapabili
     }
 
     @Override
+    public boolean isWeaponImmune() {
+        return true;
+    }
+
+    @Override
     public boolean isCollidable() {
         return isBrickSubstituted();
     }
