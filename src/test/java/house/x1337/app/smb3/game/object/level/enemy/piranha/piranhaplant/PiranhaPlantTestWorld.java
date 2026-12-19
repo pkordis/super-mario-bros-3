@@ -74,6 +74,7 @@ final class PiranhaPlantTestWorld implements AutoCloseable {
 
         activeObjectGrid = mock(ActiveObjectGrid.class);
         when(gameEngine.getScreenPixelGrid()).thenReturn(new ScreenPixelGrid());
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getActiveObjectGrid()).thenReturn(activeObjectGrid);

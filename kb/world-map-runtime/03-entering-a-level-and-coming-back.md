@@ -12,6 +12,8 @@
   node is taken down, and the scene runs from its start in the run's power-up with a fresh timer
   (`LevelRunStart(mode, true)`, `runLevelScene`). Then it fades in (`STANDARD`).
 - **In the level** everything is as in Run Level: pipes, R to restart the level (from its own start, small).
+- **A spade panel** plays the spade game instead of a scene, with the same entry and a fade back to the map, cleared
+  whether won or lost (`kb/spade-game.md`).
 - **Coming back**: `LevelCompletedEvent` (the card taken and the exit played) or `PlayerDiedEvent` (the death's end) fades
   out, takes the level down (`leaveLevelScene`), returns the run from the level and builds the map again
   (`buildWorldMap`), then fades in. The map fades in with the player on the Level's cell. A completed Level is

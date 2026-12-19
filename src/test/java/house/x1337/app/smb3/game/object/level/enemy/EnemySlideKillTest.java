@@ -15,6 +15,7 @@ import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroop
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.animator.KoopaTroopaAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -57,6 +58,7 @@ class EnemySlideKillTest {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(16, 8));
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(mock(StaticEnvironmentCollisionGrid.class));
         when(gameEngine.getActiveObjectGrid()).thenReturn(mock(ActiveObjectGrid.class));

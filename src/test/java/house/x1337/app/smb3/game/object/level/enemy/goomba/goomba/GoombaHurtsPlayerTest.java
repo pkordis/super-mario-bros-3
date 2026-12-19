@@ -71,6 +71,7 @@ class GoombaHurtsPlayerTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
 
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
 

@@ -274,6 +274,7 @@ class CoinPowerSwitchSubstitutionTest {
         final Geometry bakedLayerGeometry = bakedLayerGeometry();
 
         final GameEngine engine = mock(GameEngine.class);
+        when(engine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(engine.getLevelScene()).thenReturn(levelScene);
         when(engine.getCollisionGrid()).thenReturn(collisionGrid);
         when(engine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);

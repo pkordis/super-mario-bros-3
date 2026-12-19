@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.BONUS_GAME;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_LEFT_PIXELS;
 import static house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager.SPAWN_LOOK_AHEAD_RIGHT_PIXELS;
@@ -27,7 +28,11 @@ public final class LevelCompletionCardSpawner {
 
     public void reset() {
         final GameContext gameContext = gameEngine.getGameContext();
-        final Coordinates xy = gameContext == WORLD_MAP ? null : gameEngine.getLevelScene().getLevelCompletionCard();
+        // Only a level scene has a card; the map and the spade game have none
+        final boolean inALevel = gameContext != WORLD_MAP && gameContext != BONUS_GAME;
+        final Coordinates xy = inALevel && gameEngine.getLevelScene() != null
+            ? gameEngine.getLevelScene().getLevelCompletionCard()
+            : null;
         cell = xy == null || xy.x() < 0 || xy.y() < 0 ? null : xy;
         spawned = false;
     }

@@ -76,6 +76,7 @@ class WoodBlockTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         final Map<Class<?>, Object> beans = Map.ofEntries(
             Map.entry(SoundPlayer.class, soundPlayer),
             Map.entry(WoodBlockAnimator.class, woodBlockAnimator),

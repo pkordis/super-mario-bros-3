@@ -3,6 +3,7 @@ package house.x1337.app.smb3.game.object.level.projectile;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
+import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
@@ -42,6 +43,7 @@ class PlayerFireballTest {
     private static final int TILE = 16;
     private static final AxisAlignedBoundingBox SCREEN = new AxisAlignedBoundingBox(0, 0, 256, 240);
 
+    private final GameEngine gameEngine = mock(GameEngine.class);
     private final SoundPlayer soundPlayer = mock(SoundPlayer.class);
     private final StaticEnvironmentCollisionGrid grid = mock(StaticEnvironmentCollisionGrid.class);
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
@@ -50,6 +52,7 @@ class PlayerFireballTest {
     void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(soundPlayer);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         terrain(cell -> null);
     }
 
@@ -450,7 +453,7 @@ class PlayerFireballTest {
     }
 
     private PlayerFireball fireballWithTestPointAt(final int testX, final int testY, final boolean movingRight) {
-        return new PlayerFireball(null, testX - 8, testY - 14, movingRight);
+        return new PlayerFireball(gameEngine, testX - 8, testY - 14, movingRight);
     }
 
     private LevelObject solid() {

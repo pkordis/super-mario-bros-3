@@ -24,10 +24,14 @@ class SpritePlacementGuardTest {
     private static final Path SOURCES = Path.of("src", "main", "java");
     private static final Pattern TRANSLATION_SETTER = Pattern.compile("\\.setLocalTranslation\\(");
     private static final Map<String, Integer> FIXED_OFFSETS = Map.ofEntries(
+        // The spade game's pictures, in whole pixels inside the screen node
+        entry("house/x1337/app/smb3/game/bonus/spade/SpadeGameScreen.java", 1),
         // The grid itself
         entry("house/x1337/app/smb3/game/camera/ScreenPixelGrid.java", 1),
         // The tile layers at the origin, and the camera target's starting point, which is not drawn
         entry("house/x1337/app/smb3/game/engine/GameEngineRenderer.java", 2),
+        // The spade game's camera target, which is not drawn and never moves
+        entry("house/x1337/app/smb3/game/engine/bonus/SpadeGameContext.java", 1),
         // The fade's bands, laid out in the screen's own space
         entry("house/x1337/app/smb3/game/engine/fade/FadeOverlayState.java", 1),
         // An inventory award in flight, in whole pixels of the window's own space

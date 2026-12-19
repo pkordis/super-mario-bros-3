@@ -7,7 +7,6 @@ import house.x1337.app.smb3.game.hud.InventoryItemFlightPlanner;
 import house.x1337.app.smb3.game.level.scene.BakedLayerEraser;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.model.event.LevelCompletedEvent;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.Dimensions;
@@ -20,7 +19,6 @@ import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_PLATFORM;
-import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.SoundEffect.INVENTORY_FLIP;
 import static house.x1337.app.smb3.game.engine.fade.FadingEngine.BACKGROUND;
@@ -90,7 +88,7 @@ public final class ToadHouseVisit implements GameRenderer {
     }
 
     private void showOpened(final ToadHouseChest chest) {
-        getBean(SoundPlayer.class).play(INVENTORY_FLIP);
+        gameEngine.getSoundPlayer().play(INVENTORY_FLIP);
         final LevelScene levelScene = gameEngine.getLevelScene();
         eraseClosedTop(chest, levelScene.getDimensions());
         openedTop = fromTexture(

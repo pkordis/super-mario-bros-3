@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.PlayerData;
+import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -77,6 +78,7 @@ class PlayerAutoScrollTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(40, 20));
         when(levelScene.getScrollMode()).thenReturn(X_AXIS_AUTO_NORMAL);
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getFadingEngine()).thenReturn(new FadingEngine());

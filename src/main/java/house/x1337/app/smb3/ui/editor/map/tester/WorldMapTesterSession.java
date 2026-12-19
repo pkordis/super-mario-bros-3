@@ -14,6 +14,7 @@ import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.model.event.GameOverEvent;
 import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.SpadeGameEndedEvent;
 import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequestedEvent;
 import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequestedEvent;
 import house.x1337.app.smb3.model.game.player.PlayerIdentity;
@@ -33,8 +34,9 @@ import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 /**
  * A world map run in the tester: the map first, then each Level entered from it, and back to the map once the level
  * is finished or the player has died. A death costs a life while the screen is black; a death with no lives left is
- * the game over, which closes the tester. A level restarts on R as in Run Level; R on the map does nothing. See
- * kb/world-map-runtime.md, "Entering a level and coming back".
+ * the game over, which closes the tester. A level restarts on R as in Run Level; R on the map does nothing. A spade
+ * panel plays the spade game instead of a level, and comes back to the map cleared, won or lost. See
+ * kb/world-map-runtime.md, "Entering a level and coming back", and kb/spade-game.md.
  */
 @Getter
 @Prototype
@@ -43,6 +45,7 @@ public class WorldMapTesterSession extends TesterSession {
     private final WorldMapRun worldMapRun;
     private final LevelSceneService levelSceneService;
     private boolean travelling;
+    private boolean inTheSpadeGame;
 
     public WorldMapTesterSession(
         final GameEngine gameEngine,
@@ -62,6 +65,7 @@ public class WorldMapTesterSession extends TesterSession {
         getGameEventBus().subscribe(WorldMapLevelEntryRequestedEvent.class, this::onLevelEntryRequested);
         getGameEventBus().subscribe(WorldMapLevelCompletionRequestedEvent.class, this::onLevelCompletionRequested);
         getGameEventBus().subscribe(GameOverEvent.class, event -> onGameOver());
+        getGameEventBus().subscribe(SpadeGameEndedEvent.class, event -> onSpadeGameEnded());
     }
 
     void onGameOver() {
@@ -70,7 +74,7 @@ public class WorldMapTesterSession extends TesterSession {
 
     @Override
     public void requestLevelSceneRestart() {
-        if (worldMapRun.isInLevel() && !travelling) {
+        if (worldMapRun.isInLevel() && !travelling && !inTheSpadeGame) {
             super.requestLevelSceneRestart();
         }
     }
@@ -99,6 +103,10 @@ public class WorldMapTesterSession extends TesterSession {
             return;
         }
         final Level level = event.getLevel();
+        if (worldMapRun.isSpadeGame(level)) {
+            enterTheSpadeGame(level);
+            return;
+        }
         final Optional<LevelScene> levelScene = worldMapRun.isToadHouse(level)
             ? levelSceneService.findToadHouse()
             : levelSceneService.findById(level.getLevelSceneId());
@@ -169,6 +177,43 @@ public class WorldMapTesterSession extends TesterSession {
         detachTheMap();
         runLevelScene(levelScene, new LevelRunStart(worldMapRun.getMode(), true));
         fadingEngine().fadeIn(STANDARD, () -> travelling = false);
+    }
+
+    /** Enters the spade game behind the closing border, as a level is entered. */
+    private void enterTheSpadeGame(final Level level) {
+        travelling = true;
+        worldMapRun.enter(level);
+        getSoundPlayer().stopMusic();
+        getSoundPlayer().play(LEVEL_START);
+        fadingEngine().closeTheBorder(() -> getGameEngine().enqueue(this::arriveInTheSpadeGame));
+    }
+
+    private void arriveInTheSpadeGame() {
+        detachTheMap();
+        leaveLevelScene();
+        inTheSpadeGame = true;
+        getGameEngine().buildSpadeGame(worldMapRun.getMode());
+        fadingEngine().fadeIn(STANDARD, () -> travelling = false);
+    }
+
+    /**
+     * Back to the map after the spade game, won or lost: the panel is cleared by the map's player, who keeps the
+     * power-up they came in with.
+     */
+    void onSpadeGameEnded() {
+        if (travelling || !inTheSpadeGame) {
+            return;
+        }
+        travelling = true;
+        final PlayerIdentity identity = getGameEngine().getPlayerData().getIdentity();
+        final PlayerIdentityType clearer = identity == null ? null : identity.getType();
+        fadingEngine().fadeOut(
+            STANDARD,
+            () -> getGameEngine().enqueue(() -> {
+                inTheSpadeGame = false;
+                arriveOnTheMap(true, worldMapRun.getMode(), clearer);
+            })
+        );
     }
 
     private void arriveOnTheMap(

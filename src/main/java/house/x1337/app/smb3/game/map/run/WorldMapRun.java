@@ -83,7 +83,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         final List<WorldMapNpc> nonPlayableCharacters
     ) {
         this.worldMap = tab.toWorldMap();
-        this.levels = List.copyOf(tab.getLevels());
+        this.levels = withSpadeGames(tab.getLevels());
         this.nonPlayableCharacters = List.copyOf(nonPlayableCharacters);
         this.stillNonPlayableCharacters = nonPlayableCharacters.stream().filter(npc -> !isBrother(npc)).toList();
         this.patrol = new WorldMapPatrol(
@@ -109,9 +109,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             && typeAt(ACTIVE_MAP_OBJECTS, cell).filter(type -> type == MAP_LOCK_GATE).isEmpty();
     }
 
+    /** An uncleared Level stops the player, but for a spade panel, which can be walked past without playing it. */
     @Override
     public boolean blocksPassage(final Coordinates cell) {
-        return findLevelAt(cell).filter(level -> !isCleared(level)).isPresent();
+        return findLevelAt(cell).filter(level -> !isCleared(level) && !isSpadeGame(level)).isPresent();
     }
 
     /**
@@ -132,11 +133,12 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
 
     /**
      * The Level the player enters on {@code cell} with A: an NPC's before a level tile's. A Level whose NPC or level
-     * tile is gone, or that has no level scene, is not there. A brother's Level is entered by meeting him instead.
+     * tile is gone, or that has no level scene, is not there; a spade panel's runs the spade game instead of a scene.
+     * A brother's Level is entered by meeting him instead.
      */
     public Optional<Level> findLevelAt(final Coordinates cell) {
         return levels.stream()
-            .filter(level -> level.getCell().equals(cell) && level.getLevelSceneId() != null)
+            .filter(level -> level.getCell().equals(cell) && (level.getLevelSceneId() != null || isSpadeGame(level)))
             .filter(level -> patrol.findBrotherOf(level).isEmpty() && sitsOnItsAnchor(level))
             .min(Comparator.comparing(level -> level.getAnchor() == NPC ? 0 : 1));
     }
@@ -273,6 +275,13 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_TOAD_HOUSE).isPresent();
     }
 
+    /** @return whether the Level sits on a spade panel, which plays the spade game */
+    public boolean isSpadeGame(final Level level) {
+        return level.getAnchor() == TILE
+            && isOnTheMap(level.getCell())
+            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_SPADE_PANEL).isPresent();
+    }
+
     public boolean isCleared(final Level level) {
         return levelClearers.containsKey(level.getId());
     }
@@ -380,7 +389,35 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             return stillNonPlayableCharacters.stream().anyMatch(npc -> npc.cell().equals(level.getCell()));
         }
         return isOnTheMap(level.getCell())
-            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(TileType::isLevelTile).isPresent();
+            && typeAt(PATHS_AND_LEVELS, level.getCell())
+            .filter(type -> type.isLevelTile() || type == MAP_SPADE_PANEL)
+            .isPresent();
+    }
+
+    /** @return the tab's Levels and a Level for every spade panel without one, as a spade panel needs no record */
+    private List<Level> withSpadeGames(final List<Level> stored) {
+        final List<Level> all = new ArrayList<>(stored);
+        if (worldMap.getLayer(PATHS_AND_LEVELS) == null) {
+            return List.copyOf(all);
+        }
+        final Tile[][] tiles = worldMap.getLayer(PATHS_AND_LEVELS).getTiles();
+        for (int row = 0; row < tiles.length; row++) {
+            for (int column = 0; column < tiles[row].length; column++) {
+                final Tile tile = tiles[row][column];
+                final Coordinates cell = Coordinates.of(column, row);
+                if (tile != null
+                    && tile.getType() == MAP_SPADE_PANEL
+                    && stored.stream().noneMatch(level -> level.isAt(TILE, cell))) {
+                    all.add(Level.builder()
+                        .worldMapId(worldMap.getId())
+                        .anchor(TILE)
+                        .cell(cell)
+                        .time(0)
+                        .build());
+                }
+            }
+        }
+        return List.copyOf(all);
     }
 
     private Optional<TileType> typeAt(

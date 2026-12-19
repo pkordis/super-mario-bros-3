@@ -80,6 +80,7 @@ class BlockSoundTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         final Geometry bakedLayerGeometry = bakedLayerGeometry();
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);

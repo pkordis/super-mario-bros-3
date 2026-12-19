@@ -81,6 +81,7 @@ class WorldMapPlayerInventoryItemsTest {
     @BeforeEach
     void prepare() {
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         worldMapRun = mock(WorldMapRun.class);
         walk = mock(WorldMapWalk.class);
         input = mock(PlayerInputHandler.class);

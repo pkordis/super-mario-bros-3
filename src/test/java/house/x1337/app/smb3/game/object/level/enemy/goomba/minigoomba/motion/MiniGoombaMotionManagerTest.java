@@ -67,6 +67,7 @@ class MiniGoombaMotionManagerTest {
         final CameraState cameraState = mock(CameraState.class);
         when(cameraState.getActiveObjectRegion(0)).thenReturn(new AxisAlignedBoundingBox(0, 0, 256, 240));
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getLevelFrameCounter()).thenReturn(new LevelFrameCounter());

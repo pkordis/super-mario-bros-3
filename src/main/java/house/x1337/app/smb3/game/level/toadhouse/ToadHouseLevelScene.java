@@ -6,7 +6,6 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.text.DialogFont;
 import house.x1337.app.smb3.service.InventoryItemService;
 import lombok.RequiredArgsConstructor;
@@ -76,7 +75,7 @@ public final class ToadHouseLevelScene implements LevelSceneContext {
         if (message == null || gameEngine.getFadingEngine().isHaltingGameplay()) {
             return;
         }
-        message.tick().ifPresent(getBean(SoundPlayer.class)::play);
+        message.tick().ifPresent(gameEngine.getSoundPlayer()::play);
         if (findPlayerOne().orElse(null) instanceof final LevelScenePlayer levelPlayer) {
             levelPlayer.getInputHandler().holdPlayerInput(message.isHoldingThePlayer());
             levelPlayer.setFrozen(message.isHoldingThePlayer());

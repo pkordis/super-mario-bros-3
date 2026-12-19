@@ -99,6 +99,7 @@ class PlayerWarpTripTest {
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         when(levelScene.getPortals()).thenReturn(portals);
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCameraState()).thenReturn(cameraState);
         when(gameEngine.getFadingEngine()).thenReturn(fadingEngine);

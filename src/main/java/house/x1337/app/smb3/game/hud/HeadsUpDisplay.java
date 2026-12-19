@@ -25,7 +25,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 import static house.x1337.app.smb3.GameConstants.PMETER_LEVELS;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.game.player.PlayerData.CARD_SLOTS;
 
 /**
@@ -107,7 +107,7 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
 
     @Override
     public boolean isTimerAlwaysShown() {
-        return gameEngine.getGameContext() == WORLD_MAP;
+        return gameEngine.getGameContext() != LEVEL_SCENE;
     }
 
     @Override
@@ -147,10 +147,8 @@ public final class HeadsUpDisplay implements HeadsUpDisplayRenderer {
      * Sets the dirty flag if any value changed.
      */
     private void syncStateFromPlayer() {
-        final Player player = gameEngine.getAllPlayers().getFirst();
-        if (player == null) {
-            return;
-        }
+        // The spade game shows the status bar with no player
+        final Player player = gameEngine.getAllPlayers().isEmpty() ? null : gameEngine.getAllPlayers().getFirst();
 
         dirty = !playerDataSnapshot.equals(playerData);
         playerDataSnapshot.updateFrom(playerData);

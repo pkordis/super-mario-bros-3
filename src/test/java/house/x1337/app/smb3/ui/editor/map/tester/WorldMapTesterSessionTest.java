@@ -52,6 +52,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.LEVEL_START;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LEVEL;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_SPADE_PANEL;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -75,6 +76,7 @@ import static org.mockito.Mockito.when;
 class WorldMapTesterSessionTest {
     private static final Coordinates LEVEL_CELL = of(4, 2);
     private static final Coordinates TOAD_HOUSE_CELL = of(6, 2);
+    private static final Coordinates SPADE_CELL = of(1, 2);
     private static final int FADE_TICKS = 60;
 
     private final GameEngine gameEngine = mock(GameEngine.class);
@@ -100,6 +102,7 @@ class WorldMapTesterSessionTest {
 
     @BeforeEach
     void prepare() {
+        when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(SoundPlayer.class)).thenReturn(soundPlayer);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(GameEventBus.class)).thenReturn(gameEventBus);
@@ -374,6 +377,27 @@ class WorldMapTesterSessionTest {
     }
 
     @Test
+    @DisplayName("A spade panel closes the border into the spade game, whose end fades back to the map, cleared")
+    void aSpadePanelPlaysTheSpadeGame() {
+        // Prepare
+        final Level spade = run.findLevelAt(SPADE_CELL).orElseThrow();
+
+        // Execute
+        session.onLevelEntryRequested(new WorldMapLevelEntryRequestedEvent(spade));
+        runTheFades();
+        session.requestLevelSceneRestart();
+        session.onSpadeGameEnded();
+        runTheFades();
+
+        // Verify
+        verify(soundPlayer).play(LEVEL_START);
+        verify(gameEngine).buildSpadeGame(run.getMode());
+        verify(gameEngine, never()).buildLevel(any());
+        verify(gameEngine).buildWorldMap();
+        assertThat(run.isCleared(spade)).isTrue();
+        assertThat(run.isInLevel()).isFalse();
+    }
+    @Test
     @DisplayName("The tester tab is titled World Map Tester")
     void theTesterTitle() {
         // Execute & Verify
@@ -410,6 +434,10 @@ class WorldMapTesterSessionTest {
         layers.get(PATHS_AND_LEVELS).getTiles()[TOAD_HOUSE_CELL.y()][TOAD_HOUSE_CELL.x()] = Tile.builder()
             .id(2002)
             .type(MAP_TOAD_HOUSE)
+            .build();
+        layers.get(PATHS_AND_LEVELS).getTiles()[SPADE_CELL.y()][SPADE_CELL.x()] = Tile.builder()
+            .id(2003)
+            .type(MAP_SPADE_PANEL)
             .build();
         return WorldMap.builder().dimensions(new WorldMapDimensions(8, 5)).layers(layers).build();
     }

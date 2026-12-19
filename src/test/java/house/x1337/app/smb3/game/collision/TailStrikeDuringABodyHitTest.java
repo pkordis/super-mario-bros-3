@@ -65,6 +65,7 @@ class TailStrikeDuringABodyHitTest {
         // The player is built at the scene's spawn point.
         when(levelScene.getSpawnPoint()).thenReturn(of(0, 0));
         gameEngine = mock(GameEngine.class);
+        when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         playerData = mock(PlayerData.class);
 

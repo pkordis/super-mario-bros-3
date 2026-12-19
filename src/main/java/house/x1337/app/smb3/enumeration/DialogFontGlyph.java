@@ -14,10 +14,13 @@ import java.util.Locale;
 @Getter
 @RequiredArgsConstructor
 public enum DialogFontGlyph {
+    EXCLAMATION('!'),
     LOWER_A('a'),
     LOWER_B('b'),
     LOWER_C('c'),
+    LOWER_D('d'),
     LOWER_E('e'),
+    LOWER_G('g'),
     LOWER_H('h'),
     LOWER_I('i'),
     LOWER_K('k'),
@@ -32,10 +35,13 @@ public enum DialogFontGlyph {
     LOWER_W('w'),
     LOWER_X('x'),
     LOWER_Y('y'),
+    LOWER_Z('z'),
     PERIOD('.'),
     SPACE(' '),
     UPPER_I('I'),
-    UPPER_P('P');
+    UPPER_L('L'),
+    UPPER_P('P'),
+    UPPER_Y('Y');
 
     private final char character;
 
