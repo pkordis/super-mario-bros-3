@@ -7,7 +7,7 @@ import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.PortalService;
@@ -298,7 +298,7 @@ class PortalTransitTest {
     @DisplayName("A warp note block without a portal restarts the level, with no fade")
     void aWarpWithoutAPortalRestarts() {
         // Execute
-        transit.onPortalTransitRequested(PortalTransitRequested.builder().inputHandlerId("handler-1").build());
+        transit.onPortalTransitRequested(PortalTransitRequestedEvent.builder().inputHandlerId("handler-1").build());
 
         // Verify
         verify(host).requestLevelSceneRestart();
@@ -347,8 +347,8 @@ class PortalTransitTest {
         return portal;
     }
 
-    private static PortalTransitRequested request(final String portalId) {
-        return PortalTransitRequested.builder().portalId(portalId).inputHandlerId("handler-1").build();
+    private static PortalTransitRequestedEvent request(final String portalId) {
+        return PortalTransitRequestedEvent.builder().portalId(portalId).inputHandlerId("handler-1").build();
     }
 
     /** Runs what the engine would run at the start of its next frame. */

@@ -41,8 +41,8 @@
     every suit's animator, in the level and past its right edge alike. The cycle counts from the walk frame the player
     had at the touch rather than from a global counter; the start phase is not visible. Until SMB3-70 the walk-off
     used the ordinary walk timing, a step every 5 ticks. `PlayerRunOffWalkAnimationTest` covers both.
-  - Until SMB3-46, `LevelCompletion` published `LevelCompleted` once the player's X passed the camera's right edge.
-    SMB3-46 replaced that with the ROM's exit (below). `TestSessionEventListener` turns `LevelCompleted` into
+  - Until SMB3-46, `LevelCompletion` published `LevelCompletedEvent` once the player's X passed the camera's right edge.
+    SMB3-46 replaced that with the ROM's exit (below). `TestSessionEventListener` turns `LevelCompletedEvent` into
     `requestLevelSceneRestart()`, the R path. A player who dies on the way never completes the level.
   - A carried object is let go because `isCarryButtonHeld()` reads B through the handler.
 - **Not ported:** hiding the player's sprites once off screen (`EndLevelCard_ClearPlayerIfOff`); the port's player is

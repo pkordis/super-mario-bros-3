@@ -13,7 +13,7 @@ import house.x1337.app.smb3.game.map.run.WorldMapWalk;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.input.PlayerInputHandler;
-import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequestedEvent;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,7 +80,7 @@ class WorldMapPlayerLevelCompleteTest {
         player.updateFrame();
 
         // Verify
-        verify(gameEngine).publish(new WorldMapLevelCompletionRequested(level));
+        verify(gameEngine).publish(new WorldMapLevelCompletionRequestedEvent(level));
     }
 
     @Test
@@ -93,7 +93,7 @@ class WorldMapPlayerLevelCompleteTest {
         player.updateFrame();
 
         // Verify
-        verify(gameEngine, never()).publish(any(WorldMapLevelCompletionRequested.class));
+        verify(gameEngine, never()).publish(any(WorldMapLevelCompletionRequestedEvent.class));
     }
 
     @Test
@@ -109,6 +109,6 @@ class WorldMapPlayerLevelCompleteTest {
         player.updateFrame();
 
         // Verify
-        verify(gameEngine, never()).publish(any(WorldMapLevelCompletionRequested.class));
+        verify(gameEngine, never()).publish(any(WorldMapLevelCompletionRequestedEvent.class));
     }
 }

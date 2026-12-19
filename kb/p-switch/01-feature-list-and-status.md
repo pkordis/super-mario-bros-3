@@ -12,7 +12,7 @@
 | 7 | Spawn poof cloud | **done** |
 
 The stomp's "Wham!" plays `SoundEffect.CANNONBALL` from `SwitchBlock.onCollisionFromAbove` (SMB3-68). The music
-swap is not triggered by the switch itself: `LevelMusic` follows `PowerSwitchActivated` / `PowerSwitchExpired`, and
+swap is not triggered by the switch itself: `LevelMusic` follows `PowerSwitchActivatedEvent` / `PowerSwitchExpiredEvent`, and
 reads `PowerSwitchTimeWindow.isActive()` when a level is built.
 
 ---

@@ -1,6 +1,6 @@
 package house.x1337.app.smb3.game.player;
 
-import house.x1337.app.smb3.model.event.PlayerTimerExpired;
+import house.x1337.app.smb3.model.event.PlayerTimerExpiredEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +33,7 @@ class PlayerTimerUnlimitedTest {
         assertThat(timer.getTime()).isZero();
         assertThat(timer.isShown()).as("The status bar shows 000").isTrue();
         assertThat(timer.isActive()).isFalse();
-        verify(timer, never()).publish(any(PlayerTimerExpired.class));
+        verify(timer, never()).publish(any(PlayerTimerExpiredEvent.class));
     }
 
     @Test

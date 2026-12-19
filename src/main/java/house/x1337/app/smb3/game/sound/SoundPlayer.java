@@ -12,8 +12,8 @@ import house.x1337.app.smb3.enumeration.SoundChannel;
 import house.x1337.app.smb3.enumeration.SoundChannelRule;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.event.GameEventBus;
-import house.x1337.app.smb3.model.event.GameEngineStopped;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.GameEngineStoppedEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,9 +50,9 @@ import static house.x1337.app.smb3.enumeration.SoundChannelRule.WAITS_FOR_SILENC
  * The music is not muted. Each play is a node of its own rather than an instance of the effect's node precisely so it
  * can be stopped: jME cannot stop an instance.
  *
- * <p>A jingle that plays to its end publishes {@link SoundPlayComplete}, from {@link #update(float)} on the engine's
- * update thread. A jingle stopped or replaced first publishes nothing. On an engine without an audio renderer (a
- * headless one, for example) nothing is heard, but a jingle still ends: once its length, read from its file by
+ * <p>A jingle that plays to its end publishes {@link SoundPlayCompleteEvent}, from {@link #update(float)} on the
+ * engine's update thread. A jingle stopped or replaced first publishes nothing. On an engine without an audio renderer
+ * (a headless one, for example) nothing is heard, but a jingle still ends: once its length, read from its file by
  * {@link OggTrackLength}, has passed. So the game moves on at the same moments with or without a sound device.
  *
  * <p>The player is a singleton and outlives each engine, so every engine hands itself over through
@@ -92,7 +92,7 @@ public final class SoundPlayer {
     public void attach(final Application application) {
         detach();
         attached = true;
-        gameEventBus.subscribe(GameEngineStopped.class, event -> detach());
+        gameEventBus.subscribe(GameEngineStoppedEvent.class, event -> detach());
         if (application.getAudioRenderer() == null) {
             log.info("No audio renderer: sound is off for this engine, and jingles end after their length");
             return;
@@ -106,8 +106,8 @@ public final class SoundPlayer {
     }
 
     /**
-     * Publishes {@link SoundPlayComplete} once the current jingle has played to its end, and starts again every loop
-     * whose channel has fallen silent. Called once per frame by the engine, on its update thread.
+     * Publishes {@link SoundPlayCompleteEvent} once the current jingle has played to its end, and starts again every
+     * loop whose channel has fallen silent. Called once per frame by the engine, on its update thread.
      *
      * @param timePerFrame the time since the previous frame, in seconds
      */
@@ -116,7 +116,7 @@ public final class SoundPlayer {
         if (jingle != null && jingle.hasEnded(clockSeconds)) {
             final MusicTrack ended = jingle.track();
             jingle = null;
-            gameEventBus.publish(new SoundPlayComplete(ended));
+            gameEventBus.publish(new SoundPlayCompleteEvent(ended));
         }
         heldLoops.removeIf(effect -> {
             if (soundingOn(effect.getChannel()) != null) {
@@ -220,7 +220,7 @@ public final class SoundPlayer {
 
     /**
      * Stops the current track, if any, and plays the given one from its start: looped when the track loops, once
-     * when it is a jingle, which publishes {@link SoundPlayComplete} at its end.
+     * when it is a jingle, which publishes {@link SoundPlayCompleteEvent} at its end.
      *
      * @param track the track to play
      */
@@ -258,7 +258,7 @@ public final class SoundPlayer {
         }
     }
 
-    /** Stops the current track, if any. A jingle stopped here never publishes {@link SoundPlayComplete}. */
+    /** Stops the current track, if any. A jingle stopped here never publishes {@link SoundPlayCompleteEvent}. */
     public void stopMusic() {
         if (music != null) {
             music.stop();

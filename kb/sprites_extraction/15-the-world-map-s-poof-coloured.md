@@ -3,7 +3,7 @@
 
 Banks as in section 12: background `$00-$7F` from the animated pages (`chr020` / `chr021` on page 20), `$80-$BF`
 `chr022`, `$C0-$FF` `chr023`; sprites `chr032` to `chr035`, 64 patterns each. Background tiles are opaque (index 0 is
-`$0F` black); white `$30` is written (255, 255, 255), as in the files already extracted (Mesen's `$30` is FFFEFF).
+`$0F` black); white `$30` is written (255, 255, 255), the project's white (section 18).
 
 | Output | Source |
 |---|---|

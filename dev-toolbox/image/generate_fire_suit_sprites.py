@@ -25,18 +25,19 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_player_frame import render  # noqa: E402
+from nes_colours import rgba  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SPRITES = ROOT / 'src' / 'main' / 'resources' / 'sprites'
 MARIO = SPRITES / 'player' / 'mario'
 CHR_DIRECTORY = os.path.expanduser('~/Projects/smb3dasm/CHR')
 
-RED = (181, 49, 32)
-PEACH = (255, 204, 197)
-BLACK = (0, 0, 0)
-ORANGE = (234, 158, 34)
-WHITE = (255, 255, 255)
-GREEN = (92, 228, 48)
+RED = rgba(0x16)[:3]
+PEACH = rgba(0x36)[:3]
+BLACK = rgba(0x0F)[:3]
+ORANGE = rgba(0x27)[:3]
+WHITE = rgba(0x30)[:3]
+GREEN = rgba(0x2A)[:3]
 FIRE_RECOLOUR = {RED: ORANGE, BLACK: RED, PEACH: PEACH}
 
 # Player frame -> (CHR bank, six patterns). Root bank 84 for the big suits, plus the frame's page offset.

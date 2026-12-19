@@ -9,8 +9,8 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.event.PlayerDeathStarted;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
+import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 import org.junit.jupiter.api.AfterEach;
@@ -75,8 +75,8 @@ class PlayerDeathPowerSwitchTest {
 
         // Verify
         assertThat(powerSwitchTimeWindow.isActive()).isFalse();
-        verify(gameEngine).publish(any(PlayerDeathStarted.class));
-        verify(gameEngine, never()).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine).publish(any(PlayerDeathStartedEvent.class));
+        verify(gameEngine, never()).publish(any(PowerSwitchExpiredEvent.class));
     }
 
     @Test
@@ -90,8 +90,8 @@ class PlayerDeathPowerSwitchTest {
 
         // Verify
         assertThat(powerSwitchTimeWindow.isActive()).isFalse();
-        verify(gameEngine).publish(any(PlayerDeathStarted.class));
-        verify(gameEngine, never()).publish(any(PowerSwitchExpired.class));
+        verify(gameEngine).publish(any(PlayerDeathStartedEvent.class));
+        verify(gameEngine, never()).publish(any(PowerSwitchExpiredEvent.class));
     }
 
     private LevelScenePlayer smallPlayer() {

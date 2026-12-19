@@ -14,7 +14,7 @@ import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.event.GameEvent;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -232,7 +232,7 @@ class PlayerWarpTripTest {
         }
         assertThat(published).hasSize(1);
         assertThat(published.getFirst()).isInstanceOfSatisfying(
-            PortalTransitRequested.class,
+            PortalTransitRequestedEvent.class,
             request -> assertThat(request.getPortalId()).isEqualTo(warpPortal.getId())
         );
         assertThat(player.getPosition().getY()).as("Waits for the fade").isCloseTo(stoppedAt, within(TOLERANCE));
@@ -259,7 +259,7 @@ class PlayerWarpTripTest {
 
         // Verify
         assertThat(published).singleElement().isInstanceOfSatisfying(
-            PortalTransitRequested.class,
+            PortalTransitRequestedEvent.class,
             request -> assertThat(request.getPortalId()).isNull()
         );
     }

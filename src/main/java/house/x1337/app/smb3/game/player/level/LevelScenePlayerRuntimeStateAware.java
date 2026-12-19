@@ -16,8 +16,10 @@ import static house.x1337.app.smb3.GameConstants.PLAYER_DEATH_PAUSE_TICKS;
 import static house.x1337.app.smb3.GameConstants.PLAYER_DEATH_RISE_Y_VELOCITY;
 import static house.x1337.app.smb3.GameConstants.PLAYER_SKID_VELOCITY_THRESHOLD;
 import static house.x1337.app.smb3.GameConstants.PLAYER_SPREAD_EAGLE_THRESHOLD;
+import static house.x1337.app.smb3.GameConstants.PLAYER_TIME_UP_DEATH_PAUSE_TICKS;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
+import static house.x1337.app.smb3.enumeration.PlayerDeathKind.TIME_UP;
 import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
@@ -248,13 +250,39 @@ public interface LevelScenePlayerRuntimeStateAware
     }
 
     default void die() {
+        startTheThroe(THROE, PLAYER_DEATH_PAUSE_TICKS);
+    }
+
+    /**
+     * Kills the player when the clock runs out, whatever their suit: they turn small at once, with no power-down,
+     * so the dead frame is the first one drawn, and hold still longer than in a throe before they rise and fall.
+     */
+    default void dieByTimeUp() {
+        if (getRuntimeState().isDying()) {
+            return;
+        }
+        if (getMode() != SHRUNK) {
+            setMode(SHRUNK);
+        }
+        startTheThroe(TIME_UP, PLAYER_TIME_UP_DEATH_PAUSE_TICKS);
+    }
+
+    private void startTheThroe(
+        final PlayerDeathKind kind,
+        final int pauseTicks
+    ) {
         final PlayerRuntimeState runtimeState = getRuntimeState();
         if (runtimeState.isDying()) {
             return;
         }
         final PlayerPosition position = getPosition();
-        runtimeState.startDying();
-        runtimeState.setDeathPauseCounter(PLAYER_DEATH_PAUSE_TICKS);
+        if (kind == TIME_UP) {
+            runtimeState.startTimeUpDeath();
+        } else {
+            runtimeState.startDying();
+        }
+        runtimeState.setDeathPauseCounter(pauseTicks);
+        runtimeState.setHurtInvincibilityCounter(0);
         runtimeState.standUp();
         runtimeState.stopSliding();
         runtimeState.setPlayerFlyTime(0);
@@ -263,7 +291,7 @@ public interface LevelScenePlayerRuntimeStateAware
         position.setDX(0);
         position.setDY(PLAYER_DEATH_RISE_Y_VELOCITY);
         position.setSlopeDrawOffset(0);
-        announceDeath(THROE);
+        announceDeath(kind);
     }
 
     /**

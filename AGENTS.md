@@ -33,6 +33,14 @@ standing up while still inside it. The hitbox cannot legally occupy the space, s
 
 ---
 
+## When in doubt, replicate the original
+
+When a requirement leaves a behaviour, a value or an approach open, replicate the original game's feature and the
+way it does it (from dasm), rather than inventing one. Say so in the ticket or the report when the original
+differs from what was asked.
+
+---
+
 ## Code (MANDATORY)
 
 - **Before writing or changing any Java code, load the `code-generation-rules` steering** and follow it, together

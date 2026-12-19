@@ -19,11 +19,16 @@ Dependencies: Pillow  (pip install pillow)
 
 import argparse
 import os
+import sys
+from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nes_colours import rgba  # noqa: E402
+
 CHR_DIRECTORY = os.path.expanduser('~/Projects/smb3dasm/CHR')
-COLOURS = [(0, 0, 0, 0), (181, 49, 32, 255), (255, 204, 197, 255), (0, 0, 0, 255)]
+COLOURS = [(0, 0, 0, 0), rgba(0x16), rgba(0x36), rgba(0x0F)]
 EMPTY_PATTERN = 0xF1
 
 

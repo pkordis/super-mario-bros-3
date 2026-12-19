@@ -7,7 +7,7 @@
   `PRG030_897B`, and the fade-in at `PRG030_8B9A` finishes before `Level_MainLoop`. The timer is not reset
   (prg030.asm:4374-4377) and `Player_Suit` is not touched. `Pipe_Transit` (prg029) moves within an area without a
   reload.
-- **Request:** `tickPipeEntering` publishes `PortalTransitRequested(portalId, inputHandlerId)` once.
+- **Request:** `tickPipeEntering` publishes `PortalTransitRequestedEvent(portalId, inputHandlerId)` once.
   `TestSessionEventListener` hands it to `TesterSession.onPortalTransitRequested`, which passes it to
   its `game.level.portal.PortalTransit` (`@Prototype`, created on the first request with the engine, both services,
   the `FadingEngine` and the session as `LevelSceneHost`).

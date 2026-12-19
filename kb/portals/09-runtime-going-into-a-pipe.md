@@ -17,7 +17,7 @@
   - left / right: 0.5 px only while the countdown is at least 16 (`PipeMove_XVel`), 44 ticks and 22 px; the
     sprite is drawn 2 px higher meanwhile (`pipeStepUp()`; the ROM lowers `Player_Y` around the draw only), and is
     not drawn below 16;
-  - the tick reading 0 hides the player and publishes `PortalTransitRequested` once (guarded by
+  - the tick reading 0 hides the player and publishes `PortalTransitRequestedEvent` once (guarded by
     `pipeTransitPublished`), which starts the pipe trip below; without a destination the trip restarts the level as R
     does, and `buildLevel` then restores the camera target, visibility and timer.
 - **Frames** (`BaseLevelScenePlayerAnimator.renderPipePose`, checked before every other pose): face forward going

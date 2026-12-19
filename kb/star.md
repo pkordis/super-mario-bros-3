@@ -44,7 +44,7 @@ the level's frame counter), so it lasts 447 to 448 frames, about 7.5 s. A new st
 | Counter | Effect |
 |---------|--------|
 | 32 or more | The star music plays. The palette changes every frame. |
-| reaches 32 | `StarInvincibilityMusicEnded`: the level's music (or the P-switch's) plays again. |
+| reaches 32 | `StarInvincibilityMusicEndedEvent`: the level's music (or the P-switch's) plays again. |
 | below 32 | The last 64 frames: the palette changes every 4 frames. |
 | 0 | Over. Palette 0. |
 
@@ -65,8 +65,8 @@ scene's own music, so the star music is not resumed there.
 ## 3. Music
 
 `LevelMusic` wants `P_SWITCH` while the P-switch window is open, otherwise `STAR` while the star's music runs,
-otherwise the scene's track. `StarInvincibilityStarted` (every collection, so a second star restarts the track) and
-`StarInvincibilityMusicEnded` (the counter reaching 32, a death, the card) drive it. When the P-switch ends the star
+otherwise the scene's track. `StarInvincibilityStartedEvent` (every collection, so a second star restarts the track) and
+`StarInvincibilityMusicEndedEvent` (the counter reaching 32, a death, the card) drive it. When the P-switch ends the star
 music comes back only if the music has not ended meanwhile.
 
 ## 4. Colours
@@ -85,7 +85,8 @@ four palettes; `StarSpritePalette` makes a recoloured copy of a sprite texture o
 The palette is chosen by the level frame counter: `counter & 3` while the counter is 32 or more, `(counter & 15) >> 2`
 below that (`PlayerRuntimeState.starPalette`). Palette 0 is among them, so the normal colours show a quarter of the
 time, and at the end a quarter of the time slowly. Green and white are the colours of the other reward sprites;
-amber is (252, 152, 56).
+amber is (234, 158, 34), the fire suit's orange. The colours are Mesen's (kb/sprites_extraction.md, "Mesen
+colours"), white kept as (255, 255, 255).
 
 ## 5. The air flip
 

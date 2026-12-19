@@ -6,7 +6,7 @@
   looked up in `LevelScene.getPortals()`). It may be missing, when the scene was not saved or was authored without
   it.
 - **Request:** a boosted launch off the block starts the warp ascent. Once the player's feet are above the top of the
-  view, `tickWarpAscent` publishes `PortalTransitRequested(portalId, inputHandlerId)` once (`warpTransitPublished`,
+  view, `tickWarpAscent` publishes `PortalTransitRequestedEvent(portalId, inputHandlerId)` once (`warpTransitPublished`,
   as `pipeTransitPublished` guards the pipe's). A missing portal sends a null id, and `PortalTransit` restarts the
   level with no fade, as for an unlinked pipe.
 - **Trip:** the pipe trip's, unchanged: `PortalTransit` resolves the link (`destinationOf`), fades out, swaps the

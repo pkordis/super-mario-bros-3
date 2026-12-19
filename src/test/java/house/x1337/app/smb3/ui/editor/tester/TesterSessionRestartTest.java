@@ -6,9 +6,9 @@ import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.portal.PortalTransit;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
-import house.x1337.app.smb3.model.event.LevelSceneResetRequested;
-import house.x1337.app.smb3.model.event.PlayerDied;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.LevelSceneResetRequestedEvent;
+import house.x1337.app.smb3.model.event.PlayerDiedEvent;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tester.DebuggerPanel;
 import house.x1337.app.smb3.ui.editor.level.tester.LevelSceneTesterSession;
@@ -116,9 +116,9 @@ class TesterSessionRestartTest {
     @Test
     @DisplayName("A death and a reset request in the same window rebuild the level once")
     void aDeathAndAResetCollapse() {
-        // Execute - R pressed during the death throe, whose PlayerDied lands before the restart runs
+        // Execute - R pressed during the death throe, whose PlayerDiedEvent lands before the restart runs
         gameEventBus.publish(resetRequest());
-        gameEventBus.publish(new PlayerDied());
+        gameEventBus.publish(new PlayerDiedEvent());
         runEngineQueue();
 
         // Verify
@@ -182,7 +182,7 @@ class TesterSessionRestartTest {
     @DisplayName("A death on its own still restarts the level, as it did before R existed")
     void aDeathStillRestarts() {
         // Execute
-        gameEventBus.publish(new PlayerDied());
+        gameEventBus.publish(new PlayerDiedEvent());
         runEngineQueue();
 
         // Verify
@@ -234,7 +234,7 @@ class TesterSessionRestartTest {
         session.swapLevelScene(mock(LevelScene.class), carryOver(RACCOON));
 
         // Execute
-        gameEventBus.publish(new PlayerDied());
+        gameEventBus.publish(new PlayerDiedEvent());
         runEngineQueue();
 
         // Verify - buildLevel() is buildLevel(FRESH): small, with the timer at 300
@@ -247,7 +247,7 @@ class TesterSessionRestartTest {
     @DisplayName("A transit request goes to the session's pipe trip, and a restart during one cancels it")
     void transitRequestsReachThePipeTrip() {
         // Prepare
-        final PortalTransitRequested request = PortalTransitRequested.builder()
+        final PortalTransitRequestedEvent request = PortalTransitRequestedEvent.builder()
             .portalId("portal-1")
             .inputHandlerId("handler-1")
             .build();
@@ -278,8 +278,8 @@ class TesterSessionRestartTest {
         );
     }
 
-    private static LevelSceneResetRequested resetRequest() {
-        return LevelSceneResetRequested.builder().inputHandlerId("handler-1").build();
+    private static LevelSceneResetRequestedEvent resetRequest() {
+        return LevelSceneResetRequestedEvent.builder().inputHandlerId("handler-1").build();
     }
 
     /** Runs what the engine would run at the start of its next frame. */

@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** The colours the player's sprites take on while the star invincibility cycles. */
 class StarSpritePaletteTest {
     private final ColorRGBA RED = rgb(181, 49, 32);
-    private final ColorRGBA SKIN = rgb(255, 204, 197);
+    private final ColorRGBA SKIN = rgb(254, 204, 197);
     private final ColorRGBA BLACK = rgb(0, 0, 0);
 
     private final StarSpritePalette palette = new StarSpritePalette();
@@ -48,7 +48,7 @@ class StarSpritePaletteTest {
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
-            rgb(0, 0, 0), rgb(252, 252, 252), rgb(181, 49, 32)
+            rgb(0, 0, 0), rgb(255, 255, 255), rgb(181, 49, 32)
         );
     }
 
@@ -60,7 +60,7 @@ class StarSpritePaletteTest {
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
-            rgb(0, 0, 0), rgb(252, 252, 252), rgb(76, 220, 72)
+            rgb(0, 0, 0), rgb(255, 255, 255), rgb(92, 228, 48)
         );
     }
 
@@ -72,7 +72,7 @@ class StarSpritePaletteTest {
 
         // Verify
         assertThat(pixelsOf(shown())).containsExactly(
-            rgb(0, 0, 0), rgb(255, 204, 197), rgb(252, 152, 56)
+            rgb(0, 0, 0), rgb(254, 204, 197), rgb(234, 158, 34)
         );
     }
 
@@ -86,7 +86,7 @@ class StarSpritePaletteTest {
         palette.applyTo(node, 0, NORMAL);
 
         // Verify
-        assertThat(pixelsOf(third)[2]).isEqualTo(rgb(252, 152, 56));
+        assertThat(pixelsOf(third)[2]).isEqualTo(rgb(234, 158, 34));
         assertThat(shown()).isSameAs(original);
     }
 
@@ -132,7 +132,7 @@ class StarSpritePaletteTest {
 
         // Verify
         assertThat(pixelsOf(textureOf(fireNode))).containsExactly(
-            rgb(0, 0, 0), rgb(252, 252, 252), rgb(181, 49, 32)
+            rgb(0, 0, 0), rgb(255, 255, 255), rgb(181, 49, 32)
         );
     }
 

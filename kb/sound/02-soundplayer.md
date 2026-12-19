@@ -19,7 +19,9 @@
 
   `SUPER_JUMP`, `PLAYER_SPIN`, `LEVEL_CLEAR` and `N_SPADE_CLEAR` have no clear counterpart (the closest are the
   frog hop, the map's poof and the bonus-appears sound); none of them plays in a level yet. `TWIRL` is the skid
-  (`SND_LEVELSKID`), which the map plays for its slide-back; `SKID` is the same file for the level. Original sounds
+  (`SND_LEVELSKID`); `SKID` is the same file with the `PLAYS_THROUGH` rule, played in a level and looped for the map's
+  skid back after a death (SMB3-125, `kb/world-map-runtime.md`, section 14). `TWIRL`, which
+  cuts, is not played. Original sounds
   with no file: the frog hop, the shoe. The map's poof of a cleared Toad House is `TANOOKI` (`SND_LEVELPOOF`, the
   sound of a leaf or a Tanooki suit), its fortress crumble `BREAKING_BLOCK` (`SND_LEVELCRUMBLE`); both play on the map
   since SMB3-111 (`kb/world-map-runtime.md`, section 15).
@@ -103,7 +105,7 @@
   jingles). `DataType.Stream` in jME means a stream with the stream cache on (`CachedOggStream`), which is seekable,
   so the loop can rewind. An uncached stream cannot loop. `getCurrentTrack()` is the track last started, until
   `stopMusic()` or the engine stops; a jingle that has played out is still returned. Without an engine it stays null.
-- **The end of a jingle** is published as `SoundPlayComplete(track)` from `update(timePerFrame)`, which
+- **The end of a jingle** is published as `SoundPlayCompleteEvent(track)` from `update(timePerFrame)`, which
   `GameEngine.simpleUpdate` calls once per frame, before the frame's ticks, on the engine thread. The jingle in
   progress is a small `PlayingJingle`:
   - `AudibleJingle` (an audio renderer): ended once its node's status is `Stopped`. The renderer sets `Playing` in
@@ -116,7 +118,7 @@
   - `stopMusic()`, or playing another track, drops the jingle in progress, so a jingle cut short publishes nothing.
     A looping track never gets one.
 - **Lifecycle.** `GameEngine.simpleInitApp` calls `attach(this)`, which drops anything kept for a previous engine
-  and subscribes to `GameEngineStopped` to drop this engine's nodes again. Nothing is stopped on detach: the
+  and subscribes to `GameEngineStoppedEvent` to drop this engine's nodes again. Nothing is stopped on detach: the
   engine's audio renderer stops its sources when it shuts down, and the event may arrive on a thread with no audio
   context. The bus is purged on `destroy()`, so the subscription is renewed by every `attach`.
 - **No audio renderer** (headless context, `settings.setAudioRenderer(null)`): `attach` logs once and every call

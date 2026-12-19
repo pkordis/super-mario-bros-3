@@ -7,7 +7,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.fade.FadingEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.model.event.PortalTransitRequested;
+import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.PortalService;
@@ -49,7 +49,7 @@ public final class PortalTransit implements PortalLinkRulesAware {
     private final FadingEngine fadingEngine;
     private final LevelSceneHost host;
 
-    public void onPortalTransitRequested(final PortalTransitRequested event) {
+    public void onPortalTransitRequested(final PortalTransitRequestedEvent event) {
         if (!running.compareAndSet(false, true)) {
             return;
         }

@@ -81,7 +81,7 @@
     leaves a hidden slot empty. The card stays in `PlayerData` throughout.
   - The P-meter: `LevelScenePlayerDataAware.handlePowerMeterAndRunFlag` does not charge or drain while
     `PlayerRuntimeState.isRunningOffLevel()`, and `handleFlyTimeCountdown` lets a flight run out without emptying
-    the meter. No `PlayerPowerLost` is published, so the HUD's [P] keeps flashing. The next fresh start empties it.
+    the meter. No `PlayerPowerLostEvent` is published, so the HUD's [P] keeps flashing. The next fresh start empties it.
   - The mute: `LevelCompletion.collect` calls `SoundPlayer.muteEffectsExcept(CASINO_BEEP)` before the sweep, so the
     popped-out coins are silent too; `GameEngine.buildLevel` unmutes (see `sound.md`).
 - **Since ported:** the "in the air" variant (`Video_YouGotCardH`), by SMB3-48, below. A level that ends higher up

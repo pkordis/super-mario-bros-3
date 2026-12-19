@@ -31,6 +31,7 @@ import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.LAST_WAIT;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.LOCKS;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.MARCH;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.OVER;
+import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.SKID_BACK;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_THE_CLEAR_EFFECT;
 import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_THE_MARCH;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -38,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * After a clear: 14 ticks of wait, the clear effect, a tick each for locks and bonuses, 14 more ticks, the march and a
- * last wait of 8, all with the player shown as a badge. After a death only the march and the last wait. Outside the march
- * the brothers stand still and animate.
+ * last wait of 8, all with the player shown as a badge. After a death the skid back, then the march and the last wait.
+ * Outside the march the brothers stand still and animate.
  */
 class WorldMapReturnTest {
     private static final Coordinates HOME = of(4, 4);
@@ -55,7 +56,7 @@ class WorldMapReturnTest {
     @DisplayName("After a clear with a flip and the turn kept, each stage lasts its ticks: 52 in all")
     void theStagesAfterAClear() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf());
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 53);
@@ -77,7 +78,7 @@ class WorldMapReturnTest {
     @DisplayName("The flip plays its sound on its first tick and is over on its 13th")
     void theFlipStage() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf());
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 27);
@@ -97,7 +98,7 @@ class WorldMapReturnTest {
             new ClearedPanel(MARIO, ClearedPanelColour.ORANGE, false),
             false
         );
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, poof, patrolOf());
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, poof, patrolOf(), null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 39);
@@ -113,7 +114,7 @@ class WorldMapReturnTest {
     @DisplayName("With no clear effect its stage lasts one tick")
     void noClearEffect() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, null, patrolOf());
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, null, patrolOf(), null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 41);
@@ -127,7 +128,7 @@ class WorldMapReturnTest {
     void aMarchAfterAClear() {
         // Prepare
         walkable.addAll(List.of(of(4, 5), of(4, 3), of(3, 4), of(5, 4)));
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME));
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 73);
@@ -136,7 +137,7 @@ class WorldMapReturnTest {
         assertThat(firstTickOf(stages))
             .as("A two-cell leg of 32 ticks from tick 32")
             .contains(Map.entry(MARCH, 32), Map.entry(LAST_WAIT, 64), Map.entry(OVER, 72));
-        assertThat(levelReturn.isClearUnderway()).isFalse();
+        assertThat(levelReturn.isUnderway()).isFalse();
     }
 
     @Test
@@ -144,7 +145,7 @@ class WorldMapReturnTest {
     void theMarchSound() {
         // Prepare
         walkable.addAll(List.of(of(4, 5), of(4, 3), of(3, 4), of(5, 4)));
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME));
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 72);
@@ -161,7 +162,7 @@ class WorldMapReturnTest {
         final WorldMapPatrol patrol = patrolOf(HOME);
         patrol.standOnTheCells();
         final WorldMapBrother brother = patrol.getBrothers().getFirst();
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, flip, patrol);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, flip, patrol, null);
 
         // Execute & Verify
         tick(levelReturn, 7);
@@ -173,17 +174,15 @@ class WorldMapReturnTest {
     }
 
     @Test
-    @DisplayName("After a death the sequence starts at the march, keeps no music back, and ends after the last wait")
-    void afterADeath() {
+    @DisplayName("After a death without a skid the sequence starts at the march and ends after the last wait")
+    void afterADeathWithoutASkid() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf());
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), null);
 
         // Execute
-        final boolean clearUnderway = levelReturn.isClearUnderway();
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 10);
 
         // Verify
-        assertThat(clearUnderway).isFalse();
         assertThat(firstTickOf(stages)).containsExactly(
             Map.entry(MARCH, 1),
             Map.entry(LAST_WAIT, 2),
@@ -191,6 +190,65 @@ class WorldMapReturnTest {
         );
     }
 
+    @Test
+    @DisplayName("After a death the player skids back for 32 ticks, then the march and the last wait follow")
+    void afterADeathTheSkidComesFirst() {
+        // Prepare
+        final Coordinates player = of(96, 32);
+        final WorldMapSkid skid = new WorldMapSkid(player, of(32, 64));
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid);
+
+        // Execute
+        final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 42);
+
+        // Verify
+        assertThat(firstTickOf(stages)).containsExactly(
+            Map.entry(SKID_BACK, 1),
+            Map.entry(MARCH, 33),
+            Map.entry(LAST_WAIT, 34),
+            Map.entry(OVER, 42)
+        );
+        assertThat(player).as("Landed on the target").isEqualTo(of(32, 64));
+    }
+
+    @Test
+    @DisplayName("The skid lasts its 32 ticks, during which the march's and the clear's sounds are not asked for")
+    void theSkidSpan() {
+        // Prepare
+        final WorldMapSkid skid = new WorldMapSkid(of(96, 32), of(32, 64));
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid);
+
+        // Execute
+        final boolean skiddingAtTheStart = levelReturn.isSkidding();
+        final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 31);
+        final boolean skiddingOnTick31 = levelReturn.isSkidding();
+        tick(levelReturn, 1);
+
+        // Verify
+        assertThat(skiddingAtTheStart).isTrue();
+        assertThat(sounds).isEmpty();
+        assertThat(skiddingOnTick31).isTrue();
+        assertThat(levelReturn.isSkidding()).isFalse();
+    }
+    @Test
+    @DisplayName("The badge shows after the skid, never during it, and all through a clear's sequence")
+    void theBadgeAfterTheSkid() {
+        // Prepare
+        final WorldMapSkid skid = new WorldMapSkid(of(96, 32), of(32, 64));
+        final WorldMapReturn death = new WorldMapReturn(false, true, null, patrolOf(), skid);
+        final WorldMapReturn clear = new WorldMapReturn(true, false, flip, patrolOf(), null);
+
+        // Execute
+        tick(death, 31);
+        final boolean badgeDuringTheSkid = death.showsTheBadge();
+        tick(death, 1);
+        final boolean badgeAfterTheSkid = death.showsTheBadge();
+
+        // Verify
+        assertThat(badgeDuringTheSkid).isFalse();
+        assertThat(badgeAfterTheSkid).isTrue();
+        assertThat(clear.showsTheBadge()).isTrue();
+    }
     private Map<Integer, WorldMapReturnStage> stagesOver(final WorldMapReturn levelReturn, final int ticks) {
         final Map<Integer, WorldMapReturnStage> stages = new TreeMap<>();
         for (int tick = 1; tick <= ticks; tick++) {

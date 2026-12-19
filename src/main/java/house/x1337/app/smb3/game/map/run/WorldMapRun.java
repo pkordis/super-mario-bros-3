@@ -76,6 +76,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private WorldMapClearEffect clearEffect;
     private WorldMapReturn levelReturn;
     private PlayerIdentityType lastClearer;
+    private Coordinates lastSafePosition;
 
     public WorldMapRun(
         final WorldMapEditorTab tab,
@@ -92,6 +93,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             new Random()
         );
         this.walk = new WorldMapWalk(tab.findStartTileCells().getFirst().toTileSpriteSize());
+        this.lastSafePosition = tab.findStartTileCells().getFirst().toTileSpriteSize();
     }
 
     @Override
@@ -168,9 +170,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     /**
      * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel will
      * flip over to its clearer's initial, a Toad House or a spade panel poof into it, a fortress crumble to rubble, and
-     * the power-up the player finished with is kept. A player who died comes
-     * back small, and steps back from a brother who won. The map then runs its {@link WorldMapReturn}, where the
-     * brothers march unless the Level was one that keeps the turn.
+     * the power-up the player finished with is kept. Where a cleared Level other than a Toad House or a bonus game
+     * left the player is where a later death skids them back to. A player who died comes back small and skids back
+     * there. The map then runs its {@link WorldMapReturn}, where the brothers march unless the Level was one that
+     * keeps the turn.
      *
      * @param clearer the player who took the level's card, {@code null} when unknown; ignored when the Level was not
      *                cleared
@@ -187,6 +190,8 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         clearEffect = null;
         lastClearer = cleared ? clearer : null;
         final Optional<WorldMapBrother> brother = patrol.findBrotherOf(enteredLevel);
+        walk.stand();
+        WorldMapSkid skid = null;
         if (cleared) {
             levelClearers.put(enteredLevel.getId(), clearer);
             brother.ifPresent(WorldMapBrother::defeat);
@@ -194,15 +199,15 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             if (clearEffect != null) {
                 clearedPanels.put(enteredLevel.getId(), clearEffect.getClearedPanel());
             }
+            if (!isToadHouseOrBonus(enteredLevel)) {
+                lastSafePosition = Coordinates.of(walk.getCoordinates().x(), walk.getCoordinates().y());
+            }
+        } else {
+            skid = new WorldMapSkid(walk.getCoordinates(), lastSafePosition);
         }
         mode = cleared ? modeAtTheEnd : SHRUNK;
-        if (!cleared && brother.isPresent()) {
-            walk.returnToStepStart();
-        } else {
-            walk.stand();
-        }
         patrol.standOnTheCells();
-        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), clearEffect, patrol);
+        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), clearEffect, patrol, skid);
         enteredLevel = null;
     }
 
@@ -228,22 +233,27 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         return intro.isUnderway() || levelReturn != null && levelReturn.isUnderway();
     }
 
-    /** @return whether the map shows the player as a badge: all through the sequence after a level */
+    /** @return whether the map shows the player as a badge: the sequence after a level, but for the skid back */
     public boolean showsTheBadge() {
-        return levelReturn != null && levelReturn.isUnderway();
+        return levelReturn != null && levelReturn.showsTheBadge();
     }
 
-    /** @return whether the map's music waits for the sequence after a clear to end */
+    public boolean isSkidding() {
+        return levelReturn != null && levelReturn.isSkidding();
+    }
+
+    /** @return whether the map's music waits for the sequence after a level to end */
     public boolean holdsTheMusic() {
-        return levelReturn != null && levelReturn.isClearUnderway();
+        return levelReturn != null && levelReturn.isUnderway();
     }
 
     /**
      * @param mapPlayer whose badge it is after a death, or when the level's clearer is not known
-     * @return the badge shown in the player's place while the sequence after a level runs
+     * @return the badge of the sequence after a level, for as long as it runs; {@link #showsTheBadge()} says on which
+     *         ticks it shows
      */
     public Optional<WorldMapBadge> findBadge(final PlayerIdentityType mapPlayer) {
-        if (!showsTheBadge()) {
+        if (levelReturn == null || !levelReturn.isUnderway()) {
             return Optional.empty();
         }
         return Optional.of(new WorldMapBadge(lastClearer != null ? lastClearer : mapPlayer));
@@ -339,13 +349,25 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     }
 
     private boolean keepsTheTurn(final Level level) {
+        return isBonusLevel(level, TILES_KEEPING_THE_TURN);
+    }
+
+    private boolean isToadHouseOrBonus(final Level level) {
+        return isBonusLevel(level, TILES_CLEARED_BY_A_POOF);
+    }
+
+    /** @return whether the Level is a Toad House or bonus NPC's, or sits on one of {@code tileTypes} */
+    private boolean isBonusLevel(
+        final Level level,
+        final Set<TileType> tileTypes
+    ) {
         if (level.getAnchor() == NPC) {
             return stillNonPlayableCharacters.stream()
                 .anyMatch(npc -> npc.cell().equals(level.getCell())
                     && NPCS_KEEPING_THE_TURN.contains(npc.stamp().getEnemyType()));
         }
         return isOnTheMap(level.getCell())
-            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(TILES_KEEPING_THE_TURN::contains).isPresent();
+            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(tileTypes::contains).isPresent();
     }
 
     private boolean isClearedLevelTile(final Coordinates cell) {

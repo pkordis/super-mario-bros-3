@@ -7,7 +7,7 @@ Both come from `chr078` (`PatTable_BankSel+4 = $4E`, the window for patterns `$8
 
 | Output | Layout (`ObjP82`, prg004) | Colours (indices 1, 2, 3) |
 |---|---|---|
-| `sprites/enemy/brother/boomerang/green/boomerang_brother_walk_1.png` | `B1 B3 / B5 B7` | `$0F $30 $2A`: black, (255, 254, 255), (92, 228, 48) |
+| `sprites/enemy/brother/boomerang/green/boomerang_brother_walk_1.png` | `B1 B3 / B5 B7` | `$0F $30 $2A`: black, white (255, 255, 255, section 18), (92, 228, 48) |
 | `.../walk_2.png` | `B1 B3 / A5 A7` | same |
 | `.../throw_1.png` | `BD BF / B5 B7` | same |
 | `.../throw_2.png` | `BD BF / A5 A7` | same |

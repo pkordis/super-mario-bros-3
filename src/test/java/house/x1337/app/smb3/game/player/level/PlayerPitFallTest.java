@@ -12,9 +12,9 @@ import house.x1337.app.smb3.game.player.level.death.PlayerDeathSequence;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.event.GameEvent;
-import house.x1337.app.smb3.model.event.PlayerDeathStarted;
-import house.x1337.app.smb3.model.event.PlayerDied;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
+import house.x1337.app.smb3.model.event.PlayerDiedEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -78,8 +78,8 @@ class PlayerPitFallTest {
     void prepare() {
         bus = new GameEventBus();
         published = new ArrayList<>();
-        bus.subscribe(PlayerDeathStarted.class, published::add);
-        bus.subscribe(PlayerDied.class, published::add);
+        bus.subscribe(PlayerDeathStartedEvent.class, published::add);
+        bus.subscribe(PlayerDiedEvent.class, published::add);
         new PlayerDeathSequence(bus).subscribe();
 
         final LevelScene levelScene = mock(LevelScene.class);
@@ -148,7 +148,7 @@ class PlayerPitFallTest {
         assertThat(position.getY())
             .as("On the first tick its top was at or past the level's bottom, at most one 4 px step past")
             .isBetween(LEVEL_BOTTOM_PIXELS, LEVEL_BOTTOM_PIXELS + 4);
-        assertThat(published).as("The death is announced").containsExactly(new PlayerDeathStarted(FELL_OFF));
+        assertThat(published).as("The death is announced").containsExactly(new PlayerDeathStartedEvent(FELL_OFF));
     }
 
     @Test
@@ -170,11 +170,11 @@ class PlayerPitFallTest {
                 .isCloseTo(deathY, within(TOLERANCE));
             assertThat(player.getRuntimeState().isSpriteDrawnThisTick()).as("Tick %d: not drawn", tick).isFalse();
         }
-        assertThat(published).as("No PlayerDied while the music plays").hasSize(1);
+        assertThat(published).as("No PlayerDiedEvent while the music plays").hasSize(1);
 
-        bus.publish(new SoundPlayComplete(PLAYER_DOWN));
+        bus.publish(new SoundPlayCompleteEvent(PLAYER_DOWN));
         assertThat(published.getLast()).as("The end of the death music ends the level")
-            .isInstanceOf(PlayerDied.class);
+            .isInstanceOf(PlayerDiedEvent.class);
 
         for (int tick = 0; tick < 300; tick++) {
             player.updateFrame();

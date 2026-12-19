@@ -6,14 +6,14 @@ import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.LevelRunStart;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.LevelCardCollected;
-import house.x1337.app.smb3.model.event.PlayerDeathStarted;
-import house.x1337.app.smb3.model.event.PlayerTimerHurryUp;
-import house.x1337.app.smb3.model.event.PowerSwitchActivated;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
-import house.x1337.app.smb3.model.event.StarInvincibilityMusicEnded;
-import house.x1337.app.smb3.model.event.StarInvincibilityStarted;
+import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
+import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
+import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
+import house.x1337.app.smb3.model.event.StarInvincibilityStartedEvent;
 import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.enumeration.MusicTrack.COURSE_CLEAR;
@@ -48,11 +48,11 @@ import static house.x1337.app.smb3.enumeration.MusicTrack.STAR;
  * the card or a fresh build. A carried-over build that cuts the hurry-up jingle hurries the level too. See
  * {@code kb/sound.md}, "Faster music after Hurry Up".
  *
- * <p>Everything here follows events: a jingle's end is its {@link SoundPlayComplete}, and the P-switch is
- * {@link PowerSwitchActivated} and {@link PowerSwitchExpired}. A window closed by a fresh level build, by a death or
- * by the card publishes nothing: the build calls {@link #start(LevelScene, LevelRunStart)}, which reads the window,
- * and the death's and the card's jingles silence the level anyway. A build carried over from another scene finds the
- * window still open, so the P-switch music plays on through the scene change.
+ * <p>Everything here follows events: a jingle's end is its {@link SoundPlayCompleteEvent}, and the P-switch is
+ * {@link PowerSwitchActivatedEvent} and {@link PowerSwitchExpiredEvent}. A window closed by a fresh level build, by a
+ * death or by the card publishes nothing: the build calls {@link #start(LevelScene, LevelRunStart)}, which reads the
+ * window, and the death's and the card's jingles silence the level anyway. A build carried over from another scene
+ * finds the window still open, so the P-switch music plays on through the scene change.
  *
  * <p>It is a singleton that outlives each engine, so it subscribes through {@link #subscribe()} once per engine, as
  * an engine's {@code destroy()} purges the bus.
@@ -75,16 +75,16 @@ public final class LevelMusic {
     public void subscribe() {
         reset();
         hurried = false;
-        gameEventBus.subscribe(PlayerTimerHurryUp.class, event -> playJingle(HURRY_UP));
-        gameEventBus.subscribe(PlayerDeathStarted.class, event -> playJingle(PLAYER_DOWN));
-        gameEventBus.subscribe(LevelCardCollected.class, event -> playJingle(
+        gameEventBus.subscribe(PlayerTimerHurryUpEvent.class, event -> playJingle(HURRY_UP));
+        gameEventBus.subscribe(PlayerDeathStartedEvent.class, event -> playJingle(PLAYER_DOWN));
+        gameEventBus.subscribe(LevelCardCollectedEvent.class, event -> playJingle(
             event.isThreeOfAKind() ? VICTORY_FANFARE : COURSE_CLEAR
         ));
-        gameEventBus.subscribe(SoundPlayComplete.class, this::onSoundPlayComplete);
-        gameEventBus.subscribe(PowerSwitchActivated.class, event -> onPowerSwitchChanged(true));
-        gameEventBus.subscribe(PowerSwitchExpired.class, event -> onPowerSwitchChanged(false));
-        gameEventBus.subscribe(StarInvincibilityStarted.class, event -> onStarMusicChanged(true));
-        gameEventBus.subscribe(StarInvincibilityMusicEnded.class, event -> onStarMusicChanged(false));
+        gameEventBus.subscribe(SoundPlayCompleteEvent.class, this::onSoundPlayComplete);
+        gameEventBus.subscribe(PowerSwitchActivatedEvent.class, event -> onPowerSwitchChanged(true));
+        gameEventBus.subscribe(PowerSwitchExpiredEvent.class, event -> onPowerSwitchChanged(false));
+        gameEventBus.subscribe(StarInvincibilityStartedEvent.class, event -> onStarMusicChanged(true));
+        gameEventBus.subscribe(StarInvincibilityMusicEndedEvent.class, event -> onStarMusicChanged(false));
     }
 
     /**
@@ -129,7 +129,7 @@ public final class LevelMusic {
         hurried = hurried && !silenced;
     }
 
-    private void onSoundPlayComplete(final SoundPlayComplete event) {
+    private void onSoundPlayComplete(final SoundPlayCompleteEvent event) {
         if (event.getTrack() != jingle) {
             return;
         }

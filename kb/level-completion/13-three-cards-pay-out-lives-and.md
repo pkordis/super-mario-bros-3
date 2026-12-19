@@ -6,7 +6,7 @@
   - Without three matching cards: the touch (`collect`: the player runs off) → `CARD_FLYING_OFF` until the card is
     off the top → `COURSE_CLEAR` (96 ticks; messages at 30 and 1; the time bonus once the course-clear jingle ends;
     done when the timer is 0, the clock is converted and the player is at the exit) → `PAYING_OUT_LIVES` with three
-    mixed cards (1 life) → `EXITING` (128 ticks, then three cards are cleared and `LevelCompleted` is published) →
+    mixed cards (1 life) → `EXITING` (128 ticks, then three cards are cleared and `LevelCompletedEvent` is published) →
     `COMPLETED`.
   - With three matching cards: the touch (the player stands still, tile animations go on, `VICTORY_FANFARE`) →
     `FANFARE_RISING` (the card rises and drifts; the view scrolls to the sky; 15 twinkle ticks) →
@@ -63,9 +63,9 @@
   - `LevelCompletion` adds `FANFARE_RISING`, `FANFARE_APPEARING`, `FANFARE_MESSAGE` and `PAYING_OUT_LIVES` to its
     phases, and `isFanfare()`. The touch of a third card of a kind calls `LevelScenePlayer.standStill()` (input
     ignored, `runOffHalted`) instead of the run-off, and does not freeze the tile animators.
-  - The music: `LevelCardCollected` carries `threeOfAKind`, and `LevelMusic` plays `VICTORY_FANFARE` for it instead
+  - The music: `LevelCardCollectedEvent` carries `threeOfAKind`, and `LevelMusic` plays `VICTORY_FANFARE` for it instead
     of `COURSE_CLEAR` (`MUS1_BOSSVICTORY`). `DoTimeBonus` waits while any music plays (`SndCur_Music1`,
-    prg000.asm:613-615), so the fanfare's time bonus waits for the victory fanfare's `SoundPlayComplete`.
+    prg000.asm:613-615), so the fanfare's time bonus waits for the victory fanfare's `SoundPlayCompleteEvent`.
   - The scroll: `LevelSceneVerticalScroll.scrollUp(3)` from `LevelCompletion.tick`, after the player's `hold()`,
     so the move eases across render frames; `getViewTop()` is the view's top in level pixels. The thresholds are
     level lines from the top, as in the ROM (`SKY_CARD_Y` = 272, `FANFARE_VIEW_TOP` = 17). A 27-row level starts at

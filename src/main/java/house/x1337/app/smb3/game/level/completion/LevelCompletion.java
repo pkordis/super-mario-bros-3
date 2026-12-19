@@ -16,14 +16,15 @@ import house.x1337.app.smb3.game.object.level.card.LevelCompletionCardSpawner;
 import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
 import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
-import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
 import house.x1337.app.smb3.game.object.level.projectile.BrotherThrownProjectileMotionManager;
+import house.x1337.app.smb3.game.object.level.projectile.PiranhaFireballMotionManager;
+import house.x1337.app.smb3.game.object.level.projectile.PlayerFireballMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.model.event.LevelCardCollected;
-import house.x1337.app.smb3.model.event.LevelCompleted;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
+import house.x1337.app.smb3.model.event.LevelCompletedEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -49,7 +50,7 @@ import static java.util.Objects.requireNonNull;
 import static lombok.AccessLevel.NONE;
 
 /**
- * Runs the level's end, from the touch of the end-level card to {@link LevelCompleted}: the card's flight or the
+ * Runs the level's end, from the touch of the end-level card to {@link LevelCompletedEvent}: the card's flight or the
  * fanfare of three matching cards, the time bonus, the messages, the lives bonus and the exit, one {@link Phase} after
  * another on a state timer.
  *
@@ -122,10 +123,10 @@ public final class LevelCompletion implements GameEngineAware {
     }
 
     public void subscribe() {
-        gameEngine.getGameEventBus().subscribe(SoundPlayComplete.class, this::onSoundPlayComplete);
+        gameEngine.getGameEventBus().subscribe(SoundPlayCompleteEvent.class, this::onSoundPlayComplete);
     }
 
-    void onSoundPlayComplete(final SoundPlayComplete event) {
+    void onSoundPlayComplete(final SoundPlayCompleteEvent event) {
         if (event.getTrack() == (fanfare ? MusicTrack.VICTORY_FANFARE : MusicTrack.COURSE_CLEAR)) {
             jinglePlaying = false;
         }
@@ -220,7 +221,7 @@ public final class LevelCompletion implements GameEngineAware {
         getSoundPlayer().muteEffectsExcept(CASINO_BEEP);
         clearTheObjects(player);
 
-        gameEngine.publish(new LevelCardCollected(card, fanfare));
+        gameEngine.publish(new LevelCardCollectedEvent(card, fanfare));
         player.endStarInvincibility();
     }
 
@@ -389,7 +390,7 @@ public final class LevelCompletion implements GameEngineAware {
         }
         phase = Phase.COMPLETED;
         final PlayerIdentity identity = playerData.getIdentity();
-        gameEngine.publish(new LevelCompleted(identity == null ? null : identity.getType()));
+        gameEngine.publish(new LevelCompletedEvent(identity == null ? null : identity.getType()));
     }
 
     private int livesForThreeOf(final LevelCompletionCardType card) {
@@ -432,7 +433,9 @@ public final class LevelCompletion implements GameEngineAware {
     /** The touch's sweep: objects on screen pop out a coin and go up in a poof, the others are just deleted. */
     private void clearTheObjects(final LevelScenePlayer player) {
         getMotionManagers(PiranhaFireballMotionManager.class).forEach(PiranhaFireballMotionManager::removeAll);
-        getMotionManagers(BrotherThrownProjectileMotionManager.class).forEach(BrotherThrownProjectileMotionManager::removeAll);
+        getMotionManagers(BrotherThrownProjectileMotionManager.class)
+            .forEach(BrotherThrownProjectileMotionManager::removeAll);
+        getMotionManagers(PlayerFireballMotionManager.class).forEach(PlayerFireballMotionManager::removeAll);
         getMotionManagers(PoofMotionManager.class).forEach(PoofMotionManager::removeSwitchPuffs);
 
         @SuppressWarnings("unchecked")

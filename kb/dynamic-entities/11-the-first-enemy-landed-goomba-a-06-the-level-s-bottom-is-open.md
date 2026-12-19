@@ -19,17 +19,17 @@ rules: a wall to the player, open to objects.
   and even while flashing: it skips `isHurtable()`. Nothing moves and nothing is drawn
   (`isSpriteDrawnThisTick()` is false) while the game is halted.
 - **Event-driven end.** The ROM waits `Event_Countdown = $C0` while the death music plays. Here the death ends
-  when the real death music has played to its end (SMB3-68). `PlayerDeathSequence` publishes one `PlayerDied` once
+  when the real death music has played to its end (SMB3-68). `PlayerDeathSequence` publishes one `PlayerDiedEvent` once
   both have happened, in either order:
-  - the music is over: `SoundPlayComplete(PLAYER_DOWN)`, published by `SoundPlayer` (the jingle is 4.238 s, longer
+  - the music is over: `SoundPlayCompleteEvent(PLAYER_DOWN)`, published by `SoundPlayer` (the jingle is 4.238 s, longer
     than the ROM's 192 frames, so the pit death now lasts about 1 s more);
   - the body is gone: at once for `FELL_OFF`, and for a throe when `LevelScenePlayer.tickDeath` publishes
-    `PlayerDeathFallEnded` as the body clears the level. Before SMB3-68 the throe published `PlayerDied` itself at
+    `PlayerDeathFallEndedEvent` as the body clears the level. Before SMB3-68 the throe published `PlayerDiedEvent` itself at
     that moment, and the rebuild cut the death music short.
 
-  The R reset (`LevelSceneResetRequested`) forgets a death in progress. The sequence is a singleton, so
+  The R reset (`LevelSceneResetRequestedEvent`) forgets a death in progress. The sequence is a singleton, so
   `GameEngine.simpleInitApp` subscribes it once per engine; `@PostConstruct` would be deaf after the first engine
-  purges the bus. `LevelMusic` plays the `PLAYER_DOWN` jingle on `PlayerDeathStarted` (`kb/sound.md`).
+  purges the bus. `LevelMusic` plays the `PLAYER_DOWN` jingle on `PlayerDeathStartedEvent` (`kb/sound.md`).
 
 Pinned by `CollisionGridLevelBottomTest`, `PitFallTest`, `CameraStateVisibleBottomTest`,
 `PlayerPitDeathTest`, `PlayerPitFallTest` and `PlayerDeathEventChainTest`.

@@ -39,13 +39,13 @@ The only player death was the hurt throe, so there was also no pit death to reac
 - **Death kind:** `PlayerRuntimeState` holds a `PlayerDeathKind` (`NONE`, `THROE`, `FELL_OFF`) in place of
   the `dying` boolean. `isDying()` is unchanged for every caller.
 - **`dieByFallingOff()`:** ignores `isHurtable()` (a flashing or big player dies too), clears flight, wag,
-  tail swing and the flash, stops the player, and announces `PlayerDeathStarted(FELL_OFF)`. It does
+  tail swing and the flash, stops the player, and announces `PlayerDeathStartedEvent(FELL_OFF)`. It does
   nothing to a player who is already dying. `die()` gained the same guard and announces
-  `PlayerDeathStarted(THROE)`.
+  `PlayerDeathStartedEvent(THROE)`.
 - **`tickDeath()`:** a `FELL_OFF` death only holds still and hides the node; the throe is untouched.
 - **End of the death:** `DeathMusicStandIn` counts `PLAYER_PIT_DEATH_COUNTDOWN_TICKS = $C0` from
-  `PlayerDeathStarted(FELL_OFF)` and publishes `PlayerDeathMusicFinished` on the 192nd tick after the death
-  began; `PlayerDeathSequence` turns that into one `PlayerDied`, which restarts the level as before.
+  `PlayerDeathStartedEvent(FELL_OFF)` and publishes `PlayerDeathMusicFinished` on the 192nd tick after the death
+  began; `PlayerDeathSequence` turns that into one `PlayerDiedEvent`, which restarts the level as before.
   The stand-in is to be deleted once a sound engine publishes the event.
 
 ## Deliberate differences from the ticket
@@ -69,8 +69,8 @@ The only player death was the hurt throe, so there was also no pit death to reac
 - `PlayerPitDeathTest`: every suit, flashing, carrying and flying, already dying, and the hurt death
   unchanged.
 - `PlayerPitFallTest` (real `LevelScenePlayer` over a real grid): falls and dies in each suit, then holds
-  still, undrawn, until `PlayerDied` arrives once, 192 ticks later; a player on the bottom row is safe.
-- `PlayerDeathEventChainTest`: the 192-tick count, one `PlayerDied`, any publisher of the music's end, the
+  still, undrawn, until `PlayerDiedEvent` arrives once, 192 ticks later; a player on the bottom row is safe.
+- `PlayerDeathEventChainTest`: the 192-tick count, one `PlayerDiedEvent`, any publisher of the music's end, the
   throe ignored, the restart and R reset disarming it, and a second engine after the bus is purged.
 
 Mutation-checked: putting back the solid bottom, measuring from the view alone or the level alone,
@@ -82,6 +82,6 @@ Verified by unit tests only; not checked in the running game.
 ## Later: the stand-in is gone (SMB3-68)
 
 `DeathMusicStandIn`, `PlayerDeathMusicFinished` and `PLAYER_PIT_DEATH_COUNTDOWN_TICKS` were removed once the
-sound engine reported the end of the real death music. A pit death now ends on `SoundPlayComplete(PLAYER_DOWN)`,
+sound engine reported the end of the real death music. A pit death now ends on `SoundPlayCompleteEvent(PLAYER_DOWN)`,
 4.238 s after it starts (see "Event-driven end" in `dynamic-entities.md`). `PlayerPitFallTest` and
 `PlayerDeathEventChainTest` were rewritten around that event.

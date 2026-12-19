@@ -2,6 +2,8 @@
 ## The objects turn into coins (SMB3-47)
 
 - **ROM**, `ObjHit_EndLevelCard` (prg002.asm:6146-6226):
+  - Both player projectile slots are cleared first (`PlayerProj_ID`, `PlayerProj_ID+1` = 0, prg002.asm:6155-6156):
+    the player's fireballs, and their poofs, vanish on the touch.
   - Every special-object slot is cleared (prg002.asm:6158-6163). In the port's terms: the piranha fireballs
     (`SOBJ_PIRANHAFIREBALL`) and the switch-block puffs (`SOBJ_POOF`). Block coins (`CoinPUp_*`) and brick debris
     (`BrickBust`) are not special objects and are left alone; `SOBJ_BRICKDEBRIS` is only the giant-world brick and
@@ -29,7 +31,9 @@
     does not come back this run, and a held one is cleared from the player's `carriedObject`.
   - On screen (`LevelCompletion.isOnScreen`): `PoofMotionManager.spawnPoofDeath` over its top-left and
     `CoinRewardMotionManager.spawnPoppedOutCoin`.
-  - `PiranhaFireballMotionManager.removeAll` and `PoofMotionManager.removeSwitchPuffs` clear the special objects.
+  - `PiranhaFireballMotionManager.removeAll`, `BrotherThrownProjectileMotionManager.removeAll` and
+    `PoofMotionManager.removeSwitchPuffs` clear the special objects, and `PlayerFireballMotionManager.removeAll` the
+    player's fireballs and their poofs (SMB3-125: they used to fly on through the completion).
     Poof deaths already playing are object states and are left to finish.
   - The sweep runs inside the collision pass, so `ActiveObjectGrid` now skips expired objects in the body and tail
     passes (`ActiveLevelObject.isExpired`, default false): in the ROM the card in slot 6 runs before slots 4 to 0,

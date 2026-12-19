@@ -75,7 +75,7 @@ class KoopaTroopaAnimatorAssetsTest {
      * Colour index 3 of the sprite palette each troopa is drawn in: the red troopa's shell colour and the
      * green one's. RGB measured from a gameplay capture.
      */
-    private static final int SHELL_RED = 0xFFB72913;
+    private static final int SHELL_RED = 0xFFB53120;
     private static final int SHELL_GREEN = 0xFF5CE430;
 
     @Test

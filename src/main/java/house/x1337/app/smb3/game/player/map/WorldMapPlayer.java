@@ -28,8 +28,8 @@ import house.x1337.app.smb3.game.player.Inventory;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequested;
-import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequested;
+import house.x1337.app.smb3.model.event.WorldMapLevelCompletionRequestedEvent;
+import house.x1337.app.smb3.model.event.WorldMapLevelEntryRequestedEvent;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -316,18 +316,18 @@ public class WorldMapPlayer implements Player, GameRenderer, GameEngineAware {
         walk.tick(pad, worldMapRun).ifPresent(getSoundPlayer()::play);
         if (enterPressed && !walk.isMoving()) {
             worldMapRun.findLevelAt(walk.cell())
-                .ifPresent(level -> gameEngine.publish(new WorldMapLevelEntryRequested(level)));
+                .ifPresent(level -> gameEngine.publish(new WorldMapLevelEntryRequestedEvent(level)));
         }
         if (completePressed && !walk.isMoving()) {
             worldMapRun.findLevelAt(walk.cell())
                 .filter(level -> !worldMapRun.isCleared(level))
-                .ifPresent(level -> gameEngine.publish(new WorldMapLevelCompletionRequested(level)));
+                .ifPresent(level -> gameEngine.publish(new WorldMapLevelCompletionRequestedEvent(level)));
         }
         worldMapRun.findBrotherLevelMet()
             .ifPresentOrElse(
                 level -> {
                     if (!level.equals(brotherLevelMet)) {
-                        gameEngine.publish(new WorldMapLevelEntryRequested(level));
+                        gameEngine.publish(new WorldMapLevelEntryRequestedEvent(level));
                     }
                     brotherLevelMet = level;
                 },

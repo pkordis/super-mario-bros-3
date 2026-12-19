@@ -52,6 +52,7 @@ A brick whose reward is a coin (`BlockType.BRICK_BLOCK_WITH_REWARD`, level objec
 - [level/export_toad_house_chest.py](dev-toolbox/03-tool-catalogue-23-level-exporttoadhousechest-py.md): Exports the opened top of a Toad House chest (32 x 16) by running the game's own loader...
 - [image/compose_inventory_panel.py](dev-toolbox/03-tool-catalogue-24-image-composeinventorypanel-py.md): Composes the open inventory panel (240 x 48, `hud/inventory_base.png`) from the status...
 - [level/export_toad_house_message.py](dev-toolbox/03-tool-catalogue-25-level-exporttoadhousemessage-py.md): Exports Toad's message board (136 x 64) and one 8 x 8 PNG per letter of his standard me...
+- [image/mesen_recolour.py](dev-toolbox/03-tool-catalogue-26-image-mesenrecolour-py.md): Recolours the project's PNGs to Mesen's default palette, white kept as `FFFFFF` (`image...
 - [How to add a new tool](dev-toolbox/04-how-to-add-a-new-tool.md): Place the script in the appropriate subdirectory (`video/`, `image/`, `animation/`, or...
 - [Worked example — coin pop trajectory](dev-toolbox/05-worked-example-coin-pop-trajectory.md): This is exactly the kind of task these tools exist for.
 - [Relationship to other KB documents](dev-toolbox/06-relationship-to-other-kb-documents.md): `kb/sprites_extraction.md` — CHR data extraction, palette mapping, tile pairing rules.
@@ -353,6 +354,8 @@ This document records everything an agent needs to extract sprites from the SMB3
 - [15. The world map's poof, coloured initials and rubble (SMB3-111)](sprites_extraction/15-the-world-map-s-poof-coloured.md): Banks as in section 12
 - [16. Toad, the opened chest and the inventory panel (SMB3-121)](sprites_extraction/16-toad-the-opened-chest-and-the-inventory.md): **Toad:** `ObjP34` (prg002) gives patterns `  /  `, in the ``-`` window that his object...
 - [17. Fire Mario, the player fireball and the Fire Flower (SMB3-124)](sprites_extraction/17-fire-mario-the-player-fireball-and.md): All written by `dev-toolbox/image/generate_fire_suit_sprites.py` (run from `dev-toolbox...
+- [18. Mesen colours (SMB3-125)](sprites_extraction/18-mesen-colours.md): Every PNG under `src/main/resources` is drawn in Mesen's default NES palette (`NES_PALE...
+- [19. The TIME-UP message (SMB3-125)](sprites_extraction/19-the-time-up-message.md): `TIMEUP_Sprites` (prg029)
 
 ## [star](star.md)
 
@@ -388,6 +391,13 @@ The level enemies who walk a short patrol, keep facing the player and throw thin
 - Decisions: The patrol never turns at walls or ledges, as the original;
 - Sprites: `sprites/enemy/brother/boomerang/<green|blue>/`
 - Research [research]: The brother
+
+## [time-up](time-up.md)
+
+What happens when the level's clock runs out (SMB3-125):
+
+- 1. What the original does [research] [research]: **The trigger** (`Player_Update`, prg008, `PRG008_A427`)
+- 2. The port: **The death** (`LevelScenePlayerRuntimeStateAware.dieByTimeUp`)
 
 ## [toad-house](toad-house.md)
 

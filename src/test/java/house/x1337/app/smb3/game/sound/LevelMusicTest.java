@@ -5,12 +5,12 @@ import house.x1337.app.smb3.enumeration.PlayerDeathKind;
 import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.event.LevelCardCollected;
-import house.x1337.app.smb3.model.event.PlayerDeathStarted;
-import house.x1337.app.smb3.model.event.PlayerTimerHurryUp;
-import house.x1337.app.smb3.model.event.PowerSwitchActivated;
-import house.x1337.app.smb3.model.event.PowerSwitchExpired;
-import house.x1337.app.smb3.model.event.SoundPlayComplete;
+import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
+import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
+import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
+import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
+import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -175,7 +175,7 @@ class LevelMusicTest {
         levelMusic.start(scene(UNDERGROUND), carryOver(NORMAL));
 
         // Execute
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         verify(soundPlayer).play(UNDERGROUND, false);
@@ -189,8 +189,8 @@ class LevelMusicTest {
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchActivated());
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         final InOrder order = inOrder(soundPlayer);
@@ -204,11 +204,11 @@ class LevelMusicTest {
     void aSecondPressKeepsThePowerSwitchMusic() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
 
         // Verify
         verifyNoInteractions(soundPlayer);
@@ -219,11 +219,11 @@ class LevelMusicTest {
     void thePowerSwitchExpiryInASilentSceneStops() {
         // Prepare
         levelMusic.start(scene(null), FRESH);
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         verify(soundPlayer).stopMusic();
@@ -237,10 +237,10 @@ class LevelMusicTest {
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         final boolean playingBeforeTheEnd = levelMusic.isJinglePlaying();
         verify(soundPlayer, never()).play(eq(OVERWORLD), anyBoolean());
-        gameEventBus.publish(new SoundPlayComplete(HURRY_UP));
+        gameEventBus.publish(new SoundPlayCompleteEvent(HURRY_UP));
 
         // Verify
         assertThat(playingBeforeTheEnd).isTrue();
@@ -256,11 +256,11 @@ class LevelMusicTest {
     void theHurryUpJingleEndsInSilence() {
         // Prepare
         levelMusic.start(scene(null), FRESH);
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new SoundPlayComplete(HURRY_UP));
+        gameEventBus.publish(new SoundPlayCompleteEvent(HURRY_UP));
 
         // Verify
         verify(soundPlayer).stopMusic();
@@ -273,11 +273,11 @@ class LevelMusicTest {
     void anotherTracksEndIsIgnored() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new SoundPlayComplete(COURSE_CLEAR));
+        gameEventBus.publish(new SoundPlayCompleteEvent(COURSE_CLEAR));
 
         // Verify
         assertThat(levelMusic.isJinglePlaying()).isTrue();
@@ -289,13 +289,13 @@ class LevelMusicTest {
     void aPowerSwitchDuringAJingleWaitsForIt() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
         verifyNoInteractions(soundPlayer);
-        gameEventBus.publish(new SoundPlayComplete(HURRY_UP));
+        gameEventBus.publish(new SoundPlayCompleteEvent(HURRY_UP));
 
         // Verify
         verify(soundPlayer).play(P_SWITCH, true);
@@ -311,8 +311,8 @@ class LevelMusicTest {
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new PlayerDeathStarted(kind));
-        gameEventBus.publish(new SoundPlayComplete(PLAYER_DOWN));
+        gameEventBus.publish(new PlayerDeathStartedEvent(kind));
+        gameEventBus.publish(new SoundPlayCompleteEvent(PLAYER_DOWN));
 
         // Verify
         verify(soundPlayer).play(PLAYER_DOWN);
@@ -325,14 +325,14 @@ class LevelMusicTest {
     void theCardPlaysCourseClear() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PowerSwitchActivated());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
         clearInvocations(soundPlayer);
 
         // Execute - the card closes the window without an event, then its jingle plays out
         powerSwitchTimeWindow.reset();
-        gameEventBus.publish(new LevelCardCollected(MUSHROOM, false));
+        gameEventBus.publish(new LevelCardCollectedEvent(MUSHROOM, false));
         final boolean playingBeforeTheEnd = levelMusic.isJinglePlaying();
-        gameEventBus.publish(new SoundPlayComplete(COURSE_CLEAR));
+        gameEventBus.publish(new SoundPlayCompleteEvent(COURSE_CLEAR));
 
         // Verify
         assertThat(playingBeforeTheEnd).isTrue();
@@ -351,9 +351,9 @@ class LevelMusicTest {
         clearInvocations(soundPlayer);
 
         // Execute
-        gameEventBus.publish(new LevelCardCollected(STAR, true));
+        gameEventBus.publish(new LevelCardCollectedEvent(STAR, true));
         final boolean playingBeforeTheEnd = levelMusic.isJinglePlaying();
-        gameEventBus.publish(new SoundPlayComplete(VICTORY_FANFARE));
+        gameEventBus.publish(new SoundPlayCompleteEvent(VICTORY_FANFARE));
 
         // Verify
         assertThat(playingBeforeTheEnd).isTrue();
@@ -368,7 +368,7 @@ class LevelMusicTest {
     void aBuildCutsAJingle() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PlayerDeathStarted(THROE));
+        gameEventBus.publish(new PlayerDeathStartedEvent(THROE));
         clearInvocations(soundPlayer);
 
         // Execute
@@ -386,9 +386,9 @@ class LevelMusicTest {
         levelMusic.start(scene(OVERWORLD), FRESH);
 
         // Execute
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         final boolean hurriedDuringTheJingle = levelMusic.isHurried();
-        gameEventBus.publish(new SoundPlayComplete(HURRY_UP));
+        gameEventBus.publish(new SoundPlayCompleteEvent(HURRY_UP));
 
         // Verify
         assertThat(hurriedDuringTheJingle).isFalse();
@@ -402,8 +402,8 @@ class LevelMusicTest {
         hurry(OVERWORLD);
 
         // Execute
-        gameEventBus.publish(new PowerSwitchActivated());
-        gameEventBus.publish(new PowerSwitchExpired());
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
+        gameEventBus.publish(new PowerSwitchExpiredEvent());
 
         // Verify
         final InOrder order = inOrder(soundPlayer);
@@ -431,7 +431,7 @@ class LevelMusicTest {
     void aCarryOverThatCutsTheJingleHurries() {
         // Prepare
         levelMusic.start(scene(OVERWORLD), FRESH);
-        gameEventBus.publish(new PlayerTimerHurryUp());
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
         when(soundPlayer.getCurrentTrack()).thenReturn(HURRY_UP);
         clearInvocations(soundPlayer);
 
@@ -465,7 +465,7 @@ class LevelMusicTest {
         hurry(OVERWORLD);
 
         // Execute
-        gameEventBus.publish(new PlayerDeathStarted(THROE));
+        gameEventBus.publish(new PlayerDeathStartedEvent(THROE));
 
         // Verify
         assertThat(levelMusic.isHurried()).isFalse();
@@ -478,7 +478,7 @@ class LevelMusicTest {
         hurry(OVERWORLD);
 
         // Execute
-        gameEventBus.publish(new LevelCardCollected(MUSHROOM, false));
+        gameEventBus.publish(new LevelCardCollectedEvent(MUSHROOM, false));
 
         // Verify
         assertThat(levelMusic.isHurried()).isFalse();
@@ -486,8 +486,8 @@ class LevelMusicTest {
 
     private void hurry(final MusicTrack track) {
         levelMusic.start(scene(track), FRESH);
-        gameEventBus.publish(new PlayerTimerHurryUp());
-        gameEventBus.publish(new SoundPlayComplete(HURRY_UP));
+        gameEventBus.publish(new PlayerTimerHurryUpEvent());
+        gameEventBus.publish(new SoundPlayCompleteEvent(HURRY_UP));
         clearInvocations(soundPlayer);
     }
 

@@ -2,8 +2,8 @@
 ## 7. Editing tiles (SMB3-79, SMB3-103)
 
 - **Where.** Right click on a Tiles palette tile opens its context menu (`TileContextMenu.forTile`, set on each
-  `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose one item, Edit, opens
-  `EditTileWindow` for that tile. Left click still arms the tile. Tiles > Handle Unresolved... opens
+  `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose first item, Edit, opens
+  `EditTileWindow` for that tile; the second is Replace With... ("Replace With" below). Left click still arms the tile. Tiles > Handle Unresolved... opens
   `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, level scene and
   world map tiles in one list, or says there is none.
 - **One form.** `TilePropertiesForm` (ID, Type, Description, the `TileProcessingPanel` pixel editor, Set) serves both
@@ -147,3 +147,38 @@ the tile form shows them no object section, in either context (`TileType.canBeWo
   type, a link to the tile's own object, the message), `TileServiceMergeTest`, `TileReferenceReplacementTest`,
   `LevelSceneServiceTileMoveTest.replacingRewritesEveryLayer`, `WorldMapServiceTest.replacingRewritesEveryLayer`,
   `LevelSceneEditorTabTileMoveTest.replacingRewritesEveryLayerAndTheImport`, `WorldMapEditorTabTest.aTileIsReplacedEverywhere`.
+
+### Replace With (SMB3-125)
+
+Puts one palette tile in place of another for good, for tiles that turned out to be the same art (an import with
+other colours, a copy with a pixel off). Not to be confused with "Replacing an existing tile" above, which gives a
+typed tile the pixels of an unresolved one.
+
+- **Where.** The second item of a Tiles palette tile's context menu (`TileContextMenu`), in both palettes. It arms
+  `TileReplacementPicker` with that tile (the source): the palette's armed tile is released (so a right click on the
+  grid erases nothing) and the editor's windows show a crosshair.
+- **Picking.** The next left click on a Tiles palette tile (`TileButton.processMouseEvent`) is the target, instead of
+  arming that tile; a click on the source itself only gives up. A click on the scene or map grid picks nothing.
+  While armed, a right click anywhere gives up (an AWT listener; on a palette tile its menu is kept shut by the
+  menu's `PopupMenuListener`), and so does Esc.
+- **What happens** (`TileEditing.replaceWith`). Refused, with nothing shown, when the two tiles are the same, of
+  different contexts, either an enemy part, or the target's own replacement leads back to the source
+  (`canReplace`). Otherwise `TileWindows.confirmReplaceWith` shows both thumbnails, the tiles' ids and descriptions
+  and the number of stored level scenes and world maps; Cancel changes nothing. OK:
+  1. `TileService.markReplaced`: the source's `replacedByTileId` is the target's id, stored at once
+     (`TileRepository.updateReplacedBy`, Mongo and Nitrite).
+  2. The merge's steps (`mergeInto`, "Linking merges the tile" above): `TileReferenceReplacement` puts the target in
+     every cell of every layer holding the source in every stored level scene and world map, behind the progress
+     window; every open tab of the context gets `replaceTile`, its import grid included; the tiles linked to the
+     source are linked to the target.
+  3. The source leaves the palette (`TilePalettes.showTile`), and the open tabs whose import holds the target
+     re-route their layers.
+- **The rule kept.** `TileRecord.replacedByTileId` / `Tile.replacedByTileId` is nullable: null is a tile never
+  replaced, so records stored before the field need no migration. `TileService.findReplacement` follows the chain
+  (A replaced by B, B by C: A stands for C) within the tile's context; a loop leads nowhere. A replaced tile is never
+  in a palette (`getClassifiedTiles`, `TileTypePalettePanel.addTile`), is never unresolved, and an Import from PNG
+  cell with its pixels gets its replacement (`importFromImage`, before the merge target), so the same art never comes
+  back. An id is kept rather than the target's sha256: a sha256 is only unique within a context, and replacing
+  pixels from the review window changes it; the import still matches by the source's own sha256.
+- **Tests:** `TileEditingReplaceWithTest`, `TileReplacementPickerTest`, `TileContextMenuTest`,
+  `TileServiceReplacementTest`.
