@@ -1,6 +1,8 @@
 package house.x1337.app.smb3.ui.editor.level.tab;
 
+import house.x1337.app.smb3.enumeration.enemy.RotoDiscDirection;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.ui.editor.component.EnemyPlacementCapabilities;
 
 import java.awt.Color;
@@ -8,8 +10,15 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.List;
 
-/** Placed enemies drawn over an editor grid, a level scene's or a world map's, and the selected one's border. */
-public interface EnemyPlacementDrawing extends GridBoxDrawing {
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.ROTO_DISC;
+import static house.x1337.app.smb3.enumeration.enemy.RotoDiscDirection.CLOCK_WISE;
+import static house.x1337.app.smb3.enumeration.enemy.RotoDiscDirection.DIRECTION_ATTRIBUTE;
+
+/**
+ * Placed enemies drawn over an editor grid, a level scene's or a world map's, and the selected one's border. A
+ * Roto-Disc is drawn where it starts, with its pivot marked.
+ */
+public interface EnemyPlacementDrawing extends GridBoxDrawing, RotoDiscPlacementDrawing {
     Color SELECTED_ENEMY = new Color(0, 200, 255);
 
     /** Draws each placed enemy, as one image, at its pixel position: enemies are not bound to the tile grid. */
@@ -23,7 +32,12 @@ public interface EnemyPlacementDrawing extends GridBoxDrawing {
         for (final EnemyPlacement placement : placements) {
             placing.findStampOf(placement).ifPresent(stamp -> {
                 final Rectangle box = pixelBox(stamp.boundsOf(placement));
-                if (clip == null || clip.intersects(box)) {
+                if (stamp.getEnemyType() == ROTO_DISC) {
+                    final RotoDiscDirection direction = new LevelObjectData(stamp.getData())
+                        .getEnum(RotoDiscDirection.class, DIRECTION_ATTRIBUTE)
+                        .orElse(CLOCK_WISE);
+                    drawRotoDisc(graphics, enemyImages.of(stamp), box, direction);
+                } else if (clip == null || clip.intersects(box)) {
                     graphics.drawImage(enemyImages.of(stamp), box.x, box.y, box.width, box.height, null);
                 }
             });

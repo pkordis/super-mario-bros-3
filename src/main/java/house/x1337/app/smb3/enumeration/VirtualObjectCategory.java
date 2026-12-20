@@ -5,5 +5,6 @@ public enum VirtualObjectCategory {
     PLATFORM_BEHAVIOUR,
     PORTAL,
     RENDERING_STARTER,
-    SPAWN_POINT
+    SPAWN_POINT,
+    VIEWPORT_TOP
 }

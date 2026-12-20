@@ -1,0 +1,4 @@
+{
+  "rising": ["podoboo_rising_1.png", "podoboo_rising_2.png", "podoboo_rising_3.png"],
+  "falling": ["podoboo_falling_1.png", "podoboo_falling_2.png", "podoboo_falling_3.png"]
+}

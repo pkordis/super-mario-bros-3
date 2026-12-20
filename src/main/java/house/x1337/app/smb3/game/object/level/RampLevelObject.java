@@ -8,12 +8,12 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Optional;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.DUMMY_SOLID_OBJECT;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.SOLID_OBJECT;
 
 @Getter
 @RequiredArgsConstructor
 public final class RampLevelObject implements LevelObject {
-    private final LevelObjectType type = DUMMY_SOLID_OBJECT;
+    private final LevelObjectType type = SOLID_OBJECT;
     private final GameEngine gameEngine;
     private final Coordinates offset;
     private final SlopeProfile slopeProfile;

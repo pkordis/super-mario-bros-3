@@ -5,7 +5,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.DUMMY_SOLID_OBJECT;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.SOLID_OBJECT;
 
 /**
  * A jump-through tile with no level object of its own, such as a walkable panel top: solid to whatever lands on it,
@@ -14,7 +14,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.DUMMY_
 @Getter
 @RequiredArgsConstructor
 public final class OneWayPlatformLevelObject implements LevelObject {
-    private final LevelObjectType type = DUMMY_SOLID_OBJECT;
+    private final LevelObjectType type = SOLID_OBJECT;
     private final GameEngine gameEngine;
     private final Coordinates offset;
 

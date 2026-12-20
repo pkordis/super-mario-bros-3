@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.object.level.BakedLayerPainter;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.block.motion.BlockMotionManager;
+import house.x1337.app.smb3.game.object.level.lava.LavaLevelObject;
 import house.x1337.app.smb3.game.object.level.platform.MovingSolidLevelObject;
 import house.x1337.app.smb3.game.object.level.platform.MovingSolidMotionManager;
 import house.x1337.app.smb3.game.player.Player;
@@ -85,13 +86,14 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     private int bumpProbeY;
 
     /**
-     * Collects whatever the players overlap while the P-Switch window is open, then counts the window down, in that
-     * order so the window's last tick can still be collected.
+     * Kills the players touching lava, collects whatever the players overlap while the P-Switch window is open, then
+     * counts the window down, in that order so the window's last tick can still be collected.
      */
     public void tick() {
-        if (powerSwitchTimeWindow.isActive()) {
-            for (final Player player : gameEngine.getAllPlayers()) {
-                if (player instanceof final LevelScenePlayer levelScenePlayer) {
+        for (final Player player : gameEngine.getAllPlayers()) {
+            if (player instanceof final LevelScenePlayer levelScenePlayer) {
+                resolveLavaContact(levelScenePlayer, levelScenePlayer.getObjectCollisionBounds());
+                if (powerSwitchTimeWindow.isActive()) {
                     resolvePlayerOverlaps(levelScenePlayer, levelScenePlayer.getObjectCollisionBounds());
                 }
             }
@@ -366,6 +368,24 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
                 final LevelObject object = getLevelObjectAt(of(column, row));
                 if (object != EMPTY_LEVEL_OBJECT) {
                     object.onPlayerOverlap(levelScenePlayer);
+                }
+            }
+        }
+    }
+
+    /** Lets every lava tile the player's box overlaps, surface or not, kill the player. */
+    public void resolveLavaContact(
+        final LevelScenePlayer levelScenePlayer,
+        final AxisAlignedBoundingBox bounds
+    ) {
+        final int firstColumn = (int) floor(bounds.left() / TILE_SPRITE_SIZE);
+        final int lastColumn = (int) floor((bounds.right() - 1) / TILE_SPRITE_SIZE);
+        final int firstRow = (int) floor(bounds.top() / TILE_SPRITE_SIZE);
+        final int lastRow = (int) floor((bounds.bottom() - 1) / TILE_SPRITE_SIZE);
+        for (int row = firstRow; row <= lastRow; row++) {
+            for (int column = firstColumn; column <= lastColumn; column++) {
+                if (getLevelObjectAt(of(column, row)) instanceof final LavaLevelObject lava) {
+                    lava.onPlayerOverlap(levelScenePlayer);
                 }
             }
         }

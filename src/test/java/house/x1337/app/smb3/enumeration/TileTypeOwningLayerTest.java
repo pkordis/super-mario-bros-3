@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
@@ -66,6 +67,15 @@ class TileTypeOwningLayerTest {
     void enemyPartsBelongOnTheNpcLayer() {
         assertThat(TileType.ENEMY_PART.getLevelSceneLayerOwningType()).isEqualTo(NON_PLAYABLE_CHARACTERS);
         assertThat(TileType.ENEMY_PART.isPaintableOn(AIR)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Doors and windows belong on the air decorations, lava on the static-environment layer")
+    void doorsWindowsAndLavaBelongOnTheirLayers() {
+        // Execute & Verify
+        assertThat(TileType.DOOR.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_AIR);
+        assertThat(TileType.WINDOW.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_AIR);
+        assertThat(TileType.LAVA.getLevelSceneLayerOwningType()).isEqualTo(STATIC_ENVIRONMENT);
     }
 
     @ParameterizedTest

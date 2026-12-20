@@ -29,3 +29,4 @@ disassembly CHR data and from gameplay captures, without repeating prior researc
 - [18. Mesen colours (SMB3-125)](sprites_extraction/18-mesen-colours.md)
 - [19. The TIME-UP message (SMB3-125)](sprites_extraction/19-the-time-up-message.md)
 - [20. The spade game (SMB3-126)](sprites_extraction/20-the-spade-game.md)
+- [21. Fortress sprites, lava and the fortress enemies (SMB3-127)](sprites_extraction/21-fortress-sprites-lava-and-the-fortress.md)

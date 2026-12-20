@@ -44,6 +44,7 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private Coordinates renderingStarter;
     private Coordinates spawnPoint;
     private Coordinates toadSpawnPoint;
+    private Coordinates viewportTop;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
     @Builder.Default

@@ -9,6 +9,7 @@ import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import house.x1337.app.smb3.ui.editor.toolbar.TestRunTarget;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
 import static house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory.fromLevelSceneEditor;
 import static house.x1337.app.smb3.util.factory.LevelSceneTesterSessionFactory.fromLevelScene;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
@@ -54,7 +55,9 @@ public class LevelSceneTestRunTarget implements TestRunTarget {
             return;
         }
         final LevelScene levelScene = fromLevelSceneEditor(tab);
-        levelScene.setType(getBean(LevelSceneService.class).findTypeOf(tab.getSceneId()));
+        if (getBean(LevelSceneService.class).findTypeOf(tab.getSceneId()) == TOAD_HOUSE) {
+            levelScene.setType(TOAD_HOUSE);
+        }
         final TesterSession testerSession = fromLevelScene(levelScene);
         testerSession.start();
     }

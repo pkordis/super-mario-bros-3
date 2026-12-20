@@ -18,6 +18,7 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     BOOMERANG,
     BOOMERANG_BROTHER,
     BRICK_BLOCK,
+    DRY_BONES,
     EMPTY_BLOCK,
     GOOMBA,
     GOOMBA_PIPE_RIGHT_NORMAL,
@@ -27,6 +28,8 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     PARA_GOOMBA,
     PIRANHA_FIREBALL,
     PIRANHA_PLANT,
+    PODOBOO,
+    ROTO_DISC,
     VENUS_FIRE_TRAP,
     WOODEN_PLATFORM;
 
@@ -43,7 +46,10 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     }
 
     /** Whether a stamp of {@code rows} by {@code columns} tiles may be of this type. */
-    public boolean fitsStampOf(final int rows, final int columns) {
+    public boolean fitsStampOf(
+        final int rows,
+        final int columns
+    ) {
         return (stampRows == 0 || stampRows == rows) && (stampColumns == 0 || stampColumns == columns);
     }
 }

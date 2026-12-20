@@ -1,0 +1,10 @@
+{
+  "walk": ["drybones_walk_1.png", "drybones_walk_2.png"],
+  "crumbling": "drybones_crumbling.png",
+  "collapsed": [
+    "drybones_collapsed.png",
+    "drybones_collapsed_head_up_1.png",
+    "drybones_collapsed_head_up_2.png"
+  ],
+  "killed": "drybones_killed.png"
+}

@@ -12,6 +12,7 @@ import house.x1337.app.smb3.game.object.level.dispenser.motion.DispenserMotionMa
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyMotionManager;
+import house.x1337.app.smb3.game.object.level.enemy.rotodisc.RotoDiscHub;
 import house.x1337.app.smb3.game.object.level.placement.BaseSpawner;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
@@ -29,6 +30,7 @@ import java.util.stream.Stream;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.ROTO_DISC;
 import static java.util.Collections.unmodifiableMap;
 
 @Slf4j
@@ -112,7 +114,10 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
         spawnEnemy(enemy);
     }
 
-    /** Records an enemy the author placed; one whose stamp is gone or unusable places nothing and is logged. */
+    /**
+     * Records an enemy the author placed; one whose stamp is gone or unusable places nothing and is logged. A
+     * Roto-Disc with a hub puts its hub in the level at once.
+     */
     private void record(final EnemyPlacement placement) {
         final Optional<EnemyStamp> stamp = enemyStampService
             .findById(placement.stampId())
@@ -128,6 +133,17 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
             dataOf(stamp.get()),
             placement.offsetInCell()
         ));
+        if (stamp.get().getEnemyType() == ROTO_DISC) {
+            buildRotoDiscHub(stamp.get(), placement.rendererCell());
+        }
+    }
+
+    private void buildRotoDiscHub(final EnemyStamp stamp, final Coordinates cell) {
+        final RotoDiscHub hub = new RotoDiscHub(getGameEngine(), cell);
+        final int[] picture = stamp.renderingStarterTile().getArgbData();
+        if (hub.isWanted(new LevelObjectData(dataOf(stamp))) && picture != null) {
+            hub.build(picture);
+        }
     }
 
     private Map<String, Object> dataOf(final EnemyStamp stamp) {

@@ -1,0 +1,7 @@
+{
+  "suit": ["rotodisc_frame_0_palette_0.png", "rotodisc_frame_1_palette_0.png"],
+  "fireSuit": ["rotodisc_frame_0_palette_0_fire.png", "rotodisc_frame_1_palette_0_fire.png"],
+  "red": ["rotodisc_frame_0_palette_1.png", "rotodisc_frame_1_palette_1.png"],
+  "cyan": ["rotodisc_frame_0_palette_2.png", "rotodisc_frame_1_palette_2.png"],
+  "orange": ["rotodisc_frame_0_palette_3.png", "rotodisc_frame_1_palette_3.png"]
+}

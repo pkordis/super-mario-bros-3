@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.ui.editor.level.tab;
 
+import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
@@ -11,9 +12,11 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyTilesAssembler;
 import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.virtualobject.SpawnPointSprite;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -47,6 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -67,9 +71,12 @@ class LevelSceneEditorGridPreviewTest {
     private final PaletteSelectionService selection = mock(PaletteSelectionService.class);
     private final Map<LevelSceneLayerType, LevelSceneLayer> layers = new EnumMap<>(LevelSceneLayerType.class);
     private LevelSceneEditorGrid grid;
+    private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
     @BeforeEach
     void prepare() {
+        // No level object pictures: every tile shows its own pixels
+        staticBeanFactory = mockStatic(StaticBeanFactory.class);
         for (final LevelSceneLayerType type : List.of(STATIC_ENVIRONMENT, NON_PLAYABLE_CHARACTERS)) {
             layers.put(type, LevelSceneLayer.builder().type(type).visible(true).tiles(empty()).build());
         }
@@ -81,6 +88,11 @@ class LevelSceneEditorGridPreviewTest {
         activate(STATIC_ENVIRONMENT);
         grid = spy(new LevelSceneEditorGrid(tab, new SpawnPointSprite(), new EnemyTilesAssembler()));
         grid.init();
+    }
+
+    @AfterEach
+    void tearDown() {
+        staticBeanFactory.close();
     }
 
     @Test

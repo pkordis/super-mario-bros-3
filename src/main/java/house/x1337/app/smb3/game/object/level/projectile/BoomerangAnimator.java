@@ -5,6 +5,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.object.Animator;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.model.game.asset.loader.AnimatorAssetsLoader;
 import house.x1337.app.smb3.model.game.projectile.asset.BoomerangAnimatorAssets;
 import house.x1337.app.smb3.util.GameRenderer;
@@ -17,7 +18,7 @@ import static com.jme3.texture.Texture.WrapMode.EdgeClamp;
 
 @Singleton
 @RequiredArgsConstructor
-public final class BoomerangAnimator implements Animator, GameRenderer {
+public final class BoomerangAnimator implements Animator, GameRenderer, SpriteSetAware {
     public static final String FRAMES_CONTEXT = "sprites/projectile/boomerang/";
 
     private BoomerangAnimatorAssets assets;
@@ -65,7 +66,7 @@ public final class BoomerangAnimator implements Animator, GameRenderer {
         final AssetManager assetManager,
         final String path
     ) {
-        final Texture texture = assetManager.loadTexture(path);
+        final Texture texture = assetManager.loadTexture(resolveSpritePath(path));
         texture.setMagFilter(Nearest);
         texture.setMinFilter(NearestNoMipMaps);
         texture.setWrap(EdgeClamp);

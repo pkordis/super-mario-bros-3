@@ -10,6 +10,7 @@ palette group, Tiles > Configure Virtual Tiles... and its window are gone.
 | `MARIO_SPAWN_POINT` | `Color.GREEN` | 2 x 1 | the standing player (`SpawnPointSprite`) under a 4 px border |
 | `TOAD_SPAWN_POINT` (SMB3-121) | `Color.PINK` | 2 x 1 | Toad (`SpawnPointSprite`) under a 4 px border |
 | `RENDERING_STARTER` | `Color.BLUE` | 1 x 1 | a 4 px border |
+| `VIEWPORT_TOP` | `Color.CYAN` | 1 x 1 | a 4 px border, and a line across the scene on its top edge (`kb/camera.md`, "Viewport top") |
 
 - **One per scene, NPC layer only.** Like the card: a click on the NPC layer places it, placing it again moves it,
   a right-click on one of its cells removes it, and both are hidden with the NPC layer. Another active layer places

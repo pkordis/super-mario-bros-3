@@ -39,7 +39,7 @@ public final class BrickBlockBounceAnimation extends BlockBounceAnimation {
 
     @Override
     protected Texture generateSpriteTexture(final GameEngine gameEngine) {
-        return loadTexture(gameEngine.getAssetManager(), SPRITE_ASSET_PATH);
+        return loadTexture(gameEngine.getAssetManager(), resolveSpritePath(SPRITE_ASSET_PATH));
     }
 
 

@@ -11,7 +11,8 @@ import lombok.Getter;
 @GameEnum
 public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVariantsAware {
     // Dummy Objects
-    DUMMY_SOLID_OBJECT,
+    LAVA,
+    SOLID_OBJECT,
 
     // Blocks
     BRICK_BLOCK_NO_REWARD,
@@ -38,6 +39,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
 
     private final boolean singleTiled = true;
     private String label;
+    private String picture;
     private Class<? extends LevelObject> instanceType;
     private ConfigurableVariant.VariantData variantData;
 }
