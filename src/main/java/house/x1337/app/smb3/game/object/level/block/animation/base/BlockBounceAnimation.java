@@ -5,6 +5,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimationSingleTiled;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
@@ -22,7 +23,7 @@ import static house.x1337.app.smb3.enumeration.BlockBounceDirection.UP;
  * timeline". The peak is the last of the two ticks the block is held farthest from its cell.
  */
 @Getter
-public abstract class BlockBounceAnimation extends LevelSceneObjectAnimationSingleTiled {
+public abstract class BlockBounceAnimation extends LevelSceneObjectAnimationSingleTiled implements SpriteSetAware {
     private static final Dimensions BOUNCE_SPRITE_DIMENSIONS = Dimensions.fullTile("AnimatingObjectDimensions");
     private static final int[] BOUNCE_VELOCITY = {
         0,   // 0  — not used

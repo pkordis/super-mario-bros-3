@@ -59,12 +59,17 @@ class EnemyTypeGameContextTest {
     void theLevelSceneTypes() {
         // Execute & Verify
         assertThat(Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(LEVEL_SCENE)))
-            .hasSize(15)
+            .hasSize(20)
             .contains(
                 EnemyType.BOOMERANG_BROTHER_BLUE,
+                EnemyType.DRY_BONES,
                 EnemyType.BOOMERANG_BROTHER_GREEN,
                 EnemyType.GOOMBA_NORMAL,
                 EnemyType.GOOMBA_PIPE_RIGHT,
+                EnemyType.PODOBOO,
+                EnemyType.PODOBOO_CASTLE,
+                EnemyType.PODOBOO_HAND_TRAP,
+                EnemyType.ROTO_DISC,
                 EnemyType.VENUS_FIRE_TRAP_RED
             );
     }

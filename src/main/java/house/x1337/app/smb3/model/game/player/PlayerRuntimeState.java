@@ -13,6 +13,7 @@ import lombok.Data;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.LEFT;
 import static house.x1337.app.smb3.enumeration.PipeEntryDirection.RIGHT;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
+import static house.x1337.app.smb3.enumeration.PlayerDeathKind.LAVA;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.NONE;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.TIME_UP;
@@ -218,6 +219,10 @@ public class PlayerRuntimeState implements KillTallyAware {
         deathKind = FELL_OFF;
     }
 
+    public void startLavaDeath() {
+        deathKind = LAVA;
+    }
+
     public void startTimeUpDeath() {
         deathKind = TIME_UP;
     }
@@ -235,7 +240,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     }
 
     public boolean isDeathPausing() {
-        return (deathKind == THROE || deathKind == TIME_UP) && deathPauseCounter > 0;
+        return (deathKind == THROE || deathKind == TIME_UP || deathKind == LAVA) && deathPauseCounter > 0;
     }
 
     public void decrementDeathPause() {

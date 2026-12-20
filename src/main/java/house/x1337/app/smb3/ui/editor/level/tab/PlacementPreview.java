@@ -123,7 +123,7 @@ final class PlacementPreview implements GridBoxDrawing {
                 type.getColumns(),
                 type.getRows()
             );
-            case CARD, RENDERING_STARTER -> new MultiTileArea(cell);
+            case CARD, RENDERING_STARTER, VIEWPORT_TOP -> new MultiTileArea(cell);
         };
         if (type.getCategory() == SPAWN_POINT && !tab.spawnPointFits(of(cell.x(), cell.y() - 1))) {
             return Optional.empty();

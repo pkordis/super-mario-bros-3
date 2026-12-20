@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.DUMMY_SOLID_OBJECT;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.SOLID_OBJECT;
 
 /**
  * Wraps a {@link Tile} as a {@link LevelObject} for {@link house.x1337.app.smb3.enumeration.TileType.Category#COLLIDING}
@@ -22,7 +22,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.DUMMY_
 @Prototype
 @RequiredArgsConstructor
 public final class SolidLevelObject implements LevelObject {
-    private final LevelObjectType type = DUMMY_SOLID_OBJECT;
+    private final LevelObjectType type = SOLID_OBJECT;
     private final GameEngine gameEngine;
     private final ImageResource imageResource;
     private final Coordinates offset;

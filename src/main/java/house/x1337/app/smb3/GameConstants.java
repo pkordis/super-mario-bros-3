@@ -134,7 +134,6 @@ public final class GameConstants {
     public static final float Z_DEPTH_PIPE_PLANT = 0.025f;
     public static final float Z_DEPTH_ENEMY_IN_PIPE = 0.025f;
     public static final float Z_DEPTH_PLATFORM = 0.04f;
-    public static final float Z_DEPTH_POOF = 0.045f;
     public static final float Z_DEPTH_BRICK_BLOCK_BOUNCE = 0.05f;
     public static final float Z_DEPTH_TOAD_MESSAGE_BOARD = 0.055f;
     public static final float Z_DEPTH_ITEM_REWARD = 0.06f;
@@ -174,12 +173,13 @@ public final class GameConstants {
      * body.
      */
     public static final float Z_OFFSET_ENEMY_DETAIL = 0.0001f;
+    public static final float Z_DEPTH_POOF = 0.095f;
 
     /**
      * How far <b>behind</b> its holder an object in the player's hands is drawn, so the hands stay
      * visible around it.
      *
-     * <p>This ordering is required behaviour, not a preference: the player is drawn in front of every
+     * <p>This ordering is required behavior, not a preference: the player is drawn in front of every
      * object, carried or not.
      *
      * <p>Added to the holder's own {@code PlayerVisibility.getPlayerZ()} rather than being an absolute

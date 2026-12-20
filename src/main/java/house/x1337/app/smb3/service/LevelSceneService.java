@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
 import static java.lang.System.currentTimeMillis;
 
@@ -35,14 +36,15 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
     private final PortalService portalService;
     private final LevelObjectService levelObjectService;
 
-    /** Saves the scene with the type it has stored, {@code DEFAULT} when new: only {@link #setToadHouse} sets it. */
+    /**
+     * Saves the scene as a fortress or a plain scene, as {@code levelScene} says. The Toad House stays the Toad House:
+     * only {@link #setToadHouse} sets or clears that type.
+     */
     public void save(final LevelScene levelScene) {
         final LevelSceneRecord levelSceneRecord = normalize(toLevelSceneRecord(levelScene));
         levelSceneRecord.setUpdatedAt(currentTimeMillis());
-        levelSceneRecord.setType(Optional.ofNullable(levelSceneRecord.getId())
-            .flatMap(levelSceneRepository::findById)
-            .map(LevelSceneRecord::getType)
-            .orElse(DEFAULT));
+        final boolean toadHouse = findTypeOf(levelSceneRecord.getId()) == TOAD_HOUSE;
+        levelSceneRecord.setType(toadHouse ? TOAD_HOUSE : levelScene.getType() == FORTRESS ? FORTRESS : DEFAULT);
         levelSceneRepository.upsert(levelSceneRecord);
         portalService.replaceAll(levelSceneRecord.getId(), levelScene.getPortals());
         log.info(
@@ -102,7 +104,10 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
     }
 
     public LevelSceneType findTypeOf(final String id) {
-        return id != null && findToadHouseId().filter(id::equals).isPresent() ? TOAD_HOUSE : DEFAULT;
+        return Optional.ofNullable(id)
+            .flatMap(levelSceneRepository::findById)
+            .map(LevelSceneRecord::getType)
+            .orElse(DEFAULT);
     }
 
     /**

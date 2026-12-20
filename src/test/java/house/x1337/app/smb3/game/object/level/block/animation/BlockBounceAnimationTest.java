@@ -10,20 +10,24 @@ import com.jme3.scene.shape.Quad;
 import com.jme3.shader.VarType;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.sprite.SpriteSet;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.MockedStatic;
 
 import java.nio.ByteBuffer;
 
@@ -33,13 +37,13 @@ import static com.jme3.util.BufferUtils.createByteBuffer;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE_GAME_UNITS;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_BRICK_BLOCK_BOUNCE;
-import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,12 +65,19 @@ class BlockBounceAnimationTest {
     private Node rootNode;
     private Image bakedLayerImage;
     private GameEngine gameEngine;
+    private MockedStatic<StaticBeanFactory> staticBeanFactory;
 
     @BeforeEach
     void prepare() {
+        staticBeanFactory = mockStatic(StaticBeanFactory.class);
         rootNode = new Node("root");
         bakedLayerImage = bakedLayerImage();
         gameEngine = gameEngineMock(bakedLayerImage);
+    }
+
+    @AfterEach
+    void tearDown() {
+        staticBeanFactory.close();
     }
 
     @Test
@@ -212,9 +223,30 @@ class BlockBounceAnimationTest {
         verify(animator).resumeAt(BLOCK_OFFSET);
     }
 
+    @Test
+    @DisplayName("In a fortress run a bouncing brick and a bumped wood block show their fortress pictures")
+    void fortressBouncesShowTheFortressPictures() {
+        // Prepare
+        final SpriteSet spriteSet = new SpriteSet();
+        spriteSet.select(true);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(SpriteSet.class)).thenReturn(spriteSet);
+
+        // Execute
+        final BrickBlockBounceAnimation brick = new BrickBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
+        final WoodBlockBounceAnimation wood = new WoodBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
+
+        // Verify
+        assertThat(pictureOf(brick.getSpriteGeometry())).isEqualTo("sprites/fortress/object/brick/plain/frame_0.png");
+        assertThat(pictureOf(wood.getSpriteGeometry())).isEqualTo("sprites/fortress/object/block/wood/bump.png");
+    }
+
     // -------------------------------------------------------------------------
     // Fixtures
     // -------------------------------------------------------------------------
+
+    private String pictureOf(final Geometry sprite) {
+        return sprite.getMaterial().getTextureParam("ColorMap").getTextureValue().getKey().getName();
+    }
 
     private EmptyBlockBounceAnimation emptyBlockBounce() {
         final ImageResource imageResource = mock(ImageResource.class);

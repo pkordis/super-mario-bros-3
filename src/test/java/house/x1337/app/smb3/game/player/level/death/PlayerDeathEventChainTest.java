@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static house.x1337.app.smb3.enumeration.MusicTrack.COURSE_CLEAR;
 import static house.x1337.app.smb3.enumeration.MusicTrack.PLAYER_DOWN;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
+import static house.x1337.app.smb3.enumeration.PlayerDeathKind.LAVA;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.TIME_UP;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,6 +85,22 @@ class PlayerDeathEventChainTest {
 
         // Verify
         assertThat(whileTheBodyFalls).as("The music is over, the body still falls").isZero();
+        assertThat(playerDied.get()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A death in the lava ends like a death by an enemy: the body's fall and the music, with no message")
+    void aLavaDeathEndsLikeAThroe() {
+        // Prepare
+        bus.publish(new PlayerDeathStartedEvent(LAVA));
+
+        // Execute
+        bus.publish(new PlayerDeathFallEndedEvent());
+        final int whileTheMusicPlays = playerDied.get();
+        bus.publish(new SoundPlayCompleteEvent(PLAYER_DOWN));
+
+        // Verify
+        assertThat(whileTheMusicPlays).isZero();
         assertThat(playerDied.get()).isEqualTo(1);
     }
 

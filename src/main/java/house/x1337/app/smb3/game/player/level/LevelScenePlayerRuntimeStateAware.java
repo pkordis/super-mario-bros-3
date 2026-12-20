@@ -18,6 +18,7 @@ import static house.x1337.app.smb3.GameConstants.PLAYER_SKID_VELOCITY_THRESHOLD;
 import static house.x1337.app.smb3.GameConstants.PLAYER_SPREAD_EAGLE_THRESHOLD;
 import static house.x1337.app.smb3.GameConstants.PLAYER_TIME_UP_DEATH_PAUSE_TICKS;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.FELL_OFF;
+import static house.x1337.app.smb3.enumeration.PlayerDeathKind.LAVA;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.THROE;
 import static house.x1337.app.smb3.enumeration.PlayerDeathKind.TIME_UP;
 import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
@@ -267,6 +268,20 @@ public interface LevelScenePlayerRuntimeStateAware
         startTheThroe(TIME_UP, PLAYER_TIME_UP_DEATH_PAUSE_TICKS);
     }
 
+    /**
+     * Kills the player who touches lava, whatever their suit or invincibility, as the clock running out does, but the
+     * clock keeps its time and the death ends as a throe does, with no TIME-UP message.
+     */
+    default void dieInLava() {
+        if (getRuntimeState().isDying()) {
+            return;
+        }
+        if (getMode() != SHRUNK) {
+            setMode(SHRUNK);
+        }
+        startTheThroe(LAVA, PLAYER_TIME_UP_DEATH_PAUSE_TICKS);
+    }
+
     private void startTheThroe(
         final PlayerDeathKind kind,
         final int pauseTicks
@@ -278,6 +293,8 @@ public interface LevelScenePlayerRuntimeStateAware
         final PlayerPosition position = getPosition();
         if (kind == TIME_UP) {
             runtimeState.startTimeUpDeath();
+        } else if (kind == LAVA) {
+            runtimeState.startLavaDeath();
         } else {
             runtimeState.startDying();
         }

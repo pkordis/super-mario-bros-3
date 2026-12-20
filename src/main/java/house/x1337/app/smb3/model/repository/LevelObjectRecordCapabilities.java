@@ -6,6 +6,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.Block;
+import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -66,9 +67,9 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
     }
 
     /**
-     * Instantiates a fresh {@link LevelObject} for this record. A single-tiled object is drawn with the pixels of
-     * {@code tile}, the tile painted in its cell, so every tile linked to the record keeps its own look. A
-     * multi-tiled one ignores it: its sprites come from its own assets.
+     * Instantiates a fresh {@link LevelObject} for this record. A single-tiled object is drawn with its type's picture
+     * when it has one ({@link LevelObjectPictures}), else with the pixels of {@code tile}, the tile in its cell.
+     * A multi-tiled one ignores it: its sprites come from its own assets.
      *
      * @throws IllegalArgumentException if the type string cannot be resolved to either enum.
      */
@@ -79,9 +80,8 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
     ) {
         final LevelObjectType type = resolveLevelObjectType();
         if (type.isSingleTiled()) {
-            final ImageResource imageResource = tile == null
-                ? null
-                : fromData(tile.getArgbData(), TILE_SIZE, TILE_SIZE);
+            final ImageResource imageResource = pictureOf(type)
+                .orElseGet(() -> tile == null ? null : fromData(tile.getArgbData(), TILE_SIZE, TILE_SIZE));
             final LevelObject newLevelObject = getBean(
                 type.getInstanceType(),
                 gameEngine,
@@ -92,6 +92,11 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
             return newLevelObject;
         }
         return getBean(type.getInstanceType(), gameEngine, offset);
+    }
+
+    private Optional<ImageResource> pictureOf(final LevelObjectType type) {
+        final LevelObjectPictures pictures = getBean(LevelObjectPictures.class);
+        return pictures == null ? Optional.empty() : pictures.pictureOf(type);
     }
 
     @NonNull

@@ -15,6 +15,7 @@ public enum VirtualObjectType {
     PORTAL_WARP,
     RENDERING_STARTER,
     TOAD_SPAWN_POINT,
+    VIEWPORT_TOP,
     WOODEN_PLATFORM_BEHAVIOUR;
 
     private VirtualObjectCategory category;

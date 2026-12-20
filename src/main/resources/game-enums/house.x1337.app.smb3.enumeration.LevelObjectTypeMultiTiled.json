@@ -1,4 +1,25 @@
 {
+  "DRY_BONES": {
+    "label": "Dry Bones",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.drybones.DryBones",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "PODOBOO": {
+    "label": "Podoboo",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.podoboo.Podoboo",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
+  "ROTO_DISC": {
+    "label": "Roto-Disc",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.rotodisc.RotoDisc",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
   "BOOMERANG": {
     "label": "Boomerang",
     "instanceType": "house.x1337.app.smb3.game.object.level.projectile.Boomerang",

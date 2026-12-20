@@ -1,4 +1,34 @@
 {
+  "DRY_BONES": {
+    "label": "Dry Bones",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#DRY_BONES",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.DryBonesMode#NORMAL",
+    "context": "LEVEL_SCENE"
+  },
+  "PODOBOO": {
+    "label": "Podoboo - Fortress",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PODOBOO",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PodobooMode#FORTRESS",
+    "context": "LEVEL_SCENE"
+  },
+  "PODOBOO_CASTLE": {
+    "label": "Podoboo - Castle",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PODOBOO",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PodobooMode#CASTLE",
+    "context": "LEVEL_SCENE"
+  },
+  "PODOBOO_HAND_TRAP": {
+    "label": "Podoboo - Hand Trap",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#PODOBOO",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.PodobooMode#HAND_TRAP",
+    "context": "LEVEL_SCENE"
+  },
+  "ROTO_DISC": {
+    "label": "Roto-Disc",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#ROTO_DISC",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.RotoDiscMode#NORMAL",
+    "context": "LEVEL_SCENE"
+  },
   "BOOMERANG_BROTHER_BLUE": {
     "label": "Boomerang Brother - Blue",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#BOOMERANG_BROTHER",

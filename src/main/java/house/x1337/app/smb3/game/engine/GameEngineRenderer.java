@@ -15,6 +15,8 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
+import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
+import house.x1337.app.smb3.game.sprite.SpriteSet;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -22,7 +24,10 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.GameRenderer;
 
 import java.nio.ByteBuffer;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -62,19 +67,22 @@ public interface GameEngineRenderer extends Application, GameRenderer {
     }
 
     default Geometry getLayerGeometry(final LevelSceneLayerType layer) {
+        return findLayerGeometry(layer)
+            .orElseThrow(() -> new IllegalStateException("No geometry found for layer: " + layer.getLayerName()));
+    }
+
+    /** @return the layer's baked geometry, empty before the level's layers are rendered */
+    default Optional<Geometry> findLayerGeometry(final LevelSceneLayerType layer) {
         final GameEngine gameEngine = (GameEngine) this;
-        final Node rootNode = gameEngine.getRootNode();
-        final Spatial spatial = rootNode.getChild(layer.getLayerName());
-        if (spatial instanceof Geometry geometry) {
-            return geometry;
-        }
-        throw new IllegalStateException("No geometry found for layer: " + layer.getLayerName());
+        final Spatial spatial = gameEngine.getRootNode().getChild(layer.getLayerName());
+        return spatial instanceof final Geometry geometry ? Optional.of(geometry) : Optional.empty();
     }
 
     /**
      * Bakes a single layer's tiles into a {@code (columns × TILE_SPRITE_SIZE)} by
      * {@code (rows × TILE_SPRITE_SIZE)} RGBA texture and wraps it in a level-sized {@link Quad}.
-     * Empty or non-renderable cells become fully transparent pixels.
+     * Empty or non-renderable cells become fully transparent pixels. A tile standing for a level object with a
+     * picture is drawn with that picture, in the run's sprite set ({@link LevelObjectPictures}).
      */
     private Geometry bakeLayerGeometry(
         final LevelScene.LevelSceneLayer layer,
@@ -86,6 +94,7 @@ public interface GameEngineRenderer extends Application, GameRenderer {
         final int imageWidth = dimensions.columns() * TILE_SPRITE_SIZE;
         final int imageHeight = dimensions.rows() * TILE_SPRITE_SIZE;
         final ByteBuffer buffer = BufferUtils.createByteBuffer(imageWidth * imageHeight * 4);
+        final Map<Tile, int[]> pixelsByTile = new IdentityHashMap<>();
 
         for (int imgRow = 0; imgRow < imageHeight; imgRow++) {
             final int tileRow = dimensions.rows() - 1 - (imgRow / TILE_SPRITE_SIZE);
@@ -95,7 +104,8 @@ public interface GameEngineRenderer extends Application, GameRenderer {
                 final int spritePixelCol = imgCol % TILE_SPRITE_SIZE;
                 final Tile tile = tiles[tileRow][tileCol];
                 if (tile.isRenderable()) {
-                    final int argb = tile.getArgbData()[spritePixelRow * TILE_SPRITE_SIZE + spritePixelCol];
+                    final int[] pixels = pixelsByTile.computeIfAbsent(tile, this::bakedPixelsOf);
+                    final int argb = pixels[spritePixelRow * TILE_SPRITE_SIZE + spritePixelCol];
                     buffer.put((byte) ((argb >> 16) & 0xFF));
                     buffer.put((byte) ((argb >> 8) & 0xFF));
                     buffer.put((byte) (argb & 0xFF));
@@ -119,6 +129,17 @@ public interface GameEngineRenderer extends Application, GameRenderer {
         geometry.setMaterial(material);
         geometry.setQueueBucket(RenderQueue.Bucket.Transparent);
         return geometry;
+    }
+
+    private int[] bakedPixelsOf(final Tile tile) {
+        final LevelObjectPictures pictures = getBean(LevelObjectPictures.class);
+        final SpriteSet spriteSet = getBean(SpriteSet.class);
+        if (pictures == null) {
+            return tile.getArgbData();
+        }
+        return pictures
+            .pixelsFor(tile, spriteSet != null && spriteSet.isFortress())
+            .orElseGet(tile::getArgbData);
     }
 
     private void positionCameraTarget(

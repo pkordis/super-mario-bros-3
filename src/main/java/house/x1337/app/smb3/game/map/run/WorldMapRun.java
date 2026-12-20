@@ -275,6 +275,13 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_TOAD_HOUSE).isPresent();
     }
 
+    /** @return whether the Level sits on a fortress, whose scenes are drawn with the fortress sprites */
+    public boolean isFortress(final Level level) {
+        return level.getAnchor() == TILE
+            && isOnTheMap(level.getCell())
+            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_FORTRESS).isPresent();
+    }
+
     /** @return whether the Level sits on a spade panel, which plays the spade game */
     public boolean isSpadeGame(final Level level) {
         return level.getAnchor() == TILE

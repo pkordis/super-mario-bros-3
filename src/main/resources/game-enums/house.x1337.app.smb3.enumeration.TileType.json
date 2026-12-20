@@ -48,6 +48,13 @@
     "context": ["LEVEL_SCENE"],
     "worldMapLayerOwningType": null
   },
+  "WINDOW": {
+    "label": "Window",
+    "category": "NON_COLLIDING",
+    "levelSceneLayerOwningType": "DECORATIONS_AIR",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
   "BUSH": {
     "label": "Bush",
     "category": "NON_COLLIDING",
@@ -176,6 +183,13 @@
   },
   "WATER_BODY": {
     "label": "Water - Body (Swimmable)",
+    "category": "NON_COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "LAVA": {
+    "label": "Lava (Deadly)",
     "category": "NON_COLLIDING",
     "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
     "context": ["LEVEL_SCENE"],

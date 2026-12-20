@@ -6,6 +6,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
@@ -18,7 +19,7 @@ import static house.x1337.app.smb3.GameConstants.Z_DEPTH_BRICK_BLOCK_FRAGMENT;
 
 @Getter
 @Prototype
-public final class BrickBlockBreakAnimation implements GameRenderer {
+public final class BrickBlockBreakAnimation implements GameRenderer, SpriteSetAware {
     private static final double UPPER_INITIAL_Y_VELOCITY = 5.0 / TILE_SPRITE_SIZE;
     private static final double LOWER_INITIAL_Y_VELOCITY = 2.0 / TILE_SPRITE_SIZE;
     private static final double GRAVITY_STEP = -1.0 / TILE_SPRITE_SIZE;
@@ -97,7 +98,7 @@ public final class BrickBlockBreakAnimation implements GameRenderer {
         tick = 0;
         hiddenMask = 0;
 
-        final Texture texture = loadTexture(gameEngine.getAssetManager(), FRAGMENT_ASSET);
+        final Texture texture = loadTexture(gameEngine.getAssetManager(), resolveSpritePath(FRAGMENT_ASSET));
         for (int i = 0; i < 4; i++) {
             fragmentGeometries[i] = fromTexture(
                 gameEngine.getAssetManager(),

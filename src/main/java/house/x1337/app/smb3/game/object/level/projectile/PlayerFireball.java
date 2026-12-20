@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import static com.jme3.material.RenderState.FaceCullMode.Off;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.GameConstants.Z_DEPTH_POOF;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_PROJECTILE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
@@ -307,20 +308,21 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
             }
             final Texture texture = animator.poofTexture(getAssetManager(), poofFrame());
             spriteGeometry.getMaterial().setTexture("ColorMap", texture);
-            place(x + POOF_X_OFFSET_PIXELS, false, false, POOF_DIMENSIONS);
+            place(x + POOF_X_OFFSET_PIXELS, false, false, POOF_DIMENSIONS, Z_DEPTH_POOF);
             return;
         }
         final int frame = flightFrame(animationTicks);
         final boolean turned = frame >= 2;
         spriteGeometry.getMaterial().setTexture("ColorMap", animator.flightTexture(getAssetManager(), frame & 1));
-        place(x, turned ^ isMovingLeft(), turned, FLIGHT_DIMENSIONS);
+        place(x, turned ^ isMovingLeft(), turned, FLIGHT_DIMENSIONS, Z_DEPTH_PROJECTILE);
     }
 
     private void place(
         final int left,
         final boolean flippedHorizontally,
         final boolean flippedVertically,
-        final Dimensions dimensions
+        final Dimensions dimensions,
+        final float depth
     ) {
         final int rows = getLevelScene().getDimensions().rows();
         final float worldX = (float) left / TILE_SPRITE_SIZE;
@@ -331,7 +333,7 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
             spriteGeometry,
             flippedHorizontally ? worldX + dimensions.width() : worldX,
             flippedVertically ? worldY + dimensions.height() : worldY,
-            Z_DEPTH_PROJECTILE
+            depth
         );
     }
 

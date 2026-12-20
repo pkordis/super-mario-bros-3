@@ -5,6 +5,7 @@ import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.mock;
@@ -242,5 +243,62 @@ class LevelSceneVerticalScrollTest {
             assertThat(scroll.interpolate(alpha)).as("Alpha %s", alpha).isCloseTo(cameraY, within(TOLERANCE));
         }
         assertThat(scroll.getCameraY()).as("The camera itself does not move").isCloseTo(cameraY, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("A viewport top marker caps how high the view scrolls, flying or scrolled from outside")
+    void aViewportTopCapsTheScroll() {
+        // Prepare - 20 rows, the view's top no higher than row 3
+        final LevelSceneVerticalScroll scroll = scrollWithViewportTop(3);
+
+        // Execute & Verify
+        assertThat(scroll.getViewTop()).as("Bottom-locked at the start").isEqualTo(128);
+        for (int tick = 0; tick < 200; tick++) {
+            scroll.update(19f, true);
+        }
+        assertThat(scroll.getViewTop()).as("Flying to the level's top").isEqualTo(3 * 16);
+        scroll.scrollUp(16);
+        assertThat(scroll.getViewTop()).as("Scrolled up from outside").isEqualTo(3 * 16);
+        scroll.snapTo(19f, 19f);
+        assertThat(scroll.getViewTop()).as("Snapped above the marker").isEqualTo(3 * 16);
+    }
+
+    @Test
+    @DisplayName("Below the marker the view scrolls and eases back down as without one")
+    void belowTheMarkerTheScrollIsUnchanged() {
+        // Prepare
+        final LevelSceneVerticalScroll capped = scrollWithViewportTop(3);
+        final LevelSceneVerticalScroll free = scrollForRows(ROWS);
+
+        // Execute & Verify
+        for (final float playerY : new float[] {9f, 10f, 11f, 10f, 8f, 6f}) {
+            assertThat(capped.update(playerY, true)).as("Flying at %s", playerY)
+                .isCloseTo(free.update(playerY, true), within(TOLERANCE));
+        }
+        for (int tick = 0; tick < 100; tick++) {
+            capped.update(6f, false);
+        }
+        assertThat(capped.getViewTop()).as("Back at the bottom").isEqualTo(128);
+    }
+
+    @Test
+    @DisplayName("A marker too low for a whole view keeps the view locked at the bottom")
+    void aViewportTopNearTheBottomLocksIt() {
+        // Prepare - 20 rows: a 12-row view at the bottom starts on row 8
+        final LevelSceneVerticalScroll scroll = scrollWithViewportTop(15);
+
+        // Execute
+        for (int tick = 0; tick < 100; tick++) {
+            scroll.update(19f, true);
+        }
+
+        // Verify
+        assertThat(scroll.getViewTop()).isEqualTo(8 * 16);
+    }
+    private LevelSceneVerticalScroll scrollWithViewportTop(final int row) {
+        final LevelScene levelScene = mock(LevelScene.class);
+        when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, ROWS));
+        when(levelScene.getViewportTop()).thenReturn(of(0, row));
+        return new LevelSceneVerticalScroll(levelScene);
     }
 }

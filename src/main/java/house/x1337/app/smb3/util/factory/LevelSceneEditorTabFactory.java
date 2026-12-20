@@ -31,6 +31,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_L
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 import static java.time.LocalDateTime.now;
@@ -49,6 +50,7 @@ public interface LevelSceneEditorTabFactory {
         tab.setRenderingStarter(null);
         tab.setSpawnPoint(null);
         tab.setToadSpawnPoint(null);
+        tab.setViewportTop(null);
         tab.setLevelCompletionCard(null);
         tab.setSceneTitle(generateTemporarySceneTitle());
         tab.setSceneDescription(null);
@@ -56,6 +58,7 @@ public interface LevelSceneEditorTabFactory {
         tab.setScrollMode(PLAYER_DRIVEN);
         tab.setCameraTimeline(null);
         tab.setSceneId(null);
+        tab.setSceneType(DEFAULT);
         tab.setPortals(new ArrayList<>());
         tabAndGridUpdate(tab, grid);
         return tab;
@@ -72,6 +75,7 @@ public interface LevelSceneEditorTabFactory {
         levelScene.setTitle(editor.getSceneTitle());
         levelScene.setDescription(editor.getSceneDescription());
         levelScene.setBackgroundMusic(editor.getBackgroundMusic());
+        levelScene.setType(editor.getSceneType() == null ? DEFAULT : editor.getSceneType());
         levelScene.setScrollMode(editor.getScrollMode() == null ? PLAYER_DRIVEN : editor.getScrollMode());
         levelScene.setCameraTimeline(
             levelScene.getScrollMode() == XY_TO_TIME_FUNCTION ? editor.getCameraTimeline() : null
@@ -91,6 +95,7 @@ public interface LevelSceneEditorTabFactory {
         levelScene.setRenderingStarter(editor.getRenderingStarter());
         levelScene.setSpawnPoint(editor.getSpawnPoint());
         levelScene.setToadSpawnPoint(editor.getToadSpawnPoint());
+        levelScene.setViewportTop(editor.getViewportTop());
         levelScene.setLevelCompletionCard(editor.getLevelCompletionCard());
         levelScene.setPortals(copyOf(editor.getPortals()));
         return levelScene;
@@ -125,12 +130,14 @@ public interface LevelSceneEditorTabFactory {
         final Coordinates storedToad = placedOrNull(levelScene.getToadSpawnPoint());
         tab.setToadSpawnPoint(storedToad != null && tab.spawnPointFits(storedToad) ? storedToad : null);
         tab.setLevelCompletionCard(placedOrNull(levelScene.getLevelCompletionCard()));
+        tab.setViewportTop(placedOrNull(levelScene.getViewportTop()));
         tab.setSceneTitle(levelScene.getTitle());
         tab.setSceneDescription(levelScene.getDescription());
         tab.setBackgroundMusic(levelScene.getBackgroundMusic());
         tab.setScrollMode(levelScene.getScrollMode() == null ? PLAYER_DRIVEN : levelScene.getScrollMode());
         tab.setCameraTimeline(levelScene.getCameraTimeline());
         tab.setSceneId(levelScene.getId());
+        tab.setSceneType(levelScene.getType() == null ? DEFAULT : levelScene.getType());
         tab.setPortals(copyOf(levelScene.getPortals()));
         tabAndGridUpdate(tab, grid);
         return tab;

@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.menu.file;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -32,9 +33,13 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
@@ -59,6 +64,7 @@ public final class SaveLevelSceneWindow extends JDialog {
     private final JComboBox<ScrollMode> scrollModeCombo = new JComboBox<>();
     private final JButton loadTimelineButton = new JButton("Load...");
     private final JLabel timelineStatusLabel = new JLabel();
+    private final JComboBox<LevelSceneType> sceneTypeCombo = new JComboBox<>();
 
     public SaveLevelSceneWindow(
         final Frame owner,
@@ -79,6 +85,7 @@ public final class SaveLevelSceneWindow extends JDialog {
             tab.getCameraTimeline()
         );
         initScrollModeRow();
+        initSceneTypeRow();
 
         if (tab.getSceneTitle() != null) {
             titleField.setText(tab.getSceneTitle());
@@ -183,6 +190,12 @@ public final class SaveLevelSceneWindow extends JDialog {
         timelineRow.add(timelineStatusLabel);
         form.add(timelineRow, fieldGbc);
 
+        labelGbc.gridy++;
+        fieldGbc.gridy++;
+        form.add(new JLabel("Scene type:"), labelGbc);
+        sceneTypeCombo.setToolTipText("A fortress scene, and the scenes it leads to, use the fortress sprites");
+        form.add(sceneTypeCombo, fieldGbc);
+
         // ── Required-field legend ─────────────────────────────────────────────
         labelGbc.gridy++;
         labelGbc.anchor = WEST;
@@ -243,6 +256,9 @@ public final class SaveLevelSceneWindow extends JDialog {
         tab.setBackgroundMusic(backgroundMusic);
         tab.setScrollMode(scrollModeSelection.getScrollMode());
         tab.setCameraTimeline(scrollModeSelection.timelineToSave());
+        tab.setSceneType((LevelSceneType) sceneTypeCombo.getSelectedItem());
+        // A fortress scene shows its level objects in the fortress colours
+        tab.getLevelSceneEditorGrid().repaint();
 
         final LevelScene levelScene = LevelSceneEditorTabFactory.fromLevelSceneEditor(tab);
         levelScene.setTitle(title);
@@ -281,6 +297,33 @@ public final class SaveLevelSceneWindow extends JDialog {
         loadTimelineButton.addActionListener(event -> loadTimeline());
         timelineStatusLabel.setBorder(createEmptyBorder(0, 8, 0, 0));
         refreshTimelineRow();
+    }
+
+    /** Offers every scene type but the Toad House, which only the Toad House settings assign. */
+    private void initSceneTypeRow() {
+        Arrays.stream(LevelSceneType.values())
+            .filter(type -> type != TOAD_HOUSE)
+            .forEach(sceneTypeCombo::addItem);
+        sceneTypeCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                final JList<?> list,
+                final Object value,
+                final int index,
+                final boolean isSelected,
+                final boolean cellHasFocus
+            ) {
+                final Object label = value instanceof final LevelSceneType type ? labelOf(type) : value;
+                return super.getListCellRendererComponent(list, label, index, isSelected, cellHasFocus);
+            }
+        });
+        final LevelSceneType current = tab.getSceneType();
+        sceneTypeCombo.setSelectedItem(current == null || current == TOAD_HOUSE ? DEFAULT : current);
+    }
+
+    private String labelOf(final LevelSceneType type) {
+        final String name = type.name().replace('_', ' ').toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     private void refreshTimelineRow() {

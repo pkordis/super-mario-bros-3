@@ -34,6 +34,7 @@ public enum TileType {
     LEVEL_COMPLETION,
     SHADOW,
     STAR,
+    WINDOW,
 
     // Vegetation
     BUSH,
@@ -66,6 +67,9 @@ public enum TileType {
     // Water
     WATER_SURFACE,
     WATER_BODY,
+
+    // Lava
+    LAVA,
 
     // World map: Background
     MAP_LAND,

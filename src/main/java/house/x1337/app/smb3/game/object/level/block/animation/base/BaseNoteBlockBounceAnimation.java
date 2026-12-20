@@ -58,7 +58,7 @@ public abstract class BaseNoteBlockBounceAnimation extends BlockBounceAnimation 
 
     @Override
     protected Texture generateSpriteTexture(final GameEngine gameEngine) {
-        return loadTexture(gameEngine.getAssetManager(), getSpriteAssetPath());
+        return loadTexture(gameEngine.getAssetManager(), resolveSpritePath(getSpriteAssetPath()));
     }
 
     @Override

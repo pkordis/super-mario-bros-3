@@ -3,6 +3,7 @@ package house.x1337.app.smb3.model.repository;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.block.Block;
+import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.AfterEach;
@@ -27,7 +28,9 @@ class LevelObjectRecordBlockTypeTest {
     @BeforeEach
     void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation ->
-            invocation.getArgument(0) == ImageResource.class ? new ImageResource() : mock(Block.class)
+            invocation.getArgument(0) == ImageResource.class ? new ImageResource()
+                : invocation.getArgument(0) == LevelObjectPictures.class ? null
+                : mock(Block.class)
         );
     }
 

@@ -6,6 +6,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.asset.loader.AnimatorAssetsLoader;
 import house.x1337.app.smb3.model.game.enemy.EnemyAnimatorAssets;
@@ -22,7 +23,8 @@ import static house.x1337.app.smb3.model.game.Dimensions.halfTileWidth;
 public interface EnemyAnimator<A extends EnemyAnimatorAssets, E extends EnemyLevelObject>
     extends
         Animator,
-        GameRenderer {
+        GameRenderer,
+        SpriteSetAware {
     String SPRITES_CONTEXT = "sprites/enemy/%s/%s/";
     Dimensions WING_DIMENSIONS = halfTileWidth("EnemyWing");
 
@@ -85,7 +87,7 @@ public interface EnemyAnimator<A extends EnemyAnimatorAssets, E extends EnemyLev
     }
 
     private Texture loadSprite(final AssetManager assetManager, final String path) {
-        final Texture texture = assetManager.loadTexture(path);
+        final Texture texture = assetManager.loadTexture(resolveSpritePath(path));
         texture.setMagFilter(Nearest);
         texture.setMinFilter(NearestNoMipMaps);
         texture.setWrap(EdgeClamp);

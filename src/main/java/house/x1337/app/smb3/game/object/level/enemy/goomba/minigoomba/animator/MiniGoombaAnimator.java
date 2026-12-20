@@ -5,6 +5,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.util.GameRenderer;
 
 import static com.jme3.material.RenderState.FaceCullMode.Off;
@@ -17,14 +18,14 @@ import static house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.Min
  * The mini-goomba's one sprite, which is drawn mirrored for 8 ticks out of every 16.
  */
 @Singleton
-public final class MiniGoombaAnimator implements Animator, GameRenderer {
+public final class MiniGoombaAnimator implements Animator, GameRenderer, SpriteSetAware {
     public static final String SPRITE_PATH = "sprites/enemy/minigoomba/minigoomba.png";
 
     private Texture texture;
 
     public Geometry buildSprite(final MiniGoomba miniGoomba) {
         if (texture == null) {
-            texture = miniGoomba.getAssetManager().loadTexture(SPRITE_PATH);
+            texture = miniGoomba.getAssetManager().loadTexture(resolveSpritePath(SPRITE_PATH));
             texture.setMagFilter(Nearest);
             texture.setMinFilter(NearestNoMipMaps);
             texture.setWrap(EdgeClamp);

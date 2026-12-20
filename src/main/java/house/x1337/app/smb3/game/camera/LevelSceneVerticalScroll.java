@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.camera;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
 import static house.x1337.app.smb3.GameConstants.FRUSTUM;
@@ -13,7 +14,7 @@ import static java.lang.Math.round;
 
 /**
  * Vertical camera scroll for horizontal levels, with the bottom-locked
- * behaviour used by World 1-1.
+ * behavior used by World 1-1.
  *
  * <p>The screen stays locked at its lowest point unless the player is flying
  * or climbing a vine. The camera rests locked at the bottom of the level and
@@ -23,7 +24,7 @@ import static java.lang.Math.round;
  *
  * <p>Free vertical scrolling is enabled only while an override is active
  * (raccoon P-meter flight with flight time remaining, or climbing a vine) and
- * it persists afterwards until the scroll has eased all the way back down to the
+ * it persists afterward until the scroll has eased all the way back down to the
  * bottom. Once there it stays locked unless an override occurs.
  *
  * <p>While free-scrolling the player is kept within a vertical dead-zone band
@@ -34,6 +35,9 @@ import static java.lang.Math.round;
  * tiles live in. Pixel constants are converted at {@code 16 px == 1 tile} and
  * expressed as fractions of the visible height so they stay correct regardless
  * of the frustum size.
+ *
+ * <p>A scene with a viewport top marker caps the scroll there: the view's top edge never goes above the marker's
+ * row. Below it the scroll works as above.
  */
 @Getter
 @Prototype
@@ -73,7 +77,10 @@ public final class LevelSceneVerticalScroll {
             maxY = rows - halfViewHeight;
         }
         this.minCameraY = minY;
-        this.maxCameraY = max(minCameraY, maxY);
+        final Coordinates viewportTop = levelScene.getViewportTop();
+        this.maxCameraY = viewportTop != null && viewportTop.y() >= 0
+            ? clamp(rows - viewportTop.y() - halfViewHeight, minY, max(minY, maxY))
+            : max(minY, maxY);
         this.halfViewHeight = halfViewHeight;
         this.bandHighOffset = halfViewHeight - BAND_TOP_FRACTION * viewHeight;
         this.bandLowOffset = halfViewHeight - BAND_BOTTOM_FRACTION * viewHeight;

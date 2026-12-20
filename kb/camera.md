@@ -13,6 +13,37 @@ level's bounds (`Clipping`) and snapped to a whole screen pixel, on the grid eve
 `LevelScenePlayer.updateInCameraState` installs both models when the player spawns, so each level build (a death
 restart, a pipe into another scene) starts with a fresh pair.
 
+## Viewport top
+
+A scene may hold one **viewport top** (`VirtualObjectType.VIEWPORT_TOP`, cyan, 1 x 1, category `VIEWPORT_TOP`),
+stored as `LevelScene.viewportTop` (the record, the converter, the normalizer and `LevelSceneEditorTabFactory` carry
+it). It is an invisible cap: only its row counts, and the view's top edge never goes above that row's top edge.
+
+- **In the game:** `LevelSceneVerticalScroll` lowers its highest camera centre (`maxCameraY`) to `rows - row - 6`
+  (game units), kept inside the level. Everything else is the bottom-locked scroll above: the view starts at the
+  bottom, follows a flight or a vine and eases back down, but stops with its top on the marker's row; `scrollUp` and
+  `snapTo` stop there too. A row too low for a whole 12-row view above the bottom keeps the view at the bottom. X is
+  untouched.
+- **Above the cap** the level runs as before (enemies, collisions, the player); it is only never shown.
+- **No marker** (`null`): the bottom-locked scroll above, as far as the level's bounds go.
+- A `XY_TO_TIME_FUNCTION` timeline still drives Y; the marker only changes the player-driven vertical scroll.
+- **Editor:** placed, moved and removed like the rendering starter (NPC layer only; right-click order: the card, the
+  rendering starter, the spawn points, the viewport top, the portals). The grid outlines its cell and draws a cyan
+  line across the scene on its top edge. Set Size moves it with the ground and lists it when a resize would cut it.
+
+### Research (dasm)
+
+The original's header bits 5-6 of byte 6 set `Level_FreeVertScroll` (prg030.asm:4282-4290): 0 locks at the bottom
+unless flying or on a vine, 1 scrolls freely, 2 holds `Vert_Scroll` wherever it is (prg008.asm:3845-3852). A level
+started with 2 picks the top (`Vert_Scroll` 0) or the bottom (`$EF`). The marker is not mode 2: it keeps mode 0
+and only caps how high the view scrolls, which the original has no setting for.
+
+### Tests
+
+`LevelSceneVerticalScrollTest` (the cap through flight, `scrollUp` and `snapTo`; unchanged below it; a row too low),
+`ViewportTopPlacementTest` (place, move, the NPC layer only, right-click, clear, resize), `ViewportTopStorageTest`
+(save and reload, none).
+
 ## Horizontal scroll window
 
 The screen holds still while the player's left edge stays between the screen's centre and 16 px left of it, and

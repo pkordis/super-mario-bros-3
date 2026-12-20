@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.OneWayPlatformLevelObject;
 import house.x1337.app.smb3.game.object.level.RampLevelObject;
 import house.x1337.app.smb3.game.object.level.SolidLevelObject;
+import house.x1337.app.smb3.game.object.level.lava.LavaLevelObject;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.SlopeProfile;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
@@ -31,6 +32,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.TileType.Category.COLLIDING;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ONE_WAY_PLATFORM;
+import static house.x1337.app.smb3.enumeration.TileType.LAVA;
 import static house.x1337.app.smb3.enumeration.TileType.NULL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 
@@ -116,9 +118,9 @@ public interface StaticEnvironmentCollisionGridCapabilities {
     /**
      * Turns one consolidated tile view into its collision objects. A cell becomes an interactive object
      * only when its record names a <b>single-tiled</b> type — that is what a tile-bound object is. Cells
-     * with no tile, no record, or a multi-tiled record fall back to the tile's own type: a ramp for a ramp type, a
-     * jump-through platform for a {@code ONE_WAY_PLATFORM} type, solid for other {@code COLLIDING} types,
-     * {@code EMPTY_LEVEL_OBJECT} otherwise.
+     * with no tile, no record, or a multi-tiled record fall back to the tile's own type: deadly lava for lava, a ramp
+     * for a ramp type, a jump-through platform for a {@code ONE_WAY_PLATFORM} type, solid for other {@code COLLIDING}
+     * types, {@code EMPTY_LEVEL_OBJECT} otherwise.
      */
     private LevelObject[][] toLevelObjects(
         final GameEngine gameEngine,
@@ -146,7 +148,10 @@ public interface StaticEnvironmentCollisionGridCapabilities {
                 if (levelObjectType.isEmpty() || levelObjectType.get().isMultiTiled()) {
                     final TileType.Category category = tile.getType().getCategory();
                     final Optional<SlopeProfile> slopeProfile = tileType.findSlopeProfile();
-                    if (slopeProfile.isPresent()) {
+                    if (tileType == LAVA) {
+                        final boolean surface = row == 0 || tiles[row - 1][col].getType() != LAVA;
+                        objects[row][col] = new LavaLevelObject(gameEngine, of(col, row), surface);
+                    } else if (slopeProfile.isPresent()) {
                         objects[row][col] = new RampLevelObject(gameEngine, of(col, row), slopeProfile.get());
                     } else if (category == ONE_WAY_PLATFORM) {
                         objects[row][col] = new OneWayPlatformLevelObject(gameEngine, of(col, row));

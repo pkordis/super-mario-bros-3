@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.player.level.death;
 
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
+import com.jme3.asset.AssetManager;
 import com.jme3.material.Material;
 import com.jme3.renderer.RenderManager;
 import com.jme3.renderer.ViewPort;
@@ -12,6 +13,7 @@ import com.jme3.scene.Spatial.CullHint;
 import com.jme3.scene.shape.Quad;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.camera.OverlayState;
+import house.x1337.app.smb3.game.sprite.SpriteSetAware;
 import house.x1337.app.smb3.util.GameRenderer;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,11 +23,12 @@ import static house.x1337.app.smb3.GameConstants.HUD_VIEWPORT_BOTTOM;
 
 /**
  * Draws {@link TimeUp}'s message over the level view, at its place in the game area: a post view with its own camera
- * and one quad. The engine creates it before the fade, which must darken it.
+ * and one quad. The engine creates it before the fade, which must darken it. The picture follows the sprite set: a
+ * fortress run shows the fortress one.
  */
 @Prototype
 @RequiredArgsConstructor
-public class TimeUpOverlayState extends BaseAppState implements OverlayState, GameRenderer {
+public class TimeUpOverlayState extends BaseAppState implements OverlayState, GameRenderer, SpriteSetAware {
     static final String VIEW_NAME = "TimeUpMessage";
     static final String PICTURE_PATH = "sprites/effect/time_up/time_up.png";
     static final float SCREEN_WIDTH = 256f;
@@ -41,12 +44,14 @@ public class TimeUpOverlayState extends BaseAppState implements OverlayState, Ga
     private Node node;
     private ViewPort viewPort;
     private RenderManager renderManager;
+    private AssetManager assetManager;
+    private String picturePath;
 
     @Override
     protected void initialize(final Application app) {
         renderManager = app.getRenderManager();
+        assetManager = app.getAssetManager();
         final Material material = setupMaterial(app, null);
-        material.setTexture("ColorMap", loadTexture(app.getAssetManager(), PICTURE_PATH));
 
         quad = new Geometry("TimeUpMessageQuad", new Quad(WIDTH / SCREEN_WIDTH, HEIGHT / SCREEN_HEIGHT));
         quad.setMaterial(material);
@@ -60,6 +65,7 @@ public class TimeUpOverlayState extends BaseAppState implements OverlayState, Ga
 
     @Override
     public void update(final float timePerFrame) {
+        showThePictureOfTheSpriteSet();
         quad.setCullHint(timeUp.isShown() ? CullHint.Inherit : CullHint.Always);
         quad.setLocalTranslation(
             TimeUp.X / SCREEN_WIDTH,
@@ -68,6 +74,14 @@ public class TimeUpOverlayState extends BaseAppState implements OverlayState, Ga
         );
         node.updateLogicalState(timePerFrame);
         node.updateGeometricState();
+    }
+
+    private void showThePictureOfTheSpriteSet() {
+        final String path = resolveSpritePath(PICTURE_PATH);
+        if (!path.equals(picturePath)) {
+            picturePath = path;
+            quad.getMaterial().setTexture("ColorMap", loadTexture(assetManager, path));
+        }
     }
 
     @Override

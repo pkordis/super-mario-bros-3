@@ -55,6 +55,14 @@
     "label": "Toad Spawn Point",
     "pipe": false
   },
+  "VIEWPORT_TOP": {
+    "category": "VIEWPORT_TOP",
+    "colour": "java.awt.Color#CYAN",
+    "rows": 1,
+    "columns": 1,
+    "label": "Viewport Top",
+    "pipe": false
+  },
   "WOODEN_PLATFORM_BEHAVIOUR": {
     "category": "PLATFORM_BEHAVIOUR",
     "colour": "java.awt.Color#ORANGE",
