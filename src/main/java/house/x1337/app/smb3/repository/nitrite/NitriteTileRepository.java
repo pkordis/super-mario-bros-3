@@ -81,6 +81,19 @@ public class NitriteTileRepository implements TileRepository {
     }
 
     @Override
+    public void updateReplacedByStamp(
+        final int id,
+        final String replacedByEnemyStampId,
+        final String replacedByObjectStampId
+    ) {
+        final Document patch = Document.createDocument()
+            .put("replacedByEnemyStampId", replacedByEnemyStampId)
+            .put("replacedByObjectStampId", replacedByObjectStampId);
+        tileObjectRepository.getDocumentCollection()
+            .update(where("id").eq(id), patch);
+    }
+
+    @Override
     public void delete(final int id) {
         tileObjectRepository.remove(where("id").eq(id));
     }

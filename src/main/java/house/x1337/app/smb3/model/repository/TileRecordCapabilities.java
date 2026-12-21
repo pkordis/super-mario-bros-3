@@ -15,6 +15,8 @@ public sealed interface TileRecordCapabilities permits TileRecord {
             .argbData(record.getArgbData())
             .levelObjectId(record.getLevelObjectId())
             .replacedByTileId(record.getReplacedByTileId())
+            .replacedByEnemyStampId(record.getReplacedByEnemyStampId())
+            .replacedByObjectStampId(record.getReplacedByObjectStampId())
             .build();
     }
 }

@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.util.converter;
 
+import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -13,7 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
@@ -38,6 +42,18 @@ class EnemyConverterTest {
         }
         // The converter only needs a tiles provider; EnemyService supplies TileService in production.
         converter = () -> tileId -> Optional.ofNullable(tilesById.get(tileId));
+    }
+
+    @Test
+    @DisplayName("A stored stamp carries its type's context: a level scene enemy's and a map NPC's")
+    void theRecordCarriesTheContext() {
+        // Prepare
+        final EnemyStamp goomba = stampOf("g", GOOMBA_NORMAL);
+        final EnemyStamp hammerBro = stampOf("h", HAMMER_BRO);
+
+        // Execute & Verify
+        assertThat(converter.toEnemyRecord(goomba).getContext()).isEqualTo(LEVEL_SCENE);
+        assertThat(converter.toEnemyRecord(hammerBro).getContext()).isEqualTo(WORLD_MAP);
     }
 
     @Test
@@ -91,6 +107,7 @@ class EnemyConverterTest {
         final EnemyRecord original = record(2, 3, new int[] {1, 2, 3, 11, 12, 13}, 1, 0);
         original.setDescription("Angry Goomba");
         original.setUpdatedAt(1234L);
+        original.setContext(LEVEL_SCENE);
 
         // Execute
         final EnemyRecord restored = converter.toEnemyRecord(converter.toEnemy(original));
@@ -155,6 +172,15 @@ class EnemyConverterTest {
             .columns(columns)
             .tileIds(tileIds)
             .renderingStarter(of(starterColumn, starterRow))
+            .build();
+    }
+
+    private EnemyStamp stampOf(final String id, final EnemyType type) {
+        return EnemyStamp.builder()
+            .id(id)
+            .enemyType(type)
+            .tiles(new Tile[][] {{tilesById.get(1)}})
+            .renderingStarter(of(0, 0))
             .build();
     }
 }

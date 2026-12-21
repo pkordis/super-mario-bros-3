@@ -79,7 +79,7 @@ class WorldMapNpcPalettePanelTest {
         when(worldMapTabs.getActiveTab()).thenReturn(activeTab);
         when(activeTab.getActiveLayerType()).thenReturn(BACKGROUND);
         final EnemyStampService enemyStampService = mock(EnemyStampService.class);
-        when(enemyStampService.findAll()).thenReturn(List.of(goomba, hammerBro));
+        when(enemyStampService.findAllIn(any())).thenReturn(List.of(goomba, hammerBro));
         palette = new WorldMapNpcPalettePanel(
             enemyStampService,
             paletteSelectionService,

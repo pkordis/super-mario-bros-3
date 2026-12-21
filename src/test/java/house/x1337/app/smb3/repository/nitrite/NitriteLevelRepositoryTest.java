@@ -10,11 +10,13 @@ import org.junit.jupiter.api.Test;
 
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dizitart.no2.common.module.NitriteModule.module;
 
-/** Levels are stored in their own collection, found and deleted by map, and replaced when stored again. */
+/** Levels are stored in their own collection, found by map and type, deleted by map, and replaced when stored again. */
 class NitriteLevelRepositoryTest {
     private Nitrite nitrite;
     private NitriteLevelRepository repository;
@@ -44,6 +46,25 @@ class NitriteLevelRepositoryTest {
         // Execute & Verify
         assertThat(repository.findByWorldMapId("world-1")).containsExactly(first);
         assertThat(repository.findByWorldMapId("world-2")).containsExactly(other);
+    }
+
+    @Test
+    @DisplayName("A map's Levels of one type are found apart from its other Levels and from other maps' Levels")
+    void findsTheLevelsOfAMapByType() {
+        // Prepare
+        final LevelRecord fortress = record("fortress", "world-1", 0);
+        fortress.setType(FORTRESS);
+        final LevelRecord plain = record("plain", "world-1", 1);
+        plain.setType(DEFAULT);
+        final LevelRecord otherMapFortress = record("other-fortress", "world-2", 0);
+        otherMapFortress.setType(FORTRESS);
+        repository.upsert(fortress);
+        repository.upsert(plain);
+        repository.upsert(otherMapFortress);
+
+        // Execute & Verify
+        assertThat(repository.findByWorldMapIdAndType("world-1", FORTRESS)).containsExactly(fortress);
+        assertThat(repository.findByWorldMapIdAndType("world-1", DEFAULT)).containsExactly(plain);
     }
 
     @Test

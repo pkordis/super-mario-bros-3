@@ -9,7 +9,7 @@ import house.x1337.app.smb3.ui.editor.tester.TesterSession;
 import house.x1337.app.smb3.ui.editor.toolbar.TestRunTarget;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static house.x1337.app.smb3.util.factory.LevelSceneEditorTabFactory.fromLevelSceneEditor;
 import static house.x1337.app.smb3.util.factory.LevelSceneTesterSessionFactory.fromLevelScene;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;

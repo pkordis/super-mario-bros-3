@@ -23,4 +23,6 @@ public final class Tile implements TileCapabilities {
     private int[] argbData;
     private Integer levelObjectId;
     private Integer replacedByTileId;
+    private String replacedByEnemyStampId;
+    private String replacedByObjectStampId;
 }

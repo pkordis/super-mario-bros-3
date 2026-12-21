@@ -17,6 +17,8 @@ public enum EnemyType {
     BOOMERANG_BRO,
     BOOMERANG_BROTHER_BLUE,
     BOOMERANG_BROTHER_GREEN,
+    BOOM_BOOM,
+    BOOM_BOOM_FLYING,
     CANOE,
     COIN_SHIP,
     DRY_BONES,
@@ -30,6 +32,7 @@ public enum EnemyType {
     KOOPA_PARATROOPA_RED,
     KOOPA_TROOPA_GREEN,
     KOOPA_TROOPA_RED,
+    LOCK,
     MAP_PIRANHA_PLANT,
     N_SPADE,
     PARA_GOOMBA_NORMAL,
@@ -58,6 +61,10 @@ public enum EnemyType {
     /** A Hammer Bro. or one of his brothers, which patrol the world map's paths. */
     public boolean isMapBrother() {
         return this == HAMMER_BRO || this == BOOMERANG_BRO || this == FIRE_BRO || this == SLEDGE_BRO;
+    }
+
+    public boolean isMapLock() {
+        return this == LOCK;
     }
 
     public boolean belongsTo(final GameContext gameContext) {

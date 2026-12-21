@@ -44,7 +44,6 @@ import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT
 import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.SUSTAINED;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
 import static house.x1337.app.smb3.enumeration.Reward.ONE_UP;
-import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_UP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
 import static house.x1337.app.smb3.game.player.factory.PlayerAnimatorFactory.contextForLevel;
@@ -440,10 +439,6 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             advanceAnimation();
             updateVisualPosition();
             return;
-        }
-        // The collision pass flags the tick the head strikes something solid, whatever it is
-        if (runtimeState.isHitCeiling()) {
-            getSoundPlayer().play(BLOCK);
         }
 
         // The slide drives the horizontal velocity from the ground the collision pass just stood the player on

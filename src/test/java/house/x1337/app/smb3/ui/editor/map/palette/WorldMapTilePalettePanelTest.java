@@ -13,6 +13,7 @@ import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileContextMenu;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileReplacementPicker;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.TileStampCreation;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileWindows;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TileButton;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettePanel;
@@ -91,7 +92,11 @@ class WorldMapTilePalettePanelTest {
             tileService,
             worldMapTabs,
             paletteSelectionService,
-            new TileContextMenu(mock(TileWindows.class), mock(TileReplacementPicker.class))
+            new TileContextMenu(
+                mock(TileWindows.class),
+                mock(TileReplacementPicker.class),
+                mock(TileStampCreation.class)
+            )
         );
         palette.init();
     }
@@ -161,7 +166,11 @@ class WorldMapTilePalettePanelTest {
             tileService,
             mock(LevelSceneTabs.class),
             paletteSelectionService,
-            new TileContextMenu(mock(TileWindows.class), mock(TileReplacementPicker.class))
+            new TileContextMenu(
+                mock(TileWindows.class),
+                mock(TileReplacementPicker.class),
+                mock(TileStampCreation.class)
+            )
         );
         levelScenePalette.init();
         final TilePalettes palettes = new TilePalettes(List.of(levelScenePalette, palette));

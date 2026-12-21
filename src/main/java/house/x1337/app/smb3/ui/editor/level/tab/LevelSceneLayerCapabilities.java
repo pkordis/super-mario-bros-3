@@ -55,6 +55,9 @@ public interface LevelSceneLayerCapabilities
                 layer.setVisible(visible);
             }
             if (layer.getType() == NON_PLAYABLE_CHARACTERS) {
+                // The tab's own placements stay; the stamps the import stands for join them where they are not yet
+                layer.getEnemyPlacements().stream().filter(enemy -> !enemies.contains(enemy)).forEach(enemies::add);
+                layer.getObjectPlacements().stream().filter(object -> !objects.contains(object)).forEach(objects::add);
                 layer.setEnemyPlacements(enemies);
                 layer.setObjectPlacements(objects);
             }

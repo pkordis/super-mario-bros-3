@@ -50,6 +50,11 @@ public interface EnemyLevelObject extends ActiveLevelObject {
         return isHittable();
     }
 
+    /** Whether the players can touch it this tick, which puts it in the collision pass. */
+    default boolean isTouchable() {
+        return isHittable();
+    }
+
     default boolean isDefeated() {
         return false;
     }

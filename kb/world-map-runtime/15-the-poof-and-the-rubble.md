@@ -30,7 +30,7 @@
 
 - **Which effect** (`WorldMapRun.returnFromLevel`, `clearEffectOf`): for a TILE-anchored Level, a `MAP_LEVEL` tile
   flips (section 12), a `MAP_TOAD_HOUSE` or `MAP_SPADE_PANEL` tile poofs (`WorldMapPoof`, not crumbling), a
-  `MAP_FORTRESS` tile crumbles (`WorldMapPoof`, crumbling). Castles and pipes play nothing (a castle ends the world in
+  fortress (a Level of type `FORTRESS`, on any tile) crumbles (`WorldMapPoof`, crumbling). Castles and pipes play nothing (a castle ends the world in
   the original; a pipe is a way through, not a clear). The flip and the poof need a known clearer for the initial; the
   rubble plays without one. A spade panel needs no Level: the run makes one, and it plays the spade game
   (`kb/spade-game.md`).

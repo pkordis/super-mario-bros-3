@@ -3,8 +3,8 @@
 
 ### Struck from below or from the side
 
-- Head hit: the block bounces **up** (`BlockBounceAnimation`, §2) and the bump sound is the head hit's own `BLOCK`
-  (`LevelScenePlayer`, on `isHitCeiling()`). Small and big players alike: no reward, no break, no `EmptyBlock`.
+- Head hit: the block bounces **up** (`BlockBounceAnimation`, §2) and the bump sound is `BLOCK`
+  (`Block.onCollisionFromBelow`). Small and big players alike: no reward, no break, no `EmptyBlock`.
 - **The push.** Every block that bounces because the player's head or tail struck it pushes the player:
   `LevelScenePlayerMoveCapable.bounceOffBumpedBlock()` sets DY = **+2.0** and takes a grounded player off the ground.
   That is the note block, any reward block (? blocks, reward bricks, switch spawners) and a brick a small player bumps

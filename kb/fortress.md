@@ -1,14 +1,14 @@
 # Fortress - Knowledge Base
 
 Everything fortress, phase 1 (SMB3-127): the FORTRESS scene type and its sprites, deadly lava, the Podoboo, the
-Roto-Disc and Dry Bones. Not yet built: the Tanooki statue (so the kills it deals are not wired), the two-disc
-Roto-Discs, Thwomps, Boos and the boss.
+Roto-Disc and Dry Bones. The boss, Boom Boom, came with SMB3-131 (`kb/boom-boom.md`). Not yet built: the Tanooki statue
+(so the kills it deals are not wired), the two-disc Roto-Discs, Thwomps and Boos.
 
 ---
 
 ## The scene type
 
-- `LevelSceneType` has `DEFAULT`, `FORTRESS` and `TOAD_HOUSE`. The Save Scene window has a "Scene type" drop-down
+- `LevelType` has `DEFAULT`, `FORTRESS` and `TOAD_HOUSE`. The Save Scene window has a "Scene type" drop-down
   with every type but `TOAD_HOUSE`, `DEFAULT` selected unless the tab is a fortress (a Toad House tab shows `DEFAULT`;
   the save keeps it the Toad House anyway). `LevelSceneEditorTab.sceneType` carries it, `LevelSceneEditorTabFactory`
   reads and writes it.
@@ -37,8 +37,8 @@ Roto-Discs, Thwomps, Boos and the boss.
   `sprites/` (`FortressSpritePath`). 106 PNGs are there, rendered from the game's data (tiles) or recoloured with the
   fortress palettes (sprites); the export scripts were scratch work outside the repository.
 - `SpriteSet` (a singleton) says whether the run uses the fortress sprites. `GameEngine.buildLevel` selects it when a
-  run starts (not when it is carried through a pipe): fortress when the scene is `FORTRESS` or the World Map Level
-  sits on a fortress tile (`WorldMapRun.isFortress`, passed by `WorldMapTesterSession` as
+  run starts (not when it is carried through a pipe): fortress when the scene is `FORTRESS` or the World Map Level's
+  type is `FORTRESS` (`WorldMapRun.isFortress`, passed by `WorldMapTesterSession` as
   `GameEngine.fortressLevel`). The selection holds through every scene the run goes on to.
 - Pictures injected as `ImageResource`s (blocks, coins, rewards, scores): `ImageResourceConverter` attaches the
   fortress version as `ImageResource.fortressVersion`, and `getRgbData()` / `asTexture()` hand it out while the

@@ -44,6 +44,7 @@ public interface EnemyConverter extends TilesExtractor {
             .id(enemy.getId())
             .description(enemy.getDescription())
             .enemyType(enemy.getEnemyType())
+            .context(enemy.getEnemyType() == null ? null : enemy.getEnemyType().getContext())
             .rows(enemy.getRows())
             .columns(enemy.getColumns())
             .tileIds(extractTileIds(enemy.getTiles()))

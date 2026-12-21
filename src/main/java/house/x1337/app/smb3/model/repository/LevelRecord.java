@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.model.repository;
 
 import house.x1337.app.smb3.enumeration.LevelAnchor;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,4 +34,6 @@ public final class LevelRecord implements Serializable {
     private String toadHouseTreasureMode;
     private List<String> toadHouseChestItems;
     private String toadHouseType;
+    private Coordinates lockCell;
+    private LevelType type;
 }

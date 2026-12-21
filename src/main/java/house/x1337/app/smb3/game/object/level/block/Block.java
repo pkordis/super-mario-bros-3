@@ -164,17 +164,18 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     @Override
     public void onCollisionFromBelow(final LevelScenePlayer levelScenePlayer) {
         if (isWoodBlock()) {
-            // A plain ceiling: the head hit's own sound is all it gives
+            // A plain ceiling, silent as every other
             return;
         }
         if (isNoteBlock()) {
-            // The bump sound is the head hit's own, which the player plays
             revealIfHidden();
             bounceNoteBlockUp();
             dispenseTheRewardOnce(levelScenePlayer, ABOVE);
+            getSoundPlayer().play(BLOCK);
             levelScenePlayer.bounceOffBumpedBlock();
         } else if (hasReward()) {
             hit(levelScenePlayer);
+            getSoundPlayer().play(BLOCK);
             levelScenePlayer.bounceOffBumpedBlock();
         } else {
             hitBrickFromBelow(levelScenePlayer);

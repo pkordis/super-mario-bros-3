@@ -8,6 +8,8 @@ import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
 import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
 import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
+import house.x1337.app.smb3.model.event.BossBattleStartedEvent;
+import house.x1337.app.smb3.model.event.BossVictoryEvent;
 import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
 import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
 import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
@@ -22,7 +24,9 @@ import static house.x1337.app.smb3.enumeration.LevelCompletionCardType.MUSHROOM;
 import static house.x1337.app.smb3.enumeration.LevelCompletionCardType.STAR;
 import static house.x1337.app.smb3.enumeration.MusicTrack.ATHLETIC;
 import static house.x1337.app.smb3.enumeration.MusicTrack.COURSE_CLEAR;
+import static house.x1337.app.smb3.enumeration.MusicTrack.FORTRESS;
 import static house.x1337.app.smb3.enumeration.MusicTrack.HURRY_UP;
+import static house.x1337.app.smb3.enumeration.MusicTrack.KOOPA_KIDS;
 import static house.x1337.app.smb3.enumeration.MusicTrack.OVERWORLD;
 import static house.x1337.app.smb3.enumeration.MusicTrack.PLAYER_DOWN;
 import static house.x1337.app.smb3.enumeration.MusicTrack.P_SWITCH;
@@ -58,6 +62,23 @@ class LevelMusicTest {
     @BeforeEach
     void prepare() {
         levelMusic.subscribe();
+    }
+
+    @Test
+    @DisplayName("A boss waking up plays the boss music, even over the P-switch's; taking its ball plays the fanfare")
+    void theBossMusic() {
+        // Prepare
+        levelMusic.start(scene(FORTRESS), FRESH);
+        gameEventBus.publish(new PowerSwitchActivatedEvent());
+
+        // Execute
+        gameEventBus.publish(new BossBattleStartedEvent());
+        gameEventBus.publish(new BossVictoryEvent());
+
+        // Verify
+        verify(soundPlayer).play(KOOPA_KIDS, false);
+        verify(soundPlayer).play(VICTORY_FANFARE);
+        assertThat(levelMusic.isJinglePlaying()).isTrue();
     }
 
     @Test

@@ -9,6 +9,7 @@ import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.map.level.WorldMapLevelEditing;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,7 +147,63 @@ public interface WorldMapLevelCapabilities extends WorldMapNpcCapabilities {
             return false;
         }
         level.ifPresent(moved -> moved.setCell(getSelectedEnemyPlacement().rendererCell()));
+        if (selected != null) {
+            moveLock(selected.rendererCell(), getSelectedEnemyPlacement().rendererCell());
+        }
         return true;
+    }
+
+    /** @return the cell of the lock NPC under {@code levelPixel}, while the NPC layer is active */
+    default Optional<Coordinates> findLockAt(final Coordinates levelPixel) {
+        if (!isNpcLayerActive()) {
+            return Optional.empty();
+        }
+        return findEnemyAt(levelPixel)
+            .filter(placement -> findStampOf(placement)
+                .filter(stamp -> stamp.getEnemyType() != null && stamp.getEnemyType().isMapLock())
+                .isPresent())
+            .map(EnemyPlacement::rendererCell);
+    }
+
+    /**
+     * @return the tab's Levels among {@code fortressIds} that open no lock other than the one on {@code lockCell}
+     */
+    default List<Level> findFortressesFreeFor(
+        final Coordinates lockCell,
+        final Collection<String> fortressIds
+    ) {
+        return getLevels().stream()
+            .filter(level -> fortressIds.contains(level.getId()))
+            .filter(level -> level.getLockCell() == null || level.getLockCell().equals(lockCell))
+            .toList();
+    }
+
+    default Optional<Level> findFortressOpening(final Coordinates lockCell) {
+        return getLevels().stream().filter(level -> lockCell.equals(level.getLockCell())).findFirst();
+    }
+
+    /** Makes {@code fortress} the one Level opening the lock on {@code lockCell}, or none when it is empty. */
+    default void openLockWith(
+        final Coordinates lockCell,
+        final Level fortress
+    ) {
+        getLevels().stream()
+            .filter(level -> lockCell.equals(level.getLockCell()))
+            .forEach(level -> level.setLockCell(null));
+        if (fortress != null) {
+            fortress.setLockCell(lockCell);
+        }
+        getGrid().repaint();
+    }
+
+    /** A lock that moves keeps the fortress that opens it; one that goes, with {@code to} {@code null}, loses it. */
+    default void moveLock(
+        final Coordinates from,
+        final Coordinates to
+    ) {
+        getLevels().stream()
+            .filter(level -> from.equals(level.getLockCell()))
+            .forEach(level -> level.setLockCell(to));
     }
 
     /** The Levels on {@code cell}, the tile's first, as the status bar shows them. */

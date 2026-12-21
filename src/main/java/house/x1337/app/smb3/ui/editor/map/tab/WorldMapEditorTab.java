@@ -31,6 +31,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
@@ -155,8 +156,13 @@ public class WorldMapEditorTab extends BaseEditorTab
         grid.repaint();
     }
 
-    /** Opens the Level window for the place under the pointer, if it can hold a Level. */
+    /** Opens the lock window for a lock NPC under the pointer, or else the Level window if the place can hold one. */
     public void openLevelAt(final Coordinates cell, final Coordinates levelPixel) {
+        final Optional<Coordinates> lock = findLockAt(levelPixel);
+        if (lock.isPresent()) {
+            levelEditing().openLockWindow(this, lock.get());
+            return;
+        }
         findLevelSpotAt(cell, levelPixel).ifPresent(spot -> levelEditing().openWindow(this, spot));
     }
 
@@ -190,7 +196,10 @@ public class WorldMapEditorTab extends BaseEditorTab
         for (final WorldMapLayer layer : routed.values()) {
             final WorldMapLayer current = layers.get(layer.getType());
             layer.setVisible(current.isVisible());
-            layer.setEnemyPlacements(current.getEnemyPlacements());
+            // The tab's own NPCs stay; the NPCs the import stands for join them where they are not yet
+            final List<EnemyPlacement> enemies = current.getEnemyPlacements();
+            layer.getEnemyPlacements().stream().filter(npc -> !enemies.contains(npc)).forEach(enemies::add);
+            layer.setEnemyPlacements(enemies);
         }
         layers = routed;
         grid.repaint();

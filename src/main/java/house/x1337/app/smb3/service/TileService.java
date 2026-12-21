@@ -175,7 +175,7 @@ public class TileService implements TilesProvider {
             .stream()
             .filter(t -> t.getContext() == context)
             .filter(t -> t.getType() != null && !t.isVirtual() && t.getType() != ENEMY_PART)
-            .filter(t -> findMergeTarget(t).isEmpty() && findReplacement(t).isEmpty())
+            .filter(t -> findMergeTarget(t).isEmpty() && findReplacement(t).isEmpty() && !t.isReplacedByAStamp())
             .sorted(comparing(Tile::getType).thenComparing(Tile::getId))
             .toList();
     }
@@ -224,6 +224,22 @@ public class TileService implements TilesProvider {
         tileRepository.updateReplacedBy(source.getId(), target.getId());
         tileCache.put(source.getId(), source);
         log.info("Tile {} is replaced by tile {}.", source.getId(), target.getId());
+    }
+
+    /**
+     * Records that the enemy or object stamp made from {@code tile} stands for it from now on: the tile leaves the
+     * palettes, and a later import places the stamp wherever its pixels are. Exactly one of the ids is set.
+     */
+    public void markReplacedByStamp(
+        final Tile tile,
+        final String enemyStampId,
+        final String objectStampId
+    ) {
+        tile.setReplacedByEnemyStampId(enemyStampId);
+        tile.setReplacedByObjectStampId(objectStampId);
+        tileRepository.updateReplacedByStamp(tile.getId(), enemyStampId, objectStampId);
+        tileCache.put(tile.getId(), tile);
+        log.info("Tile {} is replaced by stamp {}.", tile.getId(), enemyStampId != null ? enemyStampId : objectStampId);
     }
 
     public List<Tile> getUnresolvedTiles() {

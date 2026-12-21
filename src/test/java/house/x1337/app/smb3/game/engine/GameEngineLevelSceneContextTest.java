@@ -26,8 +26,8 @@ import org.mockito.MockedStatic;
 import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.SIMULATION_DT;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

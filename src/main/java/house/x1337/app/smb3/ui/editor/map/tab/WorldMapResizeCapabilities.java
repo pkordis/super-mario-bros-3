@@ -122,6 +122,11 @@ public interface WorldMapResizeCapabilities extends WorldMapLevelCapabilities, R
         }
         for (final Level level : getLevels()) {
             level.setCell(of(level.getCell().x() + columnShift, level.getCell().y() + rowShift));
+            final Coordinates lock = level.getLockCell();
+            if (lock != null) {
+                final Coordinates moved = of(lock.x() + columnShift, lock.y() + rowShift);
+                level.setLockCell(isInside(moved, resized) ? moved : null);
+            }
         }
         getLevels().removeIf(level -> !isInside(level.getCell(), resized));
         setSelectedEnemyPlacement(null);

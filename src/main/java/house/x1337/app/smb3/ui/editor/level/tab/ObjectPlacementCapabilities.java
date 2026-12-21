@@ -6,14 +6,17 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.game.PixelArea;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.game.levelobject.ObjectStamp;
+import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.ObjectStampService;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
@@ -240,5 +243,40 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
             }
         }
         return false;
+    }
+
+    /**
+     * Puts the stamp made from {@code tile} in place of the tile: every cell of every layer holding it is emptied and
+     * the stamp placed on the NPC layer at it, unless it is there already. The import grid keeps the tile, which a
+     * later re-route places as the stamp too.
+     */
+    default void replaceTileWithItsStamp(final Tile tile) {
+        final List<EnemyPlacement> enemies = findEnemyPlacements();
+        final List<ObjectPlacement> objects = findObjectPlacements();
+        for (final LevelSceneLayer layer : getLayers()) {
+            final Tile[][] tiles = layer.getTiles();
+            for (int row = 0; row < tiles.length; row++) {
+                for (int column = 0; column < tiles[row].length; column++) {
+                    if (tiles[row][column] == null || tiles[row][column].getId() != tile.getId()) {
+                        continue;
+                    }
+                    tiles[row][column] = NULL_TILE;
+                    if (tile.getReplacedByEnemyStampId() != null) {
+                        final EnemyPlacement enemy = new EnemyPlacement(
+                            tile.getReplacedByEnemyStampId(), column * TILE_SPRITE_SIZE, row * TILE_SPRITE_SIZE);
+                        if (!enemies.contains(enemy)) {
+                            enemies.add(enemy);
+                        }
+                    } else {
+                        final ObjectPlacement object = new ObjectPlacement(
+                            tile.getReplacedByObjectStampId(), column, row, null);
+                        if (!objects.contains(object)) {
+                            objects.add(object);
+                        }
+                    }
+                }
+            }
+        }
+        getLevelSceneEditorGrid().repaint();
     }
 }

@@ -46,6 +46,7 @@ class EnemyTypeGameContextTest {
             "Fire Bro",
             "Hammer Bro",
             "Help bubble",
+            "Lock / Gate",
             "Piranha plant (map)",
             "N-Spade",
             "Sledge Bro",
@@ -56,10 +57,10 @@ class EnemyTypeGameContextTest {
 
     @Test
     @DisplayName("Every enemy that existed before the world map NPCs stays a level scene enemy")
-    void theLevelSceneTypes() {
+    void theLevelTypes() {
         // Execute & Verify
         assertThat(Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(LEVEL_SCENE)))
-            .hasSize(20)
+            .hasSize(22)
             .contains(
                 EnemyType.BOOMERANG_BROTHER_BLUE,
                 EnemyType.DRY_BONES,

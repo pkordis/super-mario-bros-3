@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.menu.file;
 
 import house.x1337.app.smb3.annotation.Prototype;
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
@@ -38,8 +38,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
@@ -64,7 +64,7 @@ public final class SaveLevelSceneWindow extends JDialog {
     private final JComboBox<ScrollMode> scrollModeCombo = new JComboBox<>();
     private final JButton loadTimelineButton = new JButton("Load...");
     private final JLabel timelineStatusLabel = new JLabel();
-    private final JComboBox<LevelSceneType> sceneTypeCombo = new JComboBox<>();
+    private final JComboBox<LevelType> sceneTypeCombo = new JComboBox<>();
 
     public SaveLevelSceneWindow(
         final Frame owner,
@@ -256,7 +256,7 @@ public final class SaveLevelSceneWindow extends JDialog {
         tab.setBackgroundMusic(backgroundMusic);
         tab.setScrollMode(scrollModeSelection.getScrollMode());
         tab.setCameraTimeline(scrollModeSelection.timelineToSave());
-        tab.setSceneType((LevelSceneType) sceneTypeCombo.getSelectedItem());
+        tab.setSceneType((LevelType) sceneTypeCombo.getSelectedItem());
         // A fortress scene shows its level objects in the fortress colours
         tab.getLevelSceneEditorGrid().repaint();
 
@@ -301,7 +301,7 @@ public final class SaveLevelSceneWindow extends JDialog {
 
     /** Offers every scene type but the Toad House, which only the Toad House settings assign. */
     private void initSceneTypeRow() {
-        Arrays.stream(LevelSceneType.values())
+        Arrays.stream(LevelType.values())
             .filter(type -> type != TOAD_HOUSE)
             .forEach(sceneTypeCombo::addItem);
         sceneTypeCombo.setRenderer(new DefaultListCellRenderer() {
@@ -313,15 +313,15 @@ public final class SaveLevelSceneWindow extends JDialog {
                 final boolean isSelected,
                 final boolean cellHasFocus
             ) {
-                final Object label = value instanceof final LevelSceneType type ? labelOf(type) : value;
+                final Object label = value instanceof final LevelType type ? labelOf(type) : value;
                 return super.getListCellRendererComponent(list, label, index, isSelected, cellHasFocus);
             }
         });
-        final LevelSceneType current = tab.getSceneType();
+        final LevelType current = tab.getSceneType();
         sceneTypeCombo.setSelectedItem(current == null || current == TOAD_HOUSE ? DEFAULT : current);
     }
 
-    private String labelOf(final LevelSceneType type) {
+    private String labelOf(final LevelType type) {
         final String name = type.name().replace('_', ' ').toLowerCase(Locale.ROOT);
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }

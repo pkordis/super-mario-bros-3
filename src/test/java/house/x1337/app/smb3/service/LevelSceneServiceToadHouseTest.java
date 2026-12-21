@@ -1,6 +1,6 @@
 package house.x1337.app.smb3.service;
 
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.repository.LevelSceneRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
@@ -111,7 +111,7 @@ class LevelSceneServiceToadHouseTest {
         assertThat(normalized.getType()).isEqualTo(DEFAULT);
     }
 
-    private LevelSceneRecord record(final String id, final LevelSceneType type) {
+    private LevelSceneRecord record(final String id, final LevelType type) {
         return LevelSceneRecord.builder()
             .id(id)
             .title(id)

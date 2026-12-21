@@ -5,6 +5,8 @@ import com.jme3.scene.Spatial.CullHint;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.map.run.WorldMapBrotherSprites;
 import house.x1337.app.smb3.game.map.run.WorldMapClearEffectSprite;
+import house.x1337.app.smb3.game.map.run.WorldMapLockBust;
+import house.x1337.app.smb3.game.map.run.WorldMapLockBustSprite;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
 import house.x1337.app.smb3.game.map.run.WorldMapScene;
 import house.x1337.app.smb3.game.map.run.WorldMapScreen;
@@ -26,7 +28,8 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 /**
  * The world map of a map run, shown by the engine in place of a level: its layers and objects, the intro card, the
- * brothers, the clear effect and the map's music, which waits while the run holds it back after a clear.
+ * brothers, the clear effect, a lock opening with its grey flash, and the map's music, which waits while the run holds
+ * it back after a clear.
  */
 @RequiredArgsConstructor
 public final class WorldMapContext {
@@ -44,6 +47,8 @@ public final class WorldMapContext {
 
     private WorldMapBrotherSprites brotherSprites;
     private WorldMapClearEffectSprite clearEffectSprite;
+    private WorldMapLockBustSprite lockBustSprite;
+    private WorldMapMonochrome monochrome;
     private WorldMapScreen screen;
     private boolean musicHeld;
 
@@ -55,6 +60,8 @@ public final class WorldMapContext {
         final Node node = scene.build(gameEngine.getAssetManager(), run, gameEngine.getScreenPixelGrid());
         brotherSprites = scene.getBrotherSprites();
         clearEffectSprite = scene.getClearEffectSprite();
+        lockBustSprite = scene.getLockBustSprite();
+        monochrome = new WorldMapMonochrome(node);
         gameEngine.getRootNode().attachChild(node);
         getBean(WorldMapObjectLoader.class).load(node, run.getWorldMap());
         gameEngine.getCameraState().setFramedBounds(dimensions.columns(), dimensions.rows(), MARGINS);
@@ -113,6 +120,10 @@ public final class WorldMapContext {
         if (clearEffectSprite != null) {
             clearEffectSprite.update();
         }
+        if (lockBustSprite != null) {
+            lockBustSprite.update();
+        }
+        monochrome.show(run.getLockBust().filter(WorldMapLockBust::isGrey).isPresent());
     }
 
     public void update() {

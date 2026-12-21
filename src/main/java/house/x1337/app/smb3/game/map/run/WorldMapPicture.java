@@ -22,6 +22,7 @@ import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
@@ -61,11 +62,19 @@ public final class WorldMapPicture {
         return image;
     }
 
+    /** Draws the still NPCs the map shows, opened locks left out. */
     public BufferedImage drawNonPlayableCharacters(final WorldMapRun run) {
+        return drawNonPlayableCharacters(run, run::showsStill);
+    }
+
+    public BufferedImage drawNonPlayableCharacters(
+        final WorldMapRun run,
+        final Predicate<WorldMapNpc> drawn
+    ) {
         final BufferedImage image = blankImage(run.getWorldMap().getDimensions());
         final Graphics2D graphics = image.createGraphics();
         try {
-            for (final WorldMapNpc npc : run.getStillNonPlayableCharacters()) {
+            for (final WorldMapNpc npc : run.getStillNonPlayableCharacters().stream().filter(drawn).toList()) {
                 final EnemyStamp stamp = npc.stamp();
                 final PixelArea bounds = stamp.boundsOf(npc.placement());
                 for (int row = 0; row < stamp.getRows(); row++) {

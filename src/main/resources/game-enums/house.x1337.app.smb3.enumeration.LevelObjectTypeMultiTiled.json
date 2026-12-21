@@ -1,4 +1,11 @@
 {
+  "BOOM_BOOM": {
+    "label": "Boom Boom",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.boomboom.BoomBoom",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
   "DRY_BONES": {
     "label": "Dry Bones",
     "instanceType": "house.x1337.app.smb3.game.object.level.enemy.drybones.DryBones",

@@ -13,9 +13,9 @@ import static house.x1337.app.smb3.game.map.run.WorldMapReturnStage.WAIT_BEFORE_
 
 /**
  * The map's sequence on coming back from a Level, one tick at a time. After a clear: a wait, the clear effect, the lock
- * and bonus stages (one tick each, nothing built yet), another wait, the brothers' march and a last wait. After a
- * death: the player's skid back, then the march and the last wait. The player waits throughout, and the brothers
- * animate on their cells outside the march. See kb/world-map-runtime.md, "After a level".
+ * its fortress opens, the bonus stage (one tick, nothing built yet), another wait, the brothers' march and a last wait.
+ * After a death: the player's skid back, then the march and the last wait. The player waits throughout, and the
+ * brothers animate on their cells outside the march. See kb/world-map-runtime.md, "After a level".
  */
 @Getter
 public final class WorldMapReturn {
@@ -27,25 +27,29 @@ public final class WorldMapReturn {
     private final WorldMapPatrol patrol;
     private final WorldMapClearEffect clearEffect;
     private final WorldMapSkid skid;
+    private final WorldMapLockBust lockBust;
     private WorldMapReturnStage stage;
     private int stageTicks;
 
     /**
      * @param clearEffect what plays on the cleared Level, {@code null} for none or after a death
      * @param skid        the skid back after a death, {@code null} after a clear or for none
+     * @param lockBust    the lock the cleared fortress opens, {@code null} for none
      */
     public WorldMapReturn(
         final boolean cleared,
         final boolean turnLost,
         final WorldMapClearEffect clearEffect,
         final WorldMapPatrol patrol,
-        final WorldMapSkid skid
+        final WorldMapSkid skid,
+        final WorldMapLockBust lockBust
     ) {
         this.cleared = cleared;
         this.turnLost = turnLost;
         this.clearEffect = clearEffect;
         this.patrol = patrol;
         this.skid = skid;
+        this.lockBust = lockBust;
         if (cleared) {
             stage = WAIT_BEFORE_THE_CLEAR_EFFECT;
         } else {
@@ -62,7 +66,8 @@ public final class WorldMapReturn {
         return switch (stage) {
             case WAIT_BEFORE_THE_CLEAR_EFFECT, WAIT_BEFORE_THE_MARCH -> waitFor(WAIT_TICKS);
             case CLEAR_EFFECT -> playTheClearEffect();
-            case LOCKS, BONUSES -> waitFor(1);
+            case LOCKS -> bustTheLock();
+            case BONUSES -> waitFor(1);
             case SKID_BACK -> skidBack();
             case MARCH -> march(playerCell);
             case LAST_WAIT -> waitFor(LAST_WAIT_TICKS);
@@ -100,6 +105,19 @@ public final class WorldMapReturn {
         }
         final Optional<SoundEffect> sound = clearEffect.tick();
         if (clearEffect.isOver()) {
+            nextStage();
+        }
+        return sound;
+    }
+
+    private Optional<SoundEffect> bustTheLock() {
+        patrol.animateInPlace();
+        if (lockBust == null) {
+            nextStage();
+            return Optional.empty();
+        }
+        final Optional<SoundEffect> sound = lockBust.tick();
+        if (lockBust.isOver()) {
             nextStage();
         }
         return sound;

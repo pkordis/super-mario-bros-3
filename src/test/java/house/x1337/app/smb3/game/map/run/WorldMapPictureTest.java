@@ -27,6 +27,7 @@ import java.util.Map;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
@@ -128,7 +129,7 @@ class WorldMapPictureTest {
         final WorldMapEditorTab mockTab = mock(WorldMapEditorTab.class);
         final WorldMap worldMap = blankMap();
         put(worldMap, 3, 0, MAP_FORTRESS, new Color(183, 41, 19).getRGB());
-        final Level level = Level.builder().id("f").anchor(TILE).cell(of(3, 0)).levelSceneId("s").build();
+        final Level level = Level.builder().id("f").anchor(TILE).cell(of(3, 0)).levelSceneId("s").type(FORTRESS).build();
         when(mockTab.toWorldMap()).thenReturn(worldMap);
         when(mockTab.getLevels()).thenReturn(List.of(level));
         when(mockTab.findStartTileCells()).thenReturn(List.of(of(0, 0)));

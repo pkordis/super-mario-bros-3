@@ -5,22 +5,27 @@ import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 
 /**
  * Spreads the tile grid of a PNG import over the world map layers. A typed tile goes to the layer its type owns on a
  * world map; an untyped one, or one whose type owns no world map layer, is left out until it is typed and the grid is
  * routed again. The Background layer fills its empty cells with its most frequent tile when that tile covers at least
- * {@value #BACKGROUND_DOMINANCE_PERCENT}% of the map; every other empty cell gets {@code NULL_TILE}. An import places
- * no NPC. See {@code kb/world-map-editor.md}, "Import from PNG".
+ * {@value #BACKGROUND_DOMINANCE_PERCENT}% of the map; every other empty cell gets {@code NULL_TILE}. A tile an NPC was
+ * made from is not routed as a tile: the NPC is placed on its cell, on Active Map Objects. See
+ * {@code kb/world-map-editor.md}, "Import from PNG".
  */
 @Singleton
 public final class WorldMapImportRouter {
@@ -36,9 +41,16 @@ public final class WorldMapImportRouter {
         for (final WorldMapLayerType type : WorldMapLayerType.values()) {
             matrices.put(type, new Tile[rows][columns]);
         }
+        final List<EnemyPlacement> npcs = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                final WorldMapLayerType owningLayer = owningLayerOf(cellOf(grid, row, column));
+                final Tile cell = cellOf(grid, row, column);
+                if (cell != null && cell.getReplacedByEnemyStampId() != null) {
+                    npcs.add(new EnemyPlacement(
+                        cell.getReplacedByEnemyStampId(), column * TILE_SPRITE_SIZE, row * TILE_SPRITE_SIZE));
+                    continue;
+                }
+                final WorldMapLayerType owningLayer = owningLayerOf(cell);
                 if (owningLayer != null) {
                     matrices.get(owningLayer)[row][column] = grid[row][column];
                 }
@@ -53,7 +65,7 @@ public final class WorldMapImportRouter {
                 .type(type)
                 .visible(true)
                 .tiles(tiles)
-                .enemyPlacements(new ArrayList<>())
+                .enemyPlacements(type == ACTIVE_MAP_OBJECTS ? npcs : new ArrayList<>())
                 .build());
         }
         return layers;

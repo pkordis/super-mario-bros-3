@@ -13,10 +13,13 @@ import javax.swing.SpinnerNumberModel;
 import java.awt.GraphicsEnvironment;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_MUSHROOM;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.ToadHouseTreasureMode.BY_CHEST;
 import static house.x1337.app.smb3.enumeration.ToadHouseTreasureMode.BY_TYPE;
 import static house.x1337.app.smb3.enumeration.ToadHouseType.POWER_UP_DRAW;
@@ -125,10 +128,32 @@ class LevelWindowTest {
         // Verify
         try {
             assertThat(boundLevel.getLevelSceneId()).isEqualTo("toad-house");
+            assertThat(boundLevel.getType()).isEqualTo(TOAD_HOUSE);
             assertThat(unboundLevel.getLevelSceneId()).isNull();
         } finally {
             bound.dispose();
             unbound.dispose();
+        }
+    }
+
+    @Test
+    @DisplayName("A Level takes the type of the scene it starts")
+    void aLevelTakesTheTypeOfItsScene() {
+        // Prepare
+        when(tab.getLevelSceneTitles()).thenReturn(new HashMap<>(Map.of("fortress-scene", "W01-F01-S01")));
+        when(levelSceneService.findTypeOf("fortress-scene")).thenReturn(FORTRESS);
+        final LevelWindow window = open(new LevelSpot(TILE, of(2, 2), false));
+
+        // Execute
+        window.getSceneCombo().setSelectedIndex(0);
+        final Level level = window.toLevel();
+
+        // Verify
+        try {
+            assertThat(level.getLevelSceneId()).isEqualTo("fortress-scene");
+            assertThat(level.getType()).isEqualTo(FORTRESS);
+        } finally {
+            window.dispose();
         }
     }
 

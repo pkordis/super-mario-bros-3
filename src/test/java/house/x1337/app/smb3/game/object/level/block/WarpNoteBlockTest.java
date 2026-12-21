@@ -51,6 +51,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -220,7 +221,7 @@ class WarpNoteBlockTest {
         // Verify
         verify(warpNoteBlockAnimator).add(block);
         verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, warpNoteBlockAnimator, player, true);
-        verify(soundPlayer).play(BLOCK);
+        verify(soundPlayer, times(3)).play(BLOCK);
         assertNoReward();
     }
 

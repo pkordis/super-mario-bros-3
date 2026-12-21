@@ -8,9 +8,14 @@ Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's,
 - **Types**: `EnemyType.context`, one `GameContext` per type in the game enum JSON (`"context": "WORLD_MAP"`; a
   `TileType` may have several). The level scene enemies are
   `LEVEL_SCENE`; the world map NPCs are `WORLD_MAP` with no `levelObjectType` and no `mode`: Airship, Battleship,
-  Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Help bubble, Piranha plant (map), N-Spade, Sledge Bro, Tank,
+  Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Help bubble, Lock / Gate (section 18), Piranha plant (map), N-Spade, Sledge Bro, Tank,
   White toad house. They match the original game's map objects (dasm, `smb3.asm`, `MAPOBJ_*`): Sledge Bro is its
   "Heavy Bro", and one Airship type covers its regular and World 8 airships.
+- **The stored context** (SMB3-131): `EnemyRecord.context` is the type's context, written by `EnemyConverter` on
+  every save; the type stays the authority when a stamp is read back. `EnemyRepository.findByContext` (Mongo and
+  Nitrite) queries it, and `EnemyStampService.findAllIn(context)` serves each palette from that query (through the
+  cache). Stamps saved before had no context: `EnemyStampService.initCache` stores it for every record without one
+  on start-up. Some older Mongo records already had it from a one-off edit outside the code.
 - **One tile each.** The editor assumes a map NPC is a single 16 x 16 tile, as the original's map objects are.
   Map > NPCs > Create from Image... (`menu.CreateWorldMapNpcFromImageMenuItem`, no shortcut) refuses any other image
   size before the window opens (`TileService.assertSingleTile`, "Invalid NPC Image"). The 1 x 1 rule is a UI

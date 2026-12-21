@@ -64,9 +64,9 @@ public interface EnemyMotionManager<E extends EnemyLevelObject>
                 continue;
             }
             // Feed the shared broad-phase so the engine's collision pass can test this enemy against the
-            // players after every manager has inserted. A defeated one is left out: it is intangible for
-            // the rest of its death animation.
-            if (instance.isHittable()) {
+            // players after every manager has inserted. One that cannot be touched, most often a defeated
+            // one in its death animation, is left out.
+            if (instance.isTouchable()) {
                 broadPhase.insert(instance);
             }
         }

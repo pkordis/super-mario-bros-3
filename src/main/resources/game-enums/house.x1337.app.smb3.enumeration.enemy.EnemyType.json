@@ -1,4 +1,16 @@
 {
+  "BOOM_BOOM": {
+    "label": "Boom Boom - Bouncing",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#BOOM_BOOM",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.BoomBoomMode#BOUNCING",
+    "context": "LEVEL_SCENE"
+  },
+  "BOOM_BOOM_FLYING": {
+    "label": "Boom Boom - Flying",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#BOOM_BOOM",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.BoomBoomMode#FLYING",
+    "context": "LEVEL_SCENE"
+  },
   "DRY_BONES": {
     "label": "Dry Bones",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#DRY_BONES",
@@ -163,6 +175,12 @@
   },
   "HELP_BUBBLE": {
     "label": "Help bubble",
+    "levelObjectType": null,
+    "mode": null,
+    "context": "WORLD_MAP"
+  },
+  "LOCK": {
+    "label": "Lock / Gate",
     "levelObjectType": null,
     "mode": null,
     "context": "WORLD_MAP"

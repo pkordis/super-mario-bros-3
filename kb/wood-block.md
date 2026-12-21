@@ -39,7 +39,7 @@ Values are px/tick; positive DY is down. The timeline is the one every bouncing 
 
 ### Top and bottom
 
-Plain solid. `onCollisionFromBelow` returns at once (the head hit's own `BLOCK` still plays, from the player), and
+Plain solid. `onCollisionFromBelow` returns at once, silently, as every plain ceiling, and
 `onCollisionFromAbove` does nothing.
 
 ### Tail and kicked shell

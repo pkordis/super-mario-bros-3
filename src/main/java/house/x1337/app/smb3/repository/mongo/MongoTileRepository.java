@@ -85,6 +85,18 @@ public class MongoTileRepository implements TileRepository {
     }
 
     @Override
+    public void updateReplacedByStamp(
+        final int id,
+        final String replacedByEnemyStampId,
+        final String replacedByObjectStampId
+    ) {
+        tileMongoCollection.updateOne(eq("_id", id), combine(
+            set("replacedByEnemyStampId", replacedByEnemyStampId),
+            set("replacedByObjectStampId", replacedByObjectStampId)
+        ));
+    }
+
+    @Override
     public void delete(final int id) {
         tileMongoCollection.deleteOne(eq("_id", id));
     }

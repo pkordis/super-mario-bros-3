@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.util.factory.NewTilesReviewWindowFactory.fromTiles;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -171,6 +172,18 @@ public class TileWindows {
         } catch (final ExecutionException exception) {
             throw new IllegalStateException("The reference update failed.", exception.getCause());
         }
+    }
+
+    /** Tells where the stamp made from {@code tile} took its place, in {@code cells} cells of the saved areas. */
+    public void sayReplacedByItsStamp(final Tile tile, final int cells) {
+        showMessageDialog(
+            getBean(GameEditorWindow.class),
+            "Tile #" + tile.getId() + " is now this stamp: it is out of the palette, and later imports place the "
+                + "stamp wherever it appears.\nIt was replaced in " + cells + " cell(s) of the saved "
+                + (tile.getContext() == WORLD_MAP ? "world maps" : "level scenes") + ", and in the open tabs.",
+            "Tile Replaced by Its Stamp",
+            INFORMATION_MESSAGE
+        );
     }
 
     public void sayNoUnresolvedTiles(final Component parent) {
