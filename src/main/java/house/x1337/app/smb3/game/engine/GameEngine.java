@@ -627,6 +627,7 @@ public final class GameEngine extends GameEngineCapabilities {
     public void setupLevel(final LevelScene levelScene) {
         this.levelScene = levelScene;
         this.collisionGrid = levelScene.toCollisionGrid(this);
+        levelScene.startTheMovingArea(this, collisionGrid);
         this.activeObjectGrid = levelScene.toActiveObjectGrid(this);
         this.objectSpawner = getBean(ObjectSpawner.class, this);
         activeObjectGrid.spawnPlacedEnemies();

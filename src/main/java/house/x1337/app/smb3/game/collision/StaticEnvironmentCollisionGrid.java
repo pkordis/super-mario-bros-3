@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
+import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
 import house.x1337.app.smb3.game.object.level.BakedLayerPainter;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.block.motion.BlockMotionManager;
@@ -77,6 +78,8 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     private LevelSceneLayerType[][] surfaceLayers;
     private LevelSceneLayerType[][] underlayLayers;
     private LevelSceneDimensions dimensions;
+    /** The scene's moving area, whose cells this grid no longer holds; {@code null} when the scene has none. */
+    private MovingAreaRuntime movingAreaRuntime;
 
     /**
      * The Y of the probe point that last hit a block, in level pixels: the head probe for a hit from below, an in-front
@@ -183,6 +186,11 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             );
         }
 
+        // The moving area's sides hold the player back like walls
+        if (movingAreaRuntime != null && movingAreaRuntime.holdBackAtTheSides(levelScenePlayer)) {
+            hitWall = true;
+        }
+
         // Vertical collision
         final boolean slopeLandingAllowed = position.getDY() >= SLOPE_LANDING_MIN_Y_VELOCITY || !runtimeState.isInAir();
         if (nearRamp && slopeLandingAllowed && resolveSlopedGround(levelScenePlayer)) {
@@ -204,6 +212,9 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             } else if (standsOnAMovingSolid(levelScenePlayer)) {
                 runtimeState.stop();
                 position.setDY(0);
+            } else if (movingAreaRuntime != null && movingAreaRuntime.standOnTop(levelScenePlayer)) {
+                // Stood on the moving area, which carries the player once it has moved
+                return hitWall;
             } else if (!runtimeState.isInAir()) {
                 // Walked off ledge
                 position.setDY(0);
@@ -217,6 +228,8 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
                 runtimeState.setHitCeiling(true);
                 position.setDY(GRAVITY_SLOW / TILE_SPRITE_SIZE);
                 handleVerticalCollision(levelScenePlayer, tVert);
+            } else if (movingAreaRuntime != null) {
+                movingAreaRuntime.strikeTheHead(levelScenePlayer);
             }
         }
         return hitWall;

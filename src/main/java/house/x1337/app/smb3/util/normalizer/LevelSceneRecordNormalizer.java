@@ -40,6 +40,7 @@ public interface LevelSceneRecordNormalizer {
             .spawnPoint(record.getSpawnPoint())
             .toadSpawnPoint(record.getToadSpawnPoint())
             .viewportTop(record.getViewportTop())
+            .movingArea(record.getMovingArea())
             .levelCompletionCard(record.getLevelCompletionCard())
             .backgroundMusic(record.getBackgroundMusic())
             .scrollMode(scrollMode)

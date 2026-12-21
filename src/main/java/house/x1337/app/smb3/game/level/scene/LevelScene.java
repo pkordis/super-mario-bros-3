@@ -6,8 +6,10 @@ import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
+import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.TitledEntry;
 import house.x1337.app.smb3.model.game.camera.CameraTimeline;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
@@ -17,7 +19,9 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +49,10 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private Coordinates spawnPoint;
     private Coordinates toadSpawnPoint;
     private Coordinates viewportTop;
+    private MovingArea movingArea;
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private MovingAreaRuntime movingAreaRuntime;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
     @Builder.Default

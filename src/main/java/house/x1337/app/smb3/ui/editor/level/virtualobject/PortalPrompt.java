@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.DOOR;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 import static javax.swing.SwingUtilities.getWindowAncestor;
@@ -24,7 +25,7 @@ public class PortalPrompt {
      * Opens the Place Pipe Portal (or Place Warp Portal) window and waits for it to close.
      *
      * @param types the types the author may choose from; a single one is shown fixed
-     * @return what the author entered, or empty when they cancelled
+     * @return what the author entered, or empty when they canceled
      */
     public Optional<PortalDetails> ask(
         final Component parent,
@@ -49,6 +50,9 @@ public class PortalPrompt {
     }
 
     public String portalNoun(final VirtualObjectType type) {
+        if (type == DOOR) {
+            return "Door Portal";
+        }
         return type != null && type.isPipe() ? "Pipe Portal" : "Warp Portal";
     }
 }

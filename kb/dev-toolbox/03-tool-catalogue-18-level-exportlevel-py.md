@@ -8,22 +8,25 @@ cell, labelled with the `OBJ_` name), and the environment with every reward-disp
 ```
 python level/export_level.py --level 1-3                  # main scene of 1-3
 python level/export_level.py --level 1-3 --scene alt      # the scene its header links to (1-3's coin heaven)
+python level/export_level.py --level 1-FA                 # an alternate scene by its own name (1-F's scene 2)
 python level/export_level.py --level Plains/1-3           # Theme/name form when a name is ambiguous
 python level/export_level.py --layout W103L --objects W103O --tileset 1
-python level/export_level.py --list                       # every level file, its label, objects and tileset
+python level/export_level.py --list                       # every level file, which scene it is, objects, tileset
 ```
 
 | Option | Default | Notes |
 |--------|---------|-------|
 | `--level` / `--layout` / `--list` | (one required) | `--level` is a file name under `smb3dasm/PRG/levels/` |
-| `--objects`, `--tileset` | from the world map tables | Required for layouts not on a world map (bonus rooms, exits, Vs) |
+| `--objects`, `--tileset` | from the world map tables, or the scene linking to it | Required only for layouts nothing reaches (Vs, empties, unused) |
 | `--scene` | `main` | `alt` follows the layout header's alternate layout, objects and tileset |
 | `--scale` | 1 | Integer upscale; labels grow with it |
 | `--palette` | built-in Mesen default (2C02) palette | 192-byte `.pal` file, e.g. exported from Mesen or FCEUX, for other NES colors |
-| `--random-frames` | 600 | Frames of `Randomize` after the title screen seeds `Random_Pool`; moves the random decorations |
+| `--random-frames` | 13 | Frames of `Randomize` after the title screen seeds `Random_Pool`; moves the random decorations |
 | `--random-pool` | (from `--random-frames`) | Exact `Random_Pool` bytes in hex (RAM `$0781-$078A`) to reproduce one load |
 | `--output` | `captures/output/levels/<name>/` | |
 | `--dasm` | `~/Projects/smb3dasm` | |
+
+**Finding a scene (SMB3-129).** The script builds the ROM first, then indexes every layout: those in a world map's tables (`Wn_LevelLayout`, `_S2`, `_S3`, `_S4`, one line per map screen, read as one table) are scene 1, and each one's header link (alternate layout, objects and tileset) is followed to scene 2, 3, ... A link counts only when its address is a level file's label in the banks its tileset maps, so a header that links nowhere is not followed. `--list` prints `scene 1 (on a map)` or `scene N, alternate of <level>` with the objects address and tileset; `--level` takes any indexed scene by its own name (`1-FA`), with no `--objects` or `--tileset`. `--scene alt` on a level with no real link stops with a message instead of running the loader on garbage, and a loader failure (wrong tileset passed by hand) is reported in one line. Object tables given as a literal address (`$0700` for Toad houses) are read as that address.
 
 Writes `<name>_environment.png`, `<name>_objects.png`, `<name>_reward_blocks.png` and `<name>_objects.json`. The
 JSON holds the header fields, the tile grid (one row of hex tile ids per string), every object with its id, name,
@@ -52,7 +55,7 @@ clouds (`TILE1_PUPCLOUD_M/F/S`) on rows 0-9. Each cloud calls `Randomize` and ta
 `RandomN` and `RandomN+1`. 1-3's layout starts with this generator (`00 00 03`). The game seeds `Random_Pool` once on
 the title screen (`$88`, prg024) and calls `Randomize` every frame in the NMI (prg031), so the clouds land in a
 different place on every play. An all-zero pool never changes, which is why the script used to put all 60 clouds on
-the top-left cell. The script now seeds the pool as the title screen does and shuffles it `--random-frames` times.
+the top-left cell. The script now seeds the pool as the title screen does and shuffles it `--random-frames` times (13 by default since SMB3-129, 600 before).
 Terrain and other generators drawn later cover some of the clouds, so fewer than 60 show (37 in 1-3 with the
 default). To match one load seen in Mesen, break on `LevelLoad_ByTileset`, read RAM `$0781-$078A`, and pass those
 bytes as `--random-pool`.

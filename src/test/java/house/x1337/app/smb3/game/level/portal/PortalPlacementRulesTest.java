@@ -19,9 +19,12 @@ import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_BODY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.DOOR;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
+import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.DOOR_OFF_GRID;
+import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.DOOR_OVERLAPS_ANOTHER_PORTAL;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.NOT_OVER_PIPE_TERMINATION;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.OFF_GRID;
 import static house.x1337.app.smb3.game.level.portal.PortalPlacementRules.OVERLAPS_ANOTHER_PORTAL;
@@ -170,6 +173,24 @@ class PortalPlacementRulesTest {
             .contains(WARP_OFF_GRID);
         assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(placed), portal(PORTAL_WARP, 3, 3)))
             .contains(WARP_OVERLAPS_ANOTHER_PORTAL);
+    }
+
+    @Test
+    @DisplayName("A door portal goes anywhere inside the scene, may be every type, and is worded as a door")
+    void aDoorPortalNeedsNoPipeLip() {
+        // Prepare
+        final Portal placed = portal(PORTAL_HORIZONTAL, 3, 2);
+
+        // Execute & Verify
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(placed), portal(DOOR, 5, 0)))
+            .as("Over nothing at all")
+            .isEmpty();
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(), portal(DOOR, 0, 0)))
+            .as("Its top cell is above the scene")
+            .contains(DOOR_OFF_GRID);
+        assertThat(rules.validate(DIMENSIONS, staticEnvironment, List.of(placed), portal(DOOR, 3, 3)))
+            .contains(DOOR_OVERLAPS_ANOTHER_PORTAL);
+        assertThat(rules.offeredTypes(DOOR)).containsExactly(IN, OUT, IN_AND_OUT);
     }
 
     @Test

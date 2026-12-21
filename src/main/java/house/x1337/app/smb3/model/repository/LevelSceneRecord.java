@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.LevelSceneType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.MovingArea;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +40,7 @@ public final class LevelSceneRecord implements Serializable {
     private Coordinates spawnPoint;
     private Coordinates toadSpawnPoint;
     private Coordinates viewportTop;
+    private MovingArea movingArea;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
     @Builder.Default

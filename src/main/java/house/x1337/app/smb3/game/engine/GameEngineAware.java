@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayerAware;
+import house.x1337.app.smb3.model.game.MovingArea;
 
 import java.util.List;
 
@@ -22,6 +23,12 @@ public interface GameEngineAware extends SoundPlayerAware {
 
     default LevelScene getLevelScene() {
         return getGameEngine().getLevelScene();
+    }
+
+    default MovingArea getMovingArea() {
+        return getGameEngine()
+            .getLevelScene()
+            .getMovingArea();
     }
 
     default GameContext getGameContext() {

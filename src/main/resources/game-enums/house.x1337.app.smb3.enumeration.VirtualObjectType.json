@@ -1,4 +1,12 @@
 {
+  "DOOR": {
+    "category": "PORTAL",
+    "colour": "java.awt.Color#WHITE",
+    "rows": 2,
+    "columns": 1,
+    "label": "Door Portal",
+    "pipe": false
+  },
   "LEVEL_COMPLETION_CARD": {
     "category": "CARD",
     "colour": "java.awt.Color#YELLOW",

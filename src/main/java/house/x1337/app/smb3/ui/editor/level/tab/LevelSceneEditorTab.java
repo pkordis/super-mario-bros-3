@@ -11,6 +11,7 @@ import house.x1337.app.smb3.enumeration.WoodenPlatformBehaviour;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.camera.CameraTimeline;
@@ -47,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
@@ -97,6 +99,11 @@ public class LevelSceneEditorTab extends BaseEditorTab
     private Coordinates spawnPoint = null;
     private Coordinates toadSpawnPoint = null;
     private Coordinates viewportTop = null;
+    private MovingArea movingArea = null;
+    /** While set, a left click on the grid hands its cell here instead of editing; see MovingAreaWindow. */
+    private Consumer<Coordinates> cellPicker = null;
+    /** The corners picked so far in the moving area window, drawn on the grid while it is open. */
+    private List<Coordinates> pickedCorners = List.of();
     private EnemyPlacement selectedEnemyPlacement = null;
     private ObjectPlacement selectedObjectPlacement = null;
     private LevelSceneDimensions levelSceneDimensions;
@@ -170,6 +177,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
         spawnPoint = null;
         toadSpawnPoint = null;
         viewportTop = null;
+        movingArea = null;
         levelCompletionCard = null;
         portals = new ArrayList<>();
     }
@@ -308,6 +316,7 @@ public class LevelSceneEditorTab extends BaseEditorTab
         spawnPoint = shiftedCell(spawnPoint, rowShift);
         toadSpawnPoint = shiftedCell(toadSpawnPoint, rowShift);
         viewportTop = shiftedCell(viewportTop, rowShift);
+        movingArea = shiftedMovingArea(rowShift, resized);
         levelCompletionCard = shiftedCell(levelCompletionCard, rowShift);
         for (final Portal portal : portals) {
             portal.setCoordinates(of(portal.getCoordinates().x(), portal.getCoordinates().y() + rowShift));
@@ -315,6 +324,18 @@ public class LevelSceneEditorTab extends BaseEditorTab
         portals.removeIf(portal -> portal.cells().stream().anyMatch(this::isOutsideTheScene));
         dropDetachedWarpPortals();
         refreshSize();
+    }
+
+    /** The moving area moved with the rows, dropped when the resize leaves any of it outside the scene. */
+    private MovingArea shiftedMovingArea(final int rowShift, final LevelSceneDimensions resized) {
+        if (movingArea == null) {
+            return null;
+        }
+        final MovingArea shifted = movingArea.toBuilder()
+            .upperLeft(of(movingArea.getUpperLeft().x(), movingArea.getUpperLeft().y() + rowShift))
+            .lowerRight(of(movingArea.getLowerRight().x(), movingArea.getLowerRight().y() + rowShift))
+            .build();
+        return shifted.fitsIn(resized) ? shifted : null;
     }
 
     private Coordinates shiftedCell(

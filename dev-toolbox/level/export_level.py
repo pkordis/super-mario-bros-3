@@ -58,7 +58,7 @@ COLUMNS_PER_SCREEN = 16
 # on how many frames have passed; a zero pool stays zero and puts them all on the top-left cell.
 TITLE_RANDOM_SEED = 0x88
 RANDOM_POOL_SIZE = 10
-DEFAULT_RANDOM_FRAMES = 600
+DEFAULT_RANDOM_FRAMES = 13
 
 # Groups of Level_ActionTiles (prg008): 0-3 react to any hit, 4-6 only to a hit from below, and 5-6 are the
 # invisible blocks (coin/1-up/coin-heaven note, and the plain note block).
@@ -185,15 +185,72 @@ def map_entry_for(dasm: Path, layout_label: str) -> tuple[str, int] | None:
         text = path.read_text(errors="replace")
         tables = {}
         for kind in ("ByRowType", "ObjSets", "LevelLayout"):
-            match = re.search(rf"^W\d_{kind}:\s*\.(?:byte|word)\s+(.+)$", text, re.MULTILINE)
-            if match:
-                tables[kind] = [item.strip() for item in match.group(1).split(";")[0].split(",")]
+            # A table is split into one line per map screen: W3_LevelLayout, W3_LevelLayout_S2, ...
+            for match in re.finditer(rf"^W\d_{kind}(?:_S\d)?:\s*\.(?:byte|word)\s+(.+)$", text, re.MULTILINE):
+                items = [item.strip() for item in match.group(1).split(";")[0].split(",")]
+                tables.setdefault(kind, []).extend(items)
         layouts = tables.get("LevelLayout", [])
         if layout_label in layouts:
             index = layouts.index(layout_label)
             tileset = int(tables["ByRowType"][index].lstrip("$"), 16) & 0x0F
             return tables["ObjSets"][index], tileset
     return None
+
+
+def object_address(label: str, symbols: dict[str, int]) -> int | None:
+    """An object list's address from its label, or from a literal `$hex` address as some map tables give."""
+    if label.startswith("$"):
+        return int(label[1:], 16)
+    return symbols.get(label)
+
+
+def alternate_of(rom: "Rom", symbols: dict[str, int], banks: dict[str, int], files: dict[str, str],
+                 layout_label: str, tileset: int) -> tuple[str, int, int] | None:
+    """The scene a layout's header links to, as (layout label, objects address, tileset), when the link is a
+    real level file in the banks its tileset maps; None for a header that links nowhere."""
+    try:
+        header = Scene(rom, symbols, tileset, symbols[layout_label]).header
+        alt_tileset = header["alt_tileset"]
+        alt_banks = (rom.prg_byte(FIXED_BANK_8000, symbols["PAGE_A000_ByTileset"] + alt_tileset),
+                     rom.prg_byte(FIXED_BANK_8000, symbols["PAGE_C000_ByTileset"] + alt_tileset))
+    except (IndexError, KeyError):
+        return None
+    for candidate in files.values():
+        if (candidate != layout_label and symbols.get(candidate) == header["alt_layout"]
+                and banks.get(candidate) in alt_banks):
+            return candidate, header["alt_objects"], alt_tileset
+    return None
+
+
+def scene_index(dasm: Path, rom: "Rom", symbols: dict[str, int], banks: dict[str, int],
+                files: dict[str, str]) -> dict[str, dict]:
+    """Every layout a world map reaches, directly (scene 1) or through the alternate links of the layouts it
+    reaches (scene 2, 3, ...), with the objects address and tileset it is loaded with."""
+    index = {}
+    pending = []
+    for label in sorted(files.values()):
+        entry = map_entry_for(dasm, label)
+        objects = object_address(entry[0], symbols) if entry else None
+        if objects is not None and label in symbols:
+            index[label] = {"objects": objects, "tileset": entry[1], "parent": None, "scene": 1}
+            pending.append(label)
+    while pending:
+        label = pending.pop(0)
+        alternate = alternate_of(rom, symbols, banks, files, label, index[label]["tileset"])
+        if alternate and alternate[0] not in index:
+            index[alternate[0]] = {"objects": alternate[1], "tileset": alternate[2], "parent": label,
+                                   "scene": index[label]["scene"] + 1}
+            pending.append(alternate[0])
+    return index
+
+
+def describe_scene(entry: dict | None, names_by_label: dict[str, str]) -> str:
+    if entry is None:
+        return "not reached from a map: pass --objects and --tileset"
+    where = f"objects ${entry['objects']:04X}, tileset {entry['tileset']}"
+    if entry["parent"] is None:
+        return f"scene 1 (on a map), {where}"
+    return f"scene {entry['scene']}, alternate of {names_by_label.get(entry['parent'], entry['parent'])}, {where}"
 
 
 # ---------------------------------------------------------------------------
@@ -813,42 +870,53 @@ def main():
     if args.palette:
         data = args.palette.read_bytes()[:192]
         NES_PALETTE[:] = [data[i] << 16 | data[i + 1] << 8 | data[i + 2] for i in range(0, 192, 3)]
-    if args.list:
-        for name, label in sorted(level_files(dasm).items()):
-            entry = map_entry_for(dasm, label)
-            where = f"objects {entry[0]}, tileset {entry[1]}" if entry else "not on a map"
-            print(f"{name:28} {label:18} {where}")
-        return
-
-    layout_label = resolve_level_name(dasm, args.level) if args.level else args.layout
-    entry = map_entry_for(dasm, layout_label)
-    objects_label = args.objects or (entry[0] if entry else None)
-    tileset = args.tileset if args.tileset is not None else (entry[1] if entry else None)
-    if objects_label is None or tileset is None:
-        sys.exit(f"{layout_label} is not on any world map: pass --objects and --tileset.")
 
     build_dir = Path(tempfile.gettempdir()) / "smb3-level-export"
-    print(f"Assembling the ROM in {build_dir} ...")
+    print(f"Assembling the ROM in {build_dir} ...", file=sys.stderr)
     rom_bytes, symbols = build_rom(dasm, build_dir)
     rom = Rom(rom_bytes)
     banks = label_banks(dasm)
-    names = object_names(dasm)
+    files = level_files(dasm)
+    index = scene_index(dasm, rom, symbols, banks, files)
 
+    if args.list:
+        names_by_label = {label: name for name, label in files.items()}
+        for name, label in sorted(files.items()):
+            print(f"{name:28} {label:18} {describe_scene(index.get(label), names_by_label)}")
+        return
+
+    layout_label = resolve_level_name(dasm, args.level) if args.level else args.layout
+    if layout_label not in symbols:
+        sys.exit(f"No layout called {layout_label!r}.")
+    if args.scene == "alt":
+        entry = index.get(layout_label)
+        alternate = alternate_of(rom, symbols, banks, files, layout_label, entry["tileset"]) if entry else None
+        if alternate is None:
+            sys.exit(f"{layout_label} has no alternate scene. Use --list to see every scene and how it is reached.")
+        layout_label = alternate[0]
+    entry = index.get(layout_label)
+    objects_address = object_address(args.objects, symbols) if args.objects else (entry and entry["objects"])
+    tileset = args.tileset if args.tileset is not None else (entry and entry["tileset"])
+    if objects_address is None or tileset is None:
+        sys.exit(f"{layout_label} is not reached from any world map, not even as another level's alternate "
+                 "scene: pass --objects and --tileset.")
+
+    names = object_names(dasm)
     scene = Scene(rom, symbols, tileset, symbols[layout_label])
     random_pool = args.random_pool or shuffled_random_pool(rom, symbols, args.random_frames)
     if banks.get(layout_label) not in (scene.a000_bank, scene.c000_bank):
         print(f"Warning: {layout_label} is in bank {banks.get(layout_label)}, "
               f"not in the banks tileset {tileset} maps ({scene.a000_bank}, {scene.c000_bank}).")
-    objects_address = symbols[objects_label]
-    if args.scene == "alt":
-        objects_address = scene.header["alt_objects"]
-        scene = Scene(rom, symbols, scene.header["alt_tileset"], scene.header["alt_layout"])
 
     level_name = args.name or f"{(args.level or layout_label).replace('/', '_')}_{args.scene}"
     output = args.output or DEFAULT_OUTPUT / level_name
     output.mkdir(parents=True, exist_ok=True)
 
-    tiles = scene.load_tiles(random_pool)
+    try:
+        tiles = scene.load_tiles(random_pool)
+    except RuntimeError as error:
+        sys.exit(f"The game's loader failed on {layout_label} with tileset {tileset} ({error}): the tileset is "
+                 "probably not the one this layout is drawn with.")
     environment = scene.render(tiles)
     if args.scale > 1:
         environment = environment.resize((environment.width * args.scale, environment.height * args.scale),
@@ -879,3 +947,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

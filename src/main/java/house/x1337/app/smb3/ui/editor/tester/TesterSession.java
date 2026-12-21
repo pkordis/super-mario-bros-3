@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameEngineMode.BUILD;
+import static house.x1337.app.smb3.game.level.area.MovingAreaMeshes.MOVING_GEOMETRY_SUFFIX;
 
 /**
  * A game engine run in the editor, under {@link house.x1337.app.smb3.enumeration.GameEngineMode#BUILD}, with its
@@ -184,6 +185,10 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
             final Spatial layerGeometry = rootNode.getChild(layer.getLayerName());
             if (layerGeometry != null) {
                 layerGeometry.removeFromParent();
+            }
+            final Spatial movingPart = rootNode.getChild(layer.getLayerName() + MOVING_GEOMETRY_SUFFIX);
+            if (movingPart != null) {
+                movingPart.removeFromParent();
             }
         }
     }

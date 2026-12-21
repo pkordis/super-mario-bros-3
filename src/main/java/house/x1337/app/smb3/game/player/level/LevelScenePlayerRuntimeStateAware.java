@@ -4,6 +4,7 @@ import house.x1337.app.smb3.enumeration.PlayerDeathKind;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
+import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.CarriableLevelObject;
 import house.x1337.app.smb3.game.player.Player;
@@ -89,9 +90,16 @@ public interface LevelScenePlayerRuntimeStateAware
         // probe (X+14) at the same heightOffset falsely detects a normal rightward
         // wall collision as low-clearance, causing the player to slide through walls.
         final Coordinates probe = of(8, heightOffset);
-        final boolean tileAbove = collisionGrid.collidesAtOffset(this, probe) &&
-            !collisionGrid.isOneWayTileFromPlayer(this, probe);
+        final boolean tileAbove = (collisionGrid.collidesAtOffset(this, probe) &&
+            !collisionGrid.isOneWayTileFromPlayer(this, probe)) || isUnderTheMovingArea(collisionGrid, probe);
         return tileAbove && !runtimeState.isInAir();
+    }
+
+    /** Whether the moving area, where it is now, has a solid tile at the probe. */
+    private boolean isUnderTheMovingArea(final StaticEnvironmentCollisionGrid collisionGrid, final Coordinates probe) {
+        final MovingAreaRuntime movingArea = collisionGrid.getMovingAreaRuntime();
+        return movingArea != null
+            && movingArea.isSolidAt(getPosition().getX() + probe.x(), getPosition().getY() + probe.y());
     }
 
     /**
@@ -236,6 +244,11 @@ public interface LevelScenePlayerRuntimeStateAware
     }
 
     default void getHurtBy(final ActiveLevelObject activeLevelObject) {
+        getHurt();
+    }
+
+    /** Hurts the player, unless the star, the flashing after a hit or a pipe, door or warp trip protects them. */
+    default void getHurt() {
         if (!isHurtable()) {
             return;
         }
@@ -350,6 +363,7 @@ public interface LevelScenePlayerRuntimeStateAware
             && !runtimeState.isTransitioning()
             && !runtimeState.isDying()
             && !runtimeState.isInPipe()
+            && !runtimeState.isEnteringDoor()
             && !runtimeState.isWarping();
     }
 

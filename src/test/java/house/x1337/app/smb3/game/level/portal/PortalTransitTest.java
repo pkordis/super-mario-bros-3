@@ -25,6 +25,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
 import static house.x1337.app.smb3.enumeration.PortalType.OUT;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.DOOR;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_HORIZONTAL;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 import static house.x1337.app.smb3.game.engine.LevelRunStart.carryOver;
@@ -274,6 +275,27 @@ class PortalTransitTest {
         inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
         verify(currentPlayer, never()).beginPipeExit(any());
         verify(currentPlayer, never()).centreVerticalScrollOn(any());
+    }
+
+    @Test
+    @DisplayName("A trip to a door stands the player in it, with the camera on it, not out of a pipe")
+    void aTripToADoorStandsThePlayerInIt() {
+        // Prepare
+        stored(portal("door-in", IN, SCENE_A, "door-out", DOOR));
+        final Portal exit = stored(portal("door-out", OUT, SCENE_A, "door-in", DOOR));
+
+        // Execute
+        transit.onPortalTransitRequested(request("door-in"));
+        fadedOut().run();
+        runEngineQueue();
+
+        // Verify
+        final InOrder inOrder = inOrder(currentPlayer, fadingEngine, gameEngine);
+        inOrder.verify(currentPlayer).beginDoorArrival(exit);
+        inOrder.verify(currentPlayer).centreVerticalScrollOn(exit);
+        inOrder.verify(fadingEngine).fadeIn(eq(STANDARD), any());
+        verify(currentPlayer, never()).beginPipeExit(any());
+        verify(currentPlayer, never()).beginWarpArrival(any());
     }
 
     @Test

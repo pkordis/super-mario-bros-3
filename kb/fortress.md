@@ -220,3 +220,25 @@ Roto-Discs, Thwomps, Boos and the boss.
   (`sprites/enemy/drybones/normal/`), so mirroring keeps the body in place and the skull goes ahead of it.
 - It faces the closest player when it spawns, as the Koopa Troopa does; in the usual case that is the same.
 - Not traced in the dasm: whether a conveyor carries it, and whether other walkers turn at a heap.
+
+## The Wall Spike (SMB3-129)
+
+### What the original does [research]
+
+- Spike tiles are solid tiles that `Player_DoSpecialTiles` (dasm prg008.asm, `PRG008_BD73`) turns into a hurt: per
+  tileset `SpikesEnable` gives the first of two spike tiles, and the check runs over `Level_Tile_Head`,
+  `Level_Tile_GndL` and `Level_Tile_GndR` only (head and both feet, not the in-front probes). The hit is
+  `Player_GetHurt`, so the star and the hurt flashing protect; the whole routine is skipped while `Player_Statue` is
+  set, and a Kuribo's shoe is safe unless the head struck the spikes. The spiked-ceiling auto-scroll also tests the
+  tile at the player's feet against the spikes (prg009, `PRG009_BDC9`).
+
+### The port
+
+- `LevelObjectTypeSingleTiled.WALL_SPIKE` ("Wall Spike (hurts)", no picture of its own: the tile's art is drawn), an
+  instance of `WallSpikeLevelObject`: solid, and `getHurt()` on `onCollisionFromAbove`, `onCollisionFromBelow` and
+  `onCollisionFromTheSide`. The side hurts too, on request ("when the player collides with it"), although the
+  original checks the head and the feet only.
+- `LevelScenePlayerRuntimeStateAware.getHurt()` is the hurt with no enemy behind it (`getHurtBy` now calls it), so
+  `isHurtable()` decides: the star, the flashing after a hit, a transition, a pipe, a door or a warp trip protect.
+  The Tanooki statue is not built yet, so it gives no immunity until it is.
+- **Tests:** `WallSpikeLevelObjectTest`.

@@ -19,6 +19,7 @@ public sealed interface LevelScenePlayerCapabilities
         LevelScenePlayerRenderer,
         LevelScenePlayerActionCapable,
         LevelScenePlayerActionEventListener,
+        LevelScenePlayerDoorCapabilities,
         LevelScenePlayerPipeUsingCapabilities,
         LevelScenePlayerWarpCapabilities,
         LevelScenePlayerAutoScrollCapabilities,

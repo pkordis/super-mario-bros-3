@@ -50,6 +50,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private CarriableLevelObject carriedObject;
     private PipeEntryDirection pipeEntryDirection;
     private PipeEntryDirection pipeExitDirection;
+    private Portal enteredDoor;
     private Portal enteredPortal;
     private Portal exitingPortal;
     private Portal warpPortal;
@@ -257,6 +258,10 @@ public class PlayerRuntimeState implements KillTallyAware {
         pipeEntryDirection = direction;
         pipeCountdown = PIPE_ENTRY_TICKS;
         stopSliding();
+    }
+
+    public boolean isEnteringDoor() {
+        return enteredDoor != null;
     }
 
     public boolean isEnteringPipe() {

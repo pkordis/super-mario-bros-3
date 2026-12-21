@@ -9,6 +9,7 @@ import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_AIR;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_LAND;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
@@ -70,10 +71,10 @@ class TileTypeOwningLayerTest {
     }
 
     @Test
-    @DisplayName("Doors and windows belong on the air decorations, lava on the static-environment layer")
+    @DisplayName("Doors belong on the land decorations, windows on the air decorations, lava on the static environment")
     void doorsWindowsAndLavaBelongOnTheirLayers() {
         // Execute & Verify
-        assertThat(TileType.DOOR.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_AIR);
+        assertThat(TileType.DOOR.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_LAND);
         assertThat(TileType.WINDOW.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_AIR);
         assertThat(TileType.LAVA.getLevelSceneLayerOwningType()).isEqualTo(STATIC_ENVIRONMENT);
     }

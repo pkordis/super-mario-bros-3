@@ -195,6 +195,7 @@ Everything fortress, phase 1 (SMB3-127):
 - The Podoboo: **Variants:** `OBJ_PODOBOO` `$9E` jumps out of lava (prg005.asm:442-593);
 - The Roto-Disc: **Variants:** `$5A` clockwise and `$5B` counter-clockwise, one disc each;
 - Dry Bones: `OBJ_DRYBONES` `$3F`, `ObjNorm_DryBones` (prg002.asm:4386-4459), its own collide routin...
+- The Wall Spike (SMB3-129): Spike tiles are solid tiles that `Player_DoSpecialTiles` (dasm prg008.asm, `PRG008_BD73...
 
 ## [game-enums](game-enums.md)
 
@@ -260,6 +261,16 @@ A Para-Goomba whose enemy record (stamp) has `data.miniGoombaDispenser = true` (
 - The player: `MiniGoombaMotionManager` sets `PlayerRuntimeState.miniGoombasClinging` every tick.
 - Original game [research]: prg004 `ObjNorm_ParaGoombaBomber`, `Paragoomba_FlutterDown`, `Paragoomba_FlyAbovePlayer...
 
+## [moving-area](moving-area.md)
+
+A scene may have one **moving area**:
+
+- What the original does [research] [research]: dasm prg009.asm `AutoScroll_SpikeCeiling` (auto-scroll type 3, "Falling spiked ceilings...
+- Model and storage: `model.game.MovingArea`
+- Editor: **Level > Scene > Configure Moving Area...** (`ConfigureMovingAreaMenuItem`) opens `Mov...
+- Runtime: **Movement** (`MovingAreaMotion`)
+- Limits (SMB3-130 lifts them): Only the players meet the area.
+
 ## [note-block](note-block.md)
 
 The plain note block (`BlockType.NOTE_BLOCK_NO_REWARD`, dasm `TILEA_NOTE` = $2E).
@@ -300,6 +311,7 @@ A **portal** is an invisible marker over a pipe's lip that makes the pipe a way 
 - [Runtime: coming out of a pipe (SMB3-40)](portals/10-runtime-coming-out-of-a-pipe.md): **Entry point:** `beginPipeExit(portal)`.
 - [Runtime: pipe trips (SMB3-41)](portals/11-runtime-pipe-trips.md): **ROM model** (dasm)
 - [Runtime: warp trips (SMB3-116)](portals/12-runtime-warp-trips.md): **The portal of a warp note block** is the running scene's portal of virtual object typ...
+- [Runtime: doors (SMB3-129)](portals/13-runtime-doors.md): **What the original does** [research] (dasm prg008.asm, `PRG008_A83F`, inside `Player_D...
 
 ## [rendering](rendering.md)
 

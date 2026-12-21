@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ActiveLayerMenu;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.BrowseLevelScenesMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ClearLevelSceneMenuItem;
+import house.x1337.app.smb3.ui.editor.level.menu.scene.ConfigureMovingAreaMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.ImportFromPngLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.LayerVisibilityMenu;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.NewLevelSceneMenuItem;
@@ -24,6 +25,7 @@ public class LevelSceneMenu extends JMenu {
     private final ClearLevelSceneMenuItem clearLevelSceneMenuItem;
     private final SetLevelSceneSizeMenuItem setLevelSceneSizeMenuItem;
     private final SetToadHouseMenuItem setToadHouseMenuItem;
+    private final ConfigureMovingAreaMenuItem configureMovingAreaMenuItem;
     private final ActiveLayerMenu activeLayerMenu;
     private final LayerVisibilityMenu layerVisibilityMenu;
     private final TestLevelSceneMenuItem testLevelSceneMenuItem;
@@ -38,6 +40,7 @@ public class LevelSceneMenu extends JMenu {
         add(clearLevelSceneMenuItem);
         add(setLevelSceneSizeMenuItem);
         add(setToadHouseMenuItem);
+        add(configureMovingAreaMenuItem);
         addSeparator();
         add(activeLayerMenu);
         add(layerVisibilityMenu);

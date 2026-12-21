@@ -15,6 +15,7 @@ import static house.x1337.app.smb3.enumeration.PortalType.IN;
 import static house.x1337.app.smb3.enumeration.PortalType.IN_AND_OUT;
 import static house.x1337.app.smb3.enumeration.PortalType.OUT;
 import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.DOOR;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
 
 /**
@@ -23,9 +24,11 @@ import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_WARP;
  *
  * <p>Every portal must fit inside the scene and overlap no other portal. A pipe portal marks a pipe as one that can
  * be entered, so it must also cover lip tiles only: every cell over a {@code PIPE_TERMINATION_PART} tile on the static
- * environment layer. A warp portal goes anywhere; see kb/portals.md, "Placement rules".
+ * environment layer. A warp or door portal goes anywhere; see kb/portals.md, "Placement rules".
  */
 public interface PortalPlacementRules {
+    String DOOR_OFF_GRID = "The door portal must fit inside the scene.";
+    String DOOR_OVERLAPS_ANOTHER_PORTAL = "The door portal overlaps another portal.";
     String OFF_GRID = "The pipe portal must fit inside the scene.";
     String NOT_OVER_PIPE_TERMINATION = "Every cell of the pipe portal must be over a pipe termination tile.";
     String OVERLAPS_ANOTHER_PORTAL = "The pipe portal overlaps another pipe portal.";
@@ -101,22 +104,26 @@ public interface PortalPlacementRules {
         final List<Portal> existing,
         final Portal candidate
     ) {
-        final boolean pipe = candidate.getVirtualObjectType() != null && candidate.getVirtualObjectType().isPipe();
-        if (!fitsInside(dimensions, candidate.getVirtualObjectType(), candidate.getCoordinates())) {
-            return Optional.of(pipe ? OFF_GRID : WARP_OFF_GRID);
+        final VirtualObjectType type = candidate.getVirtualObjectType();
+        final boolean pipe = type != null && type.isPipe();
+        if (!fitsInside(dimensions, type, candidate.getCoordinates())) {
+            return Optional.of(pipe ? OFF_GRID : type == DOOR ? DOOR_OFF_GRID : WARP_OFF_GRID);
         }
         if (pipe && !isOverPipeTermination(staticEnvironmentTiles, candidate)) {
             return Optional.of(NOT_OVER_PIPE_TERMINATION);
         }
         if (overlapsAny(existing, candidate)) {
-            return Optional.of(pipe ? OVERLAPS_ANOTHER_PORTAL : WARP_OVERLAPS_ANOTHER_PORTAL);
+            if (pipe) {
+                return Optional.of(OVERLAPS_ANOTHER_PORTAL);
+            }
+            return Optional.of(type == DOOR ? DOOR_OVERLAPS_ANOTHER_PORTAL : WARP_OVERLAPS_ANOTHER_PORTAL);
         }
         return Optional.empty();
     }
 
     /** @return the types the author may give a portal of this kind placed from the palette */
     default List<PortalType> offeredTypes(final VirtualObjectType type) {
-        return type.isPipe() ? List.of(IN, OUT, IN_AND_OUT) : List.of(OUT, IN_AND_OUT);
+        return type.isPipe() || type == DOOR ? List.of(IN, OUT, IN_AND_OUT) : List.of(OUT, IN_AND_OUT);
     }
 
     /** Whether the portal is a warp note block's own way in, which lives and goes with its block. */

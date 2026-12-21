@@ -11,6 +11,7 @@ import com.jme3.scene.shape.Quad;
 import com.jme3.texture.Texture2D;
 import com.jme3.util.BufferUtils;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.game.level.area.MovingAreaMeshes;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
@@ -19,6 +20,7 @@ import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.game.sprite.SpriteSet;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.GameRenderer;
@@ -33,6 +35,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.game.engine.fade.FadingEngine.BACKGROUND;
+import static house.x1337.app.smb3.game.level.area.MovingAreaMeshes.MOVING_GEOMETRY_SUFFIX;
 
 public interface GameEngineRenderer extends Application, GameRenderer {
     default void renderLevelTiles(final Node cameraTarget) {
@@ -46,11 +49,27 @@ public interface GameEngineRenderer extends Application, GameRenderer {
 
         positionCameraTarget(levelScene, cameraTarget, dimensions);
 
+        final MovingAreaMeshes movingAreaMeshes = new MovingAreaMeshes();
+        final MovingArea movingArea = levelScene.getMovingArea() != null
+            && levelScene.getMovingArea().fitsIn(dimensions) ? levelScene.getMovingArea() : null;
         for (final LevelScene.LevelSceneLayer layer : layers) {
             final Geometry layerGeometry = bakeLayerGeometry(layer, dimensions);
             layerGeometry.setLocalTranslation(0, 0, layer.getType().getZ());
             layerGeometry.setUserData(BACKGROUND, true);
             gameEngine.getRootNode().attachChild(layerGeometry);
+            if (movingArea != null && movingAreaMeshes.moves(layer.getType())) {
+                // The moving part shares the layer's material, and so its texture, and slides behind the static part
+                final Geometry movingGeometry = new Geometry(
+                    layerGeometry.getName() + MOVING_GEOMETRY_SUFFIX,
+                    movingAreaMeshes.ofTheArea(dimensions, movingArea)
+                );
+                movingGeometry.setMaterial(layerGeometry.getMaterial());
+                movingGeometry.setQueueBucket(RenderQueue.Bucket.Transparent);
+                movingGeometry.setLocalTranslation(0, 0, movingAreaMeshes.depthOf(layer.getType()));
+                movingGeometry.setUserData(BACKGROUND, true);
+                layerGeometry.setMesh(movingAreaMeshes.aroundTheArea(dimensions, movingArea));
+                gameEngine.getRootNode().attachChild(movingGeometry);
+            }
         }
 
         final List<LevelSceneObjectAnimator<AnimatableLevelObject>> animators = getBean(Animator.Registry.class)
