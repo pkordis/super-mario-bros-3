@@ -93,11 +93,11 @@ public abstract class TileTypePalettePanel extends JPanel implements ComponentsB
     }
 
     /**
-     * Adds a typed tile of this palette's context; any other tile, or one merged into or replaced by another, is
-     * ignored.
+     * Adds a typed tile of this palette's context; any other tile, or one merged into or replaced by another tile or by
+     * a stamp, is ignored.
      */
     public void addTile(final Tile tile) {
-        if (tile.getType() == null || tile.getContext() != getContext()
+        if (tile.getType() == null || tile.getContext() != getContext() || tile.isReplacedByAStamp()
             || tileService.findMergeTarget(tile).isPresent() || tileService.findReplacement(tile).isPresent()) {
             return;
         }

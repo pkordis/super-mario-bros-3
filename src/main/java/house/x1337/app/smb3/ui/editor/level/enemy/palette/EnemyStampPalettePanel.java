@@ -79,8 +79,7 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
         hintLabel.setBorder(createEmptyBorder(4, 2, 8, 2));
         hintLabel.setMaximumSize(new Dimension(MAX_VALUE, 40));
         enemiesPanel.add(hintLabel);
-
-        enemyStampService.findAll().forEach(this::addEnemy);
+        enemyStampService.findAllIn(getContext()).forEach(this::addEnemy);
 
         addActiveTabListener(event -> syncEnabledState());
         syncEnabledState();

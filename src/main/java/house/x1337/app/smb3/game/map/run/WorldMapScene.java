@@ -21,7 +21,8 @@ import static java.lang.Math.max;
 /**
  * The world map's layers and NPCs as one node, each layer a single map-sized quad. The NPCs that never move, and the
  * brothers' sprites, sit half a layer step above Active Map Objects, under the player; a panel flipping over, and the
- * picture a cleared tile turns into, sit just above the top layer, and a puff of smoke over the player.
+ * picture a cleared tile turns into, sit just above the top layer, and a puff of smoke over the player. A lock being
+ * opened is drawn on its own, until its puff takes its place.
  */
 @Getter
 public final class WorldMapScene implements GameRenderer {
@@ -32,6 +33,7 @@ public final class WorldMapScene implements GameRenderer {
     private final WorldMapPicture picture = new WorldMapPicture();
     private WorldMapBrotherSprites brotherSprites;
     private WorldMapClearEffectSprite clearEffectSprite;
+    private WorldMapLockBustSprite lockBustSprite;
 
     public Node build(
         final AssetManager assetManager,
@@ -65,6 +67,18 @@ public final class WorldMapScene implements GameRenderer {
             topZ + Z_STEP_BETWEEN_LAYERS / 2
         );
         node.attachChild(brotherSprites.getNode());
+        run.getLockBust().filter(lockBust -> !lockBust.isOver()).ifPresent(lockBust -> {
+            final Geometry lock = toGeometry(
+                assetManager,
+                picture.drawNonPlayableCharacters(run, npc -> npc.cell().equals(lockBust.getCell())),
+                WorldMapLockBustSprite.NAME,
+                dimensions
+            );
+            lock.setLocalTranslation(0, 0, npcs.getLocalTranslation().z);
+            lockBustSprite = new WorldMapLockBustSprite(
+                assetManager, screenPixelGrid, lockBust, lock, dimensions.rows(), PUFF_Z);
+            node.attachChild(lockBustSprite.getNode());
+        });
         final float flipZ = topZ + Z_STEP_BETWEEN_LAYERS / 4;
         clearEffectSprite = run.getClearEffect()
             .map(effect -> spriteOf(assetManager, screenPixelGrid, effect, dimensions.rows(), flipZ))

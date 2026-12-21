@@ -4,6 +4,8 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.game.map.WorldMap;
+import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.WorldMapRecord;
 import house.x1337.app.smb3.model.repository.WorldMapRecord.WorldMapLayerData;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
@@ -13,10 +15,12 @@ import house.x1337.app.smb3.util.provider.TilesProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static java.lang.System.currentTimeMillis;
 
@@ -117,6 +121,51 @@ public class WorldMapService implements WorldMapConverter, TileDependentService 
     @Override
     public TilesProvider getTilesProvider() {
         return tileService;
+    }
+
+    /**
+     * Puts the NPC made from tile {@code tileId} wherever the stored map shows that tile: each such cell is emptied and
+     * the NPC placed on Active Map Objects at it, unless it is already placed there.
+     *
+     * @return the cells changed
+     */
+    public int replaceTileWithNpc(
+        final String id,
+        final int tileId,
+        final String enemyStampId
+    ) {
+        final Optional<WorldMapRecord> stored = worldMapRepository.findById(id);
+        if (stored.isEmpty()) {
+            return 0;
+        }
+        final WorldMapRecord record = normalize(stored.get());
+        final Optional<WorldMapLayerData> objectsLayer = record.getLayers().values().stream()
+            .filter(layer -> layer.getType() == WorldMapLayerType.ACTIVE_MAP_OBJECTS)
+            .findFirst();
+        if (objectsLayer.isEmpty()) {
+            return 0;
+        }
+        final List<Coordinates> cells = new ArrayList<>();
+        for (final WorldMapLayerData layer : record.getLayers().values()) {
+            cells.addAll(takeOut(tileId, layer.getTileIds(), record.getColumns()));
+        }
+        if (cells.isEmpty()) {
+            return 0;
+        }
+        final WorldMapLayerData objects = objectsLayer.get();
+        if (objects.getEnemyPlacements() == null) {
+            objects.setEnemyPlacements(new ArrayList<>());
+        }
+        for (final Coordinates cell : cells) {
+            final EnemyPlacementRecord npc = new EnemyPlacementRecord(
+                enemyStampId, cell.x() * TILE_SPRITE_SIZE, cell.y() * TILE_SPRITE_SIZE);
+            if (!objects.getEnemyPlacements().contains(npc)) {
+                objects.getEnemyPlacements().add(npc);
+            }
+        }
+        worldMapRepository.upsert(record);
+        log.info("Put NPC {} in place of tile {} in world map {}: {} cell(s)", enemyStampId, tileId, id, cells.size());
+        return cells.size();
     }
 
     private TileMoveSummary relocateTile(

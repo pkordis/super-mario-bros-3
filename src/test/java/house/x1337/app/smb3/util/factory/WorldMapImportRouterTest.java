@@ -4,6 +4,7 @@ import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,24 @@ class WorldMapImportRouterTest {
     private final Tile path = tile(2002, MAP_PATH);
     private final Tile border = tile(2003, MAP_BORDER);
     private final Tile brick = tile(2004, OBJECT_INTERACTIVE_SINGLE);
+
+    @Test
+    @DisplayName("A tile an NPC was made from is placed as that NPC on Active Map Objects, and on no layer as a tile")
+    void aTileMadeIntoAnNpcIsPlacedAsTheNpc() {
+        // Prepare
+        final Tile lock = tile(2005, MAP_PATH);
+        lock.setReplacedByEnemyStampId("lock");
+        final Tile[][] grid = gridOf(land);
+        grid[2][3] = lock;
+
+        // Execute
+        final Map<WorldMapLayerType, WorldMapLayer> layers = route(grid);
+
+        // Verify
+        assertThat(layers.get(ACTIVE_MAP_OBJECTS).getEnemyPlacements())
+            .containsExactly(new EnemyPlacement("lock", 48, 32));
+        assertThat(layers.get(PATHS_AND_LEVELS).getTiles()[2][3]).isSameAs(NULL_TILE);
+    }
 
     @Test
     @DisplayName("Each typed tile goes to the layer its type owns on a world map, and every layer shows")

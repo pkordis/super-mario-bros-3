@@ -139,6 +139,12 @@ public class CameraState extends BaseAppState {
         target.setValue(null);
     }
 
+    /** Fixes the camera at a point, in game units, until other scroll providers are set. */
+    public void lockAt(final float cameraX, final float cameraY) {
+        horizontalScrollProvider = () -> cameraX;
+        verticalScrollProvider = () -> cameraY;
+    }
+
     /**
      * Keeps the view inside the level. An axis on which the level is smaller than the view is centred and fixed.
      *

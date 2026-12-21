@@ -61,7 +61,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -376,8 +376,8 @@ class PlayerPipeEntryTest {
     }
 
     @Test
-    @DisplayName("The head striking something solid plays the bump sound once, and the next tick plays nothing")
-    void aHeadStrikePlaysTheBumpSoundOnce() {
+    @DisplayName("The head striking a plain solid tile plays no sound")
+    void aHeadStrikeOnAPlainTileIsSilent() {
         // Prepare - rising into the upside-down pipe's lip, without UP held, so the player bumps it
         withCollisionGrid();
         final LevelScenePlayer player = player(NORMAL, UPSIDE_DOWN_PIPE_MIDDLE_X, 58, JUMPING);
@@ -390,7 +390,7 @@ class PlayerPipeEntryTest {
 
         // Verify
         assertThat(hitTheCeiling).isTrue();
-        verify(player.getSoundPlayer(), times(1)).play(BLOCK);
+        verify(player.getSoundPlayer(), never()).play(BLOCK);
     }
 
     @Test

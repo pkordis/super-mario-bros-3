@@ -6,6 +6,8 @@ import house.x1337.app.smb3.event.GameEventBus;
 import house.x1337.app.smb3.game.engine.LevelRunStart;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
+import house.x1337.app.smb3.model.event.BossBattleStartedEvent;
+import house.x1337.app.smb3.model.event.BossVictoryEvent;
 import house.x1337.app.smb3.model.event.LevelCardCollectedEvent;
 import house.x1337.app.smb3.model.event.PlayerDeathStartedEvent;
 import house.x1337.app.smb3.model.event.PlayerTimerHurryUpEvent;
@@ -14,10 +16,12 @@ import house.x1337.app.smb3.model.event.PowerSwitchExpiredEvent;
 import house.x1337.app.smb3.model.event.SoundPlayCompleteEvent;
 import house.x1337.app.smb3.model.event.StarInvincibilityMusicEndedEvent;
 import house.x1337.app.smb3.model.event.StarInvincibilityStartedEvent;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import static house.x1337.app.smb3.enumeration.MusicTrack.COURSE_CLEAR;
 import static house.x1337.app.smb3.enumeration.MusicTrack.HURRY_UP;
+import static house.x1337.app.smb3.enumeration.MusicTrack.KOOPA_KIDS;
 import static house.x1337.app.smb3.enumeration.MusicTrack.PLAYER_DOWN;
 import static house.x1337.app.smb3.enumeration.MusicTrack.VICTORY_FANFARE;
 import static house.x1337.app.smb3.enumeration.MusicTrack.P_SWITCH;
@@ -38,10 +42,11 @@ import static house.x1337.app.smb3.enumeration.MusicTrack.STAR;
  *         starts again from its beginning, in its faster version,</li>
  *     <li>a death plays {@link MusicTrack#PLAYER_DOWN},</li>
  *     <li>the end-level card plays {@link MusicTrack#COURSE_CLEAR}, or {@link MusicTrack#VICTORY_FANFARE} when it
- *         makes three matching cards.</li>
+ *         makes three matching cards, and the ball a beaten boss leaves plays {@link MusicTrack#VICTORY_FANFARE}.</li>
  * </ul>
- * After the last two the level stays silent until it is built again. While a jingle plays, the P-switch opening or
- * closing only changes what plays once the jingle is over.
+ * After all but the first the level stays silent until it is built again. While a jingle plays, the P-switch opening or
+ * closing only changes what plays once the jingle is over. A boss waking up ({@link BossBattleStartedEvent}) makes
+ * {@link MusicTrack#KOOPA_KIDS} the level's music and closes the P-switch's music.
  *
  * <p>Once the hurry-up jingle has ended the level is hurried: every track it wants plays in its faster version where
  * there is one ({@link MusicTrack#isFaster()}), the P-switch music and the next scene's music included, until a death,
@@ -69,6 +74,7 @@ public final class LevelMusic {
     private boolean starMusicOn;
     private MusicTrack jingle;
     private boolean silenced;
+    @Getter
     private boolean hurried;
 
     /** Listens for the jingles' moments and ends, and for the P-switch. Called once by each engine as it starts. */
@@ -85,6 +91,8 @@ public final class LevelMusic {
         gameEventBus.subscribe(PowerSwitchExpiredEvent.class, event -> onPowerSwitchChanged(false));
         gameEventBus.subscribe(StarInvincibilityStartedEvent.class, event -> onStarMusicChanged(true));
         gameEventBus.subscribe(StarInvincibilityMusicEndedEvent.class, event -> onStarMusicChanged(false));
+        gameEventBus.subscribe(BossBattleStartedEvent.class, event -> startTheBossMusic());
+        gameEventBus.subscribe(BossVictoryEvent.class, event -> playJingle(VICTORY_FANFARE));
     }
 
     /**
@@ -109,10 +117,6 @@ public final class LevelMusic {
     /** @return whether a jingle is still playing */
     public boolean isJinglePlaying() {
         return jingle != null;
-    }
-
-    public boolean isHurried() {
-        return hurried;
     }
 
     private void reset() {
@@ -147,6 +151,15 @@ public final class LevelMusic {
             return;
         }
         powerSwitchOpen = open;
+        if (jingle == null && !silenced) {
+            playWanted();
+        }
+    }
+
+    /** The boss's fight cancels the P-switch and plays the boss music from then on, the star's music aside. */
+    private void startTheBossMusic() {
+        sceneTrack = KOOPA_KIDS;
+        powerSwitchOpen = false;
         if (jingle == null && !silenced) {
             playWanted();
         }

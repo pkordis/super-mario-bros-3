@@ -12,5 +12,6 @@ public interface TileRepository {
     void updateMetadata(int id, TileType type, String description, int[] argbData, Integer levelObjectId);
     void updatePixels(int id, String sha256, int[] originalArgbData, int[] argbData);
     void updateReplacedBy(int id, Integer replacedByTileId);
+    void updateReplacedByStamp(int id, String replacedByEnemyStampId, String replacedByObjectStampId);
     void delete(int id);
 }

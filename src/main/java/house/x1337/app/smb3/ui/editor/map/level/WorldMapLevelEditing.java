@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.map.level;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.LevelSpot;
+import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.service.InventoryItemService;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.LevelService;
@@ -45,6 +46,12 @@ public class WorldMapLevelEditing {
             getBean(LevelSceneService.class)
         );
         levelWindow.setVisible(true);
+    }
+
+    /** Opens the window choosing the fortress whose clear opens the lock on {@code lockCell}. */
+    public void openLockWindow(final WorldMapEditorTab tab, final Coordinates lockCell) {
+        refreshSceneTitles(tab);
+        getBean(LockWindow.class, getFrameForComponent(tab), tab, lockCell, levelService).setVisible(true);
     }
 
     public void refreshSceneTitles(final WorldMapEditorTab tab) {

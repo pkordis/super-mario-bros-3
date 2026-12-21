@@ -1,6 +1,6 @@
 package house.x1337.app.smb3.service;
 
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
@@ -37,7 +37,7 @@ class LevelSceneServiceTypeTest {
         "TOAD_HOUSE, DEFAULT, TOAD_HOUSE"
     })
     @DisplayName("The type saved follows the editor's choice, except for the Toad House")
-    void theSavedType(final LevelSceneType stored, final LevelSceneType chosen, final LevelSceneType saved) {
+    void theSavedType(final LevelType stored, final LevelType chosen, final LevelType saved) {
         // Prepare
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getId()).thenReturn("scene");
@@ -56,6 +56,6 @@ class LevelSceneServiceTypeTest {
         final ArgumentCaptor<LevelSceneRecord> record = ArgumentCaptor.forClass(LevelSceneRecord.class);
         verify(repository).upsert(record.capture());
         assertThat(record.getValue().getType()).isEqualTo(saved);
-        assertThat(service.findTypeOf("scene")).isEqualTo(stored == null ? LevelSceneType.DEFAULT : stored);
+        assertThat(service.findTypeOf("scene")).isEqualTo(stored == null ? LevelType.DEFAULT : stored);
     }
 }

@@ -2,13 +2,15 @@ package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.game.level.portal.PortalPlacementRules;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.portal.Portal;
+import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord.LevelSceneLayerData;
+import house.x1337.app.smb3.model.repository.ObjectPlacementRecord;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
 import house.x1337.app.smb3.repository.LevelSceneRepository;
 import house.x1337.app.smb3.util.converter.LevelSceneConverter;
@@ -16,15 +18,17 @@ import house.x1337.app.smb3.util.provider.TilesProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.FORTRESS;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
+import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static java.lang.System.currentTimeMillis;
 
 @Slf4j
@@ -103,7 +107,7 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         return findToadHouseId().flatMap(this::findById);
     }
 
-    public LevelSceneType findTypeOf(final String id) {
+    public LevelType findTypeOf(final String id) {
         return Optional.ofNullable(id)
             .flatMap(levelSceneRepository::findById)
             .map(LevelSceneRecord::getType)
@@ -183,6 +187,66 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
             log.info("Replaced tile {} with {} in scene {}: {} cell(s)", fromId, toId, id, replaced);
         }
         return replaced;
+    }
+
+    /**
+     * Puts the stamp made from tile {@code tileId} wherever the stored scene shows that tile: each such cell is emptied
+     * and the stamp placed on the NPC layer at it, unless it is already placed there. A scene without an NPC layer is
+     * left as it is.
+     *
+     * @param enemyStampId  the enemy stamp, or {@code null} when the tile became an object
+     * @param objectStampId the object stamp, or {@code null} when the tile became an enemy
+     * @return the cells changed
+     */
+    public int replaceTileWithStamp(
+        final String id,
+        final int tileId,
+        final String enemyStampId,
+        final String objectStampId
+    ) {
+        final Optional<LevelSceneRecord> stored = levelSceneRepository.findById(id);
+        if (stored.isEmpty()) {
+            return 0;
+        }
+        final LevelSceneRecord record = normalize(stored.get());
+        final Optional<LevelSceneLayerData> npcLayer = record.getLayers().values().stream()
+            .filter(layer -> layer.getType() == LevelSceneLayerType.NON_PLAYABLE_CHARACTERS)
+            .findFirst();
+        if (npcLayer.isEmpty()) {
+            return 0;
+        }
+        final List<Coordinates> cells = new ArrayList<>();
+        for (final LevelSceneLayerData layer : record.getLayers().values()) {
+            cells.addAll(takeOut(tileId, layer.getTileIds(), record.getColumns()));
+        }
+        if (cells.isEmpty()) {
+            return 0;
+        }
+        final LevelSceneLayerData npcs = npcLayer.get();
+        if (npcs.getEnemyPlacements() == null) {
+            npcs.setEnemyPlacements(new ArrayList<>());
+        }
+        if (npcs.getObjectPlacements() == null) {
+            npcs.setObjectPlacements(new ArrayList<>());
+        }
+        for (final Coordinates cell : cells) {
+            if (enemyStampId != null) {
+                final EnemyPlacementRecord enemy = new EnemyPlacementRecord(
+                    enemyStampId, cell.x() * TILE_SPRITE_SIZE, cell.y() * TILE_SPRITE_SIZE);
+                if (!npcs.getEnemyPlacements().contains(enemy)) {
+                    npcs.getEnemyPlacements().add(enemy);
+                }
+            } else {
+                final ObjectPlacementRecord object = new ObjectPlacementRecord(objectStampId, cell.x(), cell.y(), null);
+                if (!npcs.getObjectPlacements().contains(object)) {
+                    npcs.getObjectPlacements().add(object);
+                }
+            }
+        }
+        levelSceneRepository.upsert(record);
+        log.info("Put stamp {} in place of tile {} in scene {}: {} cell(s)",
+            enemyStampId != null ? enemyStampId : objectStampId, tileId, id, cells.size());
+        return cells.size();
     }
 
     private TileMoveSummary relocateTile(final int tileId, final LevelSceneLayerType target, final boolean save) {

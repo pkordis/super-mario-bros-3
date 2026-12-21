@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.map.level;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.ItemType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.ToadHouseTreasureMode;
 import house.x1337.app.smb3.enumeration.ToadHouseType;
 import house.x1337.app.smb3.game.map.Level;
@@ -262,6 +263,7 @@ public final class LevelWindow extends JDialog {
         level.setNumber(spot.numbered() ? (Integer) numberSpinner.getValue() : 0);
         level.setTime(spot.toadHouse() ? 0 : (Integer) timeSpinner.getValue());
         level.setToadHouseTreasure(spot.toadHouse() ? toTreasure() : null);
+        level.setType(spot.toadHouse() ? LevelType.TOAD_HOUSE : levelSceneService.findTypeOf(level.getLevelSceneId()));
         return level;
     }
 

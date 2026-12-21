@@ -10,6 +10,7 @@ import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileContextMenu;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileReplacementPicker;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.TileStampCreation;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileWindows;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,7 +64,11 @@ class TilePalettePanelShowTileTest {
             tileService,
             mock(LevelSceneTabs.class),
             paletteSelectionService,
-            new TileContextMenu(mock(TileWindows.class), mock(TileReplacementPicker.class))
+            new TileContextMenu(
+                mock(TileWindows.class),
+                mock(TileReplacementPicker.class),
+                mock(TileStampCreation.class)
+            )
         );
         palette.init();
     }
@@ -92,6 +97,19 @@ class TilePalettePanelShowTileTest {
         // Verify
         assertThat(buttonsIn(SOLID)).extracting(TileButton::getTile).containsExactly(neighbour);
         assertThat(buttonsIn(OBJECT_INTERACTIVE_SINGLE)).extracting(TileButton::getTile).containsExactly(edited);
+    }
+
+    @Test
+    @DisplayName("A tile a stamp was made from leaves the palette")
+    void aTileMadeIntoAStampLeaves() {
+        // Prepare
+        edited.setReplacedByEnemyStampId("goomba");
+
+        // Execute
+        palette.showTile(edited);
+
+        // Verify
+        assertThat(buttonsIn(SOLID)).extracting(TileButton::getTile).containsExactly(neighbour);
     }
 
     @Test

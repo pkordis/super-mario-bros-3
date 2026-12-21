@@ -9,14 +9,19 @@ import javax.swing.JPopupMenu;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static javax.swing.SwingUtilities.invokeLater;
 
-/** A Tiles palette tile's right-click menu: Edit, and Replace With.... */
+/**
+ * A Tiles palette tile's right-click menu: Edit, Replace With..., and making an enemy or an object (a level scene tile)
+ * or an NPC (a world map tile) out of it.
+ */
 @Singleton
 @RequiredArgsConstructor
 public class TileContextMenu {
     private final TileWindows tileWindows;
     private final TileReplacementPicker tileReplacementPicker;
+    private final TileStampCreation tileStampCreation;
 
     public JPopupMenu forTile(final Tile tile) {
         final JMenuItem edit = new JMenuItem("Edit");
@@ -26,8 +31,21 @@ public class TileContextMenu {
         final JPopupMenu menu = new JPopupMenu();
         menu.add(edit);
         menu.add(replaceWith);
+        menu.addSeparator();
+        if (tile.getContext() == WORLD_MAP) {
+            menu.add(item("Create NPC from Tile...", () -> tileStampCreation.createEnemyFrom(tile)));
+        } else {
+            menu.add(item("Create Enemy from Tile...", () -> tileStampCreation.createEnemyFrom(tile)));
+            menu.add(item("Create Object from Tile...", () -> tileStampCreation.createObjectFrom(tile)));
+        }
         menu.addPopupMenuListener(new GivingUpListener(menu));
         return menu;
+    }
+
+    private JMenuItem item(final String text, final Runnable action) {
+        final JMenuItem item = new JMenuItem(text);
+        item.addActionListener(event -> action.run());
+        return item;
     }
 
     /** A right click while Replace With... waits for its tile only gives up: the menu does not show. */

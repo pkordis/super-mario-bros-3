@@ -28,7 +28,15 @@ public sealed interface TileCapabilities permits Tile {
             .argbData(tile.getArgbData())
             .levelObjectId(tile.getLevelObjectId())
             .replacedByTileId(tile.getReplacedByTileId())
+            .replacedByEnemyStampId(tile.getReplacedByEnemyStampId())
+            .replacedByObjectStampId(tile.getReplacedByObjectStampId())
             .build();
+    }
+
+    /** @return whether an enemy or object stamp made from this tile stands for it: in the palettes and in imports */
+    default boolean isReplacedByAStamp() {
+        final Tile tile = (Tile) this;
+        return tile.getReplacedByEnemyStampId() != null || tile.getReplacedByObjectStampId() != null;
     }
 
     default ImageIcon toThumbnail() {
@@ -73,7 +81,8 @@ public sealed interface TileCapabilities permits Tile {
 
     default boolean isUnresolved() {
         final Tile tile = (Tile) this;
-        return tile.getType() == null && tile.getLevelObjectId() == null && tile.getReplacedByTileId() == null;
+        return tile.getType() == null && tile.getLevelObjectId() == null && tile.getReplacedByTileId() == null
+            && !tile.isReplacedByAStamp();
     }
 
     default boolean isVirtual() {

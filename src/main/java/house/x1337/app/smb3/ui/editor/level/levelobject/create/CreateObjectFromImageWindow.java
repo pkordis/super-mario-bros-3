@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -64,6 +65,8 @@ public final class CreateObjectFromImageWindow extends JDialog {
     private final JTextField descriptionField = new JTextField(24);
     private final JButton saveButton = new JButton("Save");
     private final JButton cancelButton = new JButton("Cancel");
+    private Consumer<ObjectStamp> onCreated = stamp -> {
+    };
 
     private int[][][] partPixels;
     private EnemyTilesGridPanel gridPanel;
@@ -71,6 +74,11 @@ public final class CreateObjectFromImageWindow extends JDialog {
 
     public CreateObjectFromImageWindow(final JFrame parent) {
         super(parent);
+    }
+
+    /** Runs {@code action} with the stamp once it is saved. */
+    public void whenCreated(final Consumer<ObjectStamp> action) {
+        onCreated = action;
     }
 
     public void render(final BufferedImage image) {
@@ -193,6 +201,7 @@ public final class CreateObjectFromImageWindow extends JDialog {
         objectStampService.upsert(stamp);
         publishPartsToPalette(tileIds);
         getBean(ObjectsPalettePanel.class).addStamp(stamp);
+        onCreated.accept(stamp);
 
         showMessageDialog(
             this,

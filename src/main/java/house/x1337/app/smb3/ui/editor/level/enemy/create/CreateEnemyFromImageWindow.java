@@ -31,6 +31,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -68,6 +69,8 @@ public final class CreateEnemyFromImageWindow extends JDialog {
     private final JTextField descriptionField = new JTextField(24);
     private final JButton saveButton = new JButton("Save");
     private final JButton cancelButton = new JButton("Cancel");
+    private Consumer<EnemyStamp> onCreated = enemy -> {
+    };
 
     public CreateEnemyFromImageWindow(
         final JFrame parent,
@@ -76,6 +79,11 @@ public final class CreateEnemyFromImageWindow extends JDialog {
         super(parent);
         this.context = context;
         enemyTypeCombo = new JComboBox<>(typesOf(context));
+    }
+
+    /** Runs {@code action} with the stamp once it is saved. */
+    public void whenCreated(final Consumer<EnemyStamp> action) {
+        onCreated = action;
     }
 
     public void render(final BufferedImage image) {
@@ -198,6 +206,7 @@ public final class CreateEnemyFromImageWindow extends JDialog {
             publishPartsToPalette(tileIds);
         }
         getBean(EnemyStampPalettes.class).addEnemy(enemy);
+        onCreated.accept(enemy);
 
         assert enemyType != null;
         showMessageDialog(

@@ -101,7 +101,7 @@ stops the timer the same way in `ObjInit_Toad`.
 
 ## 7. The Toad House scene
 
-- **`LevelSceneType`** (`DEFAULT`, `TOAD_HOUSE`) is stored on `LevelSceneRecord.type` and carried by `LevelScene.type`.
+- **`LevelType`** (`DEFAULT`, `TOAD_HOUSE`) is stored on `LevelSceneRecord.type` and carried by `LevelScene.type`.
   A scene stored before the field existed reads as `DEFAULT` (`LevelSceneRecordNormalizer`, `LevelSceneConverter`).
 - **At most one** scene is `TOAD_HOUSE`. **Level > Scene > Set Toad House...** (`SetToadHouseMenuItem`, always enabled)
   opens the modal `SetToadHouseWindow`. It names the current Toad House and lists every stored scene that is not it

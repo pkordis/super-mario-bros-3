@@ -12,9 +12,15 @@ other Level has 0, shown read-only and never drawn. A level tile or NPC without 
 runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
 
 - **Model and storage.** `game.map.Level` (id, world map id, `LevelAnchor` `TILE` or `NPC`, cell, number, level scene
-  id), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
-  `LevelService` (`findByWorldMapId`, `save`, `delete`, `replaceAll`, `deleteByWorldMapId`). `game.map.LevelSpot` is a
-  place that can hold a Level (anchor, cell, numbered).
+  id, type), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
+  `LevelService` (`findByWorldMapId`, `findByWorldMapIdAndType`, `save`, `delete`, `replaceAll`,
+  `deleteByWorldMapId`). `game.map.LevelSpot` is a place that can hold a Level (anchor, cell, numbered).
+- **Type** (SMB3-131). `Level.type` / `LevelRecord.type` is a `LevelType` (`DEFAULT`, `FORTRESS`, `TOAD_HOUSE`), the
+  enum the level scenes use too (it was `LevelSceneType`). The Level window sets it on Save from the chosen scene's
+  type (`LevelSceneService.findTypeOf`); a Toad House is always `TOAD_HOUSE`. A record without one reads as
+  `DEFAULT`. The type, not the tile, makes a Level a fortress: the lock window lists by it, and the run draws the
+  fortress sprites, crumbles the rubble and opens the lock by it (`WorldMapRun.isFortress`). Changing a scene's type
+  later does not update the Levels that start it; open and save each Level again.
 - **When it is written.** Confirming the Level window stores the Level at once, and every deletion below deletes it
   at once; neither waits for Save Map. A map needs an id first, so the window refuses a map that was never saved.
   Moves (an NPC nudged with the arrow keys, Set Size) change the Levels in the tab only; Save Map stores the tab's

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.map.run;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelAnchor;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.PlayerIdentityType;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.enumeration.SoundEffect;
@@ -19,6 +20,7 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +32,6 @@ import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_BRIDGE;
-import static house.x1337.app.smb3.enumeration.TileType.MAP_FORTRESS;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LOCK_GATE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PIPE;
@@ -70,11 +71,13 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     private final WorldMapWalk walk;
     private final Map<String, PlayerIdentityType> levelClearers = new HashMap<>();
     private final Map<String, ClearedPanel> clearedPanels = new HashMap<>();
+    private final Set<Coordinates> openedLocks = new HashSet<>();
     private final WorldMapIntro intro = new WorldMapIntro();
     private PlayerMode mode = SHRUNK;
     private Level enteredLevel;
     private WorldMapClearEffect clearEffect;
     private WorldMapReturn levelReturn;
+    private WorldMapLockBust lockBust;
     private PlayerIdentityType lastClearer;
     private Coordinates lastSafePosition;
 
@@ -106,7 +109,24 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     public boolean isWalkable(final Coordinates cell) {
         return isOnTheMap(cell)
             && typeAt(PATHS_AND_LEVELS, cell).filter(type -> type == MAP_PATH || type == MAP_BRIDGE).isPresent()
-            && typeAt(ACTIVE_MAP_OBJECTS, cell).filter(type -> type == MAP_LOCK_GATE).isEmpty();
+            && typeAt(ACTIVE_MAP_OBJECTS, cell).filter(type -> type == MAP_LOCK_GATE).isEmpty()
+            && findClosedLockAt(cell).isEmpty();
+    }
+
+    /** @return the lock NPC on {@code cell} that no cleared fortress has opened yet */
+    public Optional<WorldMapNpc> findClosedLockAt(final Coordinates cell) {
+        return stillNonPlayableCharacters.stream()
+            .filter(npc -> isLock(npc) && npc.cell().equals(cell) && !openedLocks.contains(cell))
+            .findFirst();
+    }
+
+    /** @return whether the map's picture shows {@code npc}: any still NPC but an opened lock */
+    public boolean showsStill(final WorldMapNpc npc) {
+        return !isLock(npc) || !openedLocks.contains(npc.cell());
+    }
+
+    public Optional<WorldMapLockBust> getLockBust() {
+        return Optional.ofNullable(lockBust);
     }
 
     /** An uncleared Level stops the player, but for a spade panel, which can be walked past without playing it. */
@@ -171,11 +191,11 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
 
     /**
      * Back on the map: a cleared Level lets the player pass, a beaten brother leaves the map, a numbered panel will
-     * flip over to its clearer's initial, a Toad House or a spade panel poof into it, a fortress crumble to rubble, and
-     * the power-up the player finished with is kept. Where a cleared Level other than a Toad House or a bonus game
-     * left the player is where a later death skids them back to. A player who died comes back small and skids back
-     * there. The map then runs its {@link WorldMapReturn}, where the brothers march unless the Level was one that
-     * keeps the turn.
+     * flip over to its clearer's initial, a Toad House or a spade panel poof into it, a fortress crumble to rubble and
+     * open its lock, and the power-up the player finished with is kept. Where a cleared Level other than a Toad House
+     * or a bonus game left the player is where a later death skids them back to. A player who died comes back small and
+     * skids back there. The map then runs its {@link WorldMapReturn}, where the brothers march unless the Level was one
+     * that keeps the turn.
      *
      * @param clearer the player who took the level's card, {@code null} when unknown; ignored when the Level was not
      *                cleared
@@ -190,6 +210,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         }
         intro.skip();
         clearEffect = null;
+        lockBust = null;
         lastClearer = cleared ? clearer : null;
         final Optional<WorldMapBrother> brother = patrol.findBrotherOf(enteredLevel);
         walk.stand();
@@ -201,6 +222,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             if (clearEffect != null) {
                 clearedPanels.put(enteredLevel.getId(), clearEffect.getClearedPanel());
             }
+            lockBust = lockOpenedBy(enteredLevel).orElse(null);
             if (!isToadHouseOrBonus(enteredLevel)) {
                 lastSafePosition = Coordinates.of(walk.getCoordinates().x(), walk.getCoordinates().y());
             }
@@ -209,7 +231,8 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         }
         mode = cleared ? modeAtTheEnd : SHRUNK;
         patrol.standOnTheCells();
-        levelReturn = new WorldMapReturn(cleared, !cleared || !keepsTheTurn(enteredLevel), clearEffect, patrol, skid);
+        levelReturn = new WorldMapReturn(
+            cleared, !cleared || !keepsTheTurn(enteredLevel), clearEffect, patrol, skid, lockBust);
         enteredLevel = null;
     }
 
@@ -275,11 +298,9 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_TOAD_HOUSE).isPresent();
     }
 
-    /** @return whether the Level sits on a fortress, whose scenes are drawn with the fortress sprites */
+    /** @return whether the Level is a fortress, whose scenes are drawn with the fortress sprites */
     public boolean isFortress(final Level level) {
-        return level.getAnchor() == TILE
-            && isOnTheMap(level.getCell())
-            && typeAt(PATHS_AND_LEVELS, level.getCell()).filter(type -> type == MAP_FORTRESS).isPresent();
+        return level.getType() == LevelType.FORTRESS;
     }
 
     /** @return whether the Level sits on a spade panel, which plays the spade game */
@@ -317,7 +338,7 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         }
         final Tile tile = worldMap.getLayer(PATHS_AND_LEVELS).getTiles()[level.getCell().y()][level.getCell().x()];
         final TileType type = tile != null ? tile.getType() : null;
-        if (type == MAP_FORTRESS) {
+        if (tile != null && isFortress(level)) {
             return Optional.of(new WorldMapPoof(level, new ClearedPanel(clearer, colourOf(tile), true), true));
         }
         if (clearer == null || type == null) {
@@ -345,6 +366,20 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
             }
         }
         return best;
+    }
+
+    /** A cleared fortress opens its lock, if the lock is still on its cell and closed. */
+    private Optional<WorldMapLockBust> lockOpenedBy(final Level level) {
+        if (level.getLockCell() == null || !isFortress(level)) {
+            return Optional.empty();
+        }
+        final Optional<WorldMapNpc> lock = findClosedLockAt(level.getLockCell());
+        lock.ifPresent(npc -> openedLocks.add(npc.cell()));
+        return lock.map(npc -> new WorldMapLockBust(npc.cell()));
+    }
+
+    private boolean isLock(final WorldMapNpc npc) {
+        return npc.stamp().getEnemyType() != null && npc.stamp().getEnemyType().isMapLock();
     }
 
     private boolean isBrother(final WorldMapNpc npc) {

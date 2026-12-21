@@ -362,7 +362,7 @@ class TilePropertiesFormTest {
 
     @Test
     @DisplayName("A level scene tile's Type dropdown lists the level scene types, the interactive objects included")
-    void aLevelSceneTileListsTheLevelSceneTypes() {
+    void aLevelSceneTileListsTheLevelTypes() {
         // Execute
         form.load(tile(null, null));
 

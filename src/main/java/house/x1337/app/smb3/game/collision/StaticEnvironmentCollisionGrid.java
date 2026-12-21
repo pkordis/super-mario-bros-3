@@ -80,6 +80,8 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     private LevelSceneDimensions dimensions;
     /** The scene's moving area, whose cells this grid no longer holds; {@code null} when the scene has none. */
     private MovingAreaRuntime movingAreaRuntime;
+    private int firstPlayerColumn;
+    private int lastPlayerColumn = Integer.MAX_VALUE;
 
     /**
      * The Y of the probe point that last hit a block, in level pixels: the head probe for a hit from below, an in-front
@@ -715,7 +717,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         final int y
     ) {
         final Coordinates cell = of(floorDiv(x, TILE_SPRITE_SIZE), floorDiv(y, TILE_SPRITE_SIZE));
-        if (cell.x() < 0) {
+        if (cell.x() < 0 || cell.x() < firstPlayerColumn || cell.x() > lastPlayerColumn) {
             return true;
         }
         if (cell.x() >= dimensions.columns()) {
@@ -832,6 +834,15 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         }
         final LevelObject levelObject = getLevelObjectAt(cell);
         return levelObject.isCollidable() && !levelObject.isOneWayPlatform();
+    }
+
+    /**
+     * Narrows the level's sides for the players to the given columns, inclusive: the columns beside them are walls to
+     * a player, as the cells beside the level are. Enemies and other objects are not affected.
+     */
+    public void keepPlayersBetween(final int firstColumn, final int lastColumn) {
+        firstPlayerColumn = firstColumn;
+        lastPlayerColumn = lastColumn;
     }
 
     /** Whether the cell lies beside, above or below the level. */

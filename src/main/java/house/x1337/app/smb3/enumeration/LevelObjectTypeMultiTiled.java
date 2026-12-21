@@ -17,6 +17,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectCategory.NEUTRAL;
 public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     BOOMERANG,
     BOOMERANG_BROTHER,
+    BOOM_BOOM,
     BRICK_BLOCK,
     DRY_BONES,
     EMPTY_BLOCK,

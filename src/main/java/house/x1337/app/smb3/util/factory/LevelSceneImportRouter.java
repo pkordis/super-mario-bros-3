@@ -5,6 +5,8 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.ArrayList;
@@ -15,7 +17,9 @@ import java.util.List;
 import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.values;
 
 /**
@@ -34,7 +38,8 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.values;
  *       {@value #AIR_DOMINANCE_THRESHOLD_PERCENT}% dominant across the whole matrix; otherwise the
  *       remaining cells fall back to {@code NULL_TILE}.</li>
  * </ul>
- * Layers are returned ordered bottom-to-top by {@link LevelSceneLayerType#getOrder()}.
+ * A tile an enemy or object stamp was made from is not routed as a tile: the stamp is placed on its cell, on the NPC
+ * layer. Layers are returned ordered bottom-to-top by {@link LevelSceneLayerType#getOrder()}.
  */
 @Singleton
 public final class LevelSceneImportRouter {
@@ -51,10 +56,21 @@ public final class LevelSceneImportRouter {
             matrices.put(type, new Tile[rows][columns]);
         }
 
+        final List<EnemyPlacement> enemies = new ArrayList<>();
+        final List<ObjectPlacement> objects = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 final Tile tile = (grid != null && grid[row] != null) ? grid[row][column] : null;
                 if (tile == null) {
+                    continue;
+                }
+                if (tile.getReplacedByEnemyStampId() != null) {
+                    enemies.add(new EnemyPlacement(
+                        tile.getReplacedByEnemyStampId(), column * TILE_SPRITE_SIZE, row * TILE_SPRITE_SIZE));
+                    continue;
+                }
+                if (tile.getReplacedByObjectStampId() != null) {
+                    objects.add(new ObjectPlacement(tile.getReplacedByObjectStampId(), column, row, null));
                     continue;
                 }
                 final TileType type = tile.getType();
@@ -77,11 +93,16 @@ public final class LevelSceneImportRouter {
             } else {
                 fillEmptyCellsWithNullTile(tiles, rows, columns);
             }
-            layers.add(LevelSceneLayer.builder()
+            final LevelSceneLayer layer = LevelSceneLayer.builder()
                 .type(type)
                 .visible(true)
                 .tiles(tiles)
-                .build());
+                .build();
+            if (type == NON_PLAYABLE_CHARACTERS) {
+                layer.setEnemyPlacements(enemies);
+                layer.setObjectPlacements(objects);
+            }
+            layers.add(layer);
         }
         return layers;
     }

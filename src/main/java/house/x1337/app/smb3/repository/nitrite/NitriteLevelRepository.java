@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.repository.nitrite;
 
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.model.repository.LevelRecord;
 import house.x1337.app.smb3.repository.LevelRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,14 @@ public class NitriteLevelRepository implements LevelRepository {
     @Override
     public List<LevelRecord> findByWorldMapId(final String id) {
         return stream(worldMapLevelObjectRepository.find(where(worldMapId).eq(id)).spliterator(), false).toList();
+    }
+
+    @Override
+    public List<LevelRecord> findByWorldMapIdAndType(
+        final String id,
+        final LevelType type
+    ) {
+        return findByWorldMapId(id).stream().filter(record -> record.getType() == type).toList();
     }
 
     @Override

@@ -2,7 +2,7 @@ package house.x1337.app.smb3.repository.mongo;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.ReplaceOptions;
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
 import house.x1337.app.smb3.repository.LevelSceneRepository;
 import lombok.RequiredArgsConstructor;
@@ -72,7 +72,7 @@ public class MongoLevelSceneRepository implements LevelSceneRepository {
     }
 
     @Override
-    public List<String> findIdsByType(final LevelSceneType type) {
+    public List<String> findIdsByType(final LevelType type) {
         final List<String> ids = new ArrayList<>();
         for (final LevelSceneRecord record : levelSceneMongoCollection.find(eq("type", type.name()))
             .projection(include("_id"))) {

@@ -1,7 +1,9 @@
 package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
+import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import house.x1337.app.smb3.util.converter.EnemyConverter;
 import house.x1337.app.smb3.util.provider.TilesProvider;
@@ -9,6 +11,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +32,11 @@ public class EnemyStampService implements EnemyConverter {
         enemyRepository.findAll().forEach(record -> {
             final EnemyStamp enemy = toEnemy(record);
             cache.put(enemy.getId(), enemy);
+            // A stamp stored before the context was would be missed by the queries per context
+            if (record.getContext() == null && enemy.getEnemyType() != null) {
+                enemyRepository.upsert(toEnemyRecord(enemy));
+                log.info("Stored the context of enemy {} ({}).", enemy.getId(), enemy.getEnemyType());
+            }
         });
         log.info("Enemy cache initialised with {} entries.", cache.size());
     }
@@ -56,6 +64,16 @@ public class EnemyStampService implements EnemyConverter {
             .stream()
             .sorted(comparing(EnemyStampService::sortKeyOf))
             .toList();
+    }
+
+    /** @return the stamps of {@code context}, as the database finds them, in {@link #findAll()}'s order */
+    public List<EnemyStamp> findAllIn(final GameContext context) {
+        final List<EnemyStamp> stamps = new ArrayList<>();
+        for (final EnemyRecord record : enemyRepository.findByContext(context)) {
+            stamps.add(cache.computeIfAbsent(record.getId(), id -> toEnemy(record)));
+        }
+        stamps.sort(comparing(EnemyStampService::sortKeyOf));
+        return stamps;
     }
 
     private static String sortKeyOf(final EnemyStamp enemy) {

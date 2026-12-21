@@ -30,6 +30,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.LUIGI;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
@@ -73,6 +74,7 @@ import static org.mockito.Mockito.when;
 class WorldMapRunTest {
     private static final Coordinates START = of(2, 2);
     private static final Coordinates LEVEL_CELL = of(4, 2);
+    private static final Coordinates LOCK_CELL = of(3, 3);
     private static final Color ORANGE_TILE_COLOUR = new Color(247, 164, 20);
     private static final Color RED_TILE_COLOUR = new Color(183, 41, 19);
 
@@ -515,7 +517,7 @@ class WorldMapRunTest {
     void aFortressCrumblesToRubble() {
         // Prepare
         put(PATHS_AND_LEVELS, of(2, 4), MAP_FORTRESS, RED_TILE_COLOUR);
-        final Level fortress = tileLevel.toBuilder().id("fortress").cell(of(2, 4)).build();
+        final Level fortress = tileLevel.toBuilder().id("fortress").cell(of(2, 4)).type(FORTRESS).build();
         levels.add(fortress);
         final WorldMapRun run = run();
         run.enter(fortress);
@@ -533,6 +535,75 @@ class WorldMapRunTest {
         assertThat(run.findClearedPanelOf(fortress)).as("Rubble, whoever cleared it")
             .contains(new ClearedPanel(null, RED, true));
         assertThat(new ClearedPanel(null, RED, true).path()).isEqualTo("sprites/map/level/cleared/red/rubble.png");
+    }
+
+    @Test
+    @DisplayName("A lock NPC blocks its path until the fortress that opens it is cleared")
+    void aLockOpensWithItsFortress() {
+        // Prepare
+        final Level fortress = fortressOpening(LOCK_CELL);
+        final WorldMapNpc lock = npcAt(LOCK_CELL, EnemyType.LOCK);
+        npcs.add(lock);
+        final WorldMapRun run = run();
+        final boolean walkableBefore = run.isWalkable(LOCK_CELL);
+        run.enter(fortress);
+
+        // Execute
+        run.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Verify
+        assertThat(walkableBefore).as("Closed").isFalse();
+        assertThat(run.isWalkable(LOCK_CELL)).as("Opened").isTrue();
+        assertThat(run.getLockBust()).map(WorldMapLockBust::getCell).contains(LOCK_CELL);
+        assertThat(run.showsStill(lock)).as("Left out of the map's picture").isFalse();
+    }
+
+    @Test
+    @DisplayName("The lock opens after the rubble: the flash, then the poof sound on tick 72, then the bonuses")
+    void theLockOpensBetweenTheRubbleAndTheMarch() {
+        // Prepare
+        final Level fortress = fortressOpening(LOCK_CELL);
+        npcs.add(npcAt(LOCK_CELL, EnemyType.LOCK));
+        final WorldMapRun run = run();
+        run.enter(fortress);
+        run.returnFromLevel(true, SHRUNK, MARIO);
+        final Map<Integer, SoundEffect> sounds = new HashMap<>();
+
+        // Execute
+        for (int tick = 1; tick <= 95; tick++) {
+            final int current = tick;
+            run.tick(of(0, 0)).ifPresent(sound -> sounds.put(current, sound));
+        }
+        final WorldMapReturnStage lastLockTick = run.getLevelReturn().orElseThrow().getStage();
+        run.tick(of(0, 0));
+
+        // Verify
+        assertThat(sounds).containsExactly(Map.entry(39, BREAKING_BLOCK), Map.entry(72, TANOOKI));
+        assertThat(lastLockTick).isEqualTo(WorldMapReturnStage.LOCKS);
+        assertThat(run.getLevelReturn().orElseThrow().getStage()).isEqualTo(WorldMapReturnStage.BONUSES);
+    }
+
+    @Test
+    @DisplayName("A fortress opens nothing when its lock is gone, and another Level opens no lock")
+    void onlyAFortressOpensALockStillThere() {
+        // Prepare
+        final Level fortress = fortressOpening(LOCK_CELL);
+        final Level panel = tileLevel.toBuilder().lockCell(LOCK_CELL).build();
+        levels.set(0, panel);
+        final WorldMapRun withoutTheLock = run();
+        npcs.add(npcAt(LOCK_CELL, EnemyType.LOCK));
+        final WorldMapRun withAPanel = run();
+        withoutTheLock.enter(fortress);
+        withAPanel.enter(panel);
+
+        // Execute
+        withoutTheLock.returnFromLevel(true, SHRUNK, MARIO);
+        withAPanel.returnFromLevel(true, SHRUNK, MARIO);
+
+        // Verify
+        assertThat(withoutTheLock.getLockBust()).isEmpty();
+        assertThat(withAPanel.getLockBust()).isEmpty();
+        assertThat(withAPanel.isWalkable(LOCK_CELL)).as("Still closed").isFalse();
     }
 
     @Test
@@ -710,6 +781,19 @@ class WorldMapRunTest {
         when(mockTab.getLevels()).thenReturn(levels);
         when(mockTab.findStartTileCells()).thenReturn(List.of(START));
         return new WorldMapRun(mockTab, npcs);
+    }
+
+    private Level fortressOpening(final Coordinates lockCell) {
+        put(PATHS_AND_LEVELS, lockCell, MAP_PATH);
+        put(PATHS_AND_LEVELS, of(2, 4), MAP_FORTRESS, RED_TILE_COLOUR);
+        final Level fortress = tileLevel.toBuilder()
+            .id("fortress")
+            .cell(of(2, 4))
+            .lockCell(lockCell)
+            .type(FORTRESS)
+            .build();
+        levels.add(fortress);
+        return fortress;
     }
 
     private Level npcLevelAt(final Coordinates cell) {

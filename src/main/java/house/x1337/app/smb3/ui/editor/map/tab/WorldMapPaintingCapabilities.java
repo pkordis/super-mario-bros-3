@@ -61,6 +61,7 @@ public interface WorldMapPaintingCapabilities extends WorldMapLevelCapabilities 
         final Optional<EnemyPlacement> enemy = isNpcLayerActive() ? findEnemyAt(levelPixel) : Optional.empty();
         if (enemy.isPresent()) {
             if (releaseLevel(NPC, enemy.get().rendererCell()) && removeEnemyAt(levelPixel)) {
+                moveLock(enemy.get().rendererCell(), null);
                 getGrid().repaint();
             }
             return;

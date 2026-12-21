@@ -42,7 +42,7 @@ A death goes from 2 (the skid back) to B (`MO_SkidToPrev` and its kin set `Map_O
 |---|---|---|
 | 1-14 | `WAIT_BEFORE_THE_CLEAR_EFFECT` | The badge over the cleared tile. |
 | 15-27 | `CLEAR_EFFECT` | The flip (section 12); `INVENTORY_FLIP` on tick 15, the cleared panel on tick 27. A poof or rubble (section 15) takes ticks 15-39. 1 tick when nothing plays. |
-| 28 | `LOCKS` | Nothing built: 1 tick. |
+| 28 | `LOCKS` | A fortress opening its lock: 57 ticks (section 16); otherwise 1 tick. |
 | 29 | `BONUSES` | Nothing built: 1 tick. |
 | 30-43 | `WAIT_BEFORE_THE_MARCH` | 14 ticks. |
 | 44- | `MARCH` | `marchAfterTheTurn` on its first tick when the turn is lost; lasts until the last brother lands (a leg is 32 ticks), 1 tick when nobody marches. |
@@ -114,5 +114,5 @@ until `OVER`. The stages name their successor in `WorldMapReturnStage.next()`: a
 
 ### Not built
 
-Lock and bridge effects, the bonuses, the skid to another map screen, 2P turns and the other player's marker. The
+Bridge effects, the bonuses, the skid to another map screen, 2P turns and the other player's marker. The
 badge's position (the right half of the cell) comes from the code; check it against a capture.

@@ -19,6 +19,7 @@ import java.nio.ByteBuffer;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_10;
+import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
 
 public interface BreakableBrickCapabilities extends AnimatableLevelObject, GameEngineAware {
@@ -29,6 +30,7 @@ public interface BreakableBrickCapabilities extends AnimatableLevelObject, GameE
             smashBrick(levelScenePlayer);
         } else {
             bumpBrick();
+            getSoundPlayer().play(BLOCK);
             levelScenePlayer.bounceOffBumpedBlock();
         }
     }

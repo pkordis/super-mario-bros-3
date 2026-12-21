@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.service;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.repository.LevelRepository;
 import house.x1337.app.smb3.util.converter.LevelConverter;
@@ -23,6 +24,13 @@ public class LevelService implements LevelConverter {
             .stream()
             .map(this::toLevel)
             .collect(toCollection(ArrayList::new));
+    }
+
+    public List<Level> findByWorldMapIdAndType(
+        final String worldMapId,
+        final LevelType type
+    ) {
+        return levelRepository.findByWorldMapIdAndType(worldMapId, type).stream().map(this::toLevel).toList();
     }
 
     public void save(final Level level) {

@@ -158,6 +158,27 @@ class CollisionGridLevelEdgeTest {
         assertThat(position.getDX()).as("Velocity into the edge is halted").isCloseTo(0.0, within(TOLERANCE));
     }
 
+    @Test
+    @DisplayName("Sides narrowed for the players are walls to the player, from either side, and nothing to an object")
+    void narrowedSidesHoldThePlayerIn() {
+        // Prepare - the players kept to columns 2 to 5
+        grid.keepPlayersBetween(2, 5);
+        final PlayerPosition fromTheLeft = positionAt(2 * TILE_SPRITE_SIZE - 3, 32, -1.5);
+        final PlayerPosition fromTheRight = positionAt(6 * TILE_SPRITE_SIZE - 13, 32, 1.5);
+
+        // Execute
+        final boolean leftWall = grid.handleCollision(largePlayerMovingUp(fromTheLeft), false);
+        final boolean rightWall = grid.handleCollision(largePlayerMovingUp(fromTheRight), false);
+
+        // Verify
+        assertThat(leftWall).isTrue();
+        assertThat(fromTheLeft.getX()).isCloseTo(2 * TILE_SPRITE_SIZE - 2.0, within(TOLERANCE));
+        assertThat(fromTheLeft.getDX()).isCloseTo(0.0, within(TOLERANCE));
+        assertThat(rightWall).isTrue();
+        assertThat(fromTheRight.getX()).isCloseTo(6 * TILE_SPRITE_SIZE - 14.0, within(TOLERANCE));
+        assertThat(fromTheRight.getDX()).isCloseTo(0.0, within(TOLERANCE));
+        assertThat(grid.isWallOrCeilingSolidTile(of(1, 3))).as("Open to an object").isFalse();
+    }
     // -------------------------------------------------------------------------
     // Fixtures
     // -------------------------------------------------------------------------

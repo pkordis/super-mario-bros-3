@@ -9,6 +9,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
+import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -19,7 +21,8 @@ import static org.mockito.Mockito.when;
 class TileContextMenuTest {
     private final TileWindows tileWindows = mock(TileWindows.class);
     private final TileReplacementPicker picker = mock(TileReplacementPicker.class);
-    private final TileContextMenu tileContextMenu = new TileContextMenu(tileWindows, picker);
+    private final TileStampCreation tileStampCreation = mock(TileStampCreation.class);
+    private final TileContextMenu tileContextMenu = new TileContextMenu(tileWindows, picker, tileStampCreation);
     private final Tile tile = Tile.builder().id(1001).type(SOLID).build();
 
     @Test
@@ -33,10 +36,33 @@ class TileContextMenuTest {
         edit.doClick();
 
         // Verify
-        assertThat(menu.getComponentCount()).isEqualTo(2);
+        assertThat(menu.getComponentCount()).as("Edit, Replace With..., a separator and the two stamps").isEqualTo(5);
         assertThat(edit.getText()).isEqualTo("Edit");
         assertThat(((JMenuItem) menu.getComponent(1)).getText()).isEqualTo("Replace With...");
         verify(tileWindows).openEditor(tile);
+    }
+
+    @Test
+    @DisplayName("A level scene tile offers an enemy or an object made from it; a world map tile an NPC")
+    void theStampsMadeFromATile() {
+        // Prepare
+        final Tile mapTile = Tile.builder().id(2001).type(MAP_PATH).context(WORLD_MAP).build();
+        final JPopupMenu levelMenu = tileContextMenu.forTile(tile);
+        final JPopupMenu mapMenu = tileContextMenu.forTile(mapTile);
+
+        // Execute
+        ((JMenuItem) levelMenu.getComponent(3)).doClick();
+        ((JMenuItem) levelMenu.getComponent(4)).doClick();
+        ((JMenuItem) mapMenu.getComponent(3)).doClick();
+
+        // Verify
+        assertThat(((JMenuItem) levelMenu.getComponent(3)).getText()).isEqualTo("Create Enemy from Tile...");
+        assertThat(((JMenuItem) levelMenu.getComponent(4)).getText()).isEqualTo("Create Object from Tile...");
+        assertThat(mapMenu.getComponentCount()).isEqualTo(4);
+        assertThat(((JMenuItem) mapMenu.getComponent(3)).getText()).isEqualTo("Create NPC from Tile...");
+        verify(tileStampCreation).createEnemyFrom(tile);
+        verify(tileStampCreation).createObjectFrom(tile);
+        verify(tileStampCreation).createEnemyFrom(mapTile);
     }
 
     @Test

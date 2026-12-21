@@ -78,4 +78,25 @@ class CameraStatePlacementTest {
         // Verify
         assertThat(camera.getLocation().x).isCloseTo(10.25f, within(TOLERANCE));
     }
+
+    @Test
+    @DisplayName("A locked camera stays where it was locked, wherever the target goes")
+    void aLockHoldsUntilAnotherProvider() {
+        // Prepare
+        final CameraState cameraState = new CameraState();
+        final Camera camera = new Camera(1024, 768);
+        cameraState.setCamera3D(camera);
+        cameraState.setScreenPixelGrid(new ScreenPixelGrid());
+        final Node player = new Node("PlayerNode");
+        cameraState.setTarget(player);
+
+        // Execute
+        cameraState.lockAt(12, 7);
+        player.setLocalTranslation(20, 3, 0);
+        cameraState.placeOnTarget();
+
+        // Verify
+        assertThat(camera.getLocation().x).isCloseTo(12, within(TOLERANCE));
+        assertThat(camera.getLocation().y).isCloseTo(7, within(TOLERANCE));
+    }
 }

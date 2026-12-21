@@ -19,7 +19,7 @@ portal (`VirtualObjectType.PORTAL_WARP`) to wherever that portal links, the orig
   (its own look, see section 3) and the animator's current frame (`SingleTiledObjectAnimator.getCurrentFramePixels`) is
   baked into its INTERACTIVE_OBJECTS cell, all before the bounce starts: the bounce saves the cell's pixels when it
   starts and puts them back when it ends, so the cell has to show the note block by then. The bounce is then the one
-  of a note block struck from below or by the tail: up, `BLOCK` (the head hit's own, or `strikeFromTheSide`'s for the
+  of a note block struck from below or by the tail: up, `BLOCK` (`onCollisionFromBelow`'s, or `strikeFromTheSide`'s for the
   tail), the push (`bounceOffBumpedBlock`). Never a reward.
 - **Revealed**, it is a note block in every respect (bounce from below and from the side, the ride, the plain launch of
   -3.5, P-Switch, animator), except the boosted launch.

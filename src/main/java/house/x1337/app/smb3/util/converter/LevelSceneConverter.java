@@ -13,7 +13,7 @@ import house.x1337.app.smb3.util.normalizer.LevelSceneRecordNormalizer;
 import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.*;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 

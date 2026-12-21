@@ -26,7 +26,8 @@ the `Map_MoveRepeat` count in `Map_DoMap` around `PRG010_C3F2`) ported to `World
 ### What can be walked
 
 `WorldMapRun.isWalkable(cell)`: on the map, a `MAP_PATH` or `MAP_BRIDGE` tile on Paths and Levels, and no
-`MAP_LOCK_GATE` on Active Map Objects. The original has horizontal and vertical path tiles
+`MAP_LOCK_GATE` on Active Map Objects, and no closed lock NPC (section 16). The original has horizontal and vertical path tiles
 (`Map_Object_Valid_Left` .. `_Up`: only horizontal ones for left and right, vertical ones for up and down); this
 project has one Path type, so a path cell can be crossed in any direction. Two paths side by side would therefore
-connect; keep a cell between parallel paths. Locks block until opening them is built.
+connect; keep a cell between parallel paths. A MAP_LOCK_GATE tile always blocks; a lock NPC blocks until its fortress
+is cleared (section 16).

@@ -2,7 +2,7 @@ package house.x1337.app.smb3.game.level.scene;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
-import house.x1337.app.smb3.enumeration.LevelSceneType;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.LevelSceneType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 
 @Data
@@ -58,7 +58,7 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     @Builder.Default
     private ScrollMode scrollMode = PLAYER_DRIVEN;
     @Builder.Default
-    private LevelSceneType type = DEFAULT;
+    private LevelType type = DEFAULT;
     private CameraTimeline cameraTimeline;
 
     private LevelSceneLayer airLayer;

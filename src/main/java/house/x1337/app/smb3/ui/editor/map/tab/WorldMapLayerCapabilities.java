@@ -4,6 +4,7 @@ import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.game.map.WorldMap.WorldMapLayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
+import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.Comparator;
@@ -13,7 +14,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_START;
+import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.util.Comparator.comparingInt;
 
@@ -117,6 +120,31 @@ public interface WorldMapLayerCapabilities {
                     if (tiles[row][column] != null && tiles[row][column].getId() == tile.getId()) {
                         tiles[row][column] = NULL_TILE;
                         targetTiles[row][column] = tile;
+                    }
+                }
+            }
+        }
+        getGrid().repaint();
+    }
+
+    /**
+     * Puts the NPC made from {@code tile} in place of the tile: every cell of every layer holding it is emptied and the
+     * NPC placed on Active Map Objects at it, unless it is there already.
+     */
+    default void replaceTileWithItsNpc(final Tile tile) {
+        final List<EnemyPlacement> npcs = getLayers().get(ACTIVE_MAP_OBJECTS).getEnemyPlacements();
+        for (final WorldMapLayer layer : getLayers().values()) {
+            final Tile[][] tiles = layer.getTiles();
+            for (int row = 0; row < tiles.length; row++) {
+                for (int column = 0; column < tiles[row].length; column++) {
+                    if (tiles[row][column] == null || tiles[row][column].getId() != tile.getId()) {
+                        continue;
+                    }
+                    tiles[row][column] = NULL_TILE;
+                    final EnemyPlacement npc = new EnemyPlacement(
+                        tile.getReplacedByEnemyStampId(), column * TILE_SPRITE_SIZE, row * TILE_SPRITE_SIZE);
+                    if (!npcs.contains(npc)) {
+                        npcs.add(npc);
                     }
                 }
             }

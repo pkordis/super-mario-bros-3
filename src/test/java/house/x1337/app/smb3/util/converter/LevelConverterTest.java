@@ -11,6 +11,8 @@ import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_MUSHROOM;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
+import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
+import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.ToadHouseTreasureMode.BY_CHEST;
 import static house.x1337.app.smb3.enumeration.ToadHouseType.SUIT_DRAW;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -41,6 +43,39 @@ class LevelConverterTest {
         // Verify
         assertThat(record.getToadHouseChestItems()).containsExactly("SUPER_MUSHROOM", "", "");
         assertThat(back).isEqualTo(level);
+    }
+
+    @Test
+    @DisplayName("A fortress keeps the cell of the lock it opens through its record, and an old record opens none")
+    void theLockCellRoundTrips() {
+        // Prepare
+        final Level fortress = Level.builder().id("fortress").anchor(TILE).cell(of(3, 4)).lockCell(of(5, 4)).build();
+        final LevelRecord old = LevelRecord.builder().id("old").anchor(TILE).cell(of(1, 1)).build();
+
+        // Execute
+        final Level back = converter.toLevel(converter.toLevelRecord(fortress));
+        final Level oldLevel = converter.toLevel(old);
+
+        // Verify
+        assertThat(back.getLockCell()).isEqualTo(of(5, 4));
+        assertThat(oldLevel.getLockCell()).isNull();
+    }
+
+    @Test
+    @DisplayName("A Level keeps its type through its record, and a record stored without one reads as a plain level")
+    void theTypeRoundTrips() {
+        // Prepare
+        final Level fortress = Level.builder().id("fortress").anchor(TILE).cell(of(3, 4)).type(FORTRESS).build();
+        final LevelRecord old = LevelRecord.builder().id("old").anchor(TILE).cell(of(1, 1)).build();
+
+        // Execute
+        final LevelRecord record = converter.toLevelRecord(fortress);
+        final Level oldLevel = converter.toLevel(old);
+
+        // Verify
+        assertThat(record.getType()).isEqualTo(FORTRESS);
+        assertThat(converter.toLevel(record).getType()).isEqualTo(FORTRESS);
+        assertThat(oldLevel.getType()).isEqualTo(DEFAULT);
     }
 
     @Test

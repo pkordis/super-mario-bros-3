@@ -2,6 +2,7 @@ package house.x1337.app.smb3.repository.mongo;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.ReplaceOptions;
+import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import static com.mongodb.client.model.Filters.eq;
 @ConditionalOnProperty(name = "db.provider", havingValue = "MONGO_DB")
 public class MongoEnemyRepository implements EnemyRepository {
     private static final ReplaceOptions UPSERT = new ReplaceOptions().upsert(true);
+    private static final String CONTEXT_FIELD = "context";
 
     private final MongoCollection<EnemyRecord> enemyMongoCollection;
 
@@ -34,5 +36,10 @@ public class MongoEnemyRepository implements EnemyRepository {
     public Optional<EnemyRecord> findById(final String id) {
         final EnemyRecord record = enemyMongoCollection.find(eq("_id", id)).first();
         return Optional.ofNullable(record);
+    }
+
+    @Override
+    public Iterable<EnemyRecord> findByContext(final GameContext context) {
+        return enemyMongoCollection.find(eq(CONTEXT_FIELD, context.name()));
     }
 }

@@ -56,7 +56,7 @@ class WorldMapReturnTest {
     @DisplayName("After a clear with a flip and the turn kept, each stage lasts its ticks: 52 in all")
     void theStagesAfterAClear() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null, null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 53);
@@ -78,7 +78,7 @@ class WorldMapReturnTest {
     @DisplayName("The flip plays its sound on its first tick and is over on its 13th")
     void theFlipStage() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, flip, patrolOf(), null, null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 27);
@@ -98,7 +98,7 @@ class WorldMapReturnTest {
             new ClearedPanel(MARIO, ClearedPanelColour.ORANGE, false),
             false
         );
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, poof, patrolOf(), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, poof, patrolOf(), null, null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 39);
@@ -114,7 +114,7 @@ class WorldMapReturnTest {
     @DisplayName("With no clear effect its stage lasts one tick")
     void noClearEffect() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, null, patrolOf(), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, false, null, patrolOf(), null, null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 41);
@@ -128,7 +128,7 @@ class WorldMapReturnTest {
     void aMarchAfterAClear() {
         // Prepare
         walkable.addAll(List.of(of(4, 5), of(4, 3), of(3, 4), of(5, 4)));
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null, null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 73);
@@ -145,7 +145,7 @@ class WorldMapReturnTest {
     void theMarchSound() {
         // Prepare
         walkable.addAll(List.of(of(4, 5), of(4, 3), of(3, 4), of(5, 4)));
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, null, patrolOf(HOME), null, null);
 
         // Execute
         final Map<Integer, SoundEffect> sounds = soundsOver(levelReturn, 72);
@@ -162,7 +162,7 @@ class WorldMapReturnTest {
         final WorldMapPatrol patrol = patrolOf(HOME);
         patrol.standOnTheCells();
         final WorldMapBrother brother = patrol.getBrothers().getFirst();
-        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, flip, patrol, null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(true, true, flip, patrol, null, null);
 
         // Execute & Verify
         tick(levelReturn, 7);
@@ -177,7 +177,7 @@ class WorldMapReturnTest {
     @DisplayName("After a death without a skid the sequence starts at the march and ends after the last wait")
     void afterADeathWithoutASkid() {
         // Prepare
-        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), null);
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), null, null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 10);
@@ -196,7 +196,7 @@ class WorldMapReturnTest {
         // Prepare
         final Coordinates player = of(96, 32);
         final WorldMapSkid skid = new WorldMapSkid(player, of(32, 64));
-        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid);
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid, null);
 
         // Execute
         final Map<Integer, WorldMapReturnStage> stages = stagesOver(levelReturn, 42);
@@ -216,7 +216,7 @@ class WorldMapReturnTest {
     void theSkidSpan() {
         // Prepare
         final WorldMapSkid skid = new WorldMapSkid(of(96, 32), of(32, 64));
-        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid);
+        final WorldMapReturn levelReturn = new WorldMapReturn(false, true, null, patrolOf(), skid, null);
 
         // Execute
         final boolean skiddingAtTheStart = levelReturn.isSkidding();
@@ -235,8 +235,8 @@ class WorldMapReturnTest {
     void theBadgeAfterTheSkid() {
         // Prepare
         final WorldMapSkid skid = new WorldMapSkid(of(96, 32), of(32, 64));
-        final WorldMapReturn death = new WorldMapReturn(false, true, null, patrolOf(), skid);
-        final WorldMapReturn clear = new WorldMapReturn(true, false, flip, patrolOf(), null);
+        final WorldMapReturn death = new WorldMapReturn(false, true, null, patrolOf(), skid, null);
+        final WorldMapReturn clear = new WorldMapReturn(true, false, flip, patrolOf(), null, null);
 
         // Execute
         tick(death, 31);
