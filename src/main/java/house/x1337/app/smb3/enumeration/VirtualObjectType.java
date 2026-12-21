@@ -8,6 +8,7 @@ import java.awt.Color;
 @Getter
 @GameEnum
 public enum VirtualObjectType {
+    DOOR,
     LEVEL_COMPLETION_CARD,
     MARIO_SPAWN_POINT,
     PORTAL_HORIZONTAL,

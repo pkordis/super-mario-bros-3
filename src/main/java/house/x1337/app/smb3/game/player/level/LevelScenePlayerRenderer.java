@@ -22,6 +22,7 @@ import static com.jme3.scene.Spatial.CullHint.Inherit;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.foregroundLayers;
+import static house.x1337.app.smb3.game.level.area.MovingAreaMeshes.MOVING_GEOMETRY_SUFFIX;
 
 public interface LevelScenePlayerRenderer
     extends
@@ -80,17 +81,21 @@ public interface LevelScenePlayerRenderer
         final boolean background = (getVisibility() == BACKGROUND);
 
         for (final LevelSceneLayerType layer : foregroundLayers()) {
-            final Spatial layerSpatial = rootNode.getChild(layer.getLayerName());
-            if (layerSpatial instanceof Geometry layerGeometry) {
-                if (background) {
-                    // Move to Translucent and re-attach after player so it renders on top
-                    layerGeometry.setQueueBucket(Translucent);
-                    rootNode.detachChild(layerGeometry);
-                    rootNode.attachChild(layerGeometry);
-                } else {
-                    // Restore to Transparent (renders before player's Translucent)
-                    layerGeometry.setQueueBucket(Transparent);
-                }
+            moveToItsBucket(rootNode, rootNode.getChild(layer.getLayerName()), background);
+            moveToItsBucket(rootNode, rootNode.getChild(layer.getLayerName() + MOVING_GEOMETRY_SUFFIX), background);
+        }
+    }
+
+    private void moveToItsBucket(final Node rootNode, final Spatial layerSpatial, final boolean background) {
+        if (layerSpatial instanceof Geometry layerGeometry) {
+            if (background) {
+                // Move to Translucent and re-attach after player so it renders on top
+                layerGeometry.setQueueBucket(Translucent);
+                rootNode.detachChild(layerGeometry);
+                rootNode.attachChild(layerGeometry);
+            } else {
+                // Restore to Transparent (renders before player's Translucent)
+                layerGeometry.setQueueBucket(Transparent);
             }
         }
     }

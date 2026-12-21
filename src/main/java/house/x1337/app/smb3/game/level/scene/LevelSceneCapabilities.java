@@ -2,8 +2,12 @@ package house.x1337.app.smb3.game.level.scene;
 
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.game.collision.ActiveObjectGridCapabilities;
+import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGridCapabilities;
+import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import java.util.Arrays;
@@ -12,6 +16,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.util.Comparator.comparingInt;
 
 public sealed interface LevelSceneCapabilities
@@ -22,7 +27,20 @@ public sealed interface LevelSceneCapabilities
     permits
         LevelScene {
     default void tick() {
+        if (getMovingAreaRuntime() != null) {
+            getMovingAreaRuntime().tick();
+        }
         getLevelSceneVibration().tick();
+    }
+
+    /** Sets the scene's moving area going, if it has one that fits it, out of the terrain of the collision grid. */
+    default void startTheMovingArea(final GameEngine gameEngine, final StaticEnvironmentCollisionGrid collisionGrid) {
+        final MovingArea area = getMovingArea();
+        final MovingAreaRuntime runtime = area != null && area.fitsIn(getDimensions())
+            ? getBean(MovingAreaRuntime.class, gameEngine)
+            : null;
+        setMovingAreaRuntime(runtime);
+        collisionGrid.setMovingAreaRuntime(runtime);
     }
 
     default void reset() {
@@ -159,6 +177,9 @@ public sealed interface LevelSceneCapabilities
     }
 
     LevelSceneDimensions getDimensions();
+    MovingArea getMovingArea();
+    MovingAreaRuntime getMovingAreaRuntime();
+    void setMovingAreaRuntime(MovingAreaRuntime movingAreaRuntime);
     LevelScene.LevelSceneLayer getAirLayer();
     LevelScene.LevelSceneLayer getAirDecorationsLayer();
     LevelScene.LevelSceneLayer getLandDecorationsLayer();

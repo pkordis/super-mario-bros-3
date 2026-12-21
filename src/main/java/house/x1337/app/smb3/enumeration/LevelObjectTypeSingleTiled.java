@@ -13,6 +13,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     // Dummy Objects
     LAVA,
     SOLID_OBJECT,
+    WALL_SPIKE,
 
     // Blocks
     BRICK_BLOCK_NO_REWARD,

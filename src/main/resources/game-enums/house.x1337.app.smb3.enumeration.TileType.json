@@ -23,7 +23,7 @@
   "DOOR": {
     "label": "Door",
     "category": "NON_COLLIDING",
-    "levelSceneLayerOwningType": "DECORATIONS_AIR",
+    "levelSceneLayerOwningType": "DECORATIONS_LAND",
     "context": ["LEVEL_SCENE"],
     "worldMapLayerOwningType": null
   },

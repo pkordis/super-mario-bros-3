@@ -323,6 +323,12 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             return;
         }
 
+        // So does going through a door, until the trip puts the player in the other one
+        if (runtimeState.isEnteringDoor()) {
+            tickDoorEntering();
+            return;
+        }
+
         // Coming out of a pipe owns the tick in the same way
         if (runtimeState.isExitingPipe()) {
             tickPipeExiting();
@@ -471,7 +477,7 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
 
         // Special tiles such as pipes are handled after solid-tile and tail-block collision.
         // Going into a pipe ends the tick there: the player is drawn and the rest of the update is skipped.
-        if (enterPipeIfPossible()) {
+        if (enterPipeIfPossible() || enterDoorIfPossible()) {
             return;
         }
 

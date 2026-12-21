@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.repository.nitrite;
 
 import house.x1337.app.smb3.config.db.NitriteJacksonMapper;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.repository.CameraTimelineEntryRecord;
 import house.x1337.app.smb3.model.repository.EnemyPlacementRecord;
 import house.x1337.app.smb3.model.repository.LevelSceneRecord;
@@ -55,6 +56,27 @@ class NitriteLevelSceneRepositoryTest {
         // Execute & Verify
         assertThat(repository.findById("scene-2").orElseThrow().getTitle()).isEqualTo("1-1 bonus room");
         assertThat(repository.findById("missing")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("A scene's moving area is stored on the scene document and read back, without a sound included")
+    void storesTheMovingArea() {
+        // Prepare
+        final MovingArea area = MovingArea.builder()
+            .upperLeft(of(0, 2))
+            .lowerRight(of(29, 16))
+            .travelPixels(90)
+            .playLimitSound(false)
+            .shake(false)
+            .build();
+        final LevelSceneRecord withArea = record("scene-1", "1-F");
+        withArea.setMovingArea(area);
+
+        // Execute
+        repository.upsert(withArea);
+
+        // Verify
+        assertThat(repository.findById("scene-1").orElseThrow().getMovingArea()).isEqualTo(area);
     }
 
     @Test

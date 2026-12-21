@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
@@ -78,6 +79,8 @@ public class LevelSceneEditorGrid extends JPanel
         FontCapabilities {
     static final Font PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
     static final int COARSE_NUDGE_PIXELS = 4;
+    static final Color MOVING_AREA_COLOUR = new Color(255, 140, 0);
+    static final Color MOVING_AREA_CORNER_COLOUR = new Color(255, 140, 0, 120);
 
     private final Map<TileImageKey, BufferedImage> tileImageCache = new HashMap<>();
     private final LevelSceneEditorTab tab;
@@ -116,6 +119,13 @@ public class LevelSceneEditorGrid extends JPanel
             @Override
             public void mousePressed(final MouseEvent e) {
                 requestFocusInWindow();
+                // The moving area window is picking a corner: the click only names a cell
+                if (tab.getCellPicker() != null) {
+                    if (e.getButton() == MouseEvent.BUTTON1) {
+                        tab.getCellPicker().accept(cellUnder(e));
+                    }
+                    return;
+                }
                 blockerFlash.beginGesture();
                 hover(e);
                 if (e.getButton() != MouseEvent.BUTTON3) {
@@ -129,7 +139,7 @@ public class LevelSceneEditorGrid extends JPanel
                 hover(e);
                 // A portal opens a dialog per placement, so every virtual object, and a warp note block, is placed on
                 // a press only.
-                if (tab.placesOnPressOnly()) {
+                if (tab.placesOnPressOnly() || tab.getCellPicker() != null) {
                     return;
                 }
                 handle(e);
@@ -405,6 +415,7 @@ public class LevelSceneEditorGrid extends JPanel
         drawSpawnPoint(graphics);
         drawRenderingStarter(graphics);
         drawViewportTop(graphics);
+        drawMovingArea(graphics);
         drawLevelCompletionCard(graphics);
         if (isNpcLayerVisible()) {
             drawSelectedEnemy(graphics, tab);
@@ -490,6 +501,30 @@ public class LevelSceneEditorGrid extends JPanel
         graphics.setStroke(new BasicStroke(2f));
         graphics.drawLine(0, topEdge, tab.getLevelSceneDimensions().columns() * TILE_SIZE, topEdge);
         drawBorder(graphics, VIEWPORT_TOP.getColour(), cellBox(cell, VIEWPORT_TOP));
+    }
+
+    /**
+     * Outlines the moving area, dashed, and marks the corners picked in the moving area window while it is open, each
+     * as a filled cell.
+     */
+    private void drawMovingArea(final Graphics2D graphics) {
+        final MovingArea area = tab.getMovingArea();
+        if (area != null && tab.getCellPicker() == null) {
+            graphics.setColor(MOVING_AREA_COLOUR);
+            graphics.setStroke(new BasicStroke(
+                4f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {12f, 8f}, 0f
+            ));
+            graphics.drawRect(
+                area.getUpperLeft().x() * TILE_SIZE + 2,
+                area.getUpperLeft().y() * TILE_SIZE + 2,
+                area.columns() * TILE_SIZE - 4,
+                area.rows() * TILE_SIZE - 4
+            );
+        }
+        graphics.setColor(MOVING_AREA_CORNER_COLOUR);
+        for (final Coordinates corner : tab.getPickedCorners()) {
+            graphics.fillRect(corner.x() * TILE_SIZE, corner.y() * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        }
     }
 
     private void drawLevelCompletionCard(final Graphics2D graphics) {

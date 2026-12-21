@@ -20,3 +20,4 @@ both (`IN_AND_OUT`). It replaces the ROM's per-tileset enterable-pipe tile ids (
 - [Runtime: coming out of a pipe (SMB3-40)](portals/10-runtime-coming-out-of-a-pipe.md)
 - [Runtime: pipe trips (SMB3-41)](portals/11-runtime-pipe-trips.md)
 - [Runtime: warp trips (SMB3-116)](portals/12-runtime-warp-trips.md)
+- [Runtime: doors (SMB3-129)](portals/13-runtime-doors.md)

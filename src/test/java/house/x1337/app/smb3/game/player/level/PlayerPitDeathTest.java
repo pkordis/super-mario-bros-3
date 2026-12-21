@@ -167,6 +167,7 @@ class PlayerPitDeathTest {
         doCallRealMethod().when(player).isAdvanced();
         doCallRealMethod().when(player).isHurtable();
         doCallRealMethod().when(player).getHurtBy(null);
+        doCallRealMethod().when(player).getHurt();
         doCallRealMethod().when(player).die();
         doCallRealMethod().when(player).dieByFallingOff();
         return player;

@@ -51,6 +51,7 @@ public interface LevelSceneEditorTabFactory {
         tab.setSpawnPoint(null);
         tab.setToadSpawnPoint(null);
         tab.setViewportTop(null);
+        tab.setMovingArea(null);
         tab.setLevelCompletionCard(null);
         tab.setSceneTitle(generateTemporarySceneTitle());
         tab.setSceneDescription(null);
@@ -96,6 +97,7 @@ public interface LevelSceneEditorTabFactory {
         levelScene.setSpawnPoint(editor.getSpawnPoint());
         levelScene.setToadSpawnPoint(editor.getToadSpawnPoint());
         levelScene.setViewportTop(editor.getViewportTop());
+        levelScene.setMovingArea(editor.getMovingArea());
         levelScene.setLevelCompletionCard(editor.getLevelCompletionCard());
         levelScene.setPortals(copyOf(editor.getPortals()));
         return levelScene;
@@ -131,6 +133,7 @@ public interface LevelSceneEditorTabFactory {
         tab.setToadSpawnPoint(storedToad != null && tab.spawnPointFits(storedToad) ? storedToad : null);
         tab.setLevelCompletionCard(placedOrNull(levelScene.getLevelCompletionCard()));
         tab.setViewportTop(placedOrNull(levelScene.getViewportTop()));
+        tab.setMovingArea(levelScene.getMovingArea());
         tab.setSceneTitle(levelScene.getTitle());
         tab.setSceneDescription(levelScene.getDescription());
         tab.setBackgroundMusic(levelScene.getBackgroundMusic());

@@ -28,8 +28,8 @@ class SpritePlacementGuardTest {
         entry("house/x1337/app/smb3/game/bonus/spade/SpadeGameScreen.java", 1),
         // The grid itself
         entry("house/x1337/app/smb3/game/camera/ScreenPixelGrid.java", 1),
-        // The tile layers at the origin, and the camera target's starting point, which is not drawn
-        entry("house/x1337/app/smb3/game/engine/GameEngineRenderer.java", 2),
+        // The tile layers and their moving parts at the origin, and the camera target's start, which is not drawn
+        entry("house/x1337/app/smb3/game/engine/GameEngineRenderer.java", 3),
         // The spade game's camera target, which is not drawn and never moves
         entry("house/x1337/app/smb3/game/engine/bonus/SpadeGameContext.java", 1),
         // The fade's bands, laid out in the screen's own space

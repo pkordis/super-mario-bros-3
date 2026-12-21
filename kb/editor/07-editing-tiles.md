@@ -10,6 +10,17 @@
   windows and both contexts. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type,
   description, the edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and
   closes once the list is empty; the edit window shows the form alone, is modal, and closes on Set.
+- **Pixel tools (SMB3-129).** `TileProcessingPanel` holds the 16 x 16 grid (`TilePixelGrid`, 10 px a pixel) between
+  two panels from `ui.editor.level.tile.edit.paint`. On its left, **Tools** (`TileToolsPanel`) has the Colour Eraser
+  toggle: a click clears the pixel and every pixel touching it of the same colour to transparent, the flood fill
+  the grid always had. On its right, **Colour Picker** (`TileColourPickerPanel`) shows Mesen's default palette in its
+  4 rows of 16 as 12 px swatches (`PaletteSwatchGrid`, `MesenPalette`; a colour repeated later in the palette, the
+  extra blacks and the second white, is left as an empty cell, so 54 colours, white as `FFFFFF` as in the sprites),
+  the colour picked with its hex, and **More colours...**. That opens `MoreColoursWindow`: the palette at 22 px and a
+  Custom colour hex box (`HexColourParser`: six hex digits, `#` optional) with a live preview; Select takes the typed
+  or clicked colour. With a colour picked, a click paints just that pixel, opaque, transparent pixels included.
+  Exactly one is in use: picking a colour turns the eraser off, choosing the eraser drops the colour; the eraser is in
+  use when the form opens. Tests: `TileProcessingPanelTest`, `PaletteColoursTest`.
 - **The Type dropdown follows the tile's context.** A tile's context is set when it is imported or created and
   stored with it, so the form needs no choice of its own: `load(tile)` lists `- (none)` and then, by label, the
   non-virtual types whose `context` holds the tile's (`TileType.belongsTo`). A `LEVEL_SCENE` tile (or one with no

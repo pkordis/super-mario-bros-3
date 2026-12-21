@@ -20,19 +20,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
+import static house.x1337.app.smb3.enumeration.VirtualObjectType.DOOR;
 import static house.x1337.app.smb3.game.engine.LevelRunStart.carryOver;
 import static house.x1337.app.smb3.game.engine.fade.FadeProfile.STANDARD;
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 
 /**
- * Takes the player from the portal it went into, a pipe or a warp note block, to the one that portal is linked to.
+ * Takes the player from the portal it went into, a pipe, a door or a warp note block, to the one that portal is linked
+ * to.
  *
  * <ol>
  *   <li>The screen fades out.</li>
  *   <li>On the engine frame after it is black, the destination scene replaces the current one, unless the link stays
  *   inside the scene.</li>
  *   <li>The player starts coming out of the linked portal, with the camera on it: out of its pipe for a pipe portal,
- *   rising out of the ground below it for a warp portal. The active objects in the view are shown, standing still.</li>
+ *   rising out of the ground below it for a warp portal, standing in it for a door. The active objects in the view
+ *   are shown, standing still.</li>
  *   <li>The screen fades in. The exit plays out once it has.</li>
  * </ol>
  */
@@ -103,7 +106,10 @@ public final class PortalTransit implements PortalLinkRulesAware {
                 return;
             }
             currentPlayer().ifPresent(player -> {
-                if (arrivesThroughAPipe(destination)) {
+                if (destination.getVirtualObjectType() == DOOR) {
+                    player.beginDoorArrival(destination);
+                    player.centreVerticalScrollOn(destination);
+                } else if (arrivesThroughAPipe(destination)) {
                     player.beginPipeExit(destination);
                     player.centreVerticalScrollOn(destination);
                 } else {

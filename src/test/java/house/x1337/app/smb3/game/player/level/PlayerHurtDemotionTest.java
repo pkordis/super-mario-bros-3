@@ -369,6 +369,7 @@ class PlayerHurtDemotionTest {
         doCallRealMethod().when(player).isLarge();
         doCallRealMethod().when(player).isHurtable();
         doCallRealMethod().when(player).getHurtBy(null);
+        doCallRealMethod().when(player).getHurt();
         doCallRealMethod().when(player).die();
         doCallRealMethod().when(player).loseAdvancedSuit();
         doCallRealMethod().when(player).turnToShrunk();
