@@ -63,6 +63,10 @@ public final class ShrunkAnimator extends BaseLevelScenePlayerAnimator<ShrunkAni
         final PlayerMovement movement = levelScenePlayer.getRuntimeState().getMovement();
         final int flyTime = levelScenePlayer.getRuntimeState().getPlayerFlyTime();
 
+        if (renderHeldStill(node, levelScenePlayer, orientation, assets.still())) {
+            return;
+        }
+
         if (renderPipePose(node, levelScenePlayer, orientation)) {
             return;
         }

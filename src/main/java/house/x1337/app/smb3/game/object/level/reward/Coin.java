@@ -17,7 +17,6 @@ import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
-import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
@@ -28,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import static house.x1337.app.smb3.GameConstants.PIXELS_TO_GAME_UNITS;
-import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.CoinType.FLIPPING;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_FLIPPING;
@@ -106,12 +105,12 @@ public final class Coin implements AnimatableLevelObject, BreakableBrickCapabili
 
     @Override
     public AxisAlignedBoundingBox getBounds() {
-        final DimensionsPixels imageDimensions = imageResource.getDimensions();
+        // The whole tile, whatever the size of the picture it is drawn with
         return new AxisAlignedBoundingBox(
             position.x(),
             position.y(),
-            position.x() + (double) imageDimensions.width() / TILE_SCALE,
-            position.y() + (double) imageDimensions.height() / TILE_SCALE
+            position.x() + TILE_SPRITE_SIZE,
+            position.y() + TILE_SPRITE_SIZE
         );
     }
 

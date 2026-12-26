@@ -418,6 +418,9 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
         if (isRunningOff()) {
             applyRunOffWalk();
         }
+        if (runtimeState.isHeldStill()) {
+            position.setDX(0);
+        }
 
         // In low clearance only the 1 px slide moves the player, so no velocity may carry over.
         if (lowClearance) {

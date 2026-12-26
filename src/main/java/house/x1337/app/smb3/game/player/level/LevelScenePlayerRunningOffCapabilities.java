@@ -39,6 +39,16 @@ public interface LevelScenePlayerRunningOffCapabilities
         haltRunOff();
     }
 
+    /**
+     * Holds the player where it stands, with no input, until the level ends: after taking what a boss left. Gravity,
+     * collision and the P-meter go on; the player is drawn standing.
+     */
+    default void holdStill() {
+        getInputHandler().ignorePlayerInput();
+        getRuntimeState().setHeldStill(true);
+        getPosition().setDX(0);
+    }
+
     default boolean isRunOffHalted() {
         return getRuntimeState().isRunOffHalted();
     }

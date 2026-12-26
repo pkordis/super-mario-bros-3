@@ -81,6 +81,10 @@ public final class RaccoonAnimator
         final int wagCount = runtimeState.getPlayerWagCount();
         final PlayerPosition position = levelScenePlayer.getPosition();
 
+        if (renderHeldStill(node, levelScenePlayer, orientationHorizontal, assets.still())) {
+            return;
+        }
+
         if (renderPipePose(node, levelScenePlayer, orientationHorizontal)) {
             return;
         }

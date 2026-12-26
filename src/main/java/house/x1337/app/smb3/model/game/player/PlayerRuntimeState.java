@@ -60,6 +60,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean airFlipping;
     private boolean ducking;
     private boolean fireballThrowRequested;
+    private boolean heldStill;
     private boolean hitCeiling;
     private boolean noteBlockBoosted;
     private boolean ridingNoteBlock;

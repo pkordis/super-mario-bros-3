@@ -28,8 +28,7 @@ public final class BossVictory {
     public BossVictory(final GameEngine gameEngine, final LevelScenePlayer player) {
         this.gameEngine = gameEngine;
         this.player = player;
-        player.standStill();
-        player.getPosition().setDX(0);
+        player.holdStill();
         gameEngine.publish(new BossVictoryEvent());
     }
 

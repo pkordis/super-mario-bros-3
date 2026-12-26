@@ -89,6 +89,6 @@ class BossVictoryTest {
         assertThat(victory.isCompleted()).isTrue();
         assertThat(published).hasAtLeastOneElementOfType(BossVictoryEvent.class)
             .hasAtLeastOneElementOfType(LevelCompletedEvent.class);
-        verify(player).standStill();
+        verify(player).holdStill();
     }
 }

@@ -374,7 +374,7 @@ class BoomBoomTest {
         assertThat(boomBoom.getBallGeometry().getCullHint()).as("Taken, the ball is gone").isEqualTo(Always);
         assertThat(boomBoom.getColourRotation().getTicks()).as("The backdrop flashes").isPositive();
         assertThat(published).hasAtLeastOneElementOfType(BossVictoryEvent.class);
-        verify(player).standStill();
+        verify(player).holdStill();
     }
 
     private BoomBoom fighting(final String mode) {

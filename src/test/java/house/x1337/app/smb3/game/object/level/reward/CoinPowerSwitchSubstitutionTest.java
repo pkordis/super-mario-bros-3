@@ -9,10 +9,13 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.block.motion.BrickBlockMotionManager;
+import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.object.level.reward.animation.CoinAnimator;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
@@ -22,11 +25,14 @@ import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
+import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+
+import java.util.List;
 
 import static com.jme3.texture.Image.Format.RGBA8;
 import static com.jme3.texture.image.ColorSpace.sRGB;
@@ -37,6 +43,7 @@ import static house.x1337.app.smb3.enumeration.SoundEffect.BREAKING_BLOCK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.COIN;
 import static house.x1337.app.smb3.enumeration.SoundEffect.ONE_UP;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -252,15 +259,49 @@ class CoinPowerSwitchSubstitutionTest {
         assertTrue(coin.isCollected());
     }
 
+    @Test
+    @DisplayName("A coin is collected anywhere on its tile, not only near its corner")
+    void aCoinCoversItsWholeTile() {
+        // Prepare
+        final Coin coin = newCoin();
+
+        // Execute
+        final AxisAlignedBoundingBox bounds = coin.getBounds();
+
+        // Verify
+        assertThat(bounds).isEqualTo(new AxisAlignedBoundingBox(32, 48, 48, 64));
+    }
+
+    @Test
+    @DisplayName("A player overlapping three coins in a row collects all three on the same tick")
+    void threeCoinsInARowAreCollectedTogether() {
+        // Prepare
+        final List<Coin> coins = List.of(newCoin(of(2, 3)), newCoin(of(3, 3)), newCoin(of(4, 3)));
+        final ActiveObjectGrid<ActiveLevelObject> grid = new ActiveObjectGrid<>(mock(EnemySpawner.class));
+        coins.forEach(grid::insert);
+        final LevelScenePlayer player = playerMock(true);
+        when(player.getObjectCollisionBounds()).thenReturn(new AxisAlignedBoundingBox(46, 40, 66, 70));
+
+        // Execute
+        grid.resolveActiveObjectCollisions(List.of(player));
+
+        // Verify
+        assertThat(coins).allMatch(Coin::isCollected);
+    }
+
     // -------------------------------------------------------------------------
     // Fixtures
     // -------------------------------------------------------------------------
 
     private Coin newCoin() {
+        return newCoin(COIN_OFFSET);
+    }
+
+    private Coin newCoin(final Coordinates offset) {
         final ImageResource imageResource = mock(ImageResource.class);
         when(imageResource.getDimensions()).thenReturn(new DimensionsPixels(TILE_SPRITE_SIZE, TILE_SPRITE_SIZE));
 
-        final Coin coin = new Coin(gameEngine, imageResource, COIN_OFFSET);
+        final Coin coin = new Coin(gameEngine, imageResource, offset);
         coin.init();
         return coin;
     }

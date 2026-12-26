@@ -33,7 +33,8 @@ public abstract class LargeTaillessAnimator<A extends LargeTaillessAnimatorAsset
         final PlayerRuntimeState runtimeState = levelScenePlayer.getRuntimeState();
         final PlayerMovement movement = runtimeState.getMovement();
 
-        if (renderPipePose(node, levelScenePlayer, orientation)
+        if (renderHeldStill(node, levelScenePlayer, orientation, assets.still())
+            || renderPipePose(node, levelScenePlayer, orientation)
             || renderKickPose(node, levelScenePlayer, orientation)
             || renderCarryPose(node, levelScenePlayer, orientation)
             || renderSomersault(node, levelScenePlayer, assets.somersault())

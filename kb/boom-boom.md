@@ -98,6 +98,14 @@ change palette every 4 ticks.
   (`LevelMusic` plays `VICTORY_FANFARE` as a jingle), the player stands still, the backdrop cycles 30 ticks, the time
   turns into score once the jingle is over (`TimeBonus`, `CASINO_BEEP`), 64 ticks later `LevelCompletedEvent`.
 - Once taken, the ball is hidden (the original deletes the object); Boom Boom stays alive to run the victory.
+- The touch holds the player still (`holdStill`, `PlayerRuntimeState.heldStill`): input is ignored and the X speed
+  is zeroed every tick, but the rest of the update goes on, so gravity, collision, the flight countdown and the
+  P-meter carry on. With B released the meter drains a step every 24 ticks from the touch. Every suit is drawn with
+  its standing picture, in the air too (`BaseLevelScenePlayerAnimator.renderHeldStill`). The original does the same:
+  `ObjNorm_BoomBoomQBall` (prg003.asm) sets `Player_VibeDisable` each tick, `Player_Control` (prg008.asm) clears the
+  pad and `Player_XVel`, `Player_PowerUpdate` still runs, and `Player_SetSpecialFrames` forces
+  `Player_VibeDisableFrame`, the suit's standing frame. The card's fanfare uses `standStill` instead, which freezes
+  the player and the meter.
 - `BackgroundColourRotation` cycles `$26 $2A $22 $36` (orange, green, purple, pink in Mesen's palette) a tick each.
   The original changes the backdrop colour, which every air pixel uses. The project's air is a baked layer drawn
   over the view port, so the rotation swaps the `AIR` layer's material (and its moving part's, if any) for a clone

@@ -35,6 +35,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.NORMAL;
 import static house.x1337.app.smb3.enumeration.PlayerMode.RACCOON;
 import static house.x1337.app.smb3.enumeration.PlayerMode.SHRUNK;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.FALLING;
+import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.LEFT;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
@@ -329,6 +330,73 @@ class PlayerRunOffTest {
         assertThat(player.isRunOffHalted()).isTrue();
         assertThat(position.getX()).as("No walk").isCloseTo(haltedX, within(TOLERANCE));
         assertThat(position.getY()).as("No fall").isCloseTo(STANDING_Y, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("Held still after taking a boss's prize, a full P-meter drains from the touch, though B is held")
+    void aFullPowerMeterDrainsWhileHeldStill() {
+        // Prepare
+        final LevelScenePlayer player = playerAt(NORMAL, 3 * TILE_SPRITE_SIZE);
+        player.getPlayerData().setPlayerPower(PMETER_LEVELS);
+        player.getInputHandler().onAction(HANDLER_RUN, true, 0f);
+
+        // Execute
+        player.holdStill();
+        player.updateFrame();
+
+        // Verify
+        assertThat(player.getPlayerData().getPlayerPower()).as("One step down on the touch's tick")
+            .isEqualTo(PMETER_LEVELS - 1);
+        assertThat(powerLosses).as("The full meter is lost").hasSize(1);
+        for (int tick = 0; tick < 200; tick++) {
+            player.updateFrame();
+        }
+        assertThat(player.getPlayerData().getPlayerPower()).as("Empty").isZero();
+    }
+
+    @Test
+    @DisplayName("Held still in the air, moving fast and holding right, the player drops straight down and stands")
+    void aPlayerHeldStillInTheAirDropsStraightDownAndStands() {
+        // Prepare - 24 px above the floor, falling and moving right fast
+        final LevelScenePlayer player = playerAt(NORMAL, 3 * TILE_SPRITE_SIZE);
+        final PlayerPosition position = player.getPosition();
+        position.setY(STANDING_Y - 24);
+        position.setDX(2.5);
+        player.getRuntimeState().setTo(FALLING);
+        player.getInputHandler().onAction(HANDLER_RIGHT, true, 0f);
+        final double touchX = position.getX();
+
+        // Execute
+        player.holdStill();
+        for (int tick = 0; tick < 120; tick++) {
+            player.updateFrame();
+        }
+
+        // Verify
+        assertThat(position.getX()).as("No move across").isCloseTo(touchX, within(TOLERANCE));
+        assertThat(player.getRuntimeState().isInAir()).as("Landed").isFalse();
+        assertThat(player.getRuntimeState().getMovement()).as("Standing").isEqualTo(STILL);
+        assertThat(player.getRuntimeState().isHeldStill()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Standing still at the end of a card's run-off, a full P-meter stays full")
+    void aFullPowerMeterStaysFullWhileStandingStillAfterACard() {
+        // Prepare
+        final LevelScenePlayer player = playerAt(NORMAL, 3 * TILE_SPRITE_SIZE);
+        player.getPlayerData().setPlayerPower(PMETER_LEVELS);
+        player.startRunningOff();
+        player.updateFrame();
+
+        // Execute
+        player.standStill();
+        for (int tick = 0; tick < 200; tick++) {
+            player.updateFrame();
+        }
+
+        // Verify
+        assertThat(player.getPlayerData().getPlayerPower()).as("Still full").isEqualTo(PMETER_LEVELS);
+        assertThat(powerLosses).as("No power loss").isEmpty();
     }
 
     // -------------------------------------------------------------------------

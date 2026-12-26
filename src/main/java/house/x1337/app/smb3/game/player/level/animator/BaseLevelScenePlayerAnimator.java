@@ -237,6 +237,20 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
         return FACE_FORWARD_FRAME;
     }
 
+    /** A player held still is drawn standing, in the air too, whatever else it is doing. */
+    protected final boolean renderHeldStill(
+        final Node node,
+        final LevelScenePlayer levelScenePlayer,
+        final PlayerOrientationHorizontal orientation,
+        final Texture stillTexture
+    ) {
+        if (!levelScenePlayer.getRuntimeState().isHeldStill()) {
+            return false;
+        }
+        renderStill(node, orientation, stillTexture);
+        return true;
+    }
+
     protected final boolean renderPipePose(
         final Node node,
         final LevelScenePlayer levelScenePlayer,
