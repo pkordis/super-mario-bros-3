@@ -19,6 +19,7 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     BOOMERANG_BROTHER,
     BOOM_BOOM,
     BRICK_BLOCK,
+    BUZZY_BEETLE,
     DRY_BONES,
     EMPTY_BLOCK,
     GOOMBA,

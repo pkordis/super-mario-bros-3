@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.EmptyBlock;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.LevelObjectRepository;
 import jakarta.annotation.PostConstruct;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.EMPTY_BLOCK;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.NOTE_BLOCK_WARP;
+import static house.x1337.app.smb3.enumeration.TileType.Category.COLLIDING;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static java.util.Comparator.comparing;
 
@@ -30,6 +32,8 @@ import static java.util.Comparator.comparing;
 @Singleton
 @RequiredArgsConstructor
 public class LevelObjectService {
+    private static final String INVISIBLE = "invisible";
+
     private final Map<LevelObjectTypeSingleTiled, Integer> singleTiledLevelObjectIdsByType = new HashMap<>();
     private final Map<Integer, LevelObjectRecord> cache = new HashMap<>();
     private final LevelObjectRepository levelObjectRepository;
@@ -45,6 +49,21 @@ public class LevelObjectService {
         final Integer linkedId = tile.getLevelObjectId();
         final LevelObjectRecord linked = linkedId == null ? null : cache.get(linkedId);
         return Optional.ofNullable(linked != null ? linked : cache.get(tile.getId()));
+    }
+
+    /**
+     * Whether the game makes the tile solid: a tile standing for a single-tiled object when that object is solid
+     * ({@link LevelObjectTypeSingleTiled#isSolid()}) and not hidden, any other tile when its type is a colliding one.
+     */
+    public boolean isSolid(final Tile tile) {
+        final Optional<LevelObjectRecord> record = findByTile(tile);
+        final Optional<LevelObjectTypeSingleTiled> singleTiled = record
+            .flatMap(LevelObjectRecord::findLevelObjectType)
+            .filter(LevelObjectTypeSingleTiled.class::isInstance)
+            .map(LevelObjectTypeSingleTiled.class::cast);
+        return singleTiled
+            .map(object -> object.isSolid() && !new LevelObjectData(record.get().getData()).getBoolean(INVISIBLE))
+            .orElseGet(() -> tile.getType() != null && tile.getType().getCategory() == COLLIDING);
     }
 
     public boolean isWarpNoteBlock(final Tile tile) {

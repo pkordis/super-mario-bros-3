@@ -36,7 +36,7 @@ import static house.x1337.app.smb3.GameConstants.Z_OFFSET_CARRIED_DETAIL_BEHIND_
 import static house.x1337.app.smb3.GameConstants.Z_OFFSET_ENEMY_DETAIL;
 import static house.x1337.app.smb3.GameConstants.Z_STEP_BETWEEN_ENEMIES;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.SHELLED;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.SHELLED;
 import static house.x1337.app.smb3.game.object.level.enemy.placement.EnemyDepthAllocator.SLOT_COUNT;
 import static house.x1337.app.smb3.game.object.level.enemy.placement.EnemyDepthAllocator.baseDepthOfSlot;
 import static house.x1337.app.smb3.model.game.Coordinates.of;

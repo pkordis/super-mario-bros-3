@@ -60,9 +60,10 @@ class EnemyTypeGameContextTest {
     void theLevelTypes() {
         // Execute & Verify
         assertThat(Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(LEVEL_SCENE)))
-            .hasSize(22)
+            .hasSize(23)
             .contains(
                 EnemyType.BOOMERANG_BROTHER_BLUE,
+                EnemyType.BUZZY_BEETLE,
                 EnemyType.DRY_BONES,
                 EnemyType.BOOMERANG_BROTHER_GREEN,
                 EnemyType.GOOMBA_NORMAL,

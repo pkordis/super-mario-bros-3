@@ -7,6 +7,7 @@ import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.Paint;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
 
@@ -23,6 +24,29 @@ public interface GridBoxDrawing {
             area.y() * TILE_SCALE,
             area.width() * TILE_SCALE,
             area.height() * TILE_SCALE
+        );
+    }
+
+    /** Draws {@code image} filling {@code box}, flipped vertically when {@code upsideDown}. */
+    default void drawImageIn(
+        final Graphics2D graphics,
+        final BufferedImage image,
+        final Rectangle box,
+        final boolean upsideDown
+    ) {
+        final int top = upsideDown ? image.getHeight() : 0;
+        final int bottom = upsideDown ? 0 : image.getHeight();
+        graphics.drawImage(
+            image,
+            box.x,
+            box.y,
+            box.x + box.width,
+            box.y + box.height,
+            0,
+            top,
+            image.getWidth(),
+            bottom,
+            null
         );
     }
 

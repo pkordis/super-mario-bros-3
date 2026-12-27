@@ -33,6 +33,11 @@ public interface EnemyPlacementCapabilities {
         return true;
     }
 
+    /** Whether the stamp is drawn flipped vertically where {@code placement} puts it. */
+    default boolean isDrawnUpsideDown(final EnemyStamp enemy, final EnemyPlacement placement) {
+        return false;
+    }
+
     default Optional<EnemyStamp> findStampOf(final EnemyPlacement placement) {
         return getEnemyStampService().findById(placement.stampId()).filter(EnemyStamp::isWellFormed);
     }

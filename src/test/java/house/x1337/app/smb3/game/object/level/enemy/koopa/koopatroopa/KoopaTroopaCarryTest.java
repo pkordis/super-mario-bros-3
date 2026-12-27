@@ -43,11 +43,11 @@ import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.SUSTAIN
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.PlayerVisibility.FOREGROUND;
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.HELD;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KICKED;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KILLED;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.NORMAL;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.SHELLED;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.HELD;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.KICKED;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.KILLED;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.NORMAL;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.SHELLED;
 import static house.x1337.app.smb3.game.object.level.CarriableLevelObject.CARRY_DROP_PIXELS;
 import static house.x1337.app.smb3.game.object.level.CarriableLevelObject.CARRY_DROP_SMALL_PIXELS;
 import static house.x1337.app.smb3.game.object.level.CarriableLevelObject.CARRY_HIT_KNOCK_X_VELOCITY_FIXED_POINT;

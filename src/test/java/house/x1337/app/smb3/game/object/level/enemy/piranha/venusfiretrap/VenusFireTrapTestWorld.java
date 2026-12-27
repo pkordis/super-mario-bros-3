@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.TileType.PIPE_TERMINATION_PART;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,6 +59,7 @@ final class VenusFireTrapTestWorld implements AutoCloseable {
     static final int PIPE_COLUMN = 10;
     static final int PIPE_ROW = 8;
     static final int STARTER_ROW = PIPE_ROW - 1;
+    static final int CEILING_PIPE_ROW = STARTER_ROW - 2;
     static final double PLANT_X = PIPE_COLUMN * (double) TILE_SPRITE_SIZE + 8;
     static final double ORIGIN_Y = PIPE_ROW * (double) TILE_SPRITE_SIZE;
     static final double SCREEN_WIDTH = 256;
@@ -67,6 +69,7 @@ final class VenusFireTrapTestWorld implements AutoCloseable {
     private final StaticEnvironmentCollisionGrid collisionGrid = mock(StaticEnvironmentCollisionGrid.class);
     private final ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
     private final GameEngine gameEngine = mock(GameEngine.class);
+    private final LevelScene levelScene = mock(LevelScene.class);
     private final CameraState cameraState = mock(CameraState.class);
     private final PlayerData playerData = new PlayerData();
     private final Node rootNode = new Node("root");
@@ -84,7 +87,6 @@ final class VenusFireTrapTestWorld implements AutoCloseable {
         // An NPC layer with no cells: a placement resolves to nothing, so spawning erases nothing.
         final LevelScene.LevelSceneLayer npcLayer = mock(LevelScene.LevelSceneLayer.class);
         when(npcLayer.getTiles()).thenReturn(new Tile[0][0]);
-        final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
         when(levelScene.getNonPlayableCharactersLayer()).thenReturn(npcLayer);
 
@@ -123,6 +125,15 @@ final class VenusFireTrapTestWorld implements AutoCloseable {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(PoofMotionManager.class))
             .thenReturn(poofMotionManager);
+    }
+
+    /** Hangs a pipe from the ceiling with its termination tile right above the plant's stamp. */
+    void ceilingPipeAbove() {
+        final Tile[][] tiles = new Tile[ROWS][COLUMNS];
+        tiles[CEILING_PIPE_ROW][PIPE_COLUMN] = Tile.builder().type(PIPE_TERMINATION_PART).build();
+        final LevelScene.LevelSceneLayer staticEnvironment = mock(LevelScene.LevelSceneLayer.class);
+        when(staticEnvironment.getTiles()).thenReturn(tiles);
+        when(levelScene.getStaticEnvironmentLayer()).thenReturn(staticEnvironment);
     }
 
     @Override

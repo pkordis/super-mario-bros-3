@@ -38,6 +38,9 @@ import static java.lang.Math.round;
  *
  * <p>A scene with a viewport top marker caps the scroll there: the view's top edge never goes above the marker's
  * row. Below it the scroll works as above.
+ *
+ * <p>A scene with a rendering starter starts with the view's bottom row on the starter's row, kept inside the level
+ * and under the viewport top. A view that starts above the bottom scrolls freely until it is back down.
  */
 @Getter
 @Prototype
@@ -84,9 +87,17 @@ public final class LevelSceneVerticalScroll {
         this.halfViewHeight = halfViewHeight;
         this.bandHighOffset = halfViewHeight - BAND_TOP_FRACTION * viewHeight;
         this.bandLowOffset = halfViewHeight - BAND_BOTTOM_FRACTION * viewHeight;
-        this.cameraY = minCameraY;
-        this.previousCameraY = minCameraY;
-        this.interpolatedCameraY = minCameraY;
+        final float startY = startingCameraY(levelScene.getRenderingStarter());
+        this.cameraY = startY;
+        this.previousCameraY = startY;
+        this.interpolatedCameraY = startY;
+    }
+
+    private float startingCameraY(final Coordinates renderingStarter) {
+        if (renderingStarter == null || renderingStarter.y() < 0) {
+            return minCameraY;
+        }
+        return clamp(rows - renderingStarter.y() - 1 + halfViewHeight, minCameraY, maxCameraY);
     }
 
     /**

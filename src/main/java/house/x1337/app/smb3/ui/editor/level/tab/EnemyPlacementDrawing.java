@@ -38,7 +38,7 @@ public interface EnemyPlacementDrawing extends GridBoxDrawing, RotoDiscPlacement
                         .orElse(CLOCK_WISE);
                     drawRotoDisc(graphics, enemyImages.of(stamp), box, direction);
                 } else if (clip == null || clip.intersects(box)) {
-                    graphics.drawImage(enemyImages.of(stamp), box.x, box.y, box.width, box.height, null);
+                    drawImageIn(graphics, enemyImages.of(stamp), box, placing.isDrawnUpsideDown(stamp, placement));
                 }
             });
         }

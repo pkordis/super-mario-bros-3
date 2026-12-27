@@ -69,5 +69,15 @@ folders' stems are a copy of the plain plant's green stem.
 
 ### Not ported
 
-The ceiling fire plants `$A5` / `$A7` (they fire from `Piranha_HideInPipe`, prg005.asm:1635-1667), and
-star, fireball and hammer kills.
+Star, fireball and hammer kills.
+
+### Hanging from a ceiling pipe (SMB3-132)
+
+The ceiling fire plants `$A5` / `$A7` are the Venus Fire Trap placed right under a ceiling pipe (see the Piranha
+Plant's "Hanging from a ceiling pipe"). The ROM spits from `Piranha_HideInPipe` for a flipped fire plant
+(prg005.asm:1635-1667) and skips the spit in `Piranha_Attack` (prg005.asm:1560-1597). Both are the port's `OUT`
+state for a hanging plant, so `attackWhileOut()` needs no change: same `Var3 = 0`, same timer values, 96-tick
+waits. `Piranha_SpitFire` starts the fireball at `Y + 16` when flipped (prg005.asm:1695-1703): the top of the head,
+which hangs under the stem. The head's aim is unchanged: the ROM rewrites the two head sprites' V flip from
+`Piranha_VFlip` (player above the plant's top) as for a floor plant, and always V-flips the stem
+(`VenusFireTrapCeilingTest`).

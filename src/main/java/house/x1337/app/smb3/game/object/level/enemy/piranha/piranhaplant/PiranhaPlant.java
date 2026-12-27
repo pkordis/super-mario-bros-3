@@ -47,6 +47,7 @@ public final class PiranhaPlant implements PiranhaPlantFamilyEnemy {
     private PixelPosition position;
     private Reward pendingScoreReward;
     private boolean expired;
+    private boolean hangingFromCeiling;
     private boolean killed;
     private boolean spawnedIntoScene;
     private double originY;
@@ -70,6 +71,11 @@ public final class PiranhaPlant implements PiranhaPlantFamilyEnemy {
     @Override
     public int getRiseDistancePixels() {
         return mode.getRiseDistancePixels();
+    }
+
+    @Override
+    public int getCeilingDropPixels() {
+        return mode.getCeilingDropPixels();
     }
 
     @Override

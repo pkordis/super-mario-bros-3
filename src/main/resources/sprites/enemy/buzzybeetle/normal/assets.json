@@ -1,0 +1,10 @@
+{
+  "walk": ["buzzy_beetle_walk_1.png", "buzzy_beetle_walk_2.png"],
+  "shell": "buzzy_beetle_shell.png",
+  "shellSpin": [
+    "buzzy_beetle_shell_spin_1.png",
+    "buzzy_beetle_shell_spin_2.png",
+    "buzzy_beetle_shell.png",
+    "buzzy_beetle_shell_spin_3.png"
+  ]
+}

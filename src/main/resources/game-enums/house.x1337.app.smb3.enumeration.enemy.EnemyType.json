@@ -11,6 +11,12 @@
     "mode": "house.x1337.app.smb3.enumeration.enemy.BoomBoomMode#FLYING",
     "context": "LEVEL_SCENE"
   },
+  "BUZZY_BEETLE": {
+    "label": "Buzzy Beetle",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#BUZZY_BEETLE",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.BuzzyBeetleMode#NORMAL",
+    "context": "LEVEL_SCENE"
+  },
   "DRY_BONES": {
     "label": "Dry Bones",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#DRY_BONES",

@@ -12,4 +12,5 @@ public enum PiranhaPlantMode implements EnemyMode {
     private String framesFolder;
     private int riseDistancePixels;
     private int boundingBoxHeightPixels;
+    private int ceilingDropPixels;
 }

@@ -159,6 +159,7 @@ A brick whose reward is a coin (`BlockType.BRICK_BLOCK_WITH_REWARD`, level objec
 - [Enemy placements in pixels (SMB3-84, 2026-11)](dynamic-entities/29-enemy-placements-in-pixels.md): An enemy starts exactly where the author placed it, to the level pixel, in the editor a...
 - [Goomba pipe - `CFIRE_GOOMBAPIPE_L` / `_R` (SMB3-87, 2026-11)](dynamic-entities/30-goomba-pipe-cfiregoombapipel-r.md): A side pipe that keeps sending Goombas out.
 - [Who reacts to a block bump (research, SMB3-82)](dynamic-entities/31-who-reacts-to-a-block-bump.md) [research]: The research behind SMB3-82, which ported the reactions of every class the port has;
+- [Buzzy Beetle - `OBJ_BUZZYBEATLE = $70` and `OBJ_TWIRLINGBUZZY = $68` (SMB3-132, 2026-12)](dynamic-entities/32-buzzy-beetle.md): `BuzzyBeetle` (`game/object/level/enemy/buzzybeetle`) is one enemy with two modes;
 
 ## [editor](editor.md)
 
@@ -410,6 +411,7 @@ This document records everything an agent needs to extract sprites from the SMB3
 - [19. The TIME-UP message (SMB3-125)](sprites_extraction/19-the-time-up-message.md): `TIMEUP_Sprites` (prg029)
 - [20. The spade game (SMB3-126)](sprites_extraction/20-the-spade-game.md): `dev-toolbox/level/export_spade_game.py` writes every picture from the game's data, and...
 - [21. Fortress sprites, lava and the fortress enemies (SMB3-127)](sprites_extraction/21-fortress-sprites-lava-and-the-fortress.md): **Fortress versions** (`sprites/fortress/`, same relative paths as below `sprites/`)
+- [22. The Buzzy Beetle (SMB3-132)](sprites_extraction/22-the-buzzy-beetle.md): `sprites/enemy/buzzybeetle/normal/` and `sprites/fortress/enemy/buzzybeetle/normal/`, a...
 
 ## [star](star.md)
 

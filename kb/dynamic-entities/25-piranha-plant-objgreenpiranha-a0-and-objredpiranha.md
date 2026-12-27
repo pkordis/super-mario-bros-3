@@ -86,9 +86,51 @@ order of the managers cannot shift it. It is culled on the kill tick (the plant 
 next one (`Object_PoofDie`), shows its 30 frames, and is culled at 0. The plant expires the tick after the
 kill. The ROM's V-flip uses the global `Level_NoStopCnt`, so the port's flip phase is the cloud's own.
 
+### Hanging from a ceiling pipe (SMB3-132)
+
+The ROM has separate ceiling IDs (`$A1`, `$A3`, `$A5`, `$A7`: `Piranha_Style` bit 0, `Objects_FlipBits = SPR_VFLIP`).
+The port has no extra type: a plant whose stamp's top row sits right under a `PIPE_TERMINATION_PART` tile of the
+static environment hangs from that pipe. `CeilingPipeRules#isUnderACeilingPipe` decides it from the rendering
+starter's top-left pixel: the cell holding the pixel one above the stamp's top (starter Y - 17), in the starter's
+column. The editor uses it to flip the stamp, the game (`PiranhaPlantFamilyEnemy#takeUpPlacement`, at spawn, after
+the placement's pixel offset) to hang the plant. A stamp placed a pixel or more lower leaves a gap and grows upwards.
+
+**Init** (`ObjInit_GreenPiranhaFlip` / `ObjInit_RedPiranhaFlip`, prg005.asm:1216-1236): the object sits on the
+pipe's termination tile; Y += 8 (green) or 16 (red), the `ceilingDropPixels` of `PiranhaPlantMode`, and that Y is
+the origin. Rise is still 25 / 33 (`$19` / `$21`). So the plant spawns **fully out**: a red one fills its stamp
+exactly, a green one hangs 8 px higher. In the port the starter is two rows below the termination tile, so
+`Y = starterTop - 32 + drop`. `takeUpPlacement` also sets the origin of a floor plant to its Y after the placement's
+pixel offset; before, the origin ignored that offset.
+
+**Cycle** (`ObjNorm_Piranha`, prg005.asm:1285-1296 and 1497-1690): the state routines run on raw `Var4`, but the
+draw check uses `Var4 + 2`, so state 2 (`Piranha_Attack`, at the top) is the hidden one. Read in the port's terms
+(`HIDDEN` / `EMERGING` / `OUT` / `RETRACTING`, same order), a hanging plant:
+
+| port state | ROM routine run | per tick |
+|---|---|---|
+| `OUT` (spawn, timer 0) | `Piranha_HideInPipe` | advance once the timer is 0; never checks the player |
+| `RETRACTING` | `Piranha_Emerge` | advance if `Y <= origin - rise`, else 1 px **up** |
+| `HIDDEN` | `Piranha_Attack` | advance once the timer is 0; never checks the player |
+| `EMERGING` | `Piranha_Retract` | advance if `Y + 1 >= origin`, else 1 px **down** |
+
+`emerge()` and `retract()` therefore swap their moves when hanging (`raiseToTop` / `lowerToOrigin`), and
+`hideInPipe()` skips `isPlayerTooClose()`. The way down stops at `origin - 1`, as the floor plant's way down does,
+so every appearance after the first is 1 px shorter. Green, with nobody near: retracting from tick 1, hidden at 27,
+emerging at 75, out at 100, retracting at 148 (`PiranhaPlantCeilingTest`).
+
+**Drawing:** the stem is drawn over the head, both V-flipped (`placeFlipped`); the ROM writes `SPR_VFLIP` into
+the stem's attributes and leaves the plain plant's head flipped by `Objects_FlipBits` (prg005.asm:1359-1427). The
+pipe layer still covers the part inside the pipe, so the ROM's mask sprites and blank stem frames (`Frame += 2`) need
+no port here either.
+
+**Kept as in the ROM:** the bounding box is not flipped. `Object_CalcBoundBox` (prg000.asm) adds the box offsets to
+the sprite Y whatever the flip bits, so a hanging plant hurts from `Y + 2` down 24 (green) or 20 (red) px: the
+stem and the top of the head, while the bottom 6 (green) or 10 (red) px of the head are harmless. The
+player's-fireball box is not flipped either.
+
 ### Not ported
 
-The ceiling plants `$A1` / `$A3` (`Piranha_Style` bit 0), the fire plants, star / fireball / hammer kills,
+The fire plants, star / fireball / hammer kills,
 and the real art: the PNGs under `sprites/enemy/piranha/plant/` are placeholders. `Object_DeleteOffScreen`
 needs no per-plant code: `EnemyMotionManager#update` already applies the central deletion edge (SMB3-3) to
 every enemy, the plant included, and releases the placement so it respawns.

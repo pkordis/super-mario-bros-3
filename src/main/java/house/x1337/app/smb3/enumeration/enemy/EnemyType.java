@@ -19,6 +19,7 @@ public enum EnemyType {
     BOOMERANG_BROTHER_GREEN,
     BOOM_BOOM,
     BOOM_BOOM_FLYING,
+    BUZZY_BEETLE,
     CANOE,
     COIN_SHIP,
     DRY_BONES,
@@ -56,6 +57,19 @@ public enum EnemyType {
 
     public boolean isPlacedOnTheGrid() {
         return this == GOOMBA_PIPE_RIGHT;
+    }
+
+    /** An enemy that walks upside down on a ceiling when placed right under one. */
+    public boolean hangsFromCeilings() {
+        return this == BUZZY_BEETLE;
+    }
+
+    /** A plant that comes out of a pipe, upwards, or downwards when placed right under a ceiling pipe. */
+    public boolean growsFromPipes() {
+        return this == PIRANHA_PLANT_GREEN
+            || this == PIRANHA_PLANT_RED
+            || this == VENUS_FIRE_TRAP_GREEN
+            || this == VENUS_FIRE_TRAP_RED;
     }
 
     /** A Hammer Bro. or one of his brothers, which patrol the world map's paths. */

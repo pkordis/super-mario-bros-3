@@ -70,6 +70,7 @@ public final class VenusFireTrap implements PiranhaPlantFamilyEnemy {
     private PixelPosition position;
     private Reward pendingScoreReward;
     private boolean expired;
+    private boolean hangingFromCeiling;
     private boolean headFlippedHorizontally;
     private boolean headFlippedVertically;
     private boolean killed;
@@ -116,6 +117,11 @@ public final class VenusFireTrap implements PiranhaPlantFamilyEnemy {
     }
 
     @Override
+    public int getCeilingDropPixels() {
+        return mode.getCeilingDropPixels();
+    }
+
+    @Override
     public DimensionsPixels getBoundsPixels() {
         return new DimensionsPixels(BOUNDING_BOX_WIDTH, mode.getBoundingBoxHeightPixels());
     }
@@ -156,7 +162,7 @@ public final class VenusFireTrap implements PiranhaPlantFamilyEnemy {
         final LevelScenePlayer player = target.get();
         getBean(PiranhaFireballMotionManager.class).spawn(
             gameEngine,
-            position.plusX(FIREBALL_X_OFFSET_PIXELS),
+            position.plus(FIREBALL_X_OFFSET_PIXELS, hangingFromCeiling ? PART_SIZE_PIXELS : 0),
             aimAt(playerDx(player), isPlayerHigher(player))
         );
     }
@@ -177,13 +183,7 @@ public final class VenusFireTrap implements PiranhaPlantFamilyEnemy {
 
     @Override
     public void placeHead(final Geometry head, final WorldOffset offset) {
-        head.setLocalScale(headFlippedHorizontally ? -1f : 1f, headFlippedVertically ? -1f : 1f, 1f);
-        placePart(
-            head,
-            headFlippedHorizontally ? offset.x() + spriteDimensions.width() : offset.x(),
-            headFlippedVertically ? offset.y() + spriteDimensions.height() : offset.y(),
-            offset.z()
-        );
+        placeFlipped(head, offset, headFlippedHorizontally, headFlippedVertically);
     }
 
     private Optional<LevelScenePlayer> closestPlayer() {

@@ -6,13 +6,16 @@ import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.object.level.effect.TailAttackFlashMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
+import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.animator.PiranhaPlantFamilyAnimator;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
+import house.x1337.app.smb3.model.game.enemy.CeilingPipeRules;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
+import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.util.CastCapable;
 
 import static com.jme3.scene.Spatial.CullHint.Always;
@@ -24,15 +27,22 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 import static house.x1337.app.smb3.enumeration.enemy.PiranhaPlantMode.GREEN;
 import static house.x1337.app.smb3.enumeration.enemy.PiranhaPlantState.HIDDEN;
+import static house.x1337.app.smb3.enumeration.enemy.PiranhaPlantState.OUT;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.lang.Math.abs;
 import static java.lang.Math.floor;
 
-public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
+/**
+ * A plant that comes out of a pipe. It grows upwards out of the pipe below its stamp, or, placed right under a ceiling
+ * pipe, hangs from it: it starts fully out, grows downwards, ignores the player's nearness and is drawn upside down.
+ * See kb/dynamic-entities.md, "Piranha Plant", "Hanging from a ceiling pipe".
+ */
+public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable, CeilingPipeRules {
     int ANIMATION_COUNTER_MASK = 255;
     int BOUNDING_BOX_LEFT_OFFSET = 2;
     int BOUNDING_BOX_TOP_OFFSET = 2;
     int BOUNDING_BOX_WIDTH = 12;
+    int CEILING_PIPE_ABOVE_STARTER_PIXELS = 2 * TILE_SPRITE_SIZE;
     int CENTRE_ON_PIPE_PIXELS = 8;
     int HEAD_FRAME_SHIFT = 3;
     int PART_SIZE_PIXELS = TILE_SPRITE_SIZE;
@@ -51,7 +61,11 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     int getHeadFrameIndex();
     void setHeadFrameIndex(int headFrameIndex);
     double getOriginY();
+    void setOriginY(double originY);
     int getRiseDistancePixels();
+    int getCeilingDropPixels();
+    boolean isHangingFromCeiling();
+    void setHangingFromCeiling(boolean hangingFromCeiling);
     boolean isKilled();
     void setKilled(boolean killed);
     void setPosition(PixelPosition position);
@@ -81,6 +95,7 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
         if (enemyAnimator instanceof PiranhaPlantFamilyAnimator<?, ? extends PiranhaPlantFamilyEnemy> animator) {
             final PiranhaPlantFamilyAnimator<?, PiranhaPlantFamilyEnemy> castedAnimator = checkedCast(animator);
             setSpawnedIntoScene(true);
+            takeUpPlacement();
 
             setSpriteGeometry(castedAnimator.buildSprite(this));
             setStemGeometry(castedAnimator.buildStemSprite(this));
@@ -95,6 +110,24 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     }
 
     <T extends EnemyAnimator<?, ? extends PiranhaPlantFamilyEnemy>> T getAnimator();
+
+    /**
+     * Takes the pipe it was placed by. Right under a ceiling pipe it hangs from it, fully out at the start of its
+     * cycle; otherwise it stays hidden in the pipe below. Either way its origin is where it is now.
+     */
+    default void takeUpPlacement() {
+        final PixelPosition position = getPosition();
+        final int starterX = (int) floor(position.x() - CENTRE_ON_PIPE_PIXELS);
+        final int starterY = (int) floor(position.y() - PIPE_TOP_BELOW_STARTER_PIXELS);
+        if (isUnderACeilingPipe(staticEnvironmentTiles(), starterX, starterY)) {
+            setHangingFromCeiling(true);
+            setPosition(position.plusY(
+                getCeilingDropPixels() - CEILING_PIPE_ABOVE_STARTER_PIXELS - PIPE_TOP_BELOW_STARTER_PIXELS
+            ));
+            setState(OUT);
+        }
+        setOriginY(getPosition().y());
+    }
 
     @Override
     default void motionUpdate() {
@@ -130,18 +163,18 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     }
 
     default void hideInPipe() {
-        if (getStateTimer() != 0 || isPlayerTooClose()) {
+        if (getStateTimer() != 0 || !isHangingFromCeiling() && isPlayerTooClose()) {
             return;
         }
         advanceState();
     }
 
     default void emerge() {
-        if (getPosition().y() <= getOriginY() - getRiseDistancePixels()) {
-            advanceState();
-            return;
+        if (isHangingFromCeiling()) {
+            lowerToOrigin();
+        } else {
+            raiseToTop();
         }
-        moveVertically(-RISE_SPEED_FIXED_POINT);
     }
 
     default void stayOut() {
@@ -153,11 +186,11 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     }
 
     default void retract() {
-        if (getPosition().y() + 1 >= getOriginY()) {
-            advanceState();
-            return;
+        if (isHangingFromCeiling()) {
+            raiseToTop();
+        } else {
+            lowerToOrigin();
         }
-        moveVertically(RISE_SPEED_FIXED_POINT);
     }
 
     default void advanceState() {
@@ -270,7 +303,8 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     }
 
     /**
-     * Places the head over the stem, both at the plant's X, in the baked layers' bucket behind the pipe.
+     * Places the head over the stem, both at the plant's X, in the baked layers' bucket behind the pipe. A plant
+     * hanging from a ceiling pipe has its head under its stem.
      */
     default void positionPlantSprites() {
         final Geometry head = getSpriteGeometry();
@@ -285,18 +319,29 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
             return;
         }
         final double top = getPosition().y();
-        final WorldOffset headOffset = partWorldOffset(top, Z_DEPTH_PIPE_PLANT);
-        final WorldOffset stemOffset = partWorldOffset(top + PART_SIZE_PIXELS, Z_DEPTH_PIPE_PLANT);
-        placeHead(head, headOffset);
-        placePart(stem, stemOffset.x(), stemOffset.y(), stemOffset.z());
+        final boolean hanging = isHangingFromCeiling();
+        placeHead(head, partWorldOffset(hanging ? top + PART_SIZE_PIXELS : top, Z_DEPTH_PIPE_PLANT));
+        placeFlipped(stem, partWorldOffset(hanging ? top : top + PART_SIZE_PIXELS, Z_DEPTH_PIPE_PLANT), false, hanging);
     }
 
-    /**
-     * Puts the head quad at its offset. The fire plant overrides it to flip the head alone; the stem is
-     * never flipped.
-     */
+    /** Puts the head quad at its offset, upside down when hanging. The fire plant overrides it to aim the head. */
     default void placeHead(final Geometry head, final WorldOffset offset) {
-        placePart(head, offset.x(), offset.y(), offset.z());
+        placeFlipped(head, offset, false, isHangingFromCeiling());
+    }
+
+    default void placeFlipped(
+        final Geometry part,
+        final WorldOffset offset,
+        final boolean horizontally,
+        final boolean vertically
+    ) {
+        part.setLocalScale(horizontally ? -1f : 1f, vertically ? -1f : 1f, 1f);
+        placePart(
+            part,
+            horizontally ? offset.x() + getSpriteDimensions().width() : offset.x(),
+            vertically ? offset.y() + getSpriteDimensions().height() : offset.y(),
+            offset.z()
+        );
     }
 
     default WorldOffset partWorldOffset(final double pixelTop, final float depth) {
@@ -312,6 +357,27 @@ public interface PiranhaPlantFamilyEnemy extends EnemyLevelObject, CastCapable {
     default void detach() {
         EnemyLevelObject.super.detach();
         detachPart(getStemGeometry());
+    }
+
+    private void raiseToTop() {
+        if (getPosition().y() <= getOriginY() - getRiseDistancePixels()) {
+            advanceState();
+            return;
+        }
+        moveVertically(-RISE_SPEED_FIXED_POINT);
+    }
+
+    private void lowerToOrigin() {
+        if (getPosition().y() + 1 >= getOriginY()) {
+            advanceState();
+            return;
+        }
+        moveVertically(RISE_SPEED_FIXED_POINT);
+    }
+
+    private Tile[][] staticEnvironmentTiles() {
+        final LevelSceneLayer layer = getGameEngine().getLevelScene().getStaticEnvironmentLayer();
+        return layer == null ? null : layer.getTiles();
     }
 
     private void moveVertically(final int yVelocityFixedPoint) {

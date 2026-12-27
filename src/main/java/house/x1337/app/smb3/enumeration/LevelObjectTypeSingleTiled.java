@@ -43,4 +43,35 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     private String picture;
     private Class<? extends LevelObject> instanceType;
     private ConfigurableVariant.VariantData variantData;
+
+    /**
+     * Whether an object of this type is solid to whatever walks, rises or falls into it: the solid dummy objects and
+     * the blocks, except the pressed switch and the warp note block, which the game never makes solid.
+     */
+    public boolean isSolid() {
+        return switch (this) {
+            case BRICK_BLOCK_NO_REWARD,
+                 BRICK_BLOCK_WITH_REWARD,
+                 BRICK_SWITCH_BLOCK_SPAWNER,
+                 EMPTY_BLOCK,
+                 NOTE_BLOCK_NO_REWARD,
+                 NOTE_BLOCK_WITH_REWARD,
+                 QUESTION_BLOCK,
+                 QUESTION_SWITCH_BLOCK_SPAWNER,
+                 SOLID_OBJECT,
+                 SWITCH_BLOCK,
+                 WALL_SPIKE,
+                 WOOD_BLOCK_NO_REWARD,
+                 WOOD_BLOCK_WITH_REWARD -> true;
+            case COIN_FLIPPING,
+                 FIRE_FLOWER,
+                 LAVA,
+                 NOTE_BLOCK_WARP,
+                 ONE_UP_MUSHROOM,
+                 PRESSED_SWITCH_BLOCK,
+                 STARMAN,
+                 SUPER_LEAF,
+                 SUPER_MUSHROOM -> false;
+        };
+    }
 }
