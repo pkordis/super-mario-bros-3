@@ -5,6 +5,11 @@ level's bounds (`Clipping`) and snapped to a whole screen pixel, on the grid eve
 `rendering.md`, "Screen-pixel grid"). The screen shake is added after the snap.
 
 - **Y** comes from `LevelSceneVerticalScroll` (bottom-locked, scrolls only while flying or climbing).
+- **Starting view:** a scene's rendering starter puts the view's bottom row on the starter's row at the start
+  (`LevelSceneVerticalScroll`, kept inside the level and under the viewport top). Without one the view starts at
+  the bottom. A view started above the bottom scrolls freely, keeping the player in its band, until it is back down,
+  then locks there, as the original does for a level whose start scroll is not the lowest. X is not taken from the
+  starter: the first frame puts the player at the screen's centre (`setTarget`, below).
 - **X** comes from `LevelSceneHorizontalScroll`, described below.
 - With neither set, as on the world map, the camera follows the target node on both axes.
 - In a scene that scrolls by itself, X comes from `LevelSceneAutoScroll` instead, and Y too under a camera timeline

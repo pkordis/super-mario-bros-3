@@ -2,11 +2,13 @@
   "GREEN": {
     "framesFolder": "green",
     "riseDistancePixels": 25,
-    "boundingBoxHeightPixels": 24
+    "boundingBoxHeightPixels": 24,
+    "ceilingDropPixels": 8
   },
   "RED": {
     "framesFolder": "red",
     "riseDistancePixels": 33,
-    "boundingBoxHeightPixels": 20
+    "boundingBoxHeightPixels": 20,
+    "ceilingDropPixels": 16
   }
 }

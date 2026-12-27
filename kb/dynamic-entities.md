@@ -86,3 +86,4 @@
 - [Enemy placements in pixels (SMB3-84, 2026-11)](dynamic-entities/29-enemy-placements-in-pixels.md)
 - [Goomba pipe - `CFIRE_GOOMBAPIPE_L` / `_R` (SMB3-87, 2026-11)](dynamic-entities/30-goomba-pipe-cfiregoombapipel-r.md)
 - [Who reacts to a block bump (research, SMB3-82)](dynamic-entities/31-who-reacts-to-a-block-bump.md)
+- [Buzzy Beetle - `OBJ_BUZZYBEATLE = $70` and `OBJ_TWIRLINGBUZZY = $68` (SMB3-132, 2026-12)](dynamic-entities/32-buzzy-beetle.md)

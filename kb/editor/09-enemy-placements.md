@@ -34,7 +34,11 @@ pixel, and the game spawns it exactly there (`kb/dynamic-entities.md`, "Enemy pl
   arrow keys are left to the scroll pane (the key actions are disabled).
 - **Drawing:** the NPC layer's tiles are drawn as before, then each enemy as one assembled image at its pixel box
   times `TILE_SCALE` (`EnemyImages` keeps one image per stamp instance; a re-saved stamp is a new instance). Only the
-  enemies whose box meets the repainted area are drawn.
+  enemies whose box meets the repainted area are drawn. A Buzzy Beetle right under a solid tile is drawn, and
+  previewed, upside down (`kb/dynamic-entities.md`, "Buzzy Beetle"). So is a Piranha Plant or Venus Fire Trap
+  whose stamp's top row sits right under a `PIPE_TERMINATION_PART` tile of the static environment: the pixel one above
+  the stamp's top, in the rendering starter's column (`CeilingPipeRules`, shared with the game; see
+  `kb/dynamic-entities.md`, "Piranha Plant", "Hanging from a ceiling pipe").
 - **Scene edits:** a resize moves the enemies down by the rows added at the top (up by the rows removed), like every
   other object, and drops those whose rendering starter falls outside. `findContentCutBy` reports an enemy by its
   rendering starter cell, in the NPC layer's group. Clear Level Scene removes them. Re-routing an imported scene keeps

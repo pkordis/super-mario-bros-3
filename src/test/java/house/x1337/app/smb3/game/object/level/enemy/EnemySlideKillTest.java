@@ -29,7 +29,7 @@ import org.mockito.MockedStatic;
 import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_100;
-import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaState.KILLED;
+import static house.x1337.app.smb3.enumeration.enemy.ShellBearingEnemyState.KILLED;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 import static org.assertj.core.api.Assertions.assertThat;

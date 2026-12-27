@@ -6,6 +6,13 @@
     "stampRows": 0,
     "stampColumns": 0
   },
+  "BUZZY_BEETLE": {
+    "label": "Buzzy Beetle",
+    "instanceType": "house.x1337.app.smb3.game.object.level.enemy.buzzybeetle.BuzzyBeetle",
+    "category": "ENEMY",
+    "stampRows": 0,
+    "stampColumns": 0
+  },
   "DRY_BONES": {
     "label": "Dry Bones",
     "instanceType": "house.x1337.app.smb3.game.object.level.enemy.drybones.DryBones",

@@ -295,6 +295,53 @@ class LevelSceneVerticalScrollTest {
         // Verify
         assertThat(scroll.getViewTop()).isEqualTo(8 * 16);
     }
+
+    @Test
+    @DisplayName("A rendering starter starts the view with its bottom row on the starter's row")
+    void aRenderingStarterSetsTheStartingView() {
+        // Prepare - 20 rows, the starter on row 14: the 12-row view spans rows 3 to 14
+        final LevelSceneVerticalScroll scroll = scrollWithRenderingStarter(14, null);
+
+        // Execute & Verify
+        assertThat(scroll.getViewTop()).isEqualTo(3 * 16);
+        assertThat(scroll.interpolate(0.5)).as("Nothing to ease from").isCloseTo(scroll.getCameraY(),
+            within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("Started above the bottom, the view follows the player down and locks at the bottom")
+    void aViewStartedAboveTheBottomEasesDown() {
+        // Prepare
+        final LevelSceneVerticalScroll scroll = scrollWithRenderingStarter(14, null);
+
+        // Execute
+        for (int tick = 0; tick < 100; tick++) {
+            scroll.update(6f, false);
+        }
+        scroll.update(15f, false);
+
+        // Verify
+        assertThat(scroll.getViewTop()).as("Locked at the bottom once there").isEqualTo(128);
+    }
+
+    @Test
+    @DisplayName("A rendering starter too high for a whole view starts it at the level's top or the viewport top")
+    void aRenderingStarterIsKeptInsideTheLevel() {
+        // Execute & Verify
+        assertThat(scrollWithRenderingStarter(2, null).getViewTop()).as("The level's top").isZero();
+        assertThat(scrollWithRenderingStarter(2, 4).getViewTop()).as("The viewport top").isEqualTo(4 * 16);
+        assertThat(scrollWithRenderingStarter(19, null).getViewTop()).as("The bottom row").isEqualTo(128);
+    }
+
+    private LevelSceneVerticalScroll scrollWithRenderingStarter(final int row, final Integer viewportTopRow) {
+        final LevelScene levelScene = mock(LevelScene.class);
+        when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, ROWS));
+        when(levelScene.getRenderingStarter()).thenReturn(of(0, row));
+        if (viewportTopRow != null) {
+            when(levelScene.getViewportTop()).thenReturn(of(0, viewportTopRow));
+        }
+        return new LevelSceneVerticalScroll(levelScene);
+    }
     private LevelSceneVerticalScroll scrollWithViewportTop(final int row) {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, ROWS));

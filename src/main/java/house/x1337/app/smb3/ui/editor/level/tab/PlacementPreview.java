@@ -138,9 +138,10 @@ final class PlacementPreview implements GridBoxDrawing {
 
     private Preview enemyPreview(final EnemyStamp enemy, final EnemyPlacement placement) {
         final BufferedImage image = enemyImages.of(enemy);
+        final boolean upsideDown = tab.isDrawnUpsideDown(enemy, placement);
         return new Preview(
             enemy.boundsOf(placement),
-            (graphics, box) -> graphics.drawImage(image, box.x, box.y, box.width, box.height, null)
+            (graphics, box) -> drawImageIn(graphics, image, box, upsideDown)
         );
     }
 
