@@ -121,7 +121,9 @@ emerging at 75, out at 100, retracting at 148 (`PiranhaPlantCeilingTest`).
 **Drawing:** the stem is drawn over the head, both V-flipped (`placeFlipped`); the ROM writes `SPR_VFLIP` into
 the stem's attributes and leaves the plain plant's head flipped by `Objects_FlipBits` (prg005.asm:1359-1427). The
 pipe layer still covers the part inside the pipe, so the ROM's mask sprites and blank stem frames (`Frame += 2`) need
-no port here either.
+no port here either. Both quads are flipped by a negative Y scale, which reverses the quad's winding, so both need face culling off:
+the head gets it from `EnemyAnimator#buildSprite`, the stem from `PiranhaPlantFamilyAnimator#buildStemSprite`. The
+stem was once built with culling on and vanished on every hanging plant (fixed 2026-12).
 
 **Kept as in the ROM:** the bounding box is not flipped. `Object_CalcBoundBox` (prg000.asm) adds the box offsets to
 the sprite Y whatever the flip bits, so a hanging plant hurts from `Y + 2` down 24 (green) or 20 (red) px: the

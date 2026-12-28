@@ -14,26 +14,33 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_GENTLE_FALLING_HIGH;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_GENTLE_FALLING_LOW;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_GENTLE_RISING_HIGH;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_STEEP_FALLING;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_STEEP_RISING;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_GENTLE_FALLING_HIGH;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_GENTLE_FALLING_LOW;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_GENTLE_RISING_HIGH;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_GENTLE_RISING_LOW;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_STEEP_FALLING;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_STEEP_RISING;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_HIGH;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_LOW;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_HIGH;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_LOW;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_FALLING;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_RISING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_FALLING_HIGH;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_FALLING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_RISING_HIGH;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_FALLING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_RISING;
 import static java.lang.Math.min;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assumptions.assumingThat;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @TestInstance(PER_CLASS)
-class SlopeProfileTest {
+class RampProfileTest {
     Stream<Arguments> shapes() {
         return Stream.of(
             arguments(STEEP_RISING, true, true, -3, 5),
@@ -56,11 +63,22 @@ class SlopeProfileTest {
         );
     }
 
+    Stream<Arguments> ceilingRampTypes() {
+        return Stream.of(
+            arguments(SOLID_CEILING_RAMP_STEEP_RISING, STEEP_RISING),
+            arguments(SOLID_CEILING_RAMP_STEEP_FALLING, STEEP_FALLING),
+            arguments(SOLID_CEILING_RAMP_GENTLE_RISING_LOW, GENTLE_RISING_LOW),
+            arguments(SOLID_CEILING_RAMP_GENTLE_RISING_HIGH, GENTLE_RISING_HIGH),
+            arguments(SOLID_CEILING_RAMP_GENTLE_FALLING_HIGH, GENTLE_FALLING_HIGH),
+            arguments(SOLID_CEILING_RAMP_GENTLE_FALLING_LOW, GENTLE_FALLING_LOW)
+        );
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
     @DisplayName("A ramp's shape gives its direction, steepness, pull on the player and uphill walking speed")
     void aShapeGivesItsSlope(
-        final SlopeProfile profile,
+        final RampProfile profile,
         final boolean risesToTheRight,
         final boolean steep,
         final int playerPull,
@@ -89,7 +107,7 @@ class SlopeProfileTest {
     @MethodSource("walkAnimationRates")
     @DisplayName("An enemy's walk cycle runs faster uphill and slower downhill, more so on a steep slope")
     void walkAnimationRates(
-        final SlopeProfile profile,
+        final RampProfile profile,
         final int movingRight,
         final int movingLeft
     ) {
@@ -102,28 +120,69 @@ class SlopeProfileTest {
     @DisplayName("Each ramp tile type has its own slope shape")
     void eachRampTypeHasItsShape(
         final TileType type,
-        final SlopeProfile profile
+        final RampProfile profile
     ) {
-        assertThat(type.findSlopeProfile()).contains(profile);
+        assertThat(type.findRampProfile()).contains(profile);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("ceilingRampTypes")
+    @DisplayName("Each ceiling ramp tile type has its own underside shape, and no floor slope")
+    void eachCeilingRampTypeHasItsShape(
+        final TileType type,
+        final RampProfile profile
+    ) {
+        assumingThat(
+            type::isCeilingRamp,
+            () -> assertThat(type.findRampProfile()).contains(profile)
+        );
+        assumingThat(
+            () -> !type.isCeilingRamp(),
+            () -> assertThat(type.findRampProfile()).isEmpty()
+        );
+    }
+
+    @Test
+    @DisplayName("Only the ceiling ramp tile types have an underside, one type for each shape")
+    void onlyCeilingRampTypesHaveAnUnderside() {
+        // Execute
+        final List<RampProfile> undersides = Arrays
+            .stream(TileType.values())
+            .filter(TileType::isCeilingRamp)
+            .flatMap(type -> type.findRampProfile().stream())
+            .toList();
+
+        // Verify
+        assertThat(undersides).containsExactlyInAnyOrder(RampProfile.values());
+    }
+
+    @Test
+    @DisplayName("A ceiling ramp's pixel is solid at or above its underside, in level pixels or within the tile")
+    void ceilingSolidityFollowsTheUnderside() {
+        assertThat(STEEP_FALLING.isCeilingSolidAt(4, 5)).as("Below the underside").isFalse();
+        assertThat(STEEP_FALLING.isCeilingSolidAt(4, 4)).as("On the underside").isTrue();
+        assertThat(STEEP_FALLING.isCeilingSolidAt(4, 0)).as("The top row").isTrue();
+        assertThat(STEEP_FALLING.isCeilingSolidAt(16 * 3 + 4, 16 * 5 + 6)).as("In level pixels").isFalse();
     }
 
     @Test
     @DisplayName("Only the ramp tile types have a slope, one type for each shape")
     void onlyRampTypesHaveASlope() {
         // Execute
-        final List<SlopeProfile> slopes = Arrays
+        final List<RampProfile> slopes = Arrays
             .stream(TileType.values())
-            .flatMap(type -> type.findSlopeProfile().stream())
+            .filter(TileType::isCeilingRamp)
+            .flatMap(type -> type.findRampProfile().stream())
             .toList();
 
         // Verify
-        assertThat(slopes).containsExactlyInAnyOrder(SlopeProfile.values());
+        assertThat(slopes).containsExactlyInAnyOrder(RampProfile.values());
     }
 
     @ParameterizedTest
-    @EnumSource(SlopeProfile.class)
+    @EnumSource(RampProfile.class)
     @DisplayName("A surface only ever goes one way and keeps within a pixel of the line's highest point in each column")
-    void theSurfaceFollowsItsLine(final SlopeProfile profile) {
+    void theSurfaceFollowsItsLine(final RampProfile profile) {
         for (int column = 0; column < TILE_SPRITE_SIZE; column++) {
             final double lineDepth = min(profile.idealSurfaceDepthAt(column), profile.idealSurfaceDepthAt(column + 1));
             assertThat((double) profile.surfaceDepthAt(column))
@@ -157,7 +216,7 @@ class SlopeProfileTest {
     }
 
     private void assertLine(
-        final SlopeProfile profile,
+        final RampProfile profile,
         final double left,
         final double middle,
         final double right

@@ -20,7 +20,6 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
-import static java.lang.Math.floorDiv;
 
 /**
  * The enemies placed in a level scene's NPC layer. The placing itself is shared with the world map; a level scene
@@ -82,13 +81,13 @@ public interface EnemyStampCapabilities extends PixelAreaCapabilities, EnemyPlac
     }
 
     /**
-     * Whether the cell just above the placement's top centre pixel holds a solid tile: a solid block on the interactive
-     * objects layer, or else a solid tile of the static environment, as {@link LevelObjectService#isSolid} tells.
+     * Whether the cell just above the placement's cell holds a solid tile: a solid block on the interactive objects
+     * layer, or else a solid tile of the static environment, as {@link LevelObjectService#isSolid} tells.
      */
     default boolean isSolidTileAbove(final EnemyPlacement placement) {
         final List<LevelSceneLayer> layers = getLayers();
-        final int column = floorDiv(placement.x() + TILE_SPRITE_SIZE / 2, TILE_SPRITE_SIZE);
-        final int row = floorDiv(placement.y() - 1, TILE_SPRITE_SIZE);
+        final int column = placement.rendererCell().x();
+        final int row = placement.rendererCell().y() - 1;
         if (layers == null || row < 0 || column < 0) {
             return false;
         }

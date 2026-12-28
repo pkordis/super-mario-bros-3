@@ -35,6 +35,7 @@ public sealed interface LevelScenePlayerCapabilities
     /**
      * Places the player on the scene's spawn point. A scene reached only through a pipe may have none: the pipe exit
      * then places the player straight after the build, so the player starts at the scene's top-left until it does.
+     * A player who comes down on a slope from the spawn point starts sliding.
      *
      * @return the starting position, at rest
      */
@@ -50,6 +51,7 @@ public sealed interface LevelScenePlayerCapabilities
         // Initialize previous position to match so the first interpolated
         // frame doesn't lerp from the origin.
         position.snapshotPrevious();
+        getRuntimeState().setSpawnSlidePending(true);
         return position;
     }
 

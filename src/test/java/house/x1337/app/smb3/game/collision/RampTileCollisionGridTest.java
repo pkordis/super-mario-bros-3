@@ -23,9 +23,11 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
 import static house.x1337.app.smb3.enumeration.TileType.PANEL_WALKABLE_TOP;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
+import static house.x1337.app.smb3.enumeration.TileType.SOLID_CEILING_RAMP_STEEP_FALLING;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID_RAMP_GENTLE_RISING_LOW;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_FALLING;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.mockito.ArgumentMatchers.any;
@@ -77,6 +79,24 @@ class RampTileCollisionGridTest {
 
         // Verify
         assertThat(grid.findSlopeAt(of(0, 0))).contains(GENTLE_RISING_LOW);
+    }
+
+    @Test
+    @DisplayName("A ceiling ramp tile takes the underside of its type, is no floor ramp, and is ground and ceiling")
+    void aCeilingRampTypeMakesASlopedUnderside() {
+        // Prepare
+        final LevelScene levelScene = sceneWith(tile(4, SOLID_CEILING_RAMP_STEEP_FALLING));
+        final GameEngine gameEngine = mock(GameEngine.class);
+        when(gameEngine.getLevelScene()).thenReturn(levelScene);
+
+        // Execute
+        final StaticEnvironmentCollisionGrid grid = levelScene.toCollisionGrid(gameEngine);
+
+        // Verify
+        assertThat(grid.findCeilingSlopeAt(of(0, 0))).contains(STEEP_FALLING);
+        assertThat(grid.isRampAt(of(0, 0))).as("Not a floor ramp").isFalse();
+        assertThat(grid.isGroundSolidTile(of(0, 0))).as("Ground to what lands on it").isTrue();
+        assertThat(grid.isWallOrCeilingSolidTile(of(0, 0))).as("A ceiling to a rising object").isTrue();
     }
 
     @Test

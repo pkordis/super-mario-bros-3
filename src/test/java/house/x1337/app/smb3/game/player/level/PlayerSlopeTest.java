@@ -22,6 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 
 import java.util.stream.Stream;
@@ -38,6 +39,7 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_DOWN;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
+import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_UP;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -514,6 +516,93 @@ class PlayerSlopeTest {
     }
 
     @Test
+    @DisplayName("A player spawned on a slope slides downhill with nothing held")
+    void aPlayerSpawnedOnASlopeSlides() {
+        // Prepare - spawned on the top of the way down
+        final LevelScenePlayer player = builtOn(steepHill, NORMAL, 15 * TILE_SPRITE_SIZE - 6);
+        final PlayerRuntimeState runtimeState = player.getRuntimeState();
+        holding(player);
+
+        // Execute & Verify
+        player.updateFrame();
+        assertThat(runtimeState.isSliding()).as("Sliding").isTrue();
+        assertThat(runtimeState.getMovement()).isEqualTo(SLIDING);
+        assertThat(player.getPosition().getDX()).as("The first frame: pull 3, friction 1").isCloseTo(2 / 16.0,
+            within(TOLERANCE));
+        double previousDX = player.getPosition().getDX();
+        for (int frame = 0; frame < 10; frame++) {
+            player.updateFrame();
+            assertThat(player.getPosition().getDX()).as("Frame %d: speeds up", frame).isGreaterThan(previousDX);
+            previousDX = player.getPosition().getDX();
+        }
+    }
+
+    @Test
+    @DisplayName("A player spawned above a slope starts sliding on the frame it lands")
+    void aPlayerSpawnedAboveASlopeSlidesOnceLanded() {
+        // Prepare - 20 px above the ramp's surface under the centre
+        final LevelScenePlayer player = builtOn(steepHill, NORMAL, 11 * TILE_SPRITE_SIZE);
+        final PlayerRuntimeState runtimeState = player.getRuntimeState();
+        player.getPosition().setY(player.getPosition().getY() - 20);
+        player.getRuntimeState().setTo(FALLING);
+        holding(player);
+
+        // Execute
+        int frames = 0;
+        while (!runtimeState.isSliding() && frames < 30) {
+            player.updateFrame();
+            assertThat(runtimeState.isSliding() || runtimeState.isInAir())
+                .as("Frame %d: in the air until it slides", frames)
+                .isTrue();
+            frames++;
+        }
+
+        // Verify
+        assertThat(runtimeState.isSliding()).as("Sliding once landed").isTrue();
+        assertThat(runtimeState.isInAir()).isFalse();
+        assertThat(runtimeState.isSpawnSlidePending()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A player spawned on flat ground stands, with no slide left waiting")
+    void aPlayerSpawnedOnTheFlatDoesNotSlide() {
+        // Prepare
+        final LevelScenePlayer player = builtOn(steepHill, NORMAL, 2 * TILE_SPRITE_SIZE);
+        holding(player);
+
+        // Execute
+        player.updateFrame();
+
+        // Verify
+        assertThat(player.getRuntimeState().isSliding()).isFalse();
+        assertThat(player.getRuntimeState().isSpawnSlidePending()).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {HANDLER_LEFT, HANDLER_RIGHT, HANDLER_UP})
+    @DisplayName("Left, right or up ends a spawn's slide, and letting go does not start it again")
+    void aDirectionEndsTheSpawnSlide(final String handler) {
+        // Prepare - sliding from the spawn
+        final LevelScenePlayer player = builtOn(steepHill, NORMAL, 15 * TILE_SPRITE_SIZE - 6);
+        final PlayerRuntimeState runtimeState = player.getRuntimeState();
+        holding(player);
+        for (int frame = 0; frame < 5; frame++) {
+            player.updateFrame();
+        }
+        assertThat(runtimeState.isSliding()).isTrue();
+
+        // Execute & Verify
+        holding(player, handler);
+        player.updateFrame();
+        assertThat(runtimeState.isSliding()).as("Pressed").isFalse();
+        holding(player);
+        for (int frame = 0; frame < 3; frame++) {
+            player.updateFrame();
+            assertThat(runtimeState.isSliding()).as("Frame %d after letting go", frame).isFalse();
+        }
+    }
+
+    @Test
     @DisplayName("Down on flat ground still ducks")
     void downOnTheFlatDucks() {
         // Prepare
@@ -552,6 +641,18 @@ class PlayerSlopeTest {
         final PlayerMode mode,
         final double x
     ) {
+        final LevelScenePlayer player = builtOn(terrain, mode, x);
+        // Put down by hand, not spawned: no slide waits for the landing
+        player.getRuntimeState().setSpawnSlidePending(false);
+        return player;
+    }
+
+    /** A player as the scene build leaves it, spawned at {@code x} on the surface. */
+    private LevelScenePlayer builtOn(
+        final SlopeTerrain terrain,
+        final PlayerMode mode,
+        final double x
+    ) {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getSpawnPoint()).thenReturn(of(0, 0));
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(terrain.columns(), terrain.rowCount()));
@@ -583,7 +684,7 @@ class PlayerSlopeTest {
         final String... handlers
     ) {
         final PlayerInputHandler inputHandler = player.getInputHandler();
-        for (final String handler : new String[] {HANDLER_LEFT, HANDLER_RIGHT, HANDLER_DOWN, HANDLER_RUN}) {
+        for (final String handler : new String[] {HANDLER_LEFT, HANDLER_RIGHT, HANDLER_UP, HANDLER_DOWN, HANDLER_RUN}) {
             when(inputHandler.isActive(handler)).thenReturn(false);
         }
         for (final String handler : handlers) {

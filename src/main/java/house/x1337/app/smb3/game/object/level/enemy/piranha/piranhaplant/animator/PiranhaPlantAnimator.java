@@ -37,13 +37,8 @@ public final class PiranhaPlantAnimator
         return head;
     }
 
-    public Geometry buildStemSprite(final PiranhaPlant piranhaPlant) {
-        final Geometry stem = fromTexture(
-            piranhaPlant.getAssetManager(),
-            assetsFor(piranhaPlant).stem(),
-            piranhaPlant.getSpriteDimensions()
-        );
-        stem.setQueueBucket(Transparent);
-        return stem;
+    @Override
+    public Texture stemTexture(final PiranhaPlant piranhaPlant) {
+        return assetsFor(piranhaPlant).stem();
     }
 }

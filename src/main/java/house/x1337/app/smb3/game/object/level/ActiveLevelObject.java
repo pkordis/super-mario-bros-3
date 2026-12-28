@@ -195,7 +195,7 @@ public interface ActiveLevelObject extends LevelObject, SlopeFollowingCapable, G
     /**
      * @param proposed the position the object is about to move to
      * @return {@code true} if its leading edge (right when travelling right, left otherwise) would enter a solid tile
-     *         there. A ramp, and the ground a ramp leads up onto, is not a wall.
+     *         there. A ramp, the ground a ramp leads up onto, and a ceiling ramp are not walls.
      */
     default boolean isWallAhead(final PixelPosition proposed) {
         final int midRow = getPosition().plusY(BODY_SIZE_PIXELS / 2.0).row();
@@ -205,6 +205,7 @@ public interface ActiveLevelObject extends LevelObject, SlopeFollowingCapable, G
             : proposed.column();
         final Coordinates cell = Coordinates.of(leadingColumn, midRow);
         return getCollisionGrid().isWallOrCeilingSolidTile(cell)
+            && !getCollisionGrid().isCeilingRampAt(cell)
             && !getCollisionGrid().isClimbableFromTheSide(cell, movingRight);
     }
 

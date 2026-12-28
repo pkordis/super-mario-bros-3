@@ -2,6 +2,7 @@ package house.x1337.app.smb3.util.factory;
 
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.ScrollMode;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -32,6 +33,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
 import static house.x1337.app.smb3.enumeration.ScrollMode.X_AXIS_AUTO_SLOW;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE;
@@ -43,8 +45,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * A scene's scroll mode and camera timeline travel from the editor tab to the {@link LevelScene}, into the stored
- * {@link LevelSceneRecord}, back out to a scene and into a new tab, the way a save and a reload take them.
+ * A scene's scroll mode, camera timeline and vertical scroll mode travel from the editor tab to the {@link LevelScene},
+ * into the stored {@link LevelSceneRecord}, back out to a scene and into a new tab, the way a save and a reload take
+ * them.
  */
 @TestInstance(PER_CLASS)
 class ScrollModeStorageTest {
@@ -165,6 +168,47 @@ class ScrollModeStorageTest {
         assertThat(loaded.getCameraTimeline()).isNull();
         verify(target).setScrollMode(PLAYER_DRIVEN);
         verify(target).setCameraTimeline(null);
+    }
+
+    @ParameterizedTest
+    @EnumSource(VerticalScrollMode.class)
+    @DisplayName("The vertical scroll mode survives the scene, the record and the reload")
+    void theVerticalScrollModeSurvivesSaveAndReload(final VerticalScrollMode mode) {
+        // Prepare
+        final LevelSceneEditorTab source = tab(PLAYER_DRIVEN, null);
+        when(source.getVerticalScrollMode()).thenReturn(mode);
+
+        // Execute
+        final LevelScene saved = LevelSceneEditorTabFactory.fromLevelSceneEditor(source);
+        final LevelSceneRecord stored = converter.toLevelSceneRecord(saved);
+        final LevelScene loaded = converter.toLevelScene(stored);
+        final LevelSceneEditorTab target = newTab();
+        LevelSceneEditorTabFactory.fromScene(loaded);
+
+        // Verify
+        assertThat(saved.getVerticalScrollMode()).isEqualTo(mode);
+        assertThat(stored.getVerticalScrollMode()).isEqualTo(mode);
+        assertThat(loaded.getVerticalScrollMode()).isEqualTo(mode);
+        verify(target).setVerticalScrollMode(mode);
+    }
+
+    @Test
+    @DisplayName("A record stored without a vertical scroll mode, and an imported scene, scroll freely")
+    void noVerticalScrollModeIsFree() {
+        // Prepare
+        final LevelSceneRecord legacy = record(PLAYER_DRIVEN, null);
+        legacy.setVerticalScrollMode(null);
+        final LevelSceneEditorTab target = newTab();
+
+        // Execute
+        final LevelSceneRecord normalized = converter.normalize(legacy);
+        final LevelScene loaded = converter.toLevelScene(legacy);
+        LevelSceneEditorTabFactory.fromImport(new TileImportResult(new Tile[ROWS][COLUMNS], ROWS, COLUMNS, List.of()));
+
+        // Verify
+        assertThat(normalized.getVerticalScrollMode()).isEqualTo(FREE);
+        assertThat(loaded.getVerticalScrollMode()).isEqualTo(FREE);
+        verify(target).setVerticalScrollMode(FREE);
     }
 
     @Test

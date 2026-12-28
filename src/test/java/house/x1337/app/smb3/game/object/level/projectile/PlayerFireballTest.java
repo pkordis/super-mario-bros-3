@@ -11,7 +11,7 @@ import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +26,8 @@ import java.util.function.Function;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
 import static house.x1337.app.smb3.enumeration.SoundEffect.KOOPA_SHELL;
 import static house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject.FIREBALL_HIT_BOX;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_RISING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_FALLING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_RISING;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -293,6 +294,25 @@ class PlayerFireballTest {
         assertThat(fireball.getYVelocity()).isEqualTo(-5);
     }
 
+    @Test
+    @DisplayName("A ceiling ramp absorbs it on its first tick inside, below its underside or not")
+    void aCeilingRampAbsorbsItAtOnce() {
+        // Prepare - a ceiling ramp falling to the right: at column 8 the underside is 8 px down
+        final LevelObject ceilingRamp = mock(LevelObject.class);
+        when(ceilingRamp.findCeilingSlopeProfile()).thenReturn(Optional.of(STEEP_FALLING));
+        terrain(cell -> cell.x() == 2 && cell.y() == 5 ? ceilingRamp : null);
+        final PlayerFireball inside = fireballWithTestPointAt(2 * TILE + 8, 5 * TILE + 4, true);
+        final PlayerFireball below = fireballWithTestPointAt(2 * TILE + 8, 5 * TILE + 12, true);
+
+        // Execute
+        final boolean insideAbsorbed = inside.isAbsorbedByTheWorld(grid);
+        final boolean belowAbsorbed = below.isAbsorbedByTheWorld(grid);
+
+        // Verify
+        assertThat(insideAbsorbed).isTrue();
+        assertThat(belowAbsorbed).isTrue();
+    }
+
     // -------------------------------------------------------------------------
     // Objects
     // -------------------------------------------------------------------------
@@ -462,7 +482,7 @@ class PlayerFireballTest {
         return solid;
     }
 
-    private LevelObject ramp(final SlopeProfile profile) {
+    private LevelObject ramp(final RampProfile profile) {
         final LevelObject ramp = mock(LevelObject.class);
         when(ramp.findSlopeProfile()).thenReturn(Optional.of(profile));
         return ramp;

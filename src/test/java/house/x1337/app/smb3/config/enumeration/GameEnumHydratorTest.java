@@ -12,6 +12,7 @@ import house.x1337.app.smb3.enumeration.ScrollMode;
 import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.ToadHouseType;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.enumeration.VirtualLevelObjectType;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.enumeration.WoodenPlatformBehaviour;
@@ -25,7 +26,7 @@ import house.x1337.app.smb3.game.engine.fade.FadeProfile;
 import house.x1337.app.smb3.game.level.completion.FireworksFade;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -109,7 +110,7 @@ class GameEnumHydratorTest {
         assertThat(BrowseTableOwner.Field.fromColumnIndex(1)).isEqualTo(BrowseTableOwner.Field.TITLE);
         assertThat(LevelCompletionCardType.STAR.getStatusBarPath()).isEqualTo("classpath:/hud/card/star.png");
         assertThat(FireworksFade.MIDDLE.getStep()).isEqualTo(1);
-        assertThat(SlopeProfile.STEEP_FALLING.surfaceDepthAt(15)).isEqualTo(15);
+        assertThat(RampProfile.STEEP_FALLING.surfaceDepthAt(15)).isEqualTo(15);
     }
 
     @Test
@@ -199,10 +200,11 @@ class GameEnumHydratorTest {
             PortalType.class,
             PiranhaPlantMode.class,
             ScrollMode.class,
-            SlopeProfile.class,
+            RampProfile.class,
             SoundEffect.class,
             TileType.class,
             ToadHouseType.class,
+            VerticalScrollMode.class,
             VirtualLevelObjectType.class,
             VirtualObjectType.class,
             WorldMapLayerType.class,

@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.enumeration;
 
 import house.x1337.app.smb3.annotation.GameEnum;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_HIGH;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_FALLING_LOW;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_HIGH;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.GENTLE_RISING_LOW;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_FALLING;
-import static house.x1337.app.smb3.model.game.collision.SlopeProfile.STEEP_RISING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_FALLING_HIGH;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_FALLING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_RISING_HIGH;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.GENTLE_RISING_LOW;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_FALLING;
+import static house.x1337.app.smb3.model.game.collision.RampProfile.STEEP_RISING;
 
 /**
  * What a tile is, which decides how it collides and the layer it is painted on. The constants are grouped by kind, and
@@ -60,6 +60,12 @@ public enum TileType {
     SOLID_RAMP_GENTLE_RISING_HIGH,
     SOLID_RAMP_GENTLE_FALLING_HIGH,
     SOLID_RAMP_GENTLE_FALLING_LOW,
+    SOLID_CEILING_RAMP_STEEP_RISING,
+    SOLID_CEILING_RAMP_STEEP_FALLING,
+    SOLID_CEILING_RAMP_GENTLE_RISING_LOW,
+    SOLID_CEILING_RAMP_GENTLE_RISING_HIGH,
+    SOLID_CEILING_RAMP_GENTLE_FALLING_HIGH,
+    SOLID_CEILING_RAMP_GENTLE_FALLING_LOW,
 
     // Enemy
     ENEMY_PART,
@@ -182,15 +188,19 @@ public enum TileType {
             .toList();
     }
 
-    public Optional<SlopeProfile> findSlopeProfile() {
+    public Optional<RampProfile> findRampProfile() {
         return Optional.ofNullable(switch (this) {
-            case SOLID_RAMP_STEEP_RISING -> STEEP_RISING;
-            case SOLID_RAMP_STEEP_FALLING -> STEEP_FALLING;
-            case SOLID_RAMP_GENTLE_RISING_LOW -> GENTLE_RISING_LOW;
-            case SOLID_RAMP_GENTLE_RISING_HIGH -> GENTLE_RISING_HIGH;
-            case SOLID_RAMP_GENTLE_FALLING_HIGH -> GENTLE_FALLING_HIGH;
-            case SOLID_RAMP_GENTLE_FALLING_LOW -> GENTLE_FALLING_LOW;
+            case SOLID_RAMP_STEEP_RISING, SOLID_CEILING_RAMP_STEEP_RISING -> STEEP_RISING;
+            case SOLID_RAMP_STEEP_FALLING, SOLID_CEILING_RAMP_STEEP_FALLING -> STEEP_FALLING;
+            case SOLID_RAMP_GENTLE_RISING_LOW, SOLID_CEILING_RAMP_GENTLE_RISING_LOW -> GENTLE_RISING_LOW;
+            case SOLID_RAMP_GENTLE_RISING_HIGH, SOLID_CEILING_RAMP_GENTLE_RISING_HIGH -> GENTLE_RISING_HIGH;
+            case SOLID_RAMP_GENTLE_FALLING_HIGH, SOLID_CEILING_RAMP_GENTLE_FALLING_HIGH -> GENTLE_FALLING_HIGH;
+            case SOLID_RAMP_GENTLE_FALLING_LOW, SOLID_CEILING_RAMP_GENTLE_FALLING_LOW -> GENTLE_FALLING_LOW;
             default -> null;
         });
+    }
+
+    public boolean isCeilingRamp() {
+        return this.name().startsWith("SOLID_CEILING_RAMP");
     }
 }

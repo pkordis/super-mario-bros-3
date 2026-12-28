@@ -31,7 +31,6 @@ import java.util.stream.Stream;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.ROTO_DISC;
-import static java.util.Collections.unmodifiableMap;
 
 @Slf4j
 @Getter
@@ -130,8 +129,7 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
         getPlacements().add(new PlacedEnemy(
             stamp.get().getEnemyType(),
             placement.rendererCell(),
-            dataOf(stamp.get()),
-            placement.offsetInCell()
+            dataOf(stamp.get())
         ));
         if (stamp.get().getEnemyType() == ROTO_DISC) {
             buildRotoDiscHub(stamp.get(), placement.rendererCell());
@@ -147,7 +145,7 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
     }
 
     private Map<String, Object> dataOf(final EnemyStamp stamp) {
-        return stamp.getData() == null ? Map.of() : unmodifiableMap(new HashMap<>(stamp.getData()));
+        return stamp.getData() == null ? Map.of() : Map.copyOf(stamp.getData());
     }
 
     /**
@@ -169,7 +167,6 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
         data.put(MODE_ATTRIBUTE, enemyType.getMode().name());
         levelObject.configure(new LevelObjectData(data));
         if (levelObject instanceof final EnemyLevelObject enemyLevelObject) {
-            enemyLevelObject.shiftPosition(placement.getOffsetInCell());
             enemyLevelObject.setBaseDepth(depthAllocator.next());
             spawnEnemy(enemyLevelObject);
             placement.markSpawned();

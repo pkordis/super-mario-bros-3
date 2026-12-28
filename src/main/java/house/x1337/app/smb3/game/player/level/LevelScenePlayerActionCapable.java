@@ -82,7 +82,7 @@ public interface LevelScenePlayerActionCapable
 
     /**
      * Starts, runs and ends a slide down a slope, once the collision pass has settled the ground under the player.
-     * See {@code kb/slopes.md}, "Sliding".
+     * A player spawned on a slope starts sliding as if Down were held. See {@code kb/slopes.md}, "Sliding".
      *
      * @param inputHandler the pad
      * @param hitWall      whether the collision pass found a wall in front of the player
@@ -96,9 +96,16 @@ public interface LevelScenePlayerActionCapable
         final boolean inputDown = inputHandler.isActive(HANDLER_DOWN);
         final boolean inputLeft = inputHandler.isActive(HANDLER_LEFT);
         final boolean inputRight = inputHandler.isActive(HANDLER_RIGHT);
+        final boolean inputUp = inputHandler.isActive(HANDLER_UP);
+
+        // The spawn's slide waits through the drop onto the ground; flat ground or a direction calls it off
+        if (inputLeft || inputRight || inputUp || (!runtimeState.isInAir() && !runtimeState.isOnSlope())) {
+            runtimeState.setSpawnSlidePending(false);
+        }
+        final boolean slideRequested = inputDown || runtimeState.isSpawnSlidePending();
 
         if (runtimeState.isSliding()) {
-            if (runtimeState.isInAir() || inputLeft || inputRight || inputHandler.isActive(HANDLER_UP)) {
+            if (runtimeState.isInAir() || inputLeft || inputRight || inputUp) {
                 runtimeState.stopSliding();
                 return;
             }
@@ -118,10 +125,11 @@ public interface LevelScenePlayerActionCapable
                 }
                 return;
             }
-        } else if (runtimeState.isInAir() || !runtimeState.isOnSlope() || runtimeState.isCarrying() || !inputDown
+        } else if (runtimeState.isInAir() || !runtimeState.isOnSlope() || runtimeState.isCarrying() || !slideRequested
             || inputLeft || inputRight) {
             return;
         }
+        runtimeState.setSpawnSlidePending(false);
         runtimeState.advanceSlide();
         position.setDX(runtimeState.getSlideVelocity() / (double) TILE_SPRITE_SIZE);
     }

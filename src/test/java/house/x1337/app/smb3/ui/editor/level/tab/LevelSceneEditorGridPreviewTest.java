@@ -40,7 +40,6 @@ import static house.x1337.app.smb3.enumeration.VirtualObjectType.PORTAL_VERTICAL
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
-import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
 import static java.awt.event.MouseEvent.BUTTON1;
 import static java.awt.event.MouseEvent.MOUSE_EXITED;
 import static java.awt.event.MouseEvent.MOUSE_MOVED;
@@ -143,33 +142,28 @@ class LevelSceneEditorGridPreviewTest {
     }
 
     @Test
-    @DisplayName("An armed enemy follows the pointer to the level pixel, and with Ctrl held snaps to the cell")
-    void enemyFollowsThePointerPixel() {
+    @DisplayName("An armed enemy's preview sits on the cell under the pointer")
+    void enemyPreviewSitsOnTheCell() {
         // Prepare - a one-tile enemy
         when(selection.getSelectedEnemy()).thenReturn(oneTileEnemy());
         activate(NON_PLAYABLE_CHARACTERS);
         final BufferedImage before = paint();
 
-        // Execute - the pointer on editor pixel (100, 140), which is level pixel (25, 35) in cell (1, 2)
+        // Execute - the pointer on editor pixel (100, 140), inside cell (1, 2)
         pointerAt(100, 140, 0);
-        final BufferedImage free = paint();
-        pointerAt(100, 140, CTRL_DOWN_MASK);
-        final BufferedImage snapped = paint();
+        final BufferedImage preview = paint();
 
-        // Verify - free, the pointer is in the middle of the part: level pixels (17, 27) to (32, 42)
-        assertThat(isHalfRed(free.getRGB(68, 108), before.getRGB(68, 108))).as("Its top-left").isTrue();
-        assertThat(free.getRGB(67, 108)).as("Left of it").isEqualTo(before.getRGB(67, 108));
-        assertThat(isHalfRed(free.getRGB(131, 171), before.getRGB(131, 171))).as("Its bottom-right").isTrue();
-        assertThat(free.getRGB(132, 171)).as("Right of it").isEqualTo(before.getRGB(132, 171));
-        assertThat(isHalfRed(snapped.getRGB(64, 128), before.getRGB(64, 128))).as("Snapped top-left").isTrue();
-        assertThat(snapped.getRGB(63, 128)).as("Left of the cell").isEqualTo(before.getRGB(63, 128));
-        assertThat(snapped.getRGB(128, 191)).as("Right of the cell").isEqualTo(before.getRGB(128, 191));
-        verify(tab).updateStatus(of(1, 2), of(17, 27));
+        // Verify
+        assertThat(isHalfRed(preview.getRGB(64, 128), before.getRGB(64, 128))).as("The cell's top-left").isTrue();
+        assertThat(isHalfRed(preview.getRGB(127, 191), before.getRGB(127, 191))).as("Its bottom-right").isTrue();
+        assertThat(preview.getRGB(63, 128)).as("Left of the cell").isEqualTo(before.getRGB(63, 128));
+        assertThat(preview.getRGB(128, 191)).as("Right of the cell").isEqualTo(before.getRGB(128, 191));
+        verify(tab).updateStatus(of(1, 2));
     }
 
     @Test
-    @DisplayName("A click places the armed enemy on the pixel its preview showed")
-    void aClickPlacesTheEnemyOnThePreviewedPixel() {
+    @DisplayName("A click places the armed enemy on the cell its preview showed")
+    void aClickPlacesTheEnemyOnThePreviewedCell() {
         // Prepare
         when(selection.getSelectedEnemy()).thenReturn(oneTileEnemy());
         when(tab.hasPlaceableSelection()).thenReturn(true);
@@ -180,7 +174,7 @@ class LevelSceneEditorGridPreviewTest {
             .mousePressed(new MouseEvent(grid, MOUSE_PRESSED, 0, 0, 100, 140, 1, false, BUTTON1));
 
         // Verify
-        verify(tab).paintTile(of(1, 2), of(17, 27));
+        verify(tab).paintTile(of(1, 2));
     }
 
     @Test

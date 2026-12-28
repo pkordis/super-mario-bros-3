@@ -1,10 +1,16 @@
 package house.x1337.app.smb3.game.camera;
 
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.BOTTOM_LOCKED;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.LOCKED;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -12,11 +18,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Pins {@link LevelSceneVerticalScroll} against the bottom-locked vertical
- * scroll used by World 1-1: the camera rests locked at the
- * bottom of the level and only scrolls vertically while the player is flying or
- * climbing, capped at 3&nbsp;px/frame upward and returning to the bottom
- * afterwards.
+ * Pins {@link LevelSceneVerticalScroll} in its three modes. Most fixtures are bottom-locked, as World 1-1: the camera
+ * rests at the bottom of the level and only scrolls vertically while the player is flying or climbing, capped at
+ * 3&nbsp;px/frame upward and returning to the bottom afterwards.
  *
  * <p>Fixtures use a 20-tile-tall level and the real frustum half-height (6), so
  * the camera centre is bounded to {@code [6, 14]} and the dead-zone band offsets
@@ -42,6 +46,7 @@ class LevelSceneVerticalScrollTest {
     private static LevelSceneVerticalScroll scrollForRows(final int rows) {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, rows));
+        when(levelScene.getVerticalScrollMode()).thenReturn(BOTTOM_LOCKED);
         return new LevelSceneVerticalScroll(levelScene);
     }
 
@@ -246,61 +251,10 @@ class LevelSceneVerticalScrollTest {
     }
 
     @Test
-    @DisplayName("A viewport top marker caps how high the view scrolls, flying or scrolled from outside")
-    void aViewportTopCapsTheScroll() {
-        // Prepare - 20 rows, the view's top no higher than row 3
-        final LevelSceneVerticalScroll scroll = scrollWithViewportTop(3);
-
-        // Execute & Verify
-        assertThat(scroll.getViewTop()).as("Bottom-locked at the start").isEqualTo(128);
-        for (int tick = 0; tick < 200; tick++) {
-            scroll.update(19f, true);
-        }
-        assertThat(scroll.getViewTop()).as("Flying to the level's top").isEqualTo(3 * 16);
-        scroll.scrollUp(16);
-        assertThat(scroll.getViewTop()).as("Scrolled up from outside").isEqualTo(3 * 16);
-        scroll.snapTo(19f, 19f);
-        assertThat(scroll.getViewTop()).as("Snapped above the marker").isEqualTo(3 * 16);
-    }
-
-    @Test
-    @DisplayName("Below the marker the view scrolls and eases back down as without one")
-    void belowTheMarkerTheScrollIsUnchanged() {
-        // Prepare
-        final LevelSceneVerticalScroll capped = scrollWithViewportTop(3);
-        final LevelSceneVerticalScroll free = scrollForRows(ROWS);
-
-        // Execute & Verify
-        for (final float playerY : new float[] {9f, 10f, 11f, 10f, 8f, 6f}) {
-            assertThat(capped.update(playerY, true)).as("Flying at %s", playerY)
-                .isCloseTo(free.update(playerY, true), within(TOLERANCE));
-        }
-        for (int tick = 0; tick < 100; tick++) {
-            capped.update(6f, false);
-        }
-        assertThat(capped.getViewTop()).as("Back at the bottom").isEqualTo(128);
-    }
-
-    @Test
-    @DisplayName("A marker too low for a whole view keeps the view locked at the bottom")
-    void aViewportTopNearTheBottomLocksIt() {
-        // Prepare - 20 rows: a 12-row view at the bottom starts on row 8
-        final LevelSceneVerticalScroll scroll = scrollWithViewportTop(15);
-
-        // Execute
-        for (int tick = 0; tick < 100; tick++) {
-            scroll.update(19f, true);
-        }
-
-        // Verify
-        assertThat(scroll.getViewTop()).isEqualTo(8 * 16);
-    }
-
-    @Test
     @DisplayName("A rendering starter starts the view with its bottom row on the starter's row")
     void aRenderingStarterSetsTheStartingView() {
         // Prepare - 20 rows, the starter on row 14: the 12-row view spans rows 3 to 14
-        final LevelSceneVerticalScroll scroll = scrollWithRenderingStarter(14, null);
+        final LevelSceneVerticalScroll scroll = scroll(BOTTOM_LOCKED, 14);
 
         // Execute & Verify
         assertThat(scroll.getViewTop()).isEqualTo(3 * 16);
@@ -309,10 +263,10 @@ class LevelSceneVerticalScrollTest {
     }
 
     @Test
-    @DisplayName("Started above the bottom, the view follows the player down and locks at the bottom")
+    @DisplayName("Bottom-locked and started above the bottom, the view follows the player down and locks there")
     void aViewStartedAboveTheBottomEasesDown() {
         // Prepare
-        final LevelSceneVerticalScroll scroll = scrollWithRenderingStarter(14, null);
+        final LevelSceneVerticalScroll scroll = scroll(BOTTOM_LOCKED, 14);
 
         // Execute
         for (int tick = 0; tick < 100; tick++) {
@@ -325,27 +279,85 @@ class LevelSceneVerticalScrollTest {
     }
 
     @Test
-    @DisplayName("A rendering starter too high for a whole view starts it at the level's top or the viewport top")
+    @DisplayName("A rendering starter too high for a whole view starts it at the level's top")
     void aRenderingStarterIsKeptInsideTheLevel() {
         // Execute & Verify
-        assertThat(scrollWithRenderingStarter(2, null).getViewTop()).as("The level's top").isZero();
-        assertThat(scrollWithRenderingStarter(2, 4).getViewTop()).as("The viewport top").isEqualTo(4 * 16);
-        assertThat(scrollWithRenderingStarter(19, null).getViewTop()).as("The bottom row").isEqualTo(128);
+        assertThat(scroll(BOTTOM_LOCKED, 2).getViewTop()).as("The level's top").isZero();
+        assertThat(scroll(BOTTOM_LOCKED, 19).getViewTop()).as("The bottom row").isEqualTo(128);
     }
 
-    private LevelSceneVerticalScroll scrollWithRenderingStarter(final int row, final Integer viewportTopRow) {
-        final LevelScene levelScene = mock(LevelScene.class);
-        when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, ROWS));
-        when(levelScene.getRenderingStarter()).thenReturn(of(0, row));
-        if (viewportTopRow != null) {
-            when(levelScene.getViewportTop()).thenReturn(of(0, viewportTopRow));
+    @Test
+    @DisplayName("Free, a player walking up a hill pulls the view up, 3 px a frame at most")
+    void aFreeScrollFollowsAWalkingPlayerUp() {
+        // Prepare
+        final LevelSceneVerticalScroll scroll = scroll(FREE, null);
+
+        // Execute & Verify
+        float previous = BOTTOM;
+        for (int tick = 0; tick < 4; tick++) {
+            final float cameraY = scroll.update(15f, false);
+            assertThat(cameraY).as("Tick %d", tick).isCloseTo(previous + MAX_UP_PER_TICK, within(TOLERANCE));
+            previous = cameraY;
         }
-        return new LevelSceneVerticalScroll(levelScene);
     }
-    private LevelSceneVerticalScroll scrollWithViewportTop(final int row) {
+
+    @Test
+    @DisplayName("Free, the view back at the bottom still follows the player up again")
+    void aFreeScrollNeverLocksAtTheBottom() {
+        // Prepare - up, then back down to the bottom
+        final LevelSceneVerticalScroll scroll = scroll(FREE, null);
+        for (int tick = 0; tick < 20; tick++) {
+            scroll.update(15f, false);
+        }
+        for (int tick = 0; tick < 200; tick++) {
+            scroll.update(BOTTOM, false);
+        }
+        assertThat(scroll.getCameraY()).as("Back at the bottom").isCloseTo(BOTTOM, within(TOLERANCE));
+
+        // Execute
+        final float cameraY = scroll.update(15f, false);
+
+        // Verify
+        assertThat(cameraY).isCloseTo(BOTTOM + MAX_UP_PER_TICK, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("A scene without a vertical scroll mode scrolls freely")
+    void noModeIsFree() {
+        // Prepare
+        final LevelSceneVerticalScroll scroll = scroll(null, null);
+
+        // Execute
+        final float cameraY = scroll.update(15f, false);
+
+        // Verify
+        assertThat(cameraY).isCloseTo(BOTTOM + MAX_UP_PER_TICK, within(TOLERANCE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {14, 19})
+    @DisplayName("Locked, the view holds where it started, whether the player walks, falls or flies")
+    void aLockedViewHoldsTheStartingView(final int starterRow) {
+        // Prepare
+        final LevelSceneVerticalScroll scroll = scroll(LOCKED, starterRow);
+        final int start = scroll.getViewTop();
+
+        // Execute & Verify
+        for (final float playerY : new float[] {19f, 15f, 6f, 2f}) {
+            for (int tick = 0; tick < 50; tick++) {
+                scroll.update(playerY, true);
+                assertThat(scroll.getViewTop()).as("Player at %s", playerY).isEqualTo(start);
+            }
+        }
+    }
+
+    private LevelSceneVerticalScroll scroll(final VerticalScrollMode mode, final Integer renderingStarterRow) {
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(100, ROWS));
-        when(levelScene.getViewportTop()).thenReturn(of(0, row));
+        when(levelScene.getVerticalScrollMode()).thenReturn(mode);
+        if (renderingStarterRow != null) {
+            when(levelScene.getRenderingStarter()).thenReturn(of(0, renderingStarterRow));
+        }
         return new LevelSceneVerticalScroll(levelScene);
     }
 }

@@ -219,7 +219,7 @@ public class WorldMapEditorTab extends BaseEditorTab
         final EnemyStamp enemy = paletteSelectionService.getSelectedEnemy();
         if (enemy != null) {
             statusLabel.setText("NPC: " + enemy.getEnemyType().getLabel() + "  |  Layer: "
-                + activeLayerType.getLabel() + enemyPlacementNote(null) + position + selectedEnemyNote());
+                + activeLayerType.getLabel() + enemyPlacementNote() + position + selectedEnemyNote());
             return;
         }
         final Tile tile = paletteSelectionService.getSelectedTile();

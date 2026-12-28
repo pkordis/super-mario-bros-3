@@ -1,46 +1,27 @@
 package house.x1337.app.smb3.game.camera;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
 import static house.x1337.app.smb3.GameConstants.FRUSTUM;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.LOCKED;
 import static java.lang.Math.clamp;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.round;
 
 /**
- * Vertical camera scroll for horizontal levels, with the bottom-locked
- * behavior used by World 1-1.
+ * The player-driven vertical camera scroll of a level scene, by its {@link VerticalScrollMode}: bottom-locked (moves
+ * only for a flight or a vine, then eases back down and locks), free (always keeps the player in the band) or locked
+ * (holds the starting view). The view starts on the rendering starter's row, or at the bottom. See
+ * {@code kb/camera.md}, "Vertical scroll modes".
  *
- * <p>The screen stays locked at its lowest point unless the player is flying
- * or climbing a vine. The camera rests locked at the bottom of the level and
- * does <em>not</em> track the player vertically during normal walking and
- * jumping — this is what a naive "camera follows the player node"
- * implementation gets wrong (the view scrolls on every jump).
- *
- * <p>Free vertical scrolling is enabled only while an override is active
- * (raccoon P-meter flight with flight time remaining, or climbing a vine) and
- * it persists afterward until the scroll has eased all the way back down to the
- * bottom. Once there it stays locked unless an override occurs.
- *
- * <p>While free-scrolling the player is kept within a vertical dead-zone band
- * (screen-Y {@code 48..88} on the 240-line screen): upward scrolling is capped
- * at 3&nbsp;px/frame while the downward return is unclamped.
- *
- * <p>All values are in game-units (tiles, Y-up) — the same space the camera and
- * tiles live in. Pixel constants are converted at {@code 16 px == 1 tile} and
- * expressed as fractions of the visible height so they stay correct regardless
- * of the frustum size.
- *
- * <p>A scene with a viewport top marker caps the scroll there: the view's top edge never goes above the marker's
- * row. Below it the scroll works as above.
- *
- * <p>A scene with a rendering starter starts with the view's bottom row on the starter's row, kept inside the level
- * and under the viewport top. A view that starts above the bottom scrolls freely until it is back down.
+ * <p>Values are in game units (tiles, Y-up), the space the camera and the tiles live in.
  */
 @Getter
 @Prototype
@@ -60,6 +41,7 @@ public final class LevelSceneVerticalScroll {
     private final float bandHighOffset;
     /** Lowest the player may sit above the camera centre before it scrolls down. */
     private final float bandLowOffset;
+    private final VerticalScrollMode mode;
 
     private float cameraY;
     private float previousCameraY;
@@ -80,13 +62,11 @@ public final class LevelSceneVerticalScroll {
             maxY = rows - halfViewHeight;
         }
         this.minCameraY = minY;
-        final Coordinates viewportTop = levelScene.getViewportTop();
-        this.maxCameraY = viewportTop != null && viewportTop.y() >= 0
-            ? clamp(rows - viewportTop.y() - halfViewHeight, minY, max(minY, maxY))
-            : max(minY, maxY);
+        this.maxCameraY = max(minY, maxY);
         this.halfViewHeight = halfViewHeight;
         this.bandHighOffset = halfViewHeight - BAND_TOP_FRACTION * viewHeight;
         this.bandLowOffset = halfViewHeight - BAND_BOTTOM_FRACTION * viewHeight;
+        this.mode = levelScene.getVerticalScrollMode() == null ? FREE : levelScene.getVerticalScrollMode();
         final float startY = startingCameraY(levelScene.getRenderingStarter());
         this.cameraY = startY;
         this.previousCameraY = startY;
@@ -118,9 +98,12 @@ public final class LevelSceneVerticalScroll {
         // camera actually scrolls (raccoon flight / falling).
         previousCameraY = cameraY;
 
-        // Scrolling stays locked at the bottom unless an
-        // override is active OR the scroll has not yet eased back down to it.
-        final boolean freeScrolling = freeScrollOverride || cameraY > minCameraY + EPSILON;
+        if (mode == LOCKED) {
+            return cameraY;
+        }
+        // Bottom-locked scrolling stays at the bottom unless an override is active or the scroll has not yet eased
+        // back down to it
+        final boolean freeScrolling = mode == FREE || freeScrollOverride || cameraY > minCameraY + EPSILON;
         if (!freeScrolling) {
             cameraY = minCameraY;
             return cameraY;

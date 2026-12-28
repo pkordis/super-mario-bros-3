@@ -101,6 +101,21 @@ class EnemySlopeTest {
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private GameEngine gameEngine;
 
+    private final SlopeTerrain lowCeilingRamp = new SlopeTerrain(
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "..........#.............",
+        "..........P.............",
+        "########################"
+    );
+
     @BeforeEach
     void prepare() {
         final GoombaAnimator goombaAnimator = mock(GoombaAnimator.class);
@@ -288,6 +303,22 @@ class EnemySlopeTest {
         assertThat(fromTheLeft.getPosition().x() + BODY_SIZE).isLessThanOrEqualTo(12.0 * TILE_SPRITE_SIZE);
         assertThat(fromTheRight.isFacingRight()).as("Turned back from the right side").isTrue();
         assertThat(fromTheRight.getPosition().x()).isGreaterThanOrEqualTo(16.0 * TILE_SPRITE_SIZE);
+    }
+
+    @Test
+    @DisplayName("A Goomba walks on under a ceiling ramp that reaches down to its body: a ceiling ramp is not a wall")
+    void aCeilingRampIsNotAWallToAGoomba() {
+        // Prepare
+        final Goomba goomba = goombaOn(lowCeilingRamp, 8, true);
+
+        // Execute
+        for (int frame = 0; frame < 120; frame++) {
+            goomba.motionUpdate();
+        }
+
+        // Verify
+        assertThat(goomba.isFacingRight()).as("Never turned back").isTrue();
+        assertThat(goomba.getPosition().x()).as("Walked past it").isGreaterThan(11.0 * TILE_SPRITE_SIZE);
     }
 
     @Test

@@ -125,14 +125,13 @@ class WorldMapEditorTabNpcTest {
         tab.selectEnemyAt(of(3 * TILE_SPRITE_SIZE + 8, 2 * TILE_SPRITE_SIZE + 8));
 
         // Execute
-        final boolean moved = tab.nudgeSelectedEnemy(TILE_SPRITE_SIZE, 0);
-        final boolean blocked = tab.nudgeSelectedEnemy(TILE_SPRITE_SIZE, 0);
+        final boolean moved = tab.nudgeSelectedEnemy(1, 0);
+        final boolean blocked = tab.nudgeSelectedEnemy(1, 0);
 
         // Verify
         assertThat(moved).isTrue();
         assertThat(blocked).as("The cell holds the other NPC").isFalse();
         assertThat(tab.getSelectedEnemyPlacement().rendererCell()).isEqualTo(of(4, 2));
-        assertThat(tab.getSelectedEnemyPlacement().offsetInCell()).isEqualTo(of(0, 0));
         assertThat(tab.selectedEnemyNote()).contains("col=4 row=2");
     }
 

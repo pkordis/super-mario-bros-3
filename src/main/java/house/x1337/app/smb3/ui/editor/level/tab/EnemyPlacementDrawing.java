@@ -21,7 +21,7 @@ import static house.x1337.app.smb3.enumeration.enemy.RotoDiscDirection.DIRECTION
 public interface EnemyPlacementDrawing extends GridBoxDrawing, RotoDiscPlacementDrawing {
     Color SELECTED_ENEMY = new Color(0, 200, 255);
 
-    /** Draws each placed enemy, as one image, at its pixel position: enemies are not bound to the tile grid. */
+    /** Draws each placed enemy as one image, over the cells its stamp covers. */
     default void drawEnemies(
         final Graphics2D graphics,
         final List<EnemyPlacement> placements,

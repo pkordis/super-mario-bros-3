@@ -21,9 +21,8 @@ public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilitie
     Coordinates getRenderingStarter();
     Coordinates getSpawnPoint();
     Coordinates getToadSpawnPoint();
-    Coordinates getViewportTop();
     void eraseAt(Coordinates cell, Coordinates of);
-    void paintTile(Coordinates cell, Coordinates enemyPixel);
+    void paintTile(Coordinates cell);
 
     @Override
     default GridSize getGridSize() {
@@ -122,10 +121,6 @@ public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilitie
         return cell.y() < 0 || cell.y() >= dimensions.rows() || cell.x() < 0 || cell.x() >= dimensions.columns();
     }
 
-    default void paintTile(final Coordinates cell) {
-        paintTile(cell, null);
-    }
-
     default int countTileCellsOutside(final int tileId, final LevelSceneLayerType target) {
         int cells = 0;
         for (final LevelScene.LevelSceneLayer layer : getLayers()) {
@@ -149,14 +144,13 @@ public interface LevelSceneEditorCapabilities extends LevelSceneLayerCapabilitie
             : "  |  set at col=" + lowerLeft.x() + " row=" + lowerLeft.y();
     }
 
-    /** Where the rendering starter, a spawn point or the viewport top sits, by its lower-left cell; else empty. */
+    /** Where the rendering starter or a spawn point sits, by its lower-left cell; else empty. */
     default String placementNote(final VirtualObjectType type) {
         final Coordinates renderingStarter = getRenderingStarter();
         final Coordinates spawnPoint = type == TOAD_SPAWN_POINT ? getToadSpawnPoint() : getSpawnPoint();
         return switch (type.getCategory()) {
             case RENDERING_STARTER -> placedAt(renderingStarter);
             case SPAWN_POINT -> placedAt(spawnPoint == null ? null : spawnPoint.getOneBelow());
-            case VIEWPORT_TOP -> placedAt(getViewportTop());
             case CARD, PLATFORM_BEHAVIOUR, PORTAL -> "";
         };
     }

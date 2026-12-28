@@ -16,6 +16,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.*;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 
 public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelSceneRecordNormalizer {
     default LevelScene toLevelScene(final LevelSceneRecord levelSceneRecord) {
@@ -31,7 +32,6 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .renderingStarter(levelSceneRecord.getRenderingStarter())
             .spawnPoint(levelSceneRecord.getSpawnPoint())
             .toadSpawnPoint(levelSceneRecord.getToadSpawnPoint())
-            .viewportTop(levelSceneRecord.getViewportTop())
             .movingArea(levelSceneRecord.getMovingArea())
             .levelCompletionCard(levelSceneRecord.getLevelCompletionCard())
             .backgroundMusic(levelSceneRecord.getBackgroundMusic())
@@ -40,6 +40,9 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .cameraTimeline(scrollMode == XY_TO_TIME_FUNCTION
                 ? toCameraTimeline(levelSceneRecord.getCameraTimeline())
                 : null)
+            .verticalScrollMode(levelSceneRecord.getVerticalScrollMode() == null
+                ? FREE
+                : levelSceneRecord.getVerticalScrollMode())
             .airLayer(toLevelSceneLayer(AIR, levelSceneRecord))
             .airDecorationsLayer(toLevelSceneLayer(DECORATIONS_AIR, levelSceneRecord))
             .landDecorationsLayer(toLevelSceneLayer(DECORATIONS_LAND, levelSceneRecord))
@@ -60,13 +63,13 @@ public interface LevelSceneConverter extends LevelSceneLayerConverter, LevelScen
             .renderingStarter(levelScene.getRenderingStarter())
             .spawnPoint(levelScene.getSpawnPoint())
             .toadSpawnPoint(levelScene.getToadSpawnPoint())
-            .viewportTop(levelScene.getViewportTop())
             .movingArea(levelScene.getMovingArea())
             .levelCompletionCard(levelScene.getLevelCompletionCard())
             .backgroundMusic(levelScene.getBackgroundMusic())
             .scrollMode(levelScene.getScrollMode())
             .type(levelScene.getType())
-            .cameraTimeline(toCameraTimelineRecords(levelScene.getCameraTimeline()));
+            .cameraTimeline(toCameraTimelineRecords(levelScene.getCameraTimeline()))
+            .verticalScrollMode(levelScene.getVerticalScrollMode());
         for (final LevelSceneLayerType type : values()) {
             builder.layer(type.name(), toLayerData(type, levelScene.getLayer(type)));
         }

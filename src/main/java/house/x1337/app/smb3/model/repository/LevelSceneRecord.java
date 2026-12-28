@@ -4,6 +4,7 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.MovingArea;
 import lombok.AllArgsConstructor;
@@ -20,6 +21,7 @@ import java.util.Map;
 
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 
 @Entity(
     value = "levelScenes"
@@ -39,7 +41,6 @@ public final class LevelSceneRecord implements Serializable {
     private Coordinates renderingStarter;
     private Coordinates spawnPoint;
     private Coordinates toadSpawnPoint;
-    private Coordinates viewportTop;
     private MovingArea movingArea;
     private Coordinates levelCompletionCard;
     private MusicTrack backgroundMusic;
@@ -48,6 +49,8 @@ public final class LevelSceneRecord implements Serializable {
     @Builder.Default
     private LevelType type = DEFAULT;
     private List<CameraTimelineEntryRecord> cameraTimeline;
+    @Builder.Default
+    private VerticalScrollMode verticalScrollMode = FREE;
     @Singular
     private Map<String, LevelSceneLayerData> layers;
 

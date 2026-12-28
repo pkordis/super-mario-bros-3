@@ -51,7 +51,7 @@ class EnemyPlacementStorageTest {
     private final TilesProvider tilesProvider = id -> Optional.empty();
     private final LevelSceneConverter converter = () -> tilesProvider;
     private final List<EnemyPlacement> placements = List.of(
-        new EnemyPlacement("goomba", 1695, 343),
+        new EnemyPlacement("goomba", 1712, 352),
         new EnemyPlacement("para-goomba", 912, 336)
     );
 
@@ -74,7 +74,7 @@ class EnemyPlacementStorageTest {
     }
 
     @Test
-    @DisplayName("Placements survive the scene, the normalized record and the reload, each to the pixel")
+    @DisplayName("Placements survive the scene, the normalized record and the reload, each on its cell")
     void placementsSurviveSaveAndReload() {
         // Prepare
         final LevelSceneEditorTab source = mock(LevelSceneEditorTab.class);
@@ -93,7 +93,7 @@ class EnemyPlacementStorageTest {
             .isNotSameAs(npc.getEnemyPlacements())
             .containsExactlyElementsOf(placements);
         assertThat(record.getLayers().get(NON_PLAYABLE_CHARACTERS.name()).getEnemyPlacements()).containsExactly(
-            new EnemyPlacementRecord("goomba", 1695, 343),
+            new EnemyPlacementRecord("goomba", 1712, 352),
             new EnemyPlacementRecord("para-goomba", 912, 336)
         );
         assertThat(record.getLayers().get(STATIC_ENVIRONMENT.name()).getEnemyPlacements()).isEmpty();

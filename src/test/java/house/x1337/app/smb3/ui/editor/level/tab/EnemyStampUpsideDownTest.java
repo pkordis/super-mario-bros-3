@@ -5,7 +5,6 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
-import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
@@ -117,21 +116,6 @@ class EnemyStampUpsideDownTest {
             .isFalse();
     }
 
-    @Test
-    @DisplayName("The tile above is the one over the stamp's top centre pixel, wherever it sits in its cell")
-    void followsThePixelPlacement() {
-        // Execute & Verify - centre on x = 39, one pixel below the solid tile's bottom edge
-        assertThat(capabilities.isDrawnUpsideDown(buzzyBeetle, new EnemyPlacement("buzzy", 31, 32))).isTrue();
-        assertThat(capabilities.isDrawnUpsideDown(buzzyBeetle, new EnemyPlacement("buzzy", 24, 32)))
-            .as("Centre on x = 32, still under the solid tile")
-            .isTrue();
-        assertThat(capabilities.isDrawnUpsideDown(buzzyBeetle, new EnemyPlacement("buzzy", 23, 32)))
-            .as("Centre on x = 31, under the air beside it")
-            .isFalse();
-        assertThat(capabilities.isDrawnUpsideDown(buzzyBeetle, new EnemyPlacement("buzzy", 32, 33)))
-            .as("A pixel lower leaves a gap above it")
-            .isFalse();
-    }
 
     @Test
     @DisplayName("Only an enemy that hangs from ceilings is drawn upside down")
@@ -169,9 +153,7 @@ class EnemyStampUpsideDownTest {
         assertThat(capabilities.isDrawnUpsideDown(plant, plant.placedAt(of(1, 4))))
             .as("Its stamp's top row on the pipe's row")
             .isFalse();
-        assertThat(capabilities.isDrawnUpsideDown(plant, new EnemyPlacement("plant", 16, 81)))
-            .as("A pixel lower leaves a gap above it")
-            .isFalse();
+
         assertThat(capabilities.isDrawnUpsideDown(plant, plant.placedAt(of(3, 5))))
             .as("Under a pipe body tile")
             .isFalse();
@@ -183,18 +165,6 @@ class EnemyStampUpsideDownTest {
             .isFalse();
     }
 
-    @Test
-    @DisplayName("The pipe above is the one over the starter's column, wherever the starter sits in its cell")
-    void pipePlantFollowsThePixelPlacement() {
-        // Prepare
-        final EnemyStamp plant = stampOf(VENUS_FIRE_TRAP_RED);
-
-        // Execute & Verify
-        assertThat(capabilities.isDrawnUpsideDown(plant, new EnemyPlacement("plant", 31, 80))).isTrue();
-        assertThat(capabilities.isDrawnUpsideDown(plant, new EnemyPlacement("plant", 32, 80)))
-            .as("A pixel right puts the starter in the next column")
-            .isFalse();
-    }
 
     @Test
     @DisplayName("A Buzzy Beetle under a pipe termination tile follows its own rule, and a Goomba is never flipped")

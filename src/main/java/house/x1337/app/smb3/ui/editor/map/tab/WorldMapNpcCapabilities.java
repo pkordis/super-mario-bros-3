@@ -60,7 +60,7 @@ public interface WorldMapNpcCapabilities extends WorldMapLayerCapabilities, Enem
     }
 
     @Override
-    default String enemyPlacementNote(final Coordinates enemyPixel) {
+    default String enemyPlacementNote() {
         return "  |  click places it on the cell";
     }
 

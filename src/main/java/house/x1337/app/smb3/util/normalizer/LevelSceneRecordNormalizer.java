@@ -12,6 +12,7 @@ import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
 import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 
 /**
  * Enforces the data-driven assumptions of a persisted {@link LevelSceneRecord}: a record may never
@@ -20,8 +21,8 @@ import static house.x1337.app.smb3.enumeration.ScrollMode.XY_TO_TIME_FUNCTION;
  * Any gap — a missing layer type or a missing cell — is filled with the {@code NULL_TILE} id
  * ({@code 0}), so an empty layer is represented by an all-zero array rather than {@code null}. A layer's enemy and
  * object placements are kept, an empty list when it has none. A record without a scroll mode gets
- * {@code PLAYER_DRIVEN}, one without a type {@code DEFAULT}, and the camera timeline is kept for
- * {@code XY_TO_TIME_FUNCTION} only.
+ * {@code PLAYER_DRIVEN}, one without a type {@code DEFAULT}, one without a vertical scroll mode {@code FREE}, and
+ * the camera timeline is kept for {@code XY_TO_TIME_FUNCTION} only.
  */
 public interface LevelSceneRecordNormalizer {
     default LevelSceneRecord normalize(final LevelSceneRecord record) {
@@ -39,7 +40,6 @@ public interface LevelSceneRecordNormalizer {
             .renderingStarter(record.getRenderingStarter())
             .spawnPoint(record.getSpawnPoint())
             .toadSpawnPoint(record.getToadSpawnPoint())
-            .viewportTop(record.getViewportTop())
             .movingArea(record.getMovingArea())
             .levelCompletionCard(record.getLevelCompletionCard())
             .backgroundMusic(record.getBackgroundMusic())
@@ -47,7 +47,8 @@ public interface LevelSceneRecordNormalizer {
             .type(record.getType() == null ? DEFAULT : record.getType())
             .cameraTimeline(scrollMode == XY_TO_TIME_FUNCTION && record.getCameraTimeline() != null
                 ? new ArrayList<>(record.getCameraTimeline())
-                : null);
+                : null)
+            .verticalScrollMode(record.getVerticalScrollMode() == null ? FREE : record.getVerticalScrollMode());
         for (final LevelSceneLayerType type : LevelSceneLayerType.values()) {
             final LevelSceneLayerData existing = (layers != null) ? layers.get(type.name()) : null;
             final int[] tileIds = normalizeTileIds(

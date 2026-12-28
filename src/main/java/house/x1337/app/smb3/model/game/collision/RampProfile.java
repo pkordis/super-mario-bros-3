@@ -9,12 +9,13 @@ import static java.lang.Math.floorMod;
 /**
  * The walkable surface of a ramp tile. Each shape gives the depth of its straight ramp line at the tile's left and
  * right edge, which drawing follows, and for each pixel column how many pixels below the tile's top the surface lies,
- * which the physics uses. See {@code kb/slopes.md}, "Ramp shape".
+ * which the physics uses. A ceiling ramp's underside has the same depths. See {@code kb/slopes.md}, "Ramp shape" and
+ * "Ceiling ramps".
  *
  * <p>Pulls and walk speeds are in sixteenths of a pixel per frame. A positive pull points to the right.
  */
 @GameEnum
-public enum SlopeProfile {
+public enum RampProfile {
     GENTLE_FALLING_HIGH,
     GENTLE_FALLING_LOW,
     GENTLE_RISING_HIGH,
@@ -49,6 +50,18 @@ public enum SlopeProfile {
         final int row
     ) {
         return floorMod(row, TILE_SPRITE_SIZE) >= surfaceDepthAt(column);
+    }
+
+    /**
+     * The same test for a ceiling ramp, whose underside follows the surface depths.
+     *
+     * @return whether that pixel is at or above the underside
+     */
+    public boolean isCeilingSolidAt(
+        final int column,
+        final int row
+    ) {
+        return floorMod(row, TILE_SPRITE_SIZE) <= surfaceDepthAt(column);
     }
 
     public boolean risesToTheRight() {

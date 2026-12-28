@@ -1,6 +1,6 @@
 <!-- Strategy: dynamic / self-driven entities (items, enemies, projectiles) / The first enemy landed: `Goomba` — a *placed* entity, not a dispensed one (added 2026-09) -->
 ### Placement path (tile -> entity), and the placement-marker erase
-> **Superseded by SMB3-84** (section "Enemy placements in pixels"): enemies are no longer painted as tiles or
+> **Superseded by SMB3-84** (section "Enemy placements on the grid"): enemies are no longer painted as tiles or
 > baked into the NPC layer, and the spawner reads the NPC layer's placement list. Kept for the history.
 
 Enemies are painted in the editor as a tile on the **`NON_PLAYABLE_CHARACTERS` layer** and classified

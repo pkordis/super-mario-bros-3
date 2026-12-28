@@ -81,27 +81,15 @@ class EnemyApplicationRulesTest {
         assertThat(inTheOpen).isFalse();
     }
 
-    @Test
-    @DisplayName("A Goomba pipe a pixel off its cell is refused")
-    void isRefusedOffTheCell() {
-        // Prepare
-        final EnemyPlacement onTheCell = goombaPipe.placedAt(of(3, 4));
-
-        // Execute
-        final boolean valid = goombaPipe.validateApplication(tiles, onTheCell.movedBy(1, 0));
-
-        // Verify
-        assertThat(valid).isFalse();
-    }
 
     @Test
-    @DisplayName("Every other enemy goes anywhere, on any pixel")
+    @DisplayName("Every other enemy goes on any cell")
     void otherEnemiesHaveNoRules() {
         // Prepare
         final EnemyStamp goomba = stampOf(GOOMBA_NORMAL);
 
         // Execute
-        final boolean valid = goomba.validateApplication(null, goomba.placedAtPixel(of(37, 3)));
+        final boolean valid = goomba.validateApplication(null, goomba.placedAt(of(2, 0)));
 
         // Verify
         assertThat(valid).isTrue();

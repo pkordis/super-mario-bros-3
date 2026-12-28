@@ -83,7 +83,7 @@
 - [Piranha fireball - `SOBJ_PIRANHAFIREBALL = $05`, the first projectile (SMB3-23, 2026-11)](dynamic-entities/26-piranha-fireball-sobjpiranhafireball-05-the-first.md)
 - [Venus Fire Trap - `OBJ_GREENPIRANHA_FIRE = $A4` and `OBJ_VENUSFIRETRAP = $A6` (SMB3-24, 2026-11)](dynamic-entities/27-venus-fire-trap-objgreenpiranhafire-a4-and.md)
 - [Slopes (SMB3-81, 2026-11)](dynamic-entities/28-slopes.md)
-- [Enemy placements in pixels (SMB3-84, 2026-11)](dynamic-entities/29-enemy-placements-in-pixels.md)
+- [Enemy placements on the grid (SMB3-84, back on the grid 2026-12)](dynamic-entities/29-enemy-placements-on-the-grid.md)
 - [Goomba pipe - `CFIRE_GOOMBAPIPE_L` / `_R` (SMB3-87, 2026-11)](dynamic-entities/30-goomba-pipe-cfiregoombapipel-r.md)
 - [Who reacts to a block bump (research, SMB3-82)](dynamic-entities/31-who-reacts-to-a-block-bump.md)
 - [Buzzy Beetle - `OBJ_BUZZYBEATLE = $70` and `OBJ_TWIRLINGBUZZY = $68` (SMB3-132, 2026-12)](dynamic-entities/32-buzzy-beetle.md)

@@ -7,7 +7,7 @@ All in `StaticEnvironmentCollisionGrid.handleCollision`. Values in px/frame.
   the flat, tile-based resolution runs exactly as before.
 - **Surface:** one probe under the centre of the feet, (8, 32) (`SLOPE_FEET_PROBE`), as dasm's sloped probe table
   `TileAttrAndQuad_OffsSloped` (prg008:4170) does. Ground is pixel-precise: a ramp pixel is solid at or below its
-  surface depth (`SlopeProfile.isSolidAt`).
+  surface depth (`RampProfile.isSolidAt`).
   - Feet inside the ground: the player is pulled up to the surface, at most 10 px (`SLOPE_CLIMB_LIMIT_PIXELS`), and at
     most 5 px onto flat ground (`FLAT_SNAP_LIMIT_PIXELS`, the flat resolution's own limit).
   - Feet in the air while grounded: the player is pulled down onto ground up to 6 px below (`SLOPE_STICK_PIXELS`),

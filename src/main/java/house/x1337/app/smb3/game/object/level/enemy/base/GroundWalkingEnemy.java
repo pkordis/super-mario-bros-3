@@ -1,7 +1,7 @@
 package house.x1337.app.smb3.game.object.level.enemy.base;
 
 import house.x1337.app.smb3.game.object.level.SlopeFollowingCapable;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 
 import java.util.Optional;
@@ -31,7 +31,7 @@ public interface GroundWalkingEnemy extends EnemyLevelObject, SlopeFollowingCapa
     default int walkSpeedFixedPoint(final boolean facingRight) {
         return findSlopeUnderfoot()
             .filter(slope -> slope.isUphillFor(facingRight))
-            .map(SlopeProfile::enemyUphillWalkSpeed)
+            .map(RampProfile::enemyUphillWalkSpeed)
             .orElse(WALK_SPEED_FIXED_POINT);
     }
 
@@ -70,7 +70,7 @@ public interface GroundWalkingEnemy extends EnemyLevelObject, SlopeFollowingCapa
         return getCollisionGrid().isBlockBumpActiveAt(of(centerColumn, row));
     }
 
-    private Optional<SlopeProfile> findSlopeUnderfoot() {
+    private Optional<RampProfile> findSlopeUnderfoot() {
         final int centreX = (int) floor(getPosition().x() + BODY_SIZE_PIXELS / 2.0);
         final int feetY = (int) floor(getPosition().y()) + BODY_SIZE_PIXELS;
         return getCollisionGrid()

@@ -93,7 +93,9 @@ auto-scroll wrap, and the vertical-level and bottom-row cases of the tile lookup
   count goes back to 0.
 - **A ramp** (`findSlopeProfile`): above the surface (`surfaceDepthAt`) and less than 12 px deep, nothing. Otherwise a
   bounce at -5 going uphill (`isUphillFor`), -2 going downhill. The count is not touched. The original's flat slope
-  shape (bounce at -3) and its absorbing shape (`$80`) have no ramp type here.
+  shape (bounce at -3) has no ramp type here.
+- **A ceiling ramp** (`findCeilingSlopeProfile`): absorbed at once, anywhere in the tile, the original's `$80` shapes.
+  See kb/slopes.md, "Ceiling ramps".
 - **A one-way platform**: a bounce at -3 in its top 5 px; below, nothing (it passes through). D2.
 - **Anything else solid** (walls, blocks, pipes): the count goes up. At 1 the fireball is lifted 2 px and bounces at
   -3; at 2 it is **absorbed**: `BLOCK` and the poof.

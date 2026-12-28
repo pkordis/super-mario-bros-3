@@ -42,7 +42,7 @@ Walkers step through their walk cycle faster uphill and slower downhill. `WalkAn
 of a step each tick; a full step advances its step count (wrapping at 256), and every 4 steps the walk frame changes.
 `GroundWalkingEnemy.walkAnimationRate(facingRight)` gives the rate, read after the tick's move:
 
-| Ground under the centre of the feet | Rate (`SlopeProfile.enemyWalkAnimationRate`) | Ticks per walk frame |
+| Ground under the centre of the feet | Rate (`RampProfile.enemyWalkAnimationRate`) | Ticks per walk frame |
 |-------------------------------------|----------------------------------------------|----------------------|
 | steep, uphill                       | 255                                          | about 4              |
 | gentle, uphill                      | 192                                          | 5.3 (5, 5, 6)        |

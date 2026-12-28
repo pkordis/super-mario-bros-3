@@ -15,3 +15,4 @@ Everything about walking on ramp tiles and sliding down them (SMB3-81). dasm ref
 - [4. Enemies and power-ups on a slope](slopes/04-enemies-and-power-ups-on-a.md)
 - [5. Drawing: gliding instead of stepping](slopes/05-drawing-gliding-instead-of-stepping.md)
 - [6. Enemies meeting the player and each other on a slope](slopes/06-enemies-meeting-the-player-and-each.md)
+- [7. Ceiling ramps](slopes/07-ceiling-ramps.md)

@@ -21,7 +21,7 @@ import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.collision.CollisionProbe;
 import house.x1337.app.smb3.model.game.collision.DirectionalProbes;
 import house.x1337.app.smb3.model.game.collision.ProbeLocation;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.util.GameMath;
@@ -45,6 +45,7 @@ import static house.x1337.app.smb3.model.game.collision.CollisionOffsets.SMALL_P
 import static house.x1337.app.smb3.model.game.collision.CollisionOffsets.SMALL_SLOPED_PROBES;
 import static java.lang.Math.floor;
 import static java.lang.Math.floorDiv;
+import static java.lang.Math.floorMod;
 
 /**
  * Resolves the players against the scene's static terrain, and answers the terrain queries of everything else that
@@ -54,6 +55,10 @@ import static java.lang.Math.floorDiv;
  * most {@value #SLOPE_CLIMB_LIMIT_PIXELS} pixels (a flat surface only by less than {@value #FLAT_SNAP_LIMIT_PIXELS}),
  * and, while grounded, pulled down onto ground at most {@value #SLOPE_STICK_PIXELS} pixels below. A player rising no
  * faster than {@value #SLOPE_LANDING_MIN_Y_VELOCITY} px/frame can already land on one.
+ *
+ * <p>In the air, a head inside a ceiling ramp, probed at {@link #CEILING_RAMP_HEAD_PROBE} (or
+ * {@link #SMALL_CEILING_RAMP_HEAD_PROBE} small or ducking), pushes the player down. See {@code kb/slopes.md}, "Ceiling
+ * ramps".
  */
 @Data
 @Slf4j
@@ -69,6 +74,8 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     static final int WALKER_SLOPE_CLIMB_LIMIT_PIXELS = 8;
     static final Coordinates SLOPE_FEET_PROBE = of(8, 32);
     static final Coordinates FEET_CENTRE_PROBE = of(8, 32);
+    static final Coordinates CEILING_RAMP_HEAD_PROBE = of(8, 5);
+    static final Coordinates SMALL_CEILING_RAMP_HEAD_PROBE = of(8, 18);
 
     private final GameEngine gameEngine;
     private final PowerSwitchTimeWindow powerSwitchTimeWindow;
@@ -130,6 +137,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         // The ceiling flag is cleared before anything else
         runtimeState.setHitCeiling(false);
         runtimeState.setSlopePull(0);
+        resolveCeilingRamp(levelScenePlayer);
         final boolean playerIsMovingUp = position.getDY() < 0;
         final boolean playerIsLeftHalf = tileModulo(position.getX()) < 8;
         final boolean nearRamp = isNearRamp(levelScenePlayer);
@@ -461,7 +469,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
 
     /**
      * Near a ramp, the feet leave the ramp itself to {@link #resolveSlopedGround(LevelScenePlayer)}: only flat ground
-     * under a foot counts here.
+     * under a foot counts here. A rising head leaves ceiling ramps to {@link #resolveCeilingRamp(LevelScenePlayer)}.
      */
     private boolean isSolidVert(
         final Player player,
@@ -472,10 +480,10 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         final boolean feetIgnoreRamps = nearRamp && !playerIsMovingUp;
         final boolean solidVert1 = feetIgnoreRamps
             ? collidesIgnoringRampsAtOffset(player, tVert.first())
-            : collidesAtOffset(player, tVert.first());
+            : collidesAtOffset(player, tVert.first(), playerIsMovingUp);
         final boolean solidVert2 = feetIgnoreRamps
             ? collidesIgnoringRampsAtOffset(player, tVert.second())
-            : collidesAtOffset(player, tVert.second());
+            : collidesAtOffset(player, tVert.second(), playerIsMovingUp);
         final boolean solidVert;
         if (playerIsMovingUp) {
             final boolean oneWayVert1 = isOneWayTileFromPlayer(player, tVert.first());
@@ -540,6 +548,40 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
     // -------------------------------------------------------------------------
     // Ramps
     // -------------------------------------------------------------------------
+
+    /**
+     * Pushes an airborne player whose head is inside a ceiling ramp down by as far as it is in, and stops a rise. The
+     * head is then on the underside's lowest solid pixel, which pushes no further.
+     */
+    private void resolveCeilingRamp(final LevelScenePlayer levelScenePlayer) {
+        final PlayerRuntimeState runtimeState = levelScenePlayer.getRuntimeState();
+        if (!runtimeState.isInAir()) {
+            return;
+        }
+        final boolean small = !levelScenePlayer.isLarge() || runtimeState.isDucking();
+        final Coordinates probe = small ? SMALL_CEILING_RAMP_HEAD_PROBE : CEILING_RAMP_HEAD_PROBE;
+        final PlayerPosition position = levelScenePlayer.getPosition();
+        final int headX = (int) floor(position.getX()) + probe.x();
+        final int headY = (int) floor(position.getY()) + probe.y();
+        final Coordinates cell = of(floorDiv(headX, TILE_SPRITE_SIZE), floorDiv(headY, TILE_SPRITE_SIZE));
+        findCeilingSlopeAt(cell)
+            .filter(slope -> slope.isCeilingSolidAt(headX, headY))
+            .ifPresent(slope -> {
+                runtimeState.setHitCeiling(true);
+                if (position.getDY() < 0) {
+                    position.setDY(0);
+                }
+                position.setY(position.getY() + slope.surfaceDepthAt(headX) - floorMod(headY, TILE_SPRITE_SIZE));
+            });
+    }
+
+    public boolean isCeilingRampAt(final Coordinates cell) {
+        return findCeilingSlopeAt(cell).isPresent();
+    }
+
+    public Optional<RampProfile> findCeilingSlopeAt(final Coordinates cell) {
+        return getLevelObjectAt(cell).findCeilingSlopeProfile();
+    }
 
     /**
      * Whether a ramp lies under the player's feet, or close enough above or below them to be stepped onto this frame.
@@ -608,7 +650,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         position.setDY(0);
         runtimeState.stop();
         final Coordinates groundCell = of(floorDiv(centreX, TILE_SPRITE_SIZE), floorDiv(surfaceY, TILE_SPRITE_SIZE));
-        runtimeState.setSlopePull(findSlopeAt(groundCell).map(SlopeProfile::playerPull).orElse(0));
+        runtimeState.setSlopePull(findSlopeAt(groundCell).map(RampProfile::playerPull).orElse(0));
         dispatchStandingOn(levelScenePlayer, groundCell);
     }
 
@@ -623,7 +665,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         return findSlopeAt(cell).isPresent();
     }
 
-    public Optional<SlopeProfile> findSlopeAt(final Coordinates cell) {
+    public Optional<RampProfile> findSlopeAt(final Coordinates cell) {
         return getLevelObjectAt(cell).findSlopeProfile();
     }
 
@@ -655,7 +697,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
 
     /**
      * How far below its position to draw an object standing on a ramp, so that it glides along the straight ramp
-     * behind the tile's pixels ({@link SlopeProfile#idealSurfaceDepthAt(double)}) instead of stepping a whole pixel at
+     * behind the tile's pixels ({@link RampProfile#idealSurfaceDepthAt(double)}) instead of stepping a whole pixel at
      * a time. Drawing only, collision keeps the whole-pixel surface.
      *
      * @param centreX the object's centre, in level pixels with the fraction
@@ -694,7 +736,7 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         final Coordinates cell,
         final int x
     ) {
-        final Optional<SlopeProfile> slope = findSlopeAt(cell);
+        final Optional<RampProfile> slope = findSlopeAt(cell);
         if (slope.isPresent()) {
             final int depth = slope.get().surfaceDepthAt(x);
             return depth < TILE_SPRITE_SIZE ? OptionalInt.of(cell.y() * TILE_SPRITE_SIZE + depth) : OptionalInt.empty();
@@ -708,8 +750,8 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
 
     /**
      * Whether the pixel at {@code (x, y)} in level pixels is solid ground for the player: a ramp only at or below its
-     * surface, a tile not while it lets players through, and the level's sides as
-     * {@link #collidesAtOffset(Player, Coordinates)} has them.
+     * surface, a ceiling ramp only at or above its underside, a tile not while it lets players through, and the level's
+     * sides as {@link #collidesAtOffset(Player, Coordinates)} has them.
      */
     private boolean isSolidPixelForPlayer(
         final Player player,
@@ -727,15 +769,17 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             return false;
         }
         final LevelObject levelObject = getLevelObjectAt(cell);
-        return levelObject
+        final Optional<RampProfile> ceilingSlope = levelObject.findCeilingSlopeProfile();
+        return ceilingSlope.map(rampProfile -> rampProfile.isCeilingSolidAt(x, y))
+            .orElseGet(() -> levelObject
             .findSlopeProfile()
             .map(slope -> slope.isSolidAt(x, y))
-            .orElseGet(() -> levelObject.isCollidable() && !levelObject.isPassableForPlayers());
+            .orElseGet(() -> levelObject.isCollidable() && !levelObject.isPassableForPlayers()));
     }
 
     /**
-     * An in-front probe's test: a tile is a wall unless it can be walked up into from that side. See
-     * {@link #isClimbableFromTheSide(Coordinates, boolean)}.
+     * An in-front probe's test: a tile is a wall unless it can be walked up into from that side (see
+     * {@link #isClimbableFromTheSide(Coordinates, boolean)}) or is a ceiling ramp, which is never a wall.
      *
      * @param probingRight whether the probe looks to the player's right
      */
@@ -745,7 +789,9 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         final boolean probingRight
     ) {
         final Coordinates cell = fromPlayerOffset(player, offset);
-        return collidesAtOffset(player, offset) && !isClimbableFromTheSide(cell, probingRight);
+        return collidesAtOffset(player, offset)
+            && !isCeilingRampAt(cell)
+            && !isClimbableFromTheSide(cell, probingRight);
     }
 
     /**
@@ -778,6 +824,18 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         final Coordinates offset
     ) {
         return !isRampAt(fromPlayerOffset(player, offset)) && collidesAtOffset(player, offset);
+    }
+
+    /** {@link #collidesAtOffset(Player, Coordinates)}, except that a ceiling ramp is open to a rising head probe. */
+    private boolean collidesAtOffset(
+        final Player player,
+        final Coordinates offset,
+        final boolean headProbe
+    ) {
+        if (headProbe && isCeilingRampAt(fromPlayerOffset(player, offset))) {
+            return false;
+        }
+        return collidesAtOffset(player, offset);
     }
 
     /**

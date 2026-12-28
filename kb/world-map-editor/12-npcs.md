@@ -34,7 +34,7 @@ Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's,
   `WorldMapActiveLayerMenu.activate`, then arms the NPC. Without a map tab the entries are disabled. Edit is in the
   entry's right click menu.
 - **Placing** (`WorldMapEditorTab`, `WorldMapEditorGrid`): with an NPC armed, a left press or drag places it exactly on
-  the cell (`placeArmedEnemyAt`, `EnemyCapabilities.placedAt`); there is no pixel placement and no Ctrl modifier.
+  the cell (`placeArmedEnemyAt`, `EnemyCapabilities.placedAt`), as in the level scene editor.
   Only on Active Map Objects, and only while that layer shows (`isNpcLayerActive`). Refused off the map and over
   another NPC, which blinks (`BlockerFlash`). The preview is the NPC at half opacity on the hovered cell.
 - **Selecting and moving**: a left press selects the NPC under it (cyan border); the arrow keys move it one cell

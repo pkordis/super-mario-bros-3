@@ -533,10 +533,10 @@ class EnemySpawnerTest {
     }
 
     @Test
-    @DisplayName("An enemy spawns on the exact pixel it was placed on, inside its cell, and so does every respawn")
-    void anEnemySpawnsOnItsPlacedPixel() {
-        // Prepare - real Goombas, so the position they start at is observable; 5 px right of and 7 px into column 18
-        givenAPlacedGoombaAt(18 * TILE_SPRITE_SIZE + 5, PLACED_ROW * TILE_SPRITE_SIZE + 7, Map.of());
+    @DisplayName("An enemy spawns on the cell it was placed on, and so does every respawn")
+    void anEnemySpawnsOnItsCell() {
+        // Prepare - real Goombas, so the position they start at is observable
+        givenAPlacedGoombaAt(18, Map.of());
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(18)))
             .thenAnswer(invocation -> realGoombaAt(at(18)));
@@ -554,24 +554,9 @@ class EnemySpawnerTest {
         // Verify
         final Goomba second = goombaMotionManager.getActiveInstances().getFirst();
         for (final PixelPosition position : List.of(first.getPosition(), second.getPosition())) {
-            assertThat(position.x()).as("X").isCloseTo(18 * TILE_SPRITE_SIZE + 5, within(1e-9));
-            assertThat(position.y()).as("Y").isCloseTo(PLACED_ROW * TILE_SPRITE_SIZE + 7, within(1e-9));
+            assertThat(position.x()).as("X").isCloseTo(18 * TILE_SPRITE_SIZE, within(1e-9));
+            assertThat(position.y()).as("Y").isCloseTo(PLACED_ROW * TILE_SPRITE_SIZE, within(1e-9));
         }
-    }
-
-    @Test
-    @DisplayName("An enemy placed on its cell's top-left pixel is not moved within the cell")
-    void anEnemyOnItsCellIsNotMoved() {
-        // Prepare
-        givenAPlacedGoombaAt(PLACED_COLUMN);
-        enemySpawner.spawn();
-        givenTheScreenAt(0);
-
-        // Execute
-        enemySpawner.spawnPlacementsComingIntoView();
-
-        // Verify
-        verify(goombaMotionManager.getActiveInstances().getFirst()).shiftPosition(of(0, 0));
     }
 
     // -------------------------------------------------------------------------
@@ -585,12 +570,7 @@ class EnemySpawnerTest {
 
     /** As {@link #givenAPlacedGoombaAt(int)}, for a Goomba stamp carrying the given custom data. */
     private void givenAPlacedGoombaAt(final int column, final Map<String, Object> data) {
-        givenAPlacedGoombaAt(column * TILE_SPRITE_SIZE, PLACED_ROW * TILE_SPRITE_SIZE, data);
-    }
-
-    /** Places a Goomba with its rendering starter on the given level pixel. */
-    private void givenAPlacedGoombaAt(final int x, final int y, final Map<String, Object> data) {
-        placements.add(new EnemyPlacement("goomba-1", x, y));
+        placements.add(new EnemyPlacement("goomba-1", column * TILE_SPRITE_SIZE, PLACED_ROW * TILE_SPRITE_SIZE));
         final EnemyStamp stamp = EnemyStamp
             .builder()
             .id("goomba-1")
@@ -600,9 +580,8 @@ class EnemySpawnerTest {
             .data(data)
             .build();
         when(enemyStampService.findById("goomba-1")).thenReturn(Optional.of(stamp));
-        final Coordinates cell = of(Math.floorDiv(x, TILE_SPRITE_SIZE), Math.floorDiv(y, TILE_SPRITE_SIZE));
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, cell))
+            .when(() -> StaticBeanFactory.getBean(Goomba.class, gameEngine, at(column)))
             .thenAnswer(invocation -> mock(Goomba.class));
     }
 

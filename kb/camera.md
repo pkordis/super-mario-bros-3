@@ -4,12 +4,10 @@
 level's bounds (`Clipping`) and snapped to a whole screen pixel, on the grid every moving sprite shares (see
 `rendering.md`, "Screen-pixel grid"). The screen shake is added after the snap.
 
-- **Y** comes from `LevelSceneVerticalScroll` (bottom-locked, scrolls only while flying or climbing).
+- **Y** comes from `LevelSceneVerticalScroll`, by the scene's vertical scroll mode (see "Vertical scroll modes").
 - **Starting view:** a scene's rendering starter puts the view's bottom row on the starter's row at the start
-  (`LevelSceneVerticalScroll`, kept inside the level and under the viewport top). Without one the view starts at
-  the bottom. A view started above the bottom scrolls freely, keeping the player in its band, until it is back down,
-  then locks there, as the original does for a level whose start scroll is not the lowest. X is not taken from the
-  starter: the first frame puts the player at the screen's centre (`setTarget`, below).
+  (`LevelSceneVerticalScroll`, kept inside the level). Without one the view starts at the bottom. X is not taken from
+  the starter: the first frame puts the player at the screen's centre (`setTarget`, below).
 - **X** comes from `LevelSceneHorizontalScroll`, described below.
 - With neither set, as on the world map, the camera follows the target node on both axes.
 - In a scene that scrolls by itself, X comes from `LevelSceneAutoScroll` instead, and Y too under a camera timeline
@@ -18,37 +16,53 @@ level's bounds (`Clipping`) and snapped to a whole screen pixel, on the grid eve
 `LevelScenePlayer.updateInCameraState` installs both models when the player spawns, so each level build (a death
 restart, a pipe into another scene) starts with a fresh pair.
 
-## Viewport top
+## Vertical scroll modes
 
-A scene may hold one **viewport top** (`VirtualObjectType.VIEWPORT_TOP`, cyan, 1 x 1, category `VIEWPORT_TOP`),
-stored as `LevelScene.viewportTop` (the record, the converter, the normalizer and `LevelSceneEditorTabFactory` carry
-it). It is an invisible cap: only its row counts, and the view's top edge never goes above that row's top edge.
+Every level scene has a `VerticalScrollMode` (`LevelScene.getVerticalScrollMode()`), chosen in the Save Scene
+window's "Vertical scroll" drop-down. A scene stored without one, a new scene and an imported one are `FREE`.
 
-- **In the game:** `LevelSceneVerticalScroll` lowers its highest camera centre (`maxCameraY`) to `rows - row - 6`
-  (game units), kept inside the level. Everything else is the bottom-locked scroll above: the view starts at the
-  bottom, follows a flight or a vine and eases back down, but stops with its top on the marker's row; `scrollUp` and
-  `snapTo` stop there too. A row too low for a whole 12-row view above the bottom keeps the view at the bottom. X is
-  untouched.
-- **Above the cap** the level runs as before (enemies, collisions, the player); it is only never shown.
-- **No marker** (`null`): the bottom-locked scroll above, as far as the level's bounds go.
-- A `XY_TO_TIME_FUNCTION` timeline still drives Y; the marker only changes the player-driven vertical scroll.
-- **Editor:** placed, moved and removed like the rendering starter (NPC layer only; right-click order: the card, the
-  rendering starter, the spawn points, the viewport top, the portals). The grid outlines its cell and draws a cyan
-  line across the scene on its top edge. Set Size moves it with the ground and lists it when a resize would cut it.
+- **`FREE`**: `LevelSceneVerticalScroll.update` keeps the player in the band on every tick, flying or not. Walking up
+  a hill pulls the view up (3 px a frame at most) and walking down brings it back.
+- **`BOTTOM_LOCKED`**: the view stays at the bottom while the player walks and jumps. A flight or a vine
+  (`freeScrollOverride`) frees it, and it then keeps the player in the band until it has eased all the way back down,
+  where it locks again. A view that starts above the bottom (a rendering starter) scrolls freely the same way until
+  it is down.
+- **`LOCKED`**: the view holds where it started (the rendering starter's row, or the bottom) for the whole scene,
+  whatever the player does, flight included. `scrollUp` (the fanfare) and `snapTo` (a level junction) still move it,
+  and it then holds there.
+- The band: the player's top between 48 and 88 px below the view's top (screen lines of the 240-line screen), up at
+  most 3 px a frame, down unclamped, both kept inside the level.
+- A `XY_TO_TIME_FUNCTION` timeline drives Y itself; the mode only drives the player-driven vertical scroll, the
+  horizontal auto-scrolls included.
+
+The mode replaced the viewport top virtual object, an invisible marker whose row capped how high a bottom-locked view
+could go. Its only use was the World 1 fortress, to stop a flight from scrolling up there, which `LOCKED` does as the
+original does. `dev-toolbox/db/set_vertical_scroll_modes.py` dropped the stored `viewportTop` and gave every stored
+scene the mode of the original level part it is ported from.
 
 ### Research (dasm)
 
-The original's header bits 5-6 of byte 6 set `Level_FreeVertScroll` (prg030.asm:4282-4290): 0 locks at the bottom
-unless flying or on a vine, 1 scrolls freely, 2 holds `Vert_Scroll` wherever it is (prg008.asm:3845-3852). A level
-started with 2 picks the top (`Vert_Scroll` 0) or the bottom (`$EF`). The marker is not mode 2: it keeps mode 0
-and only caps how high the view scrolls, which the original has no setting for.
+The header's bits 5-6 of byte 6 (`LEVEL3_VSCROLL_LOCKLOW` 0, `_FREE` 1, `_LOCKED` 2) set `Level_FreeVertScroll`
+(prg030.asm:4282-4290), which `Player_DoScrolling` reads (prg008.asm:3845-3852):
+
+- 0, bottom-locked: at `Vert_Scroll = $EF` (the bottom) it stays unless `Player_FlyTime` or `Player_IsClimbing`;
+  anywhere else it runs the band code (`PRG008_B246`).
+- 1, free: always the band code (`PRG008_B258`): `Player_Y - Vert_Scroll` below 48 scrolls up by the difference, at
+  most 3 px a frame; at 88 or more scrolls down by the difference, stopping at the bottom.
+- 2, locked: `Vert_Scroll` is kept as it is (`PRG008_B2A0`). A level started in mode 2 picks the top (0) when its
+  start scroll is below `$B0`, else the bottom (`$EF`) (prg030.asm:4292-4300); any other value also works. The
+  project holds the starting view the rendering starter gives instead of picking.
+- Boom Boom (`BoomBoom_Init`, prg003.asm:2194-2196) and Bowser (prg001.asm:5064-5066) switch to mode 2 when their
+  fight starts, with `LevelJctBQ_Flag` locking the horizontal scroll too. Not ported yet.
+
+World 1 by header: 1-1, 1-2, 1-3, 1-4 and the fortress's spike room (1-FA) bottom-locked; 1-5, the 1-2 bonus area,
+the 1-3 and 1-5 coin heavens and the 1-4 end free; the fortress (1-F), the 1-1 bonus room, the King's room and the
+Toad Houses locked.
 
 ### Tests
 
-`LevelSceneVerticalScrollTest` (the cap through flight, `scrollUp` and `snapTo`; unchanged below it; a row too low),
-`ViewportTopPlacementTest` (place, move, the NPC layer only, right-click, clear, resize), `ViewportTopStorageTest`
-(save and reload, none).
-
+`LevelSceneVerticalScrollTest` (each mode; no mode is free), `VerticalScrollModeTest` (the editor's order),
+`ScrollModeStorageTest` (every mode through save and reload; a record without one, and an import, are free).
 ## Horizontal scroll window
 
 The screen holds still while the player's left edge stays between the screen's centre and 16 px left of it, and

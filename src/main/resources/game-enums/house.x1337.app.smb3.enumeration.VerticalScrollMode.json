@@ -1,0 +1,14 @@
+{
+  "BOTTOM_LOCKED": {
+    "label": "Bottom-locked (moves only for flight and vines)",
+    "order": 1
+  },
+  "FREE": {
+    "label": "Free (follows the player)",
+    "order": 0
+  },
+  "LOCKED": {
+    "label": "Locked (holds the starting view)",
+    "order": 2
+  }
+}

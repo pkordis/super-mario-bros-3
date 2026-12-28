@@ -6,6 +6,17 @@
 - **Start:** grounded on a ramp, Down held with neither Left nor Right, not carrying. All modes slide (dasm:
   `PowerUp_Ability` bit 1, prg000:558, rules out only Frog and Hammer). On flat ground Down still ducks; on a slope Down
   never ducks (`handleDucking`).
+- **Spawned on a slope:** a player built at the scene's spawn point starts with `PlayerRuntimeState.spawnSlidePending`
+  set (`initializePosition`). While it is set, the start above does not need Down: the first grounded frame on a ramp
+  starts the slide, even after a short drop from the spawn cell onto the surface. Landing on flat ground, holding
+  Left, Right or Up, or anything that stops a slide (`stopSliding`: a pipe exit, a warp arrival, a death) clears it.
+  Once started it is an ordinary slide, so Down is never needed and Left, Right, Up or a jump end it for good.
+  - dasm does it per level, not per spawn point: the header's `LEVEL4_INITACT_SLIDE` makes `LevelInit_StartSliding`
+    (prg008:583-589) set `Player_Slide` to 1 at the level's start, if the suit can slide. The floor code then runs
+    it like any slide (prg008:5979-6046), and `PRG008_AEA2` (prg008:3079-3097) ends it in the air or on Left, Right
+    or Up. World 1-5 (`PRG/levels/Under/1-5.asm`) is the level that uses it, with its start on a slope. The project
+    keys it to the spawn point being on a slope instead (the developer's rule), which needs no scene setting, and
+    waits through the drop the original's start never has.
 - **Each grounded frame** (`PlayerRuntimeState.advanceSlide`): slide += pull, clamp to +-64, one toward zero, X
   velocity = slide (dasm prg008:5985-6056). The slide starts from 0, not from the player's speed. Net +2 a frame on a
   steep slope, +1 on a gentle one, -1 on the flat: a slide coasts to a stop.

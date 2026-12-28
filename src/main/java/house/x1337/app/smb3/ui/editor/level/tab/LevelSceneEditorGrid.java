@@ -7,7 +7,6 @@ import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.PixelArea;
-import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.game.levelobject.ObjectPlacement;
 import house.x1337.app.smb3.model.game.portal.Portal;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -52,11 +51,9 @@ import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETIO
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.RENDERING_STARTER;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POINT;
-import static house.x1337.app.smb3.enumeration.VirtualObjectType.VIEWPORT_TOP;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLACK;
-import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static java.awt.event.KeyEvent.VK_DOWN;
 import static java.awt.event.KeyEvent.VK_ESCAPE;
@@ -78,7 +75,6 @@ public class LevelSceneEditorGrid extends JPanel
         EnemyPlacementGrid,
         FontCapabilities {
     static final Font PORTAL_LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
-    static final int COARSE_NUDGE_PIXELS = 4;
     static final Color MOVING_AREA_COLOUR = new Color(255, 140, 0);
     static final Color MOVING_AREA_CORNER_COLOUR = new Color(255, 140, 0, 120);
 
@@ -91,8 +87,6 @@ public class LevelSceneEditorGrid extends JPanel
     private final BlockerFlash blockerFlash;
     @Setter(AccessLevel.NONE)
     private Coordinates hoveredCell;
-    @Setter(AccessLevel.NONE)
-    private Coordinates hoveredEnemyPixel;
     @Setter(AccessLevel.NONE)
     private Rectangle paintedPreviewBox;
 
@@ -148,12 +142,12 @@ public class LevelSceneEditorGrid extends JPanel
             @Override
             public void mouseMoved(final MouseEvent e) {
                 hover(e);
-                tab.updateStatus(hoveredCell, hoveredEnemyPixel);
+                tab.updateStatus(hoveredCell);
             }
 
             @Override
             public void mouseExited(final MouseEvent e) {
-                hover(null, null);
+                hoverCell(null);
             }
 
             private void handle(final MouseEvent e) {
@@ -162,11 +156,11 @@ public class LevelSceneEditorGrid extends JPanel
                     return;
                 }
                 final Coordinates cell = cellUnder(e);
-                tab.updateStatus(cell, enemyPixelUnder(e));
+                tab.updateStatus(cell);
                 if (e.getButton() == MouseEvent.BUTTON3) {
                     tab.eraseAt(cell, levelPixelUnder(e));
                 } else {
-                    tab.paintTile(cell, enemyPixelUnder(e));
+                    tab.paintTile(cell);
                 }
             }
         };
@@ -183,26 +177,8 @@ public class LevelSceneEditorGrid extends JPanel
     }
 
     /**
-     * Where an armed enemy goes for the pointer of {@code e}: the pointer in the middle of its rendering starter part,
-     * to the level pixel, or exactly on the cell with Ctrl held or for a stamp placed on the grid. {@code null} while
-     * no enemy is armed.
-     */
-    private Coordinates enemyPixelUnder(final MouseEvent e) {
-        final EnemyStamp armed = tab.getPaletteSelectionService().getSelectedEnemy();
-        if (armed == null) {
-            return null;
-        }
-        if (e.isControlDown() || (armed.getEnemyType() != null && armed.getEnemyType().isPlacedOnTheGrid())) {
-            final Coordinates cell = cellUnder(e);
-            return of(cell.x() * TILE_SPRITE_SIZE, cell.y() * TILE_SPRITE_SIZE);
-        }
-        final Coordinates pointer = levelPixelUnder(e);
-        return of(pointer.x() - TILE_SPRITE_SIZE / 2, pointer.y() - TILE_SPRITE_SIZE / 2);
-    }
-
-    /**
-     * Arrow keys nudge the selected enemy by a pixel, by {@value #COARSE_NUDGE_PIXELS} with Shift, or the selected
-     * object by a cell, and Escape drops the selection. While nothing is selected the keys are left to the scroll pane.
+     * Arrow keys move the selected enemy or object by a cell, and Escape drops the selection. While nothing is selected
+     * the keys are left to the scroll pane.
      */
     private void bindNudgeKeys() {
         bindNudgeKey(VK_LEFT, -1, 0);
@@ -217,13 +193,8 @@ public class LevelSceneEditorGrid extends JPanel
         });
     }
 
-    private void bindNudgeKey(final int key, final int dx, final int dy) {
-        bindKey(getKeyStroke(key, 0), "nudge" + key, () -> nudgeSelectedEnemy(dx, dy));
-        bindKey(
-            getKeyStroke(key, SHIFT_DOWN_MASK),
-            "nudgeCoarse" + key,
-            () -> nudgeSelectedEnemy(dx * COARSE_NUDGE_PIXELS, dy * COARSE_NUDGE_PIXELS)
-        );
+    private void bindNudgeKey(final int key, final int columns, final int rows) {
+        bindKey(getKeyStroke(key, 0), "nudge" + key, () -> nudgeSelection(columns, rows));
     }
 
     private void bindKey(final KeyStroke keyStroke, final String name, final Runnable action) {
@@ -231,12 +202,12 @@ public class LevelSceneEditorGrid extends JPanel
         getActionMap().put(name, new SelectedEnemyAction(action));
     }
 
-    private void nudgeSelectedEnemy(final int dx, final int dy) {
+    private void nudgeSelection(final int columns, final int rows) {
         blockerFlash.beginGesture();
         if (tab.getSelectedObjectPlacement() != null) {
-            tab.nudgeSelectedObject(Integer.signum(dx), Integer.signum(dy));
+            tab.nudgeSelectedObject(columns, rows);
         } else {
-            tab.nudgeSelectedEnemy(dx, dy);
+            tab.nudgeSelectedEnemy(columns, rows);
         }
         tab.updateStatus(hoveredCell);
     }
@@ -261,26 +232,24 @@ public class LevelSceneEditorGrid extends JPanel
     }
 
     private void hover(final MouseEvent e) {
-        hover(cellUnder(e), enemyPixelUnder(e));
+        hoverCell(cellUnder(e));
     }
 
-    private void hover(final Coordinates cell, final Coordinates enemyPixel) {
-        if (Objects.equals(cell, hoveredCell) && Objects.equals(enemyPixel, hoveredEnemyPixel)) {
+    private void hoverCell(final Coordinates cell) {
+        if (Objects.equals(cell, hoveredCell)) {
             return;
         }
         hoveredCell = cell;
-        hoveredEnemyPixel = enemyPixel;
         refreshPreview();
     }
 
     /**
-     * Repaints the preview's old and new area, after the hovered cell or enemy pixel, the selection or the active layer
-     * changed.
+     * Repaints the preview's old and new area, after the hovered cell, the selection or the active layer changed.
      */
     public void refreshPreview() {
         final Rectangle box = hoveredCell == null
             ? null
-            : placementPreview.boxAt(hoveredCell, hoveredEnemyPixel).orElse(null);
+            : placementPreview.boxAt(hoveredCell).orElse(null);
         Stream.of(paintedPreviewBox, box)
             .filter(Objects::nonNull)
             .reduce(Rectangle::union)
@@ -414,7 +383,6 @@ public class LevelSceneEditorGrid extends JPanel
         drawPlatformBehaviours(graphics);
         drawSpawnPoint(graphics);
         drawRenderingStarter(graphics);
-        drawViewportTop(graphics);
         drawMovingArea(graphics);
         drawLevelCompletionCard(graphics);
         if (isNpcLayerVisible()) {
@@ -422,7 +390,7 @@ public class LevelSceneEditorGrid extends JPanel
             drawSelectedObject(graphics);
         }
         if (hoveredCell != null) {
-            placementPreview.paint(graphics, hoveredCell, hoveredEnemyPixel);
+            placementPreview.paint(graphics, hoveredCell);
         }
         blockerFlash.paint(graphics);
 
@@ -488,19 +456,6 @@ public class LevelSceneEditorGrid extends JPanel
         if (isNpcLayerVisible() && cell != null) {
             drawBorder(graphics, RENDERING_STARTER.getColour(), cellBox(cell, RENDERING_STARTER));
         }
-    }
-
-    /** Outlines the viewport top's cell and marks the view's top edge across the whole scene. */
-    private void drawViewportTop(final Graphics2D graphics) {
-        final Coordinates cell = tab.getViewportTop();
-        if (!isNpcLayerVisible() || cell == null) {
-            return;
-        }
-        final int topEdge = cell.y() * TILE_SIZE;
-        graphics.setColor(VIEWPORT_TOP.getColour());
-        graphics.setStroke(new BasicStroke(2f));
-        graphics.drawLine(0, topEdge, tab.getLevelSceneDimensions().columns() * TILE_SIZE, topEdge);
-        drawBorder(graphics, VIEWPORT_TOP.getColour(), cellBox(cell, VIEWPORT_TOP));
     }
 
     /**

@@ -9,9 +9,8 @@ short. Each section is named after the member it explains.
 
 X follows the target node, inside the level's scroll window when one is set. Y may be driven independently
 by a vertical-scroll provider (see setVerticalScrollProvider) so that
-horizontal levels can lock the camera to the bottom instead of
-tracking the player node on every jump (the free vertical scroll
-mode is off). When neither is set the camera follows the target on
+horizontal levels follow the scene's vertical scroll mode (kb/camera.md,
+"Vertical scroll modes") instead of tracking the player node on every jump. When neither is set the camera follows the target on
 both axes, as the world map does.
 
 ## Screen-pixel grid

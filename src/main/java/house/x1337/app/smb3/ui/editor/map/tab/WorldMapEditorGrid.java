@@ -35,7 +35,6 @@ import java.util.Objects;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
-import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJECTS;
@@ -188,7 +187,7 @@ public class WorldMapEditorGrid extends JPanel implements EnemyPlacementDrawing,
 
     private void nudgeSelectedEnemy(final int columns, final int rows) {
         blockerFlash.beginGesture();
-        tab.nudgeSelectedEnemy(columns * TILE_SPRITE_SIZE, rows * TILE_SPRITE_SIZE);
+        tab.nudgeSelectedEnemy(columns, rows);
         tab.updateStatus(hoveredCell);
     }
 
