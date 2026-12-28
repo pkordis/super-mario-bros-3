@@ -10,12 +10,14 @@ import java.awt.GraphicsEnvironment;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static house.x1337.app.smb3.ui.editor.component.browse.ButtonsBar.Button.COPY;
 import static house.x1337.app.smb3.ui.editor.component.browse.ButtonsBar.Button.DELETE;
 import static house.x1337.app.smb3.ui.editor.component.browse.ButtonsBar.Button.LOAD_MORE;
 import static house.x1337.app.smb3.ui.editor.component.browse.ButtonsBar.Button.OPEN;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -93,6 +95,65 @@ class BrowseWindowTest {
         assertThat(window.getLoadedEntries()).hasSize(26).endsWith(older);
         assertThat(window.getButtonsBar().getButton(LOAD_MORE).isEnabled()).isFalse();
         window.dispose();
+    }
+
+    @Test
+    @DisplayName("A catalog that cannot copy gets no Copy button")
+    void noCopyButtonWithoutCopying() {
+        // Execute
+        final BrowseWindow<WorldMap> window = new BrowseWindow<>(null, catalog);
+
+        // Verify
+        assertThat(window.getButtonsBar().getButton(COPY).isVisible()).isFalse();
+        window.dispose();
+    }
+
+    @Test
+    @DisplayName("A copyable catalog gets a Copy button, enabled only while a row is selected")
+    void copyButtonFollowsTheSelection() {
+        // Prepare
+        final CopyableCatalog<WorldMap> copyable = copyableCatalog();
+        final BrowseWindow<WorldMap> window = new BrowseWindow<>(null, copyable);
+        final boolean enabledBefore = window.getButtonsBar().getButton(COPY).isEnabled();
+
+        // Execute
+        window.getTable().setRowSelectionInterval(0, 0);
+
+        // Verify
+        assertThat(window.getButtonsBar().getButton(COPY).isVisible()).isTrue();
+        assertThat(enabledBefore).as("Nothing is selected yet").isFalse();
+        assertThat(window.getButtonsBar().getButton(COPY).isEnabled()).isTrue();
+        window.dispose();
+    }
+
+    @Test
+    @DisplayName("Copy closes the window, then hands the selected entry to the catalog")
+    void copyingTheSelection() {
+        // Prepare
+        final CopyableCatalog<WorldMap> copyable = copyableCatalog();
+        final BrowseWindow<WorldMap> window = new BrowseWindow<>(null, copyable);
+        final boolean[] displayableWhenCopied = {true};
+        doAnswer(invocation -> {
+            displayableWhenCopied[0] = window.isDisplayable();
+            return null;
+        }).when(copyable).copy(any());
+        window.getTable().setRowSelectionInterval(1, 1);
+
+        // Execute
+        window.getButtonsBar().getButton(COPY).doClick();
+
+        // Verify
+        verify(copyable).copy(older);
+        assertThat(displayableWhenCopied[0]).as("The window is closed before the copy opens anything").isFalse();
+    }
+
+    private CopyableCatalog<WorldMap> copyableCatalog() {
+        final CopyableCatalog<WorldMap> copyable = mock(CopyableCatalog.class);
+        when(copyable.getEntryName()).thenReturn("Map");
+        when(copyable.createPreviewPanel()).thenReturn(previewPanel);
+        when(copyable.describeSize(any())).thenReturn("64 × 9");
+        when(copyable.findPage(0, 25)).thenReturn(List.of(newest, older));
+        return copyable;
     }
 
     private WorldMap entry(final String id, final String title) {
