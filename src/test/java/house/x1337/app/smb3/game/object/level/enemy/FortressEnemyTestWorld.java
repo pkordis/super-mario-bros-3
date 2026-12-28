@@ -10,7 +10,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.LevelFrameCounter;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelObject;
-import house.x1337.app.smb3.game.object.level.effect.LavaSplashMotionManager;
+import house.x1337.app.smb3.game.object.level.effect.SplashMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.drybones.animator.DryBonesAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.podoboo.animator.PodobooAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.rotodisc.animator.RotoDiscAnimator;
@@ -57,7 +57,7 @@ public final class FortressEnemyTestWorld implements AutoCloseable {
     private final PodobooAnimator podobooAnimator = mock(PodobooAnimator.class);
     private final RotoDiscAnimator rotoDiscAnimator = mock(RotoDiscAnimator.class);
     private final DryBonesAnimator dryBonesAnimator = mock(DryBonesAnimator.class);
-    private final LavaSplashMotionManager splashes = mock(LavaSplashMotionManager.class);
+    private final SplashMotionManager splashes = mock(SplashMotionManager.class);
     private final MockedStatic<StaticBeanFactory> staticBeanFactory = mockStatic(StaticBeanFactory.class);
 
     public FortressEnemyTestWorld() {
@@ -84,7 +84,7 @@ public final class FortressEnemyTestWorld implements AutoCloseable {
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(PodobooAnimator.class)).thenReturn(podobooAnimator);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(RotoDiscAnimator.class)).thenReturn(rotoDiscAnimator);
         staticBeanFactory.when(() -> StaticBeanFactory.getBean(DryBonesAnimator.class)).thenReturn(dryBonesAnimator);
-        staticBeanFactory.when(() -> StaticBeanFactory.getBean(LavaSplashMotionManager.class)).thenReturn(splashes);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(SplashMotionManager.class)).thenReturn(splashes);
     }
 
     @Override

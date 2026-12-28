@@ -438,7 +438,12 @@ public final class ActiveObjectGrid<T extends ActiveLevelObject> {
 
         if (withinStompRange) {
             if (!playerRising) {
-                object.onCollisionFromAbove(player);
+                // Nothing can be stomped in water: coming down on an object there is touching it
+                if (player.isInWater()) {
+                    object.onPlayerOverlap(player);
+                } else {
+                    object.onCollisionFromAbove(player);
+                }
             }
             // Rising while still clear of the object: the player is leaving it, most often on the very
             // bounce a stomp just gave them. Nothing to dispatch.

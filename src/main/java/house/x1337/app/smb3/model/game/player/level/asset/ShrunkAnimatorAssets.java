@@ -17,7 +17,9 @@ public record ShrunkAnimatorAssets(
     Texture kick,
     Texture fastJump,
     Texture[] walk,
-    Texture[] run
+    Texture[] run,
+    Texture[] swimStroke,
+    Texture[] swimIdle
 ) implements PlayerAnimatorAssetsMoving, ShrunkDimensions {
     private static final int[] WALK_OR_RUN_FRAME_SEQUENCE = {0, 1, 0, 1};
 

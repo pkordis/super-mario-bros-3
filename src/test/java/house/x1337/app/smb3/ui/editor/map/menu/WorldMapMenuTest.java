@@ -24,6 +24,7 @@ import house.x1337.app.smb3.ui.editor.map.palette.WorldMapNpcPalettePanel;
 import house.x1337.app.smb3.ui.editor.map.palette.WorldMapTilePalettePanel;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapEditorTab;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapStartTileCheck;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.ImportedTileChoice;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.map.toolbar.WorldMapTestRunTarget;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
@@ -94,7 +95,8 @@ class WorldMapMenuTest {
         importFromPng = new ImportFromPngWorldMapMenuItem(
             mock(PngFileImporter.class),
             mock(WorldMapImageImporter.class),
-            worldMapTabs
+            worldMapTabs,
+            mock(ImportedTileChoice.class)
         );
         importFromPng.init();
         clearMap = new ClearWorldMapMenuItem(worldMapTabs, mock(WorldMapLevelEditing.class));

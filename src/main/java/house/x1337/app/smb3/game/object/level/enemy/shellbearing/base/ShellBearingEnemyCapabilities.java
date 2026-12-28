@@ -261,7 +261,7 @@ public interface ShellBearingEnemyCapabilities extends ShellBearingEnemyBody, Ca
         if (velocity.stationaryX()) {
             return;
         }
-        final PixelPosition proposed = getPosition().steppedX(velocity);
+        final PixelPosition proposed = getPosition().steppedX(stepThroughWater(velocity));
         if (isWallAhead(proposed)) {
             setFacingRight(!isFacingRight());
             setVelocity(velocity.negatedX());
@@ -364,6 +364,7 @@ public interface ShellBearingEnemyCapabilities extends ShellBearingEnemyBody, Ca
             return;
         }
         setPosition(carryAnchorFor(carrier));
+        detectWater();
     }
 
     default void endCarry() {
@@ -480,7 +481,7 @@ public interface ShellBearingEnemyCapabilities extends ShellBearingEnemyBody, Ca
         if (velocity.stationaryX()) {
             return;
         }
-        final PixelPosition proposed = getPosition().steppedX(velocity);
+        final PixelPosition proposed = getPosition().steppedX(stepThroughWater(velocity));
         if (isWallAhead(proposed)) {
             bumpOffBlocks(proposed);
             // Turning about: the facing and the velocity both reverse.
@@ -603,7 +604,7 @@ public interface ShellBearingEnemyCapabilities extends ShellBearingEnemyBody, Ca
     }
 
     default void tickKilled() {
-        setPosition(getPosition().stepped(getVelocity()));
+        setPosition(getPosition().stepped(stepThroughWater(getVelocity())));
         applyGravity();
         positionSprite();
     }

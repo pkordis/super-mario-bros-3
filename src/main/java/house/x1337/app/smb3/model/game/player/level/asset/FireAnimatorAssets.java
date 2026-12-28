@@ -21,7 +21,9 @@ public record FireAnimatorAssets(
     Texture[] walk,
     Texture[] run,
     Texture[] throwOnGround,
-    Texture[] throwInAir
+    Texture[] throwInAir,
+    Texture[] swimStroke,
+    Texture[] swimIdle
 ) implements LargeTaillessAnimatorAssets, NormalDimensions {
     private static final int[] WALK_OR_RUN_FRAME_SEQUENCE = {0, 1, 2, 1};
 

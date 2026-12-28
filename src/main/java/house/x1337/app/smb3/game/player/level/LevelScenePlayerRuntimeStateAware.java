@@ -34,6 +34,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.RUNNING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.SKIDDING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.SLIDING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
+import static house.x1337.app.smb3.enumeration.PlayerMovement.SWIMMING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.WALKING;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_DOWN;
 import static house.x1337.app.smb3.enumeration.SoundEffect.SKID;
@@ -92,7 +93,7 @@ public interface LevelScenePlayerRuntimeStateAware
         final Coordinates probe = of(8, heightOffset);
         final boolean tileAbove = (collisionGrid.collidesAtOffset(this, probe) &&
             !collisionGrid.isOneWayTileFromPlayer(this, probe)) || isUnderTheMovingArea(collisionGrid, probe);
-        return tileAbove && !runtimeState.isInAir();
+        return tileAbove && !runtimeState.isInAir() && !runtimeState.isInWater();
     }
 
     /** Whether the moving area, where it is now, has a solid tile at the probe. */
@@ -124,7 +125,9 @@ public interface LevelScenePlayerRuntimeStateAware
         final PlayerRuntimeState runtimeState = getRuntimeState();
         final PlayerPosition position = getPosition();
 
-        if (runtimeState.isInAir()) {
+        if (runtimeState.isInAir() && runtimeState.isInWater()) {
+            runtimeState.setTo(SWIMMING);
+        } else if (runtimeState.isInAir()) {
             if (runtimeState.getPlayerFlyTime() > 0 && hasTail()) {
                 // Remaining flight time > 0 means the player is in powered
                 // flight mode (raccoon/tanooki). The animation selects flying
@@ -149,7 +152,7 @@ public interface LevelScenePlayerRuntimeStateAware
             final boolean inputRight = rawRight && !rawLeft;
             if (runtimeState.isSliding()) {
                 runtimeState.setTo(SLIDING);
-            } else if (isCurrentlySkidding(inputLeft, inputRight)) {
+            } else if (isCurrentlySkidding(inputLeft, inputRight) && !runtimeState.isInWater()) {
                 runtimeState.setTo(SKIDDING);
                 // Asked for on every skidding tick: it plays through, so it repeats back to back while the skid lasts
                 getSoundPlayer().play(SKID);

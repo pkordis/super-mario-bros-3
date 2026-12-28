@@ -3,6 +3,7 @@ package house.x1337.app.smb3.game.object.level.enemy.shellbearing.base;
 import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.base.GroundWalkingEnemy;
+import house.x1337.app.smb3.game.object.level.water.WaterDetectingObject;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -10,8 +11,11 @@ import house.x1337.app.smb3.model.game.motion.PixelPosition;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE_GAME_UNITS;
 
-/** The walking body every shell-bearing enemy has: its facing, its walk step, gravity and resting on the ground. */
-public interface ShellBearingEnemyBody extends GroundWalkingEnemy {
+/**
+ * The walking body every shell-bearing enemy has: its facing, its walk step, gravity, in water too, and resting on the
+ * ground.
+ */
+public interface ShellBearingEnemyBody extends GroundWalkingEnemy, WaterDetectingObject {
     void setFacingRight(boolean facingRight);
     void setGrounded(boolean grounded);
     void setVelocity(FixedPointVelocity velocity);
@@ -94,7 +98,9 @@ public interface ShellBearingEnemyBody extends GroundWalkingEnemy {
         setGrounded(true);
     }
 
+    /** Gravity for one tick, once the body has moved: it first finds out whether it is now in water. */
     default void applyGravity() {
-        setVelocity(getVelocity().falling(GRAVITY_FIXED_POINT, MAX_FALL_FIXED_POINT));
+        detectWater();
+        setVelocity(fallingThroughWater(getVelocity(), GRAVITY_FIXED_POINT, MAX_FALL_FIXED_POINT));
     }
 }

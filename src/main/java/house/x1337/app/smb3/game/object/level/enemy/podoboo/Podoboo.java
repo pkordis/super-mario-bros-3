@@ -6,7 +6,7 @@ import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.enumeration.enemy.PodobooDirection;
 import house.x1337.app.smb3.enumeration.enemy.PodobooMode;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.object.level.effect.LavaSplashMotionManager;
+import house.x1337.app.smb3.game.object.level.effect.SplashMotionManager;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
@@ -74,7 +74,7 @@ public final class Podoboo implements EnemyLevelObject {
     private static final Dimensions SPRITE_DIMENSIONS = Dimensions.fullTile("Podoboo");
 
     private final PodobooAnimator animator = getBean(PodobooAnimator.class);
-    private final LavaSplashMotionManager splashes = getBean(LavaSplashMotionManager.class);
+    private final SplashMotionManager splashes = getBean(SplashMotionManager.class);
     private final LevelObjectType type = PODOBOO;
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;

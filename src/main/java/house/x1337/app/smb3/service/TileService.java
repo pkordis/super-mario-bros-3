@@ -3,7 +3,9 @@ package house.x1337.app.smb3.service;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.repository.TileRecord;
+import house.x1337.app.smb3.model.service.TileAmbiguity;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.TileRepository;
@@ -17,15 +19,18 @@ import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
@@ -43,7 +48,7 @@ public class TileService implements TilesProvider {
     private static final int TILE_ID_POOL_START = 1000;
 
     private final Map<Integer, Tile> tileCache = new HashMap<>();
-    private final Map<TileFingerprint, Tile> tilesByFingerprint = new HashMap<>();
+    private final Map<TileFingerprint, Map<Integer, Tile>> tilesByFingerprint = new HashMap<>();
     private final Set<Integer> unresolvableTileIds = ConcurrentHashMap.newKeySet();
     private final TileRepository tileRepository;
 
@@ -70,16 +75,21 @@ public class TileService implements TilesProvider {
         final int rows = image.getHeight() / s;
         final Tile[][] grid = new Tile[rows][cols];
         final List<Tile> newTiles = new ArrayList<>();
+        final Map<String, List<Tile>> candidatesBySha256 = new LinkedHashMap<>();
+        final Map<String, List<Coordinates>> ambiguousCells = new LinkedHashMap<>();
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 final int[] pixels = image.getRGB(col * s, row * s, s, s, null, 0, s);
                 final String sha256 = calculateSha256(pixels);
 
-                final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, sha256));
-                if (existing != null) {
-                    final Tile standIn = findReplacement(existing).orElse(existing);
-                    grid[row][col] = findMergeTarget(standIn).orElse(standIn);
+                final List<Tile> candidates = findImportCandidates(context, sha256);
+                if (!candidates.isEmpty()) {
+                    grid[row][col] = candidates.getFirst();
+                    if (candidates.size() > 1) {
+                        candidatesBySha256.putIfAbsent(sha256, candidates);
+                        ambiguousCells.computeIfAbsent(sha256, key -> new ArrayList<>()).add(Coordinates.of(col, row));
+                    }
                 } else {
                     final Tile tile = fromPixels(sha256, pixels, context);
                     tileRepository.insert(tile.toRecord());
@@ -92,8 +102,99 @@ public class TileService implements TilesProvider {
             }
         }
 
-        log.info("Import complete: {}x{} tiles ({} new).", cols, rows, newTiles.size());
-        return new TileImportResult(grid, rows, cols, Collections.unmodifiableList(newTiles));
+        final List<TileAmbiguity> ambiguities = candidatesBySha256
+            .entrySet()
+            .stream()
+            .map(entry -> new TileAmbiguity(
+                entry.getKey(),
+                List.copyOf(entry.getValue()),
+                List.copyOf(ambiguousCells.get(entry.getKey()))
+            ))
+            .toList();
+        log.info(
+            "Import complete: {}x{} tiles ({} new, {} ambiguous pixel patterns).",
+            cols,
+            rows,
+            newTiles.size(),
+            ambiguities.size()
+        );
+        return new TileImportResult(grid, rows, cols, Collections.unmodifiableList(newTiles), ambiguities);
+    }
+
+    /**
+     * The tiles an import may put where these pixels are: every tile of the context with them, each replaced or merged
+     * one standing for the tile that took its place, no tile twice. A tile without a type is left out when any other
+     * candidate has one.
+     *
+     * @return by id, empty when no stored tile has these pixels
+     */
+    public List<Tile> findImportCandidates(
+        final GameContext context,
+        final String sha256
+    ) {
+        final Map<Integer, Tile> standIns = new LinkedHashMap<>();
+        for (final Tile tile : withPixels(context, sha256)) {
+            final Tile replacement = findReplacement(tile).orElse(tile);
+            final Tile standIn = findMergeTarget(replacement).orElse(replacement);
+            standIns.putIfAbsent(standIn.getId(), standIn);
+        }
+        final List<Tile> candidates = new ArrayList<>(standIns.values());
+        if (candidates.stream().anyMatch(tile -> !tile.isUnresolved())) {
+            candidates.removeIf(Tile::isUnresolved);
+        }
+        candidates.sort(comparing(Tile::getId));
+        return candidates;
+    }
+
+    /**
+     * The types another tile with the same pixels already has, in the tile's context: none of them can be given to
+     * {@code tile}, as pixels and type identify a tile. Replaced, merged and stamped tiles stand for something else and
+     * hold no type.
+     */
+    public Set<TileType> getTypesTakenBySamePixels(final Tile tile) {
+        return typesTakenBy(tile.getContext(), tile.getSha256(), tile.getId());
+    }
+
+    /**
+     * A new tile with the pixels and description of {@code source} and the type {@code type}, which no tile with those
+     * pixels may have yet. No link, replacement or stamp is copied.
+     *
+     * @throws IllegalArgumentException when {@code type} is taken
+     */
+    public Tile copyAsType(
+        final Tile source,
+        final TileType type
+    ) {
+        final TileRecord record = TileRecord.builder()
+            .id(nextTileId)
+            .sha256(source.getSha256())
+            .context(source.getContext())
+            .type(type)
+            .description(source.getDescription())
+            .originalArgbData(source.getOriginalArgbData())
+            .argbData(source.getArgbData())
+            .build();
+        assertTypeIsFree(record.toTile());
+        nextTileId++;
+        tileRepository.insert(record);
+        final Tile copy = record.toTile();
+        tileCache.put(copy.getId(), copy);
+        remember(copy);
+        log.info("Copied tile {} as tile {} of type {}.", source.getId(), copy.getId(), type);
+        return copy;
+    }
+
+    /**
+     * Whether {@code target} can take the pixels of {@code source} in the review window: no other tile with those
+     * pixels has {@code target}'s type.
+     */
+    public boolean canTakePixels(
+        final Tile target,
+        final Tile source
+    ) {
+        return target.getType() == null
+            || !typesTakenBy(source.getContext(), source.getSha256(), target.getId(), source.getId())
+            .contains(target.getType());
     }
 
     public void assertTileGridMultiples(final BufferedImage image) {
@@ -127,7 +228,7 @@ public class TileService implements TilesProvider {
         final int[] tileIds = new int[partPixels.size()];
         for (int index = 0; index < tileIds.length; index++) {
             final int[] pixels = partPixels.get(index);
-            final Tile existing = tilesByFingerprint.get(new TileFingerprint(context, calculateSha256(pixels)));
+            final Tile existing = findPartTile(context, calculateSha256(pixels)).orElse(null);
             if (existing == null) {
                 tileIds[index] = createCustomTile(ENEMY_PART, description, pixels, pixels, context).getId();
                 continue;
@@ -298,6 +399,11 @@ public class TileService implements TilesProvider {
         final Tile source,
         final int[] argbData
     ) {
+        if (!canTakePixels(target, source)) {
+            throw new IllegalArgumentException(
+                "Another tile with these pixels is already of type " + target.getType().getLabel() + "."
+            );
+        }
         tileRepository.delete(source.getId());
         tileCache.remove(source.getId());
         forget(source);
@@ -334,7 +440,7 @@ public class TileService implements TilesProvider {
     ) {
         final String sha256 = calculateSha256(originalArgbData);
         final TileRecord record = TileRecord.builder()
-            .id(nextTileId++)
+            .id(nextTileId)
             .sha256(sha256)
             .context(context)
             .type(type)
@@ -342,6 +448,8 @@ public class TileService implements TilesProvider {
             .originalArgbData(originalArgbData)
             .argbData(editedArgbData)
             .build();
+        assertTypeIsFree(record.toTile());
+        nextTileId++;
         tileRepository.insert(record);
 
         final Tile tile = record.toTile();
@@ -364,14 +472,78 @@ public class TileService implements TilesProvider {
 
     private void remember(final Tile tile) {
         if (tile.getSha256() != null) {
-            tilesByFingerprint.put(new TileFingerprint(tile.getContext(), tile.getSha256()), tile);
+            tilesByFingerprint
+                .computeIfAbsent(new TileFingerprint(tile.getContext(), tile.getSha256()), key -> new LinkedHashMap<>())
+                .put(tile.getId(), tile);
         }
     }
 
     private void forget(final Tile tile) {
-        if (tile.getSha256() != null) {
-            tilesByFingerprint.remove(new TileFingerprint(tile.getContext(), tile.getSha256()), tile);
+        if (tile.getSha256() == null) {
+            return;
         }
+        final TileFingerprint fingerprint = new TileFingerprint(tile.getContext(), tile.getSha256());
+        final Map<Integer, Tile> tiles = tilesByFingerprint.get(fingerprint);
+        if (tiles != null) {
+            tiles.remove(tile.getId());
+            if (tiles.isEmpty()) {
+                tilesByFingerprint.remove(fingerprint);
+            }
+        }
+    }
+
+    private Collection<Tile> withPixels(
+        final GameContext context,
+        final String sha256
+    ) {
+        return tilesByFingerprint.getOrDefault(new TileFingerprint(context, sha256), Map.of()).values();
+    }
+
+    /** The types the tiles with these pixels hold, but for the tiles {@code ignoredIds}. */
+    private Set<TileType> typesTakenBy(
+        final GameContext context,
+        final String sha256,
+        final Integer... ignoredIds
+    ) {
+        if (sha256 == null) {
+            return Set.of();
+        }
+        final Set<Integer> ignored = Set.of(ignoredIds);
+        return withPixels(context, sha256)
+            .stream()
+            .filter(other -> !ignored.contains(other.getId()) && other.getType() != null)
+            .filter(other -> !standsForSomethingElse(other))
+            .map(Tile::getType)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private boolean standsForSomethingElse(final Tile tile) {
+        return tile.isReplacedByAStamp() || findReplacement(tile).isPresent() || findMergeTarget(tile).isPresent();
+    }
+
+    private void assertTypeIsFree(final Tile tile) {
+        if (tile.getType() != null && getTypesTakenBySamePixels(tile).contains(tile.getType())) {
+            throw new IllegalArgumentException(
+                "Another tile with these pixels is already of type " + tile.getType().getLabel() + "."
+            );
+        }
+    }
+
+    /**
+     * The tile an enemy part with these pixels is: an enemy part tile, or else one without a type, or else the first
+     * other tile with them.
+     */
+    private Optional<Tile> findPartTile(
+        final GameContext context,
+        final String sha256
+    ) {
+        final List<Tile> tiles = withPixels(context, sha256)
+            .stream()
+            .sorted(comparing(Tile::getId))
+            .toList();
+        return tiles.stream().filter(tile -> tile.getType() == ENEMY_PART).findFirst()
+            .or(() -> tiles.stream().filter(tile -> tile.getType() == null).findFirst())
+            .or(() -> tiles.stream().findFirst());
     }
 
     private String calculateSha256(final int[] argbPixels) {

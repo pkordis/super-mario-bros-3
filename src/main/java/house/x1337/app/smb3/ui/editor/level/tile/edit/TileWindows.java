@@ -1,22 +1,33 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.service.TileAmbiguity;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 
 import javax.swing.Box;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
 import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Window;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -26,11 +37,14 @@ import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.Dialog.ModalityType.APPLICATION_MODAL;
+import static java.awt.GridBagConstraints.HORIZONTAL;
+import static java.awt.GridBagConstraints.NONE;
 import static java.lang.Math.max;
 import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.JOptionPane.INFORMATION_MESSAGE;
 import static javax.swing.JOptionPane.OK_CANCEL_OPTION;
 import static javax.swing.JOptionPane.OK_OPTION;
+import static javax.swing.JOptionPane.PLAIN_MESSAGE;
 import static javax.swing.JOptionPane.QUESTION_MESSAGE;
 import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showConfirmDialog;
@@ -172,6 +186,93 @@ public class TileWindows {
         } catch (final ExecutionException exception) {
             throw new IllegalStateException("The reference update failed.", exception.getCause());
         }
+    }
+
+    /** @return the type the author picked for a copy of {@code source}, empty when cancelled */
+    public Optional<TileType> chooseTypeToCopyAs(
+        final Component parent,
+        final Tile source,
+        final List<TileType> types
+    ) {
+        final JComboBox<String> typeCombo = new JComboBox<>(types.stream().map(TileType::getLabel)
+            .toArray(String[]::new));
+        final JPanel content = new JPanel(new BorderLayout(8, 8));
+        content.add(new JLabel(source.toThumbnail()), BorderLayout.WEST);
+        final JPanel fields = new JPanel(new BorderLayout(4, 4));
+        fields.add(new JLabel("<html>A new tile with the pixels of tile #" + source.getId() + " ("
+            + source.getType().getLabel() + "), of type:</html>"), NORTH);
+        fields.add(typeCombo, CENTER);
+        content.add(fields, CENTER);
+        final boolean confirmed = showConfirmDialog(
+            parent,
+            content,
+            "Copy as New Type",
+            OK_CANCEL_OPTION,
+            PLAIN_MESSAGE
+        ) == OK_OPTION;
+        return confirmed ? Optional.of(types.get(typeCombo.getSelectedIndex())) : Optional.empty();
+    }
+
+    public void sayNoTypeToCopyAs(
+        final Component parent,
+        final Tile source
+    ) {
+        showMessageDialog(
+            parent,
+            "Every type tile #" + source.getId() + " could be copied as is already held by a tile with its pixels.",
+            "Copy as New Type",
+            INFORMATION_MESSAGE
+        );
+    }
+
+    /**
+     * Asks which tile each ambiguous pattern of an import is, in one window: a row per pattern, its pixels and a
+     * dropdown of its candidates, labelled by {@code labels}.
+     *
+     * @return the tile picked for each ambiguity, empty when the author cancelled
+     */
+    public Optional<Map<TileAmbiguity, Tile>> chooseImportedTiles(
+        final Component parent,
+        final List<TileAmbiguity> ambiguities,
+        final Function<Tile, String> labels
+    ) {
+        final JPanel rows = new JPanel(new GridBagLayout());
+        final GridBagConstraints cell = new GridBagConstraints();
+        cell.insets = new Insets(4, 4, 4, 8);
+        cell.anchor = GridBagConstraints.WEST;
+        cell.gridy = 0;
+        final Map<TileAmbiguity, JComboBox<String>> combos = new LinkedHashMap<>();
+        for (final TileAmbiguity ambiguity : ambiguities) {
+            final JComboBox<String> combo = new JComboBox<>(ambiguity.candidates().stream().map(labels)
+                .toArray(String[]::new));
+            combos.put(ambiguity, combo);
+            cell.gridx = 0;
+            rows.add(new JLabel(ambiguity.candidates().getFirst().toThumbnail()), cell);
+            cell.gridx = 1;
+            rows.add(new JLabel(ambiguity.cells().size() + " cell(s)"), cell);
+            cell.gridx = 2;
+            cell.fill = HORIZONTAL;
+            cell.weightx = 1;
+            rows.add(combo, cell);
+            cell.fill = NONE;
+            cell.weightx = 0;
+            cell.gridy++;
+        }
+        final JScrollPane scroll = new JScrollPane(rows);
+        scroll.setPreferredSize(new Dimension(560, Math.clamp(ambiguities.size() * 44L + 8, 60, 420)));
+        final JPanel content = new JPanel(new BorderLayout(8, 8));
+        content.add(new JLabel("<html>These pixels are more than one tile. Pick the one each is in this "
+            + "import:</html>"), NORTH);
+        content.add(scroll, CENTER);
+        if (showConfirmDialog(parent, content, "Ambiguous Tiles", OK_CANCEL_OPTION, PLAIN_MESSAGE) != OK_OPTION) {
+            return Optional.empty();
+        }
+        final Map<TileAmbiguity, Tile> choices = new LinkedHashMap<>();
+        combos.forEach((ambiguity, combo) -> choices.put(
+            ambiguity,
+            ambiguity.candidates().get(combo.getSelectedIndex())
+        ));
+        return Optional.of(choices);
     }
 
     /** Tells where the stamp made from {@code tile} took its place, in {@code cells} cells of the saved areas. */

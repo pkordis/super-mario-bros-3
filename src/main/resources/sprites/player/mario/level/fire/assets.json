@@ -12,5 +12,7 @@
   "walk": ["walking_1.png", "walking_2.png", "still.png"],
   "run": ["running_1.png", "running_2.png", "running_3.png"],
   "throwOnGround": ["throw_ground_1.png", "throw_ground_2.png", "throw_ground_3.png"],
-  "throwInAir": ["throw_air_1.png", "throw_air_2.png", "throw_air_3.png"]
+  "throwInAir": ["throw_air_1.png", "throw_air_2.png", "throw_air_3.png"],
+  "swimStroke": ["swimming_1.png", "swimming_2.png", "swimming_3.png"],
+  "swimIdle": ["swimming_idle_1.png", "swimming_idle_2.png", "swimming_1.png", "swimming_idle_2.png"]
 }

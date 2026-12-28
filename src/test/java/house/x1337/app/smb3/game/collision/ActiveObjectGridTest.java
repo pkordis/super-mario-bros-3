@@ -197,6 +197,24 @@ class ActiveObjectGridTest {
     }
 
     @Test
+    @DisplayName("Coming down on an object in water is touching it, never a stomp")
+    void noStompInWater() {
+        // Prepare
+        final ActiveObjectGrid<StubObject> grid = newGrid();
+        final StubObject enemy = enemyAt(20, 80);
+        grid.insert(enemy);
+        final LevelScenePlayer player = playerAt(20, 55, 1.0);
+        when(player.isInWater()).thenReturn(true);
+
+        // Execute
+        grid.resolveActiveObjectCollisions(List.of(player));
+
+        // Verify
+        assertThat(enemy.fromAboveCount).isZero();
+        assertThat(enemy.overlapCount).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("a stomp needs no horizontal centring — clipping the enemy's edge counts")
     void stompDoesNotRequireHorizontalCentring() {
         // Prepare — the player's hitbox is [10,22], overlapping the enemy's [20,36] by just 2px. The

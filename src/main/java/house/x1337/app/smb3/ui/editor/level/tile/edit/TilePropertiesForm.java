@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.TileService;
 import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,6 +26,7 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Set;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
@@ -67,6 +69,7 @@ public class TilePropertiesForm extends JPanel {
     private final WorldMapObjectAssociationPanel worldMapObjectAssociationPanel;
     private final TileReplacementPanel replacementPanel;
     private final TileEditing tileEditing;
+    private final TileService tileService;
     private final JLabel idValueLabel = new JLabel();
     private final JRadioButton propertiesRadio = new JRadioButton("Tile properties");
     private final JComboBox<String> typeCombo = new JComboBox<>();
@@ -75,12 +78,13 @@ public class TilePropertiesForm extends JPanel {
     private final JLabel orLabel = new JLabel("or");
     private final JLabel replacementOrLabel = new JLabel("or");
     private GameContext typesContext;
+    private Set<TileType> typesTaken = Set.of();
     private boolean showingTile;
     private boolean replacing;
 
     @PostConstruct
     void init() {
-        listTypesOf(LEVEL_SCENE);
+        listLevelSceneTypesOf();
         typeCombo.addItemListener(event -> {
             if (event.getStateChange() == SELECTED) {
                 updateSetButton();
@@ -133,7 +137,7 @@ public class TilePropertiesForm extends JPanel {
         idValueLabel.setText(id.length() > 28 ? id.substring(0, 12) + "..." + id.substring(id.length() - 8) : id);
         idValueLabel.setToolTipText(id);
         final boolean worldMapTile = tile.getContext() == WORLD_MAP;
-        listTypesOf(worldMapTile ? WORLD_MAP : LEVEL_SCENE);
+        listTypesOf(worldMapTile ? WORLD_MAP : LEVEL_SCENE, tileService.getTypesTakenBySamePixels(tile));
         typeCombo.setSelectedItem(tile.getType() == null ? NO_TYPE_LABEL : tile.getType().getLabel());
         descriptionField.setText(tile.getDescription() != null ? tile.getDescription() : "");
         processingPanel.loadTile(tile);
@@ -150,11 +154,20 @@ public class TilePropertiesForm extends JPanel {
         updateSections();
     }
 
-    private void listTypesOf(final GameContext context) {
-        if (context == typesContext) {
+    private void listLevelSceneTypesOf() {
+        listTypesOf(LEVEL_SCENE, Set.of());
+    }
+
+    /** Lists the types of {@code context} but {@code taken}, the ones another tile with the same pixels has. */
+    private void listTypesOf(
+        final GameContext context,
+        final Set<TileType> taken
+    ) {
+        if (context == typesContext && taken.equals(typesTaken)) {
             return;
         }
         typesContext = context;
+        typesTaken = taken;
         typeCombo.removeAllItems();
         typeCombo.addItem(NO_TYPE_LABEL);
         TileType.getByExcludedCategory(VIRTUAL)
@@ -162,6 +175,7 @@ public class TilePropertiesForm extends JPanel {
             .filter(type -> type.belongsTo(context))
             // Map NPC parts are made by Map > NPCs > Create from Image..., never typed by hand.
             .filter(type -> context != WORLD_MAP || type.getCategory() != ENEMY)
+            .filter(type -> !taken.contains(type))
             .sorted(comparing(TileType::getLabel))
             .forEach(type -> typeCombo.addItem(type.getLabel()));
     }

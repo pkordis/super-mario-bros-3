@@ -397,6 +397,10 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             runtimeState.setLowClearanceGrace(runtimeState.getLowClearanceGrace() - 1);
         }
 
+        // In or out of water from where the player is before moving; at the surface this holds back the rise
+        tickSplashDisabledCountdown();
+        updateWaterState(collisionGrid, inputHandler, heightOffset);
+
         // Advance position. A slope pulls a moving player downhill on top of their own speed, for the step only.
         final double slopePull = position.getDX() == 0 ? 0 : runtimeState.getSlopePull() / (double) TILE_SPRITE_SIZE;
         position.addToX(clamp(position.getDX() + slopePull, -4, 4));
@@ -409,9 +413,16 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
             inputHandler.consumePress(HANDLER_JUMP);
             inputHandler.consumePress(HANDLER_RUN);
         }
-        handleHorizontalMovement(inputHandler);
-        handlePowerMeterAndRunFlag(inputHandler);
-        handleVerticalMovement(inputHandler);
+        if (runtimeState.isInWater()) {
+            handleUnderwaterHorizontalMovement(inputHandler);
+            handlePowerMeterAndRunFlag(inputHandler);
+            handleSwimVerticalMovement(inputHandler);
+        } else {
+            runtimeState.setSwimStroked(false);
+            handleHorizontalMovement(inputHandler);
+            handlePowerMeterAndRunFlag(inputHandler);
+            handleVerticalMovement(inputHandler);
+        }
         handleFlyTimeCountdown();
 
         // The run-off owns the facing and the walk, whatever the friction above made of DX
@@ -449,6 +460,10 @@ public final class LevelScenePlayer implements LevelScenePlayerCapabilities {
 
         // Refine the logical state after physics + collision
         refinePlayerState(inputHandler, hitSomething, lowClearance);
+        if (runtimeState.isInWater()) {
+            applyWaterRestrictions();
+            breatheOut(inputHandler);
+        }
         position.setSlopeDrawOffset(collisionGrid.findSlopeDrawOffset(this));
 
         // A scene that scrolls by itself moves its view on only on the ticks that run the player's physics, once the

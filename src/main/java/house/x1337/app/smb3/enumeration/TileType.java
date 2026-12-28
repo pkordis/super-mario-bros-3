@@ -71,8 +71,7 @@ public enum TileType {
     ENEMY_PART,
 
     // Water
-    WATER_SURFACE,
-    WATER_BODY,
+    WATER,
 
     // Lava
     LAVA,

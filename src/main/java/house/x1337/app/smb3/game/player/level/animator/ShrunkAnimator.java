@@ -79,6 +79,10 @@ public final class ShrunkAnimator extends BaseLevelScenePlayerAnimator<ShrunkAni
             return;
         }
 
+        if (renderSwimPose(node, levelScenePlayer, orientation)) {
+            return;
+        }
+
         if (movement == SLIDING) {
             renderSlide(node, orientation, assets.slide());
             return;

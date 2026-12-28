@@ -8,5 +8,7 @@
   "kick": "kicking.png",
   "fastJump": "flying.png",
   "walk": ["still.png", "walking.png"],
-  "run": ["running_1.png", "running_2.png"]
+  "run": ["running_1.png", "running_2.png"],
+  "swimStroke": ["swimming_1.png", "swimming_2.png", "swimming_3.png"],
+  "swimIdle": ["swimming_1.png", "swimming_1.png", "swimming_idle.png", "swimming_idle.png"]
 }

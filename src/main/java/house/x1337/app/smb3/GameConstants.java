@@ -210,6 +210,7 @@ public final class GameConstants {
      */
     public static final float Z_OFFSET_CARRIED_DETAIL_BEHIND_ITS_OBJECT = 0.002f;
 
+    public static final float Z_DEPTH_WATER_BUBBLE = 0.108f;
     public static final float Z_DEPTH_BRICK_BLOCK_FRAGMENT = 0.11f;
 
     // -------------------------------------------------------------------------

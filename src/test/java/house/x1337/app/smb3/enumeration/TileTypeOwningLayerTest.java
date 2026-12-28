@@ -79,6 +79,14 @@ class TileTypeOwningLayerTest {
         assertThat(TileType.LAVA.getLevelSceneLayerOwningType()).isEqualTo(STATIC_ENVIRONMENT);
     }
 
+    @Test
+    @DisplayName("Water belongs on the land decorations, not with the terrain")
+    void waterBelongsOnTheLandDecorations() {
+        // Execute & Verify
+        assertThat(TileType.WATER.getLevelSceneLayerOwningType()).isEqualTo(DECORATIONS_LAND);
+        assertThat(TileType.WATER.isPaintableOn(STATIC_ENVIRONMENT)).isFalse();
+    }
+
     @ParameterizedTest
     @EnumSource(TileType.class)
     @DisplayName("A type is paintable on its own layer and nowhere else")
