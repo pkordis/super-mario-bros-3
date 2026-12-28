@@ -8,20 +8,27 @@ import java.util.function.Consumer;
 
 import static java.awt.FlowLayout.RIGHT;
 
+/**
+ * The buttons of a {@link BrowseWindow}. Copy is hidden until the window shows it for a {@link CopyableCatalog}.
+ */
 public class ButtonsBar extends JPanel {
     private final JButton openButton = new JButton("Open");
+    private final JButton copyButton = new JButton("Copy");
     private final JButton deleteButton = new JButton("Delete");
     private final JButton loadMoreButton = new JButton("Load More");
 
     public ButtonsBar() {
         super(new FlowLayout(RIGHT, 6, 0));
+        copyButton.setVisible(false);
         add(loadMoreButton);
         add(deleteButton);
+        add(copyButton);
         add(openButton);
     }
 
     public JButton getButton(final Button button) {
         return switch (button) {
+            case COPY -> copyButton;
             case DELETE -> deleteButton;
             case LOAD_MORE -> loadMoreButton;
             case OPEN -> openButton;
@@ -56,6 +63,7 @@ public class ButtonsBar extends JPanel {
     }
 
     public enum Button {
+        COPY,
         DELETE,
         LOAD_MORE,
         OPEN
