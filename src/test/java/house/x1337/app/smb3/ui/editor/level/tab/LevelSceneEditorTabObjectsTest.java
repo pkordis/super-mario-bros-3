@@ -143,21 +143,6 @@ class LevelSceneEditorTabObjectsTest {
         verify(grid).notePlacement(STARTER_ON_2_4);
     }
 
-    @Test
-    @DisplayName("An enemy placed on a pixel goes exactly there, and nowhere with its rendering starter off the scene")
-    void placingAnEnemyOnAPixel() {
-        // Prepare
-        armEnemy();
-
-        // Execute
-        tab.paintTile(of(2, 4), of(37, 70));
-        tab.paintTile(of(0, 0), of(-3, 70));
-
-        // Verify
-        assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 37, 70));
-        assertThat(tab.getSelectedEnemyPlacement()).isEqualTo(new EnemyPlacement("goomba", 37, 70));
-        verify(grid).notePlacement(new PixelArea(37, 70, 16, 16));
-    }
 
     @Test
     @DisplayName("A right click inside an enemy's box removes that enemy, wherever in its box, and nothing else")
@@ -208,35 +193,20 @@ class LevelSceneEditorTabObjectsTest {
     }
 
     @Test
-    @DisplayName("An enemy whose rendering starter overlaps another's is refused, and the other's is shown as blocker")
+    @DisplayName("An enemy on another's rendering starter cell is refused, and the other's is shown as blocker")
     void enemyOverAnotherEnemyIsRefused() {
         // Prepare
         armEnemy();
         tab.paintTile(of(2, 4));
 
-        // Execute - half a cell right, so the two rendering starters would share 8 columns of pixels
-        tab.paintTile(of(2, 4), of(40, 64));
+        // Execute
+        tab.paintTile(of(2, 4));
 
         // Verify
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 32, 64));
         verify(grid).refusePlacement(List.of(STARTER_ON_2_4));
     }
 
-    @Test
-    @DisplayName("Rendering starters overlap by the pixel: an enemy nudged a pixel right blocks the next cell")
-    void boxesOverlapByThePixel() {
-        // Prepare
-        armEnemy();
-        tab.paintTile(of(2, 4));
-        tab.nudgeSelectedEnemy(1, 0);
-
-        // Execute
-        tab.paintTile(of(3, 4));
-
-        // Verify
-        assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 33, 64));
-        verify(grid).refusePlacement(List.of(new PixelArea(33, 64, 16, 16)));
-    }
 
     @Test
     @DisplayName("An enemy whose rendering starter is right next to another's goes in, its other parts overlapping")
@@ -292,21 +262,21 @@ class LevelSceneEditorTabObjectsTest {
     }
 
     @Test
-    @DisplayName("Nudging moves the selected enemy by the pixel, across cells, and keeps it selected")
+    @DisplayName("Nudging moves the selected enemy by whole cells and keeps it selected")
     void nudgingMovesTheSelectedEnemy() {
         // Prepare
         armEnemy();
         tab.paintTile(of(2, 4));
 
         // Execute
-        final boolean moved = tab.nudgeSelectedEnemy(-4, 0) && tab.nudgeSelectedEnemy(-1, 7);
+        final boolean moved = tab.nudgeSelectedEnemy(-1, 0) && tab.nudgeSelectedEnemy(0, -1);
 
-        // Verify - 5 px left of cell 2 is 11 px into cell 1
-        final EnemyPlacement nudged = new EnemyPlacement("goomba", 27, 71);
+        // Verify
+        final EnemyPlacement nudged = new EnemyPlacement("goomba", 16, 48);
         assertThat(moved).isTrue();
         assertThat(enemies()).containsExactly(nudged);
         assertThat(tab.getSelectedEnemyPlacement()).isEqualTo(nudged);
-        assertThat(nudged.rendererCell()).isEqualTo(of(1, 4));
+        assertThat(nudged.rendererCell()).isEqualTo(of(1, 3));
     }
 
     @Test
@@ -321,7 +291,7 @@ class LevelSceneEditorTabObjectsTest {
         // Execute
         final boolean intoTheOther = tab.nudgeSelectedEnemy(-1, 0);
         tab.selectEnemyAt(of(40, 60));
-        final boolean offTheScene = tab.nudgeSelectedEnemy(0, 32);
+        final boolean offTheScene = tab.nudgeSelectedEnemy(0, ROWS);
 
         // Verify
         assertThat(intoTheOther).isFalse();
@@ -347,7 +317,6 @@ class LevelSceneEditorTabObjectsTest {
         // Prepare
         armEnemy();
         tab.paintTile(of(6, 1));
-        tab.nudgeSelectedEnemy(3, 2);
 
         // Execute
         final Map<String, List<Coordinates>> cutByNarrowing = tab.findContentCutBy(6, ROWS);
@@ -355,7 +324,7 @@ class LevelSceneEditorTabObjectsTest {
 
         // Verify
         assertThat(cutByNarrowing).containsEntry(NON_PLAYABLE_CHARACTERS.getLabel(), List.of(of(6, 1)));
-        assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 99, 50));
+        assertThat(enemies()).containsExactly(new EnemyPlacement("goomba", 96, 48));
     }
 
     @Test

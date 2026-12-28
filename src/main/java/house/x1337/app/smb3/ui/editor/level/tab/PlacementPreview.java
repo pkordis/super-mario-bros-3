@@ -29,8 +29,8 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.AlphaComposite.SRC_OVER;
 
 /**
- * The selected palette item drawn half transparent under the pointer, where a left click would place it: on the cell,
- * or for an enemy on the pixel. See kb/editor.md, "Hover preview".
+ * The selected palette item drawn half transparent under the pointer, where a left click would place it, on the cell.
+ * See kb/editor.md, "Hover preview".
  */
 @RequiredArgsConstructor
 final class PlacementPreview implements GridBoxDrawing {
@@ -42,19 +42,16 @@ final class PlacementPreview implements GridBoxDrawing {
     private final ObjectImages objectImages;
     private final Function<Tile, BufferedImage> tileImages;
 
-    /**
-     * The pixels the preview covers with the pointer on {@code cell}, an armed enemy on {@code enemyPixel} (see
-     * {@link LevelSceneEditorTab#paintTile(Coordinates, Coordinates)}); empty when nothing shows.
-     */
-    Optional<Rectangle> boxAt(final Coordinates cell, final Coordinates enemyPixel) {
-        return previewAt(cell, enemyPixel).flatMap(preview -> preview
+    /** The pixels the preview covers with the pointer on {@code cell}; empty when nothing shows. */
+    Optional<Rectangle> boxAt(final Coordinates cell) {
+        return previewAt(cell).flatMap(preview -> preview
             .area()
             .clippedTo(tab.getLevelSceneDimensions())
             .map(this::pixelBox));
     }
 
-    void paint(final Graphics2D graphics, final Coordinates cell, final Coordinates enemyPixel) {
-        final Optional<Preview> preview = previewAt(cell, enemyPixel);
+    void paint(final Graphics2D graphics, final Coordinates cell) {
+        final Optional<Preview> preview = previewAt(cell);
         if (preview.isEmpty()) {
             return;
         }
@@ -69,7 +66,7 @@ final class PlacementPreview implements GridBoxDrawing {
         }
     }
 
-    private Optional<Preview> previewAt(final Coordinates cell, final Coordinates enemyPixel) {
+    private Optional<Preview> previewAt(final Coordinates cell) {
         final LevelSceneLayer activeLayer = tab.getActiveLayer();
         if (cell == null || isOutsideTheScene(cell) || activeLayer == null || !activeLayer.isVisible()) {
             return Optional.empty();
@@ -85,9 +82,7 @@ final class PlacementPreview implements GridBoxDrawing {
             if (!onNpcLayer || !enemy.isWellFormed()) {
                 return Optional.empty();
             }
-            final EnemyPlacement placement = enemyPixel == null
-                ? enemy.placedAt(cell)
-                : enemy.placedAtPixel(enemyPixel);
+            final EnemyPlacement placement = enemy.placedAt(cell);
             return tab.isOutsideTheScene(placement) ? Optional.empty() : Optional.of(enemyPreview(enemy, placement));
         }
         final ObjectStamp object = selection.getSelectedObject();
@@ -123,7 +118,7 @@ final class PlacementPreview implements GridBoxDrawing {
                 type.getColumns(),
                 type.getRows()
             );
-            case CARD, RENDERING_STARTER, VIEWPORT_TOP -> new MultiTileArea(cell);
+            case CARD, RENDERING_STARTER -> new MultiTileArea(cell);
         };
         if (type.getCategory() == SPAWN_POINT && !tab.spawnPointFits(of(cell.x(), cell.y() - 1))) {
             return Optional.empty();

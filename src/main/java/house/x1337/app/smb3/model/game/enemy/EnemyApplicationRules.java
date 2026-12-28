@@ -12,8 +12,8 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
 
 /**
  * Whether a stamp may be placed where {@code placement} puts it, against the static environment tiles. Only the
- * Goomba pipe has rules: exactly on a cell, beside a pipe termination tile and not over pipe body. Every other enemy
- * goes anywhere. See kb/editor.md, "Goomba pipe placement".
+ * Goomba pipe has rules: beside a pipe termination tile and not over pipe body. Every other enemy goes anywhere. See
+ * kb/editor.md, "Goomba pipe placement".
  */
 public interface EnemyApplicationRules {
     EnemyType getEnemyType();
@@ -22,11 +22,7 @@ public interface EnemyApplicationRules {
         final Tile[][] staticEnvironmentTiles,
         final EnemyPlacement placement
     ) {
-        final EnemyType enemyType = getEnemyType();
-        if (enemyType.isPlacedOnTheGrid() && !placement.offsetInCell().equals(of(0, 0))) {
-            return false;
-        }
-        return enemyType != GOOMBA_PIPE_RIGHT
+        return getEnemyType() != GOOMBA_PIPE_RIGHT
             || isBesideAPipeTermination(staticEnvironmentTiles, placement.rendererCell());
     }
 

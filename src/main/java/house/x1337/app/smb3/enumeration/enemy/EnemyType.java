@@ -55,10 +55,6 @@ public enum EnemyType {
     private LevelObjectType levelObjectType;
     private String label;
 
-    public boolean isPlacedOnTheGrid() {
-        return this == GOOMBA_PIPE_RIGHT;
-    }
-
     /** An enemy that walks upside down on a ceiling when placed right under one. */
     public boolean hangsFromCeilings() {
         return this == BUZZY_BEETLE;

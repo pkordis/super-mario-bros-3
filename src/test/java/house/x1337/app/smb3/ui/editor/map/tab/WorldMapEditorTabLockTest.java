@@ -137,7 +137,7 @@ class WorldMapEditorTabLockTest {
         tab.selectEnemyAt(pixelIn(LOCK_CELL));
 
         // Execute & Verify
-        tab.nudgeSelectedEnemy(0, TILE_SPRITE_SIZE);
+        tab.nudgeSelectedEnemy(0, 1);
         assertThat(fortress.getLockCell()).isEqualTo(of(3, 3));
         tab.eraseAt(of(3, 3), pixelIn(of(3, 3)));
         assertThat(tab.findEnemyPlacements()).as("The brother is left").hasSize(1);

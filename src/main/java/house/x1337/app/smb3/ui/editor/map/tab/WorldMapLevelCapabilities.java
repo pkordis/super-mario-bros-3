@@ -138,12 +138,12 @@ public interface WorldMapLevelCapabilities extends WorldMapNpcCapabilities {
 
     @Override
     default boolean nudgeSelectedEnemy(
-        final int dx,
-        final int dy
+        final int columns,
+        final int rows
     ) {
         final EnemyPlacement selected = getSelectedEnemyPlacement();
         final Optional<Level> level = selected == null ? Optional.empty() : findLevel(NPC, selected.rendererCell());
-        if (!WorldMapNpcCapabilities.super.nudgeSelectedEnemy(dx, dy)) {
+        if (!WorldMapNpcCapabilities.super.nudgeSelectedEnemy(columns, rows)) {
             return false;
         }
         level.ifPresent(moved -> moved.setCell(getSelectedEnemyPlacement().rendererCell()));

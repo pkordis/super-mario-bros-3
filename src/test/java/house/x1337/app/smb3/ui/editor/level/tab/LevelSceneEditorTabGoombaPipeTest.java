@@ -132,19 +132,9 @@ class LevelSceneEditorTabGoombaPipeTest {
         verify(grid).refusePlacement(List.of(new PixelArea(64, 64, 16, 16)));
     }
 
-    @Test
-    @DisplayName("A Goomba pipe placed on a pixel inside its cell is refused")
-    void isRefusedOnAPixel() {
-        // Execute
-        tab.paintTile(of(3, 4), of(51, 64));
-
-        // Verify
-        assertThat(enemies()).isEmpty();
-        verify(grid).refusePlacement(List.of(new PixelArea(51, 64, 16, 16)));
-    }
 
     @Test
-    @DisplayName("A placed Goomba pipe cannot be nudged off its cell")
+    @DisplayName("A placed Goomba pipe cannot be nudged away from the pipe lip")
     void cannotBeNudged() {
         // Prepare
         tab.paintTile(of(3, 4));
@@ -155,7 +145,7 @@ class LevelSceneEditorTabGoombaPipeTest {
         // Verify
         assertThat(moved).isFalse();
         assertThat(enemies()).containsExactly(new EnemyPlacement("goomba-pipe", 48, 64));
-        verify(grid).refusePlacement(List.of(new PixelArea(49, 64, 16, 16)));
+        verify(grid).refusePlacement(List.of(new PixelArea(64, 64, 16, 16)));
     }
 
     private List<EnemyPlacement> enemies() {

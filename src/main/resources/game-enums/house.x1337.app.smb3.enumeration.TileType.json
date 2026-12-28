@@ -167,6 +167,48 @@
     "context": ["LEVEL_SCENE"],
     "worldMapLayerOwningType": null
   },
+  "SOLID_CEILING_RAMP_STEEP_RISING": {
+    "label": "Solid Ceiling Ramp - Steep rising right",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "SOLID_CEILING_RAMP_STEEP_FALLING": {
+    "label": "Solid Ceiling Ramp - Steep falling right",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "SOLID_CEILING_RAMP_GENTLE_RISING_LOW": {
+    "label": "Solid Ceiling Ramp - Gentle rising right (Low Half)",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "SOLID_CEILING_RAMP_GENTLE_RISING_HIGH": {
+    "label": "Solid Ceiling Ramp - Gentle rising right (High Half)",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "SOLID_CEILING_RAMP_GENTLE_FALLING_HIGH": {
+    "label": "Solid Ceiling Ramp - Gentle falling right (High Half)",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
+  "SOLID_CEILING_RAMP_GENTLE_FALLING_LOW": {
+    "label": "Solid Ceiling Ramp - Gentle falling right (Low Half)",
+    "category": "COLLIDING",
+    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
   "ENEMY_PART": {
     "label": "Enemy (Single or Multi-tiled)",
     "category": "ENEMY",

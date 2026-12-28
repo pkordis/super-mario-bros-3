@@ -5,7 +5,6 @@ import house.x1337.app.smb3.model.game.PixelArea;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
-import static house.x1337.app.smb3.model.game.Coordinates.of;
 
 /**
  * An {@link EnemyStamp}'s behaviour — the enemy counterpart of {@code TileCapabilities}.
@@ -53,14 +52,13 @@ public sealed interface EnemyCapabilities permits EnemyStamp {
         return renderingStarterTile().getId();
     }
 
-    /** The stamp placed with its rendering starter part on {@code rendererCell}, exactly on the cell. */
+    /** The stamp placed with its rendering starter part on {@code rendererCell}. */
     default EnemyPlacement placedAt(final Coordinates rendererCell) {
-        return placedAtPixel(of(rendererCell.x() * TILE_SPRITE_SIZE, rendererCell.y() * TILE_SPRITE_SIZE));
-    }
-
-    /** The stamp placed with the top-left of its rendering starter part on {@code levelPixel}. */
-    default EnemyPlacement placedAtPixel(final Coordinates levelPixel) {
-        return new EnemyPlacement(((EnemyStamp) this).getId(), levelPixel.x(), levelPixel.y());
+        return new EnemyPlacement(
+            ((EnemyStamp) this).getId(),
+            rendererCell.x() * TILE_SPRITE_SIZE,
+            rendererCell.y() * TILE_SPRITE_SIZE
+        );
     }
 
     /** The pixels {@code placement} of this stamp covers: its whole grid, empty parts included. */

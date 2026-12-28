@@ -69,6 +69,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean runOffHalted;
     private boolean slidingAgainstAWall;
     private boolean slowGravityBlocked;
+    private boolean spawnSlidePending;
     private boolean starPaletteShown;
     private boolean warpArriving;
     private boolean warpAscending;
@@ -161,6 +162,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     public void stopSliding() {
         slideVelocity = 0;
         slidingAgainstAWall = false;
+        spawnSlidePending = false;
     }
 
     public void slideAgainstAWall() {
@@ -294,6 +296,7 @@ public class PlayerRuntimeState implements KillTallyAware {
         exitingPortal = portal;
         pipeExitDirection = direction;
         pipeCountdown = exitTicks(direction);
+        stopSliding();
     }
 
     public void stopExitingPipe() {

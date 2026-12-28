@@ -13,7 +13,7 @@ import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.util.GameRenderer;
 import lombok.Getter;
 
@@ -139,7 +139,8 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
 
     /**
      * Tests the tile under the test point: bounces off what it lands on and counts the ticks it spends inside a solid
-     * tile, which absorbs it on the second one in a row. See kb/fire-suit.md, "Bounce or absorb".
+     * tile, which absorbs it on the second one in a row, and absorbs it at once in a ceiling ramp. See kb/fire-suit.md,
+     * "Bounce or absorb".
      *
      * @return {@code true} if the world absorbed it
      */
@@ -151,7 +152,10 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
         final LevelObject tile = collisionGrid.isGroundSolidTile(cell)
             ? collisionGrid.getLevelObjectAt(cell)
             : null;
-        final Optional<SlopeProfile> slope = tile == null ? Optional.empty() : tile.findSlopeProfile();
+        if (tile != null && tile.findCeilingSlopeProfile().isPresent()) {
+            return true;
+        }
+        final Optional<RampProfile> slope = tile == null ? Optional.empty() : tile.findSlopeProfile();
         if (slope.isPresent()) {
             bounceOffASlope(slope.get(), floorMod(testX, TILE_SPRITE_SIZE), depth);
             return false;
@@ -176,7 +180,7 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
     }
 
     private void bounceOffASlope(
-        final SlopeProfile slope,
+        final RampProfile slope,
         final int column,
         final int depth
     ) {

@@ -3,7 +3,7 @@ package house.x1337.app.smb3.game.object.level;
 import house.x1337.app.smb3.game.object.GameObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
-import house.x1337.app.smb3.model.game.collision.SlopeProfile;
+import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import org.slf4j.Logger;
 
@@ -68,7 +68,11 @@ public interface LevelObject extends GameObject {
         return false;
     }
 
-    default Optional<SlopeProfile> findSlopeProfile() {
+    default Optional<RampProfile> findSlopeProfile() {
+        return Optional.empty();
+    }
+
+    default Optional<RampProfile> findCeilingSlopeProfile() {
         return Optional.empty();
     }
 

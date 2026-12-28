@@ -114,22 +114,6 @@ class PiranhaPlantCeilingTest {
         assertThat(plant.getState()).isEqualTo(HIDDEN);
     }
 
-    @Test
-    @DisplayName("A pixel lower leaves a gap under the pipe: it grows upwards, its origin moved with it")
-    void aPixelLowerGrowsUpwards() {
-        // Prepare
-        final PiranhaPlant plant = world.plant(GREEN);
-        plant.shiftPosition(of(3, 1));
-
-        // Execute
-        plant.spawnIntoScene();
-
-        // Verify
-        assertThat(plant.isHangingFromCeiling()).isFalse();
-        assertThat(plant.getPosition().x()).isCloseTo(PLANT_X + 3, within(TOLERANCE));
-        assertThat(plant.getOriginY()).isCloseTo(ORIGIN_Y + 1, within(TOLERANCE));
-    }
-
     // -------------------------------------------------------------------------
     // Cycle
     // -------------------------------------------------------------------------

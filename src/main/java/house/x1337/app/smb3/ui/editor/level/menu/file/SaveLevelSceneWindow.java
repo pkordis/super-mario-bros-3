@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
@@ -40,6 +41,7 @@ import java.util.Optional;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
@@ -64,6 +66,7 @@ public final class SaveLevelSceneWindow extends JDialog {
     private final JComboBox<ScrollMode> scrollModeCombo = new JComboBox<>();
     private final JButton loadTimelineButton = new JButton("Load...");
     private final JLabel timelineStatusLabel = new JLabel();
+    private final JComboBox<VerticalScrollMode> verticalScrollModeCombo = new JComboBox<>();
     private final JComboBox<LevelType> sceneTypeCombo = new JComboBox<>();
 
     public SaveLevelSceneWindow(
@@ -86,6 +89,7 @@ public final class SaveLevelSceneWindow extends JDialog {
         );
         initScrollModeRow();
         initSceneTypeRow();
+        initVerticalScrollModeRow();
 
         if (tab.getSceneTitle() != null) {
             titleField.setText(tab.getSceneTitle());
@@ -192,6 +196,11 @@ public final class SaveLevelSceneWindow extends JDialog {
 
         labelGbc.gridy++;
         fieldGbc.gridy++;
+        form.add(new JLabel("Vertical scroll:"), labelGbc);
+        form.add(verticalScrollModeCombo, fieldGbc);
+
+        labelGbc.gridy++;
+        fieldGbc.gridy++;
         form.add(new JLabel("Scene type:"), labelGbc);
         sceneTypeCombo.setToolTipText("A fortress scene, and the scenes it leads to, use the fortress sprites");
         form.add(sceneTypeCombo, fieldGbc);
@@ -256,6 +265,7 @@ public final class SaveLevelSceneWindow extends JDialog {
         tab.setBackgroundMusic(backgroundMusic);
         tab.setScrollMode(scrollModeSelection.getScrollMode());
         tab.setCameraTimeline(scrollModeSelection.timelineToSave());
+        tab.setVerticalScrollMode((VerticalScrollMode) verticalScrollModeCombo.getSelectedItem());
         tab.setSceneType((LevelType) sceneTypeCombo.getSelectedItem());
         // A fortress scene shows its level objects in the fortress colours
         tab.getLevelSceneEditorGrid().repaint();
@@ -297,6 +307,26 @@ public final class SaveLevelSceneWindow extends JDialog {
         loadTimelineButton.addActionListener(event -> loadTimeline());
         timelineStatusLabel.setBorder(createEmptyBorder(0, 8, 0, 0));
         refreshTimelineRow();
+    }
+
+    private void initVerticalScrollModeRow() {
+        FREE.inEditorOrder().forEach(verticalScrollModeCombo::addItem);
+        verticalScrollModeCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                final JList<?> list,
+                final Object value,
+                final int index,
+                final boolean isSelected,
+                final boolean cellHasFocus
+            ) {
+                final Object label = value instanceof final VerticalScrollMode mode ? mode.getLabel() : value;
+                return super.getListCellRendererComponent(list, label, index, isSelected, cellHasFocus);
+            }
+        });
+        verticalScrollModeCombo.setSelectedItem(
+            tab.getVerticalScrollMode() == null ? FREE : tab.getVerticalScrollMode()
+        );
     }
 
     /** Offers every scene type but the Toad House, which only the Toad House settings assign. */

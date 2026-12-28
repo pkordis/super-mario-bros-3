@@ -39,6 +39,19 @@ class PodobooTest {
     }
 
     @Test
+    @DisplayName("One from the lava starts half a tile right of its cell, one from the ceiling on its cell")
+    void itStartsHalfATileRightOfItsCellFromTheLava() {
+        // Execute
+        final Podoboo fromTheLava = podoboo(LAVA_ROW - 4, LOW_TO_HIGH);
+        final Podoboo fromTheCeiling = podoboo(5, HIGH_TO_LOW);
+
+        // Verify
+        assertThat(fromTheLava.getPosition().x()).isEqualTo(COLUMN * TILE_SPRITE_SIZE + 8.0);
+        assertThat(fromTheLava.getPosition().y()).isEqualTo((LAVA_ROW - 4) * TILE_SPRITE_SIZE * 1.0);
+        assertThat(fromTheCeiling.getPosition().x()).isEqualTo(COLUMN * TILE_SPRITE_SIZE * 1.0);
+    }
+
+    @Test
     @DisplayName("It falls from where it is placed into the lava, and hides in it set to leap by how far it fell")
     void itFallsIntoTheLava() {
         // Prepare

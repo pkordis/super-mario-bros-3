@@ -6,7 +6,7 @@ The physics keeps dasm's whole-pixel surface: Y snaps to the surface depth of th
 on a 256 px wide screen, so there the motion reads as smooth. This project draws X with its fraction and each pixel
 several screen pixels tall, so drawn at the physics Y an object climbs in visible stairs.
 
-So only the drawing follows the **straight ramp behind the tile's pixels** (`SlopeProfile.idealSurfaceDepthAt`): a
+So only the drawing follows the **straight ramp behind the tile's pixels** (`RampProfile.idealSurfaceDepthAt`): a
 line of 1 px per pixel across (steep) or 1 px per 2 (gentle), from the depth where the ramp meets the ground at its low
 end (16, or 8 for the upper half of a gentle ramp) to where it meets the next tile (0, or 8). The line comes with the shape,
 so the art does not show in the motion, and the lines of neighbouring ramp tiles, the floor

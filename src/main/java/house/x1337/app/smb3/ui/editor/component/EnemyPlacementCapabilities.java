@@ -111,7 +111,7 @@ public interface EnemyPlacementCapabilities {
     }
 
     /**
-     * Places a whole enemy on the NPC layer at {@code placement}'s pixel, and selects it. Refuses a placement whose
+     * Places a whole enemy on the NPC layer at {@code placement}'s cell, and selects it. Refuses a placement whose
      * rendering starter is off the grid, and to place anywhere but the active NPC layer. A placement the stamp's own
      * rules refuse has its rendering starter blink, and one whose rendering starter overlaps another enemy's has that
      * enemy's blink.
@@ -131,20 +131,20 @@ public interface EnemyPlacementCapabilities {
     }
 
     /**
-     * Moves the selected enemy by ({@code dx}, {@code dy}) level pixels. Refused when its rendering starter would
+     * Moves the selected enemy by ({@code columns}, {@code rows}) cells. Refused when its rendering starter would
      * leave the grid, when the stamp's rules refuse the new place, or when its rendering starter would overlap another
      * enemy's.
      *
      * @return whether it moved
      */
-    default boolean nudgeSelectedEnemy(final int dx, final int dy) {
+    default boolean nudgeSelectedEnemy(final int columns, final int rows) {
         final EnemyPlacement selected = getSelectedEnemyPlacement();
         final List<EnemyPlacement> placements = findEnemyPlacements();
         final int index = selected == null ? -1 : placements.indexOf(selected);
         if (!isNpcLayerActive() || index < 0) {
             return false;
         }
-        final EnemyPlacement moved = selected.movedBy(dx, dy);
+        final EnemyPlacement moved = selected.movedBy(columns, rows);
         final Optional<EnemyStamp> stamp = findStampOf(moved);
         if (stamp.isEmpty() || isOffTheGrid(moved)) {
             return false;
@@ -171,19 +171,17 @@ public interface EnemyPlacementCapabilities {
         return true;
     }
 
-    default String enemyPlacementNote(final Coordinates enemyPixel) {
-        return enemyPixel == null
-            ? "  |  click places its rendering starter"
-            : "  |  click places its rendering starter at x=" + enemyPixel.x() + " y=" + enemyPixel.y()
-            + " (Ctrl: on the cell)";
+    default String enemyPlacementNote() {
+        return "  |  click places its rendering starter on the cell";
     }
 
-    /** The selected enemy's position in level pixels, and how to nudge it; empty while none is selected. */
+    /** The selected enemy's cell, and how to nudge it; empty while none is selected. */
     default String selectedEnemyNote() {
-        final EnemyPlacement selectedEnemyPlacement = getSelectedEnemyPlacement();
-        return selectedEnemyPlacement == null
-            ? ""
-            : "  |  selected enemy at x=" + selectedEnemyPlacement.x() + " y=" + selectedEnemyPlacement.y()
-            + " (arrows: 1 px, Shift: 4 px)";
+        final EnemyPlacement selected = getSelectedEnemyPlacement();
+        if (selected == null) {
+            return "";
+        }
+        final Coordinates cell = selected.rendererCell();
+        return "  |  selected enemy at col=" + cell.x() + " row=" + cell.y() + " (arrows: one cell)";
     }
 }

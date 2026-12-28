@@ -5,7 +5,6 @@ import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
@@ -110,10 +109,6 @@ public interface EnemyLevelObject extends ActiveLevelObject {
 
     void setPosition(PixelPosition position);
 
-    /** Moves the enemy by {@code pixels}, in level pixels: the spawner places it within its cell this way. */
-    default void shiftPosition(final Coordinates pixels) {
-        setPosition(getPosition().plus(pixels.x(), pixels.y()));
-    }
     /**
      * An enemy's stomp-depth reference is the Y it tracks, not its collision box top and not its sprite top:
      * the stomp is measured from the tracked Y regardless of how either is offset from it. An enemy that insets

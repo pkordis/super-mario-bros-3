@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
 import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.MusicTrack;
 import house.x1337.app.smb3.enumeration.ScrollMode;
+import house.x1337.app.smb3.enumeration.VerticalScrollMode;
 import house.x1337.app.smb3.game.camera.LevelSceneVibration;
 import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -30,6 +31,7 @@ import java.util.UUID;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.ScrollMode.PLAYER_DRIVEN;
+import static house.x1337.app.smb3.enumeration.VerticalScrollMode.FREE;
 
 @Data
 @Builder
@@ -48,7 +50,6 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     private Coordinates renderingStarter;
     private Coordinates spawnPoint;
     private Coordinates toadSpawnPoint;
-    private Coordinates viewportTop;
     private MovingArea movingArea;
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
@@ -60,6 +61,8 @@ public final class LevelScene implements LevelSceneCapabilities, TitledEntry {
     @Builder.Default
     private LevelType type = DEFAULT;
     private CameraTimeline cameraTimeline;
+    @Builder.Default
+    private VerticalScrollMode verticalScrollMode = FREE;
 
     private LevelSceneLayer airLayer;
     private LevelSceneLayer airDecorationsLayer;

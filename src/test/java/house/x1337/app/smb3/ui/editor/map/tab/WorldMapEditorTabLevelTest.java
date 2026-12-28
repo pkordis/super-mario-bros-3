@@ -326,7 +326,7 @@ class WorldMapEditorTabLevelTest {
         tab.putLevel(level);
 
         // Execute
-        final boolean moved = tab.nudgeSelectedEnemy(TILE_SPRITE_SIZE, 0);
+        final boolean moved = tab.nudgeSelectedEnemy(1, 0);
 
         // Verify
         assertThat(moved).isTrue();

@@ -1,7 +1,7 @@
 <!-- Strategy: dynamic / self-driven entities (items, enemies, projectiles) -->
 ## Enemy placement → runtime spawn bridge (fixed 2026-09)
 
-> **Superseded by SMB3-84** (section "Enemy placements in pixels"): enemies are no longer painted as tiles or
+> **Superseded by SMB3-84** (section "Enemy placements on the grid"): enemies are no longer painted as tiles or
 > baked into the NPC layer, and the spawner reads the NPC layer's placement list. Kept for the history.
 
 

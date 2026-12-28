@@ -105,6 +105,7 @@ public final class Podoboo implements EnemyLevelObject {
     public void configure(final LevelObjectData data) {
         mode = data.getEnum(PodobooMode.class, MODE_ATTRIBUTE).orElse(FORTRESS);
         direction = data.getEnum(PodobooDirection.class, DIRECTION_ATTRIBUTE).orElse(LOW_TO_HIGH);
+        position = PixelPosition.ofTile(offset).plus(direction.getShiftX(), 0);
     }
 
     @Override

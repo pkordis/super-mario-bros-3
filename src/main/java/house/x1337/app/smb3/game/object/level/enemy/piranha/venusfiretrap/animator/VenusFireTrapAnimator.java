@@ -43,13 +43,8 @@ public final class VenusFireTrapAnimator
         return head;
     }
 
-    public Geometry buildStemSprite(final VenusFireTrap venusFireTrap) {
-        final Geometry stem = fromTexture(
-            venusFireTrap.getAssetManager(),
-            assetsFor(venusFireTrap).stem(),
-            venusFireTrap.getSpriteDimensions()
-        );
-        stem.setQueueBucket(Transparent);
-        return stem;
+    @Override
+    public Texture stemTexture(final VenusFireTrap venusFireTrap) {
+        return assetsFor(venusFireTrap).stem();
     }
 }

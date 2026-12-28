@@ -62,7 +62,12 @@ Map
 ### Save Scene window (SMB3-116)
 
 File > Save Level Scene opens `level.menu.file.SaveLevelSceneWindow` (modal, "Save Scene"): ID (read-only), Title
-(required), Description, Background music, Scroll mode (required) and Camera timeline.
+(required), Description, Background music, Scroll mode (required), Camera timeline, Vertical scroll and Scene type.
+
+- **Vertical scroll:** a combo of every `VerticalScrollMode`, in `inEditorOrder()` (Free first), shown by `label`,
+  stored as `LevelScene.verticalScrollMode` (the record, the converter, the normalizer, the tab and
+  `LevelSceneEditorTabFactory` carry it; a record without it, a new scene and an import are `FREE`). See
+  `kb/camera.md`, "Vertical scroll modes". Tested in `ScrollModeStorageTest`.
 
 - **Scroll mode:** a combo of every `ScrollMode`, in `inEditorOrder()` (Player driven first), shown by `label`. It opens
   on the tab's mode, which is `PLAYER_DRIVEN` for a new or imported scene.

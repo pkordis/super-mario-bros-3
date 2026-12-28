@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static com.jme3.material.RenderState.FaceCullMode.Off;
 import static com.jme3.renderer.queue.RenderQueue.Bucket.Transparent;
 import static com.jme3.scene.Spatial.CullHint.Always;
 import static com.jme3.scene.Spatial.CullHint.Inherit;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /**
  * Where the plant's two quads go. They are drawn in the baked layers' {@code Transparent} bucket at
@@ -121,6 +123,26 @@ class PiranhaPlantDrawingTest {
         assertThat(head.getQueueBucket()).isEqualTo(Transparent);
         assertThat(stem.getQueueBucket()).isEqualTo(Transparent);
         assertThat(animator.frameTexture(plant)).isSameAs(heads[0]);
+    }
+
+    @Test
+    @DisplayName("The stem is drawn from both sides, so a plant hanging upside down still shows it")
+    void theStemIsDrawnFromBothSides() {
+        // Prepare - a real animator over a stand-in quad and textures
+        final PiranhaPlantAnimator animator = spy(new PiranhaPlantAnimator());
+        final Texture[] heads = {mock(Texture.class), mock(Texture.class)};
+        doReturn(new PiranhaPlantAnimatorAssets(heads, mock(Texture.class))).when(animator).assetsFor(any());
+        final Geometry quad = standInQuad();
+        doReturn(quad).when(animator).fromTexture(any(), any(), any());
+        final PiranhaPlant plant = world.plant(GREEN);
+        doReturn(mock(AssetManager.class)).when(world.getGameEngine()).getAssetManager();
+
+        // Execute
+        final Geometry stem = animator.buildStemSprite(plant);
+
+        // Verify
+        assertThat(stem).isSameAs(quad);
+        verify(stem.getMaterial().getAdditionalRenderState()).setFaceCullMode(Off);
     }
 
     private static Geometry standInQuad() {

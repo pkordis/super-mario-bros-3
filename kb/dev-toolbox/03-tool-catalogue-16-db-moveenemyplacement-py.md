@@ -2,7 +2,8 @@
 ### db/move_enemy_placement.py
 
 Moves one enemy placement of a stored level scene from one pixel to another, after writing the whole scene to a
-backup. Used in SMB3-95 to put the first red Para-Goomba of World 1-2 back on its cell.
+backup. Used in SMB3-95 to put the first red Para-Goomba of World 1-2 back on its cell, and in 2026-12 to put two
+World 1-2 Goombas on their cells before `db/snap_enemy_placements.py` ran.
 
 ```
 pip install pymongo

@@ -11,17 +11,14 @@ import java.util.Map;
 public final class PlacedEnemy extends PlacedEntity {
     private final EnemyType enemyType;
     private final Map<String, Object> data;
-    private final Coordinates offsetInCell;
 
     public PlacedEnemy(
         final EnemyType enemyType,
         final Coordinates coordinates,
-        final Map<String, Object> data,
-        final Coordinates offsetInCell
+        final Map<String, Object> data
     ) {
         super(coordinates);
         this.enemyType = enemyType;
         this.data = data;
-        this.offsetInCell = offsetInCell;
     }
 }

@@ -29,8 +29,7 @@ import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
-import static java.awt.event.InputEvent.SHIFT_DOWN_MASK;
-import static java.awt.event.KeyEvent.VK_LEFT;
+import static java.awt.event.KeyEvent.VK_DOWN;
 import static java.awt.event.KeyEvent.VK_RIGHT;
 import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static javax.swing.JComponent.WHEN_FOCUSED;
@@ -80,17 +79,17 @@ class LevelSceneEditorGridEnemyPlacementTest {
     }
 
     @Test
-    @DisplayName("An enemy is drawn at its pixel position: 5 level pixels right and 3 down of its cell")
-    void anEnemyIsDrawnAtItsPixel() {
+    @DisplayName("An enemy is drawn on its cell")
+    void anEnemyIsDrawnOnItsCell() {
         // Prepare
-        placements.add(new EnemyPlacement("goomba", 2 * TILE_SPRITE_SIZE + 5, TILE_SPRITE_SIZE + 3));
+        placements.add(new EnemyPlacement("goomba", 2 * TILE_SPRITE_SIZE, TILE_SPRITE_SIZE));
 
         // Execute
         final BufferedImage image = paint();
 
-        // Verify - a level pixel is 4 editor pixels
-        final int left = 2 * TILE_SIZE + 20;
-        final int top = TILE_SIZE + 12;
+        // Verify
+        final int left = 2 * TILE_SIZE;
+        final int top = TILE_SIZE;
         assertThat(image.getRGB(left + 1, top + 1)).as("Just inside its top-left").isEqualTo(RED);
         assertThat(image.getRGB(left - 1, top + 1)).as("Left of it").isNotEqualTo(RED);
         assertThat(image.getRGB(left + 1, top - 1)).as("Above it").isNotEqualTo(RED);
@@ -117,18 +116,18 @@ class LevelSceneEditorGridEnemyPlacementTest {
     }
 
     @Test
-    @DisplayName("Arrow keys nudge the selected enemy a pixel, and Shift with them four")
+    @DisplayName("Arrow keys move the selected enemy by a cell")
     void arrowKeysNudgeTheSelectedEnemy() {
         // Prepare
         when(tab.getSelectedEnemyPlacement()).thenReturn(new EnemyPlacement("goomba", 0, 0));
 
         // Execute
         press(getKeyStroke(VK_RIGHT, 0));
-        press(getKeyStroke(VK_LEFT, SHIFT_DOWN_MASK));
+        press(getKeyStroke(VK_DOWN, 0));
 
         // Verify
         verify(tab).nudgeSelectedEnemy(1, 0);
-        verify(tab).nudgeSelectedEnemy(-4, 0);
+        verify(tab).nudgeSelectedEnemy(0, 1);
     }
 
     @Test

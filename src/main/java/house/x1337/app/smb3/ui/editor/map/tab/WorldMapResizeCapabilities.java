@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
-import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 
 /**
@@ -167,7 +166,7 @@ public interface WorldMapResizeCapabilities extends WorldMapLevelCapabilities, R
         final WorldMapDimensions resized
     ) {
         return new ArrayList<>(placements.stream()
-            .map(placement -> placement.movedBy(columnShift * TILE_SPRITE_SIZE, rowShift * TILE_SPRITE_SIZE))
+            .map(placement -> placement.movedBy(columnShift, rowShift))
             .filter(placement -> isInside(placement.rendererCell(), resized))
             .toList());
     }
