@@ -3,7 +3,8 @@
 
 - **Where.** Right click on a Tiles palette tile opens its context menu (`TileContextMenu.forTile`, set on each
   `TileButton` by `TileTypePalettePanel.addTile`, in both Tiles palettes), whose first item, Edit, opens
-  `EditTileWindow` for that tile; the second is Replace With... ("Replace With" below). Left click still arms the tile. Tiles > Handle Unresolved... opens
+  `EditTileWindow` for that tile; the second is Replace With... ("Replace With" below), the third Copy as New Type...
+  ("Copy as New Type" below). Left click still arms the tile. Tiles > Handle Unresolved... opens
   `NewTilesReviewWindow` with `TileService.getUnresolvedTiles()`, every stored tile without a type, level scene and
   world map tiles in one list, or says there is none.
 - **One form.** `TilePropertiesForm` (ID, Type, Description, the `TileProcessingPanel` pixel editor, Set) serves both
@@ -84,7 +85,8 @@
   context)`; enemy parts (`createEnemyPartTiles`) and custom level objects (`createCustomTile`) are always
   `LEVEL_SCENE`. The world map import (SMB3-102) passes `WORLD_MAP`.
 - **Reuse is per context.** An import, or an enemy part, reuses a stored tile with the same `sha256` only when its
-  context matches (`TileService.TileFingerprint`: context plus sha256). A world map tile with the same pixels as a
+  context matches (`TileService.TileFingerprint`: context plus sha256; since SMB3-133 several tiles of different types
+  may share one, see "Copy as New Type"). A world map tile with the same pixels as a
   level scene tile is a separate tile, so typing one never changes the other.
 - **Who reads it.** Each Tiles palette loads `getClassifiedTiles` of its own context (`LEVEL_SCENE` or `WORLD_MAP`)
   and its `addTile` ignores any other, so re-typing a world map tile never puts it in the level scene palette, nor the
@@ -193,3 +195,41 @@ typed tile the pixels of an unresolved one.
   pixels from the review window changes it; the import still matches by the source's own sha256.
 - **Tests:** `TileEditingReplaceWithTest`, `TileReplacementPickerTest`, `TileContextMenuTest`,
   `TileServiceReplacementTest`.
+
+### Copy as New Type (SMB3-133)
+
+The same art can be two tiles: the plain blue of a sky (Background Color) is also the body of a pool (Water).
+
+- **The key.** A tile is identified by its pixels and its type: `(context, sha256, type)` is unique.
+  `TileService.tilesByFingerprint` keeps every tile with the same `(context, sha256)` (by id), so no save ever makes
+  one tile stand in for another. Stored level scenes and world maps hold tile ids and are never looked up by pixels
+  again; only a new Import from PNG is. Replaced, merged and stamped tiles stand for something else and hold no type
+  for the key (`getTypesTakenBySamePixels`), so a tile merged into its own copy's object is allowed.
+- **The copy.** The third item of a Tiles palette tile's context menu (both palettes), Copy as New Type..., opens
+  `TileWindows.chooseTypeToCopyAs`: the tile, and a dropdown of the types of its context (not virtual, not Enemy
+  Part), by label, without its own type and the types another tile with its pixels already has
+  (`TileEditing.typesToCopyAs`). When none is left, a message says so. OK calls `TileService.copyAsType`: a new id, the
+  source's `sha256`, `originalArgbData`, `argbData` and description, the chosen type, and nothing else: no level or map
+  object link (a palette tile can only be linked to its own object, keyed by the source's id), no replacement, no
+  stamp. The copy joins the palette of its context (`TilePalettes.showTile`). Nothing in any scene changes.
+- **Keeping the key.** The Edit Tile window's Type dropdown leaves out the types taken by another tile with the same
+  pixels (`TilePropertiesForm.load`). The review window's Replace an Existing Tile list leaves out the tiles whose type
+  another tile with the unresolved tile's pixels has (`TileService.canTakePixels`; `replacePixels` refuses them).
+  `createCustomTile` (custom level objects and map objects) refuses a taken type with a message in its window. An enemy
+  part reuses the Enemy Part tile with its pixels, else the untyped one, else the first other tile with them
+  (`createEnemyPartTiles`), as a stamp made from a tile needs.
+- **Import from PNG** (level scene and world map). `TileService.findImportCandidates` gives, for a cell's pixels,
+  every tile of the context with them, each replaced or merged one as the tile standing for it, no tile twice, and
+  an untyped tile only when no other has a type. None: a new untyped tile. One: that tile, as before. Several: the
+  cell holds the first until the author chooses, and the result lists one `TileAmbiguity` per pixel pattern (its
+  candidates and cells). `ImportedTileChoice.settle` opens `TileWindows.chooseImportedTiles` once, before the tab
+  opens: a row per pattern with its thumbnail, its number of cells and a dropdown of candidates read as their type
+  (or "Enemy: ..." / "Object: ..." for a tile a stamp stands for), id and description. OK puts each pick in every
+  cell of its pattern (`TileImportResult.resolve`), and the router sends it to its type's layer, or the stamp to the
+  NPC layer. Cancel stops the import: no tab opens (tiles new to the store stay, untyped). One pick per pattern, so
+  one import cannot use the same pixels as two types.
+- **Stored data (2026-12-28).** Two groups already shared pixels: tiles 1045 (Panel - Transparent) and 1267 (Cloud),
+  which an import of their art now asks about, and the merged map tiles 1170 and 1223 (no question: 1170 stands for
+  1223).
+- **Tests:** `TileServiceSamePixelsTest`, `TileEditingCopyTest`, `ImportedTileChoiceTest`, `TilePropertiesFormTest`,
+  `TileContextMenuTest`.

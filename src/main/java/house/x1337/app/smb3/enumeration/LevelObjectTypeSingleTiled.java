@@ -14,6 +14,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     LAVA,
     SOLID_OBJECT,
     WALL_SPIKE,
+    WATER,
 
     // Blocks
     BRICK_BLOCK_NO_REWARD,
@@ -71,7 +72,8 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
                  PRESSED_SWITCH_BLOCK,
                  STARMAN,
                  SUPER_LEAF,
-                 SUPER_MUSHROOM -> false;
+                 SUPER_MUSHROOM,
+                 WATER -> false;
         };
     }
 }

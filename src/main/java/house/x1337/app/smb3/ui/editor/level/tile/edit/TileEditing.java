@@ -24,11 +24,16 @@ import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import lombok.RequiredArgsConstructor;
 
 import java.awt.Component;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
+import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
+import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
+import static java.util.Comparator.comparing;
 
 /**
  * Saves a tile edited in either tile window and brings everything that shows it up to date: the tile store, the
@@ -44,6 +49,8 @@ import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGL
  * {@code kb/editor.md}, "Replacing an existing tile".
  *
  * <p>Replace With... puts one palette tile in place of another for good. See {@code kb/editor.md}, "Replace With".
+ *
+ * <p>Copy as New Type... makes another tile of the same pixels. See {@code kb/editor.md}, "Copy as New Type".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -57,6 +64,38 @@ public class TileEditing {
     private final WorldMapTabs worldMapTabs;
     private final WorldMapService worldMapService;
     private final TileReferenceReplacement tileReferenceReplacement;
+
+    /**
+     * Makes a new tile with the pixels of {@code source} and a type the author picks: any type of its context but the
+     * ones a tile with these pixels already has. The copy joins the palette.
+     *
+     * @return the copy, empty when the author cancelled or no type is left
+     */
+    public Optional<Tile> copyAsNewType(
+        final Component parent,
+        final Tile source
+    ) {
+        final List<TileType> types = typesToCopyAs(source);
+        if (types.isEmpty()) {
+            tileWindows.sayNoTypeToCopyAs(parent, source);
+            return Optional.empty();
+        }
+        final Optional<Tile> copy = tileWindows.chooseTypeToCopyAs(parent, source, types)
+            .map(type -> tileService.copyAsType(source, type));
+        copy.ifPresent(tilePalettes::showTile);
+        return copy;
+    }
+
+    /** The types {@code source} can be copied as, by label. */
+    List<TileType> typesToCopyAs(final Tile source) {
+        final Set<TileType> taken = tileService.getTypesTakenBySamePixels(source);
+        return TileType.getByExcludedCategory(VIRTUAL, ENEMY)
+            .stream()
+            .filter(type -> type.belongsTo(source.getContext()))
+            .filter(type -> type != source.getType() && !taken.contains(type))
+            .sorted(comparing(TileType::getLabel))
+            .toList();
+    }
 
     /**
      * @param parent  the window the confirmation is centred on

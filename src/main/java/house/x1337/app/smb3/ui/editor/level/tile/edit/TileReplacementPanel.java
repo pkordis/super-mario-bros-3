@@ -34,7 +34,8 @@ import static javax.swing.ListSelectionModel.SINGLE_SELECTION;
 
 /**
  * The "Replace an Existing Tile" section of the tile form: the tiles with a type of the loaded tile's context, of
- * which the chosen one takes the loaded tile's pixels on Replace.
+ * which the chosen one takes the loaded tile's pixels on Replace. A tile is left out when another tile with those
+ * pixels already has its type.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -72,6 +73,8 @@ public class TileReplacementPanel extends JPanel {
         tilesModel.clear();
         if (tile != null) {
             tileService.getClassifiedTiles(tile.getContext() == WORLD_MAP ? WORLD_MAP : LEVEL_SCENE)
+                .stream()
+                .filter(target -> tileService.canTakePixels(target, tile))
                 .forEach(tilesModel::addElement);
         }
         updateEditing();

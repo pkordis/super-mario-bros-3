@@ -8,4 +8,6 @@ public interface PlayerAnimatorAssetsMoving extends PlayerAnimatorAssets {
     Texture kick();
     Texture[] walk();
     Texture[] run();
+    Texture[] swimStroke();
+    Texture[] swimIdle();
 }

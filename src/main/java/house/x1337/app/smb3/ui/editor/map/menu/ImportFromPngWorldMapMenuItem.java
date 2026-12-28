@@ -4,6 +4,7 @@ import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.file.importer.PngFileImporter;
 import house.x1337.app.smb3.model.service.TileImportResult;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.ImportedTileChoice;
 import house.x1337.app.smb3.ui.editor.map.tab.WorldMapTabs;
 import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
 import jakarta.annotation.PostConstruct;
@@ -27,6 +28,7 @@ public class ImportFromPngWorldMapMenuItem extends GameEditorWindowMenuItem {
     private final PngFileImporter pngFileImporter;
     private final WorldMapImageImporter worldMapImageImporter;
     private final WorldMapTabs worldMapTabs;
+    private final ImportedTileChoice importedTileChoice;
 
     @PostConstruct
     void init() {
@@ -44,6 +46,9 @@ public class ImportFromPngWorldMapMenuItem extends GameEditorWindowMenuItem {
             result = worldMapImageImporter.importImage(image);
         } catch (final IllegalArgumentException exception) {
             showMessageDialog(this, exception.getMessage(), "Import Error", ERROR_MESSAGE);
+            return;
+        }
+        if (!importedTileChoice.settle(getParentFrame(), result)) {
             return;
         }
         worldMapTabs.openImport(result);

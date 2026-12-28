@@ -16,17 +16,17 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_POOF;
 
 /**
- * A splash at the lava's surface, drawn as a left and a right half so the droplets can drift apart. The frames come in
+ * A splash at the surface of lava or water, drawn as a left and a right half so the droplets can drift apart. The frames come in
  * pairs, left then right: the three growing pictures, the droplets, then the sparkling droplets in each of their
  * colors.
  */
 @Getter
 @Prototype
-public final class LavaSplashAnimation implements Animation {
+public final class SplashAnimation implements Animation {
     public static final int HALF_WIDTH_PIXELS = 8;
     public static final int SPARKLE_FIRST_PICTURE = 4;
     private static final Dimensions HALF_DIMENSIONS = new Dimensions(
-        "LavaSplashHalf",
+        "SplashHalf",
         TILE_SIZE_GAME_UNITS / 2,
         TILE_SIZE_GAME_UNITS
     );
@@ -34,7 +34,7 @@ public final class LavaSplashAnimation implements Animation {
     private final GameEngine gameEngine;
     private final Coordinates topLeft;
     private final AnimationImageResource frames;
-    private final LavaSplashTimeline timeline = new LavaSplashTimeline();
+    private final SplashTimeline timeline = new SplashTimeline();
     private final Geometry left;
     private final Geometry right;
     private WorldOffset worldOffset;
@@ -43,7 +43,7 @@ public final class LavaSplashAnimation implements Animation {
      * @param topLeft the splash's top-left corner, in level pixels
      * @param frames  the pictures' halves, left then right for each picture
      */
-    public LavaSplashAnimation(
+    public SplashAnimation(
         final GameEngine gameEngine,
         final Coordinates topLeft,
         final AnimationImageResource frames

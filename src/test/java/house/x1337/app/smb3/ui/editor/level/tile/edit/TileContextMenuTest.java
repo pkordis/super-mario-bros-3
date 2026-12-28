@@ -36,9 +36,12 @@ class TileContextMenuTest {
         edit.doClick();
 
         // Verify
-        assertThat(menu.getComponentCount()).as("Edit, Replace With..., a separator and the two stamps").isEqualTo(5);
+        assertThat(menu.getComponentCount())
+            .as("Edit, Replace With..., Copy as New Type..., a separator and the two stamps")
+            .isEqualTo(6);
         assertThat(edit.getText()).isEqualTo("Edit");
         assertThat(((JMenuItem) menu.getComponent(1)).getText()).isEqualTo("Replace With...");
+        assertThat(((JMenuItem) menu.getComponent(2)).getText()).isEqualTo("Copy as New Type...");
         verify(tileWindows).openEditor(tile);
     }
 
@@ -51,15 +54,15 @@ class TileContextMenuTest {
         final JPopupMenu mapMenu = tileContextMenu.forTile(mapTile);
 
         // Execute
-        ((JMenuItem) levelMenu.getComponent(3)).doClick();
         ((JMenuItem) levelMenu.getComponent(4)).doClick();
-        ((JMenuItem) mapMenu.getComponent(3)).doClick();
+        ((JMenuItem) levelMenu.getComponent(5)).doClick();
+        ((JMenuItem) mapMenu.getComponent(4)).doClick();
 
         // Verify
-        assertThat(((JMenuItem) levelMenu.getComponent(3)).getText()).isEqualTo("Create Enemy from Tile...");
-        assertThat(((JMenuItem) levelMenu.getComponent(4)).getText()).isEqualTo("Create Object from Tile...");
-        assertThat(mapMenu.getComponentCount()).isEqualTo(4);
-        assertThat(((JMenuItem) mapMenu.getComponent(3)).getText()).isEqualTo("Create NPC from Tile...");
+        assertThat(((JMenuItem) levelMenu.getComponent(4)).getText()).isEqualTo("Create Enemy from Tile...");
+        assertThat(((JMenuItem) levelMenu.getComponent(5)).getText()).isEqualTo("Create Object from Tile...");
+        assertThat(mapMenu.getComponentCount()).isEqualTo(5);
+        assertThat(((JMenuItem) mapMenu.getComponent(4)).getText()).isEqualTo("Create NPC from Tile...");
         verify(tileStampCreation).createEnemyFrom(tile);
         verify(tileStampCreation).createObjectFrom(tile);
         verify(tileStampCreation).createEnemyFrom(mapTile);

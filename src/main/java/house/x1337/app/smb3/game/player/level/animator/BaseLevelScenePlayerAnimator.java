@@ -23,6 +23,7 @@ import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT
 import static house.x1337.app.smb3.enumeration.PlayerMovement.POWER_RUNNING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.SLIDING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
+import static house.x1337.app.smb3.enumeration.PlayerMovement.SWIMMING;
 import static java.lang.Math.abs;
 import static java.lang.Math.min;
 
@@ -41,6 +42,12 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
     static final int SOMERSAULT_BEATS_MASK = 7;
     static final int SOMERSAULT_BEATS_PER_HALF_TURN = 4;
     static final int SOMERSAULT_FRAME_KEY_BASE = 100;
+    static final int STROKE_FRAMES = 6;
+    static final int SWIM_IDLE_FRAME_KEY_BASE = 310;
+    static final int SWIM_IDLE_SHIFT = 4;
+    static final int SWIM_IDLE_TICKS = 48;
+    static final int SWIM_STROKE_FRAME_KEY_BASE = 300;
+    static final int SWIM_WALK_FRAMES = 4;
 
     private A assets;
     private LevelScenePlayerAnimatorSpecifications specifications;
@@ -50,9 +57,14 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
     private boolean wasKickPosed;
     private boolean wasPipePosed;
     private boolean wasSomersaulting;
+    private boolean wasSwimPosed;
     private int lastWalkFrame = -1;
     private int walkAnimTicks;
     private int walkFrameIndex;
+    private int swimFrameCounter;
+    private int swimStrokes;
+    private int swimTicks;
+    private int swimWalkFrame;
 
     @Override
     public String getFramesParentContext() {
@@ -212,6 +224,89 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
         ((Geometry) quad).getMaterial().getAdditionalRenderState().setFaceCullMode(Off);
     }
 
+    /**
+     * Draws a swimmer off the pool floor: the stroke for each press of the jump key, at most one more queued behind
+     * it, else the idle paddle. The frames step at the walk's pace for the speed. See kb/water.md, "Animation".
+     *
+     * @return {@code true} if the swim owns the drawing this tick
+     */
+    protected final boolean renderSwimPose(
+        final Node node,
+        final LevelScenePlayer levelScenePlayer,
+        final PlayerOrientationHorizontal orientation
+    ) {
+        final PlayerRuntimeState runtimeState = levelScenePlayer.getRuntimeState();
+        if (!runtimeState.isInWater()) {
+            swimStrokes = 0;
+        }
+        if (runtimeState.getMovement() != SWIMMING) {
+            if (wasSwimPosed) {
+                wasSwimPosed = false;
+                lastRenderedState = null;
+                lastOrientation = null;
+                lastWalkFrame = -1;
+            }
+            return false;
+        }
+
+        final double dx = levelScenePlayer.getPosition().getDX();
+        final int frameKey = nextSwimFrameKey(
+            dx,
+            runtimeState.isSwimStroked(),
+            levelScenePlayer.getGameEngine().getLevelFrameCounter().getTicks()
+        );
+        if (!wasSwimPosed || frameChanged(SWIMMING, orientation, frameKey)) {
+            final Texture texture = frameKey >= SWIM_IDLE_FRAME_KEY_BASE
+                ? assets.swimIdle()[frameKey - SWIM_IDLE_FRAME_KEY_BASE]
+                : assets.swimStroke()[frameKey - SWIM_STROKE_FRAME_KEY_BASE];
+            rebuildWithTexture(node, texture, orientation);
+            markRendered(SWIMMING, orientation, frameKey);
+        }
+        wasSwimPosed = true;
+        return true;
+    }
+
+    /** Advances the swim by one tick and returns the frame it shows, as a stroke or an idle frame key. */
+    final int nextSwimFrameKey(
+        final double dx,
+        final boolean stroked,
+        final int levelTicks
+    ) {
+        final int tickIndex = min(((int) (abs(dx) * TILE_SPRITE_SIZE)) >> 3, WALK_ANIM_TICK_MAX.length - 1);
+        swimTicks++;
+        if (swimTicks >= WALK_ANIM_TICK_MAX[tickIndex]) {
+            swimTicks = 0;
+            swimWalkFrame = (swimWalkFrame + 1) % SWIM_WALK_FRAMES;
+            swimFrameCounter++;
+        }
+        if (stroked) {
+            if (swimStrokes == 0) {
+                swimFrameCounter = 0;
+                swimTicks = 0;
+            }
+            swimStrokes++;
+        }
+        if (swimStrokes == 0) {
+            if (dx == 0) {
+                swimWalkFrame = (levelTicks & SWIM_IDLE_TICKS) >> SWIM_IDLE_SHIFT;
+            }
+            return SWIM_IDLE_FRAME_KEY_BASE + swimWalkFrame;
+        }
+        int strokeFrame = swimFrameCounter;
+        if (swimFrameCounter >= STROKE_FRAMES) {
+            swimStrokes--;
+            if (swimStrokes > 0) {
+                swimStrokes = 1;
+                swimFrameCounter = 0;
+                swimTicks = 0;
+                strokeFrame = 0;
+            } else {
+                strokeFrame = STROKE_FRAMES - 1;
+            }
+        }
+        return SWIM_STROKE_FRAME_KEY_BASE + strokeFrame % assets.swimStroke().length;
+    }
+
     public void resetState() {
         lastRenderedState = null;
         lastOrientation = null;
@@ -222,6 +317,11 @@ public abstract class BaseLevelScenePlayerAnimator<A extends PlayerAnimatorAsset
         wasKickPosed = false;
         wasPipePosed = false;
         wasSomersaulting = false;
+        wasSwimPosed = false;
+        swimFrameCounter = 0;
+        swimStrokes = 0;
+        swimTicks = 0;
+        swimWalkFrame = 0;
     }
 
     @Override

@@ -22,7 +22,9 @@ public record RaccoonAnimatorAssets(
     Texture[] tailAttack,
     Texture[] tailAttackInAir,
     Texture[] walk,
-    Texture[] run
+    Texture[] run,
+    Texture[] swimStroke,
+    Texture[] swimIdle
 ) implements PlayerAnimatorAssetsMoving, RaccoonDimensions {
     private static final int[] WALK_OR_RUN_FRAME_SEQUENCE = {0, 1, 2, 1};
 

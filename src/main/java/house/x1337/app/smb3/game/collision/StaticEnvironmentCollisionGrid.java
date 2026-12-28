@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.collision;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelSceneLayerType;
+import house.x1337.app.smb3.enumeration.WaterProbe;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.level.area.MovingAreaRuntime;
@@ -11,6 +12,7 @@ import house.x1337.app.smb3.game.object.level.block.motion.BlockMotionManager;
 import house.x1337.app.smb3.game.object.level.lava.LavaLevelObject;
 import house.x1337.app.smb3.game.object.level.platform.MovingSolidLevelObject;
 import house.x1337.app.smb3.game.object.level.platform.MovingSolidMotionManager;
+import house.x1337.app.smb3.game.object.level.water.WaterLevelObject;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
@@ -880,6 +882,21 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
             return false;
         }
         return getLevelObjectAt(cell).isCollidable();
+    }
+
+    /**
+     * What the point at level pixels {@code x}, {@code y} is to a swimmer: ground solid enough to stand on
+     * (jump-through platforms and ramps included) before water. Everything outside the level is open.
+     */
+    public WaterProbe probeWater(final double x, final double y) {
+        final int column = floorDiv((int) floor(x), TILE_SPRITE_SIZE);
+        final Coordinates cell = of(column, floorDiv((int) floor(y), TILE_SPRITE_SIZE));
+        if (isGroundSolidTile(cell)) {
+            return WaterProbe.SOLID;
+        }
+        return !isOutsideTheLevel(cell) && getLevelObjectAt(cell) instanceof WaterLevelObject
+            ? WaterProbe.WATER
+            : WaterProbe.OPEN;
     }
 
     /**

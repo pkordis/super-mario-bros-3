@@ -15,6 +15,7 @@ import house.x1337.app.smb3.game.object.level.OneWayPlatformLevelObject;
 import house.x1337.app.smb3.game.object.level.RampLevelObject;
 import house.x1337.app.smb3.game.object.level.SolidLevelObject;
 import house.x1337.app.smb3.game.object.level.lava.LavaLevelObject;
+import house.x1337.app.smb3.game.object.level.water.WaterLevelObject;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
@@ -35,6 +36,7 @@ import static house.x1337.app.smb3.enumeration.TileType.Category.COLLIDING;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ONE_WAY_PLATFORM;
 import static house.x1337.app.smb3.enumeration.TileType.LAVA;
 import static house.x1337.app.smb3.enumeration.TileType.NULL;
+import static house.x1337.app.smb3.enumeration.TileType.WATER;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 
 public interface StaticEnvironmentCollisionGridCapabilities {
@@ -152,6 +154,8 @@ public interface StaticEnvironmentCollisionGridCapabilities {
                     if (tileType == LAVA) {
                         final boolean surface = row == 0 || tiles[row - 1][col].getType() != LAVA;
                         objects[row][col] = new LavaLevelObject(gameEngine, of(col, row), surface);
+                    } else if (tileType == WATER) {
+                        objects[row][col] = new WaterLevelObject(gameEngine, of(col, row));
                     } else if (slopeProfile.isPresent()) {
                         if (tileType.isCeilingRamp()) {
                             objects[row][col] = new CeilingRampLevelObject(

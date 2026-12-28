@@ -12,6 +12,7 @@ import house.x1337.app.smb3.game.object.level.enemy.base.SlotPredecessor;
 import house.x1337.app.smb3.game.object.level.enemy.base.WalkAnimationClock;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.base.KoopaTroopaFamilyEnemy;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.animator.KoopaTroopaAnimator;
+import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
@@ -55,6 +56,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
     private static final Dimensions SPRITE_DIMENSIONS = doubleTileHeight("KoopaTroopa");
     private static final int LEDGE_RECOVERY_STEPS = 2;
 
+    private final WaterContact waterContact = new WaterContact();
     @Accessors(fluent = true)
     private final boolean bouncesOffOtherObjects = true;
     private final KoopaTroopaAnimator animator = getBean(KoopaTroopaAnimator.class);

@@ -23,7 +23,9 @@ public interface LevelScenePlayerActionCapable
         final PlayerRuntimeState runtimeState = getRuntimeState();
 
         // On a slope, Down slides instead of ducking
-        if (isSmall() || runtimeState.isCarrying() || runtimeState.isSliding() || runtimeState.isOnSlope()) {
+        // Nor does a swimmer duck, though the pool floor lets a player duck as anywhere
+        if (isSmall() || runtimeState.isCarrying() || runtimeState.isSliding() || runtimeState.isOnSlope()
+            || (runtimeState.isInWater() && runtimeState.isInAir())) {
             runtimeState.standUp();
         } else if (!runtimeState.isInAir()) {
             // Grounded: re-evaluate ducking from pad input each frame.
@@ -70,8 +72,9 @@ public interface LevelScenePlayerActionCapable
         final PlayerRuntimeState runtimeState = getRuntimeState();
         final boolean inputDown = inputHandler.isActive(HANDLER_DOWN);
 
-        // Cannot initiate while ducking or sliding
-        if (!inputDown && !runtimeState.isSliding() && runtimeState.getPlayerTailAttackCountdown() == 0) {
+        // Cannot initiate while ducking, sliding or in water
+        if (!inputDown && !runtimeState.isSliding() && !runtimeState.isInWater()
+            && runtimeState.getPlayerTailAttackCountdown() == 0) {
             if (inputHandler.consumePress(HANDLER_RUN)) {
                 runtimeState.registerShakeInput();
                 runtimeState.setPlayerTailAttackCountdown(18);
@@ -97,6 +100,12 @@ public interface LevelScenePlayerActionCapable
         final boolean inputLeft = inputHandler.isActive(HANDLER_LEFT);
         final boolean inputRight = inputHandler.isActive(HANDLER_RIGHT);
         final boolean inputUp = inputHandler.isActive(HANDLER_UP);
+
+        // Nobody slides in water
+        if (runtimeState.isInWater()) {
+            runtimeState.stopSliding();
+            return;
+        }
 
         // The spawn's slide waits through the drop onto the ground; flat ground or a direction calls it off
         if (inputLeft || inputRight || inputUp || (!runtimeState.isInAir() && !runtimeState.isOnSlope())) {

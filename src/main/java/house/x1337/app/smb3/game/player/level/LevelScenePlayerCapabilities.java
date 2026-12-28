@@ -25,6 +25,7 @@ public sealed interface LevelScenePlayerCapabilities
         LevelScenePlayerAutoScrollCapabilities,
         LevelScenePlayerRunningOffCapabilities,
         LevelScenePlayerStarInvincibilityCapable,
+        LevelScenePlayerSwimCapable,
         RewardConsumingPlayer
     permits
         LevelScenePlayer {

@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 import lombok.RequiredArgsConstructor;
 
 import javax.swing.JMenuItem;
@@ -9,12 +10,13 @@ import javax.swing.JPopupMenu;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static javax.swing.SwingUtilities.invokeLater;
 
 /**
- * A Tiles palette tile's right-click menu: Edit, Replace With..., and making an enemy or an object (a level scene tile)
- * or an NPC (a world map tile) out of it.
+ * A Tiles palette tile's right-click menu: Edit, Replace With..., Copy as New Type..., and making an enemy or an
+ * object (a level scene tile) or an NPC (a world map tile) out of it.
  */
 @Singleton
 @RequiredArgsConstructor
@@ -31,6 +33,11 @@ public class TileContextMenu {
         final JPopupMenu menu = new JPopupMenu();
         menu.add(edit);
         menu.add(replaceWith);
+        // Looked up on use: the palettes build their menus with this class, and TileEditing needs the palettes
+        menu.add(item(
+            "Copy as New Type...",
+            () -> getBean(TileEditing.class).copyAsNewType(getBean(GameEditorWindow.class), tile)
+        ));
         menu.addSeparator();
         if (tile.getContext() == WORLD_MAP) {
             menu.add(item("Create NPC from Tile...", () -> tileStampCreation.createEnemyFrom(tile)));

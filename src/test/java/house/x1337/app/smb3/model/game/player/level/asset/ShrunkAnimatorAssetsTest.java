@@ -55,7 +55,14 @@ class ShrunkAnimatorAssetsTest {
         "still.png",
         "walking.png",
         "running_1.png",
-        "running_2.png"
+        "running_2.png",
+        "swimming_1.png",
+        "swimming_2.png",
+        "swimming_3.png",
+        "swimming_1.png",
+        "swimming_1.png",
+        "swimming_idle.png",
+        "swimming_idle.png"
     );
 
     private static final int CANVAS_WIDTH = (int) SPRITE_WIDTH_PIXELS;

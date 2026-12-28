@@ -22,6 +22,7 @@ import house.x1337.app.smb3.ui.editor.level.menu.scene.SetLevelSceneSizeMenuItem
 import house.x1337.app.smb3.ui.editor.level.menu.scene.SetToadHouseMenuItem;
 import house.x1337.app.smb3.ui.editor.level.menu.scene.TestLevelSceneMenuItem;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.ImportedTileChoice;
 import house.x1337.app.smb3.ui.editor.level.toolbar.LevelSceneTestRunTarget;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -92,7 +93,8 @@ class LevelMenuTest {
         final ImportFromPngLevelSceneMenuItem importFromPng = new ImportFromPngLevelSceneMenuItem(
             levelSceneTabs,
             mock(PngFileImporter.class),
-            mock(TileService.class)
+            mock(TileService.class),
+            mock(ImportedTileChoice.class)
         );
         final ClearLevelSceneMenuItem clear = new ClearLevelSceneMenuItem(levelSceneTabs);
         final SetLevelSceneSizeMenuItem setSize = new SetLevelSceneSizeMenuItem(

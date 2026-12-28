@@ -216,17 +216,10 @@
     "context": ["LEVEL_SCENE", "WORLD_MAP"],
     "worldMapLayerOwningType": "ACTIVE_MAP_OBJECTS"
   },
-  "WATER_SURFACE": {
-    "label": "Water - Surface",
+  "WATER": {
+    "label": "Water",
     "category": "NON_COLLIDING",
-    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
-    "context": ["LEVEL_SCENE"],
-    "worldMapLayerOwningType": null
-  },
-  "WATER_BODY": {
-    "label": "Water - Body (Swimmable)",
-    "category": "NON_COLLIDING",
-    "levelSceneLayerOwningType": "STATIC_ENVIRONMENT",
+    "levelSceneLayerOwningType": "DECORATIONS_LAND",
     "context": ["LEVEL_SCENE"],
     "worldMapLayerOwningType": null
   },

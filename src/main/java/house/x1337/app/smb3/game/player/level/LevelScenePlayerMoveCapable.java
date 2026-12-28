@@ -21,6 +21,7 @@ import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_JUMP;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_LEFT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RIGHT;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_RUN;
+import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.SPLASH_DISABLED_AFTER_BLOCK_TICKS;
 import static house.x1337.app.smb3.model.game.player.PlayerRuntimeState.TURN_AROUND_FACE_TICKS;
 import static java.lang.Math.abs;
 import static java.lang.Math.clamp;
@@ -39,6 +40,7 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
      */
     default void bounceOffBumpedBlock() {
         getPosition().setDY(PLAYER_BLOCK_BUMP_Y_VELOCITY);
+        getRuntimeState().setSplashDisabledCountdown(SPLASH_DISABLED_AFTER_BLOCK_TICKS);
         if (!getRuntimeState().isInAir()) {
             getRuntimeState().fall();
         }

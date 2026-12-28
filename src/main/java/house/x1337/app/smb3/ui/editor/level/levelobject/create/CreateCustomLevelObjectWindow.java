@@ -177,14 +177,20 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
         // Get description
         final String description = descriptionField.getText().trim();
 
-        final LevelObjectRecord levelObjectRecord = levelObjectCreation.create(
-            typeName,
-            description.isEmpty() ? null : description,
-            originalArgbData,
-            tileEditorPanel.getWorkingPixels(),
-            // Read the custom data, committing a cell still being edited
-            customDataPanel.getData()
-        );
+        final LevelObjectRecord levelObjectRecord;
+        try {
+            levelObjectRecord = levelObjectCreation.create(
+                typeName,
+                description.isEmpty() ? null : description,
+                originalArgbData,
+                tileEditorPanel.getWorkingPixels(),
+                // Read the custom data, committing a cell still being edited
+                customDataPanel.getData()
+            );
+        } catch (final IllegalArgumentException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid Type", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         JOptionPane.showMessageDialog(
             this,

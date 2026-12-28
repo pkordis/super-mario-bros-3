@@ -8,6 +8,7 @@ import house.x1337.app.smb3.ui.editor.level.browse.LevelSceneCatalog;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemiesPalettePanel;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.ImportedTileChoice;
 import house.x1337.app.smb3.ui.editor.level.toolbar.LevelSceneTestRunTarget;
 import house.x1337.app.smb3.ui.editor.tab.EditorTabSystem;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,7 +69,8 @@ class LevelSceneMenuEnablementTest {
         final ImportFromPngLevelSceneMenuItem importFromPng = new ImportFromPngLevelSceneMenuItem(
             levelSceneTabs,
             mock(PngFileImporter.class),
-            mock(TileService.class)
+            mock(TileService.class),
+            mock(ImportedTileChoice.class)
         );
         importFromPng.init();
         alwaysAvailable = List.of(newScene, browse, importFromPng);

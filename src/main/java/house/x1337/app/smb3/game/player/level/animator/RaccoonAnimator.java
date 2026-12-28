@@ -101,6 +101,11 @@ public final class RaccoonAnimator
             return;
         }
 
+        // A swing already running when the player went into the water is not drawn: the swim is
+        if (renderSwimPose(node, levelScenePlayer, orientationHorizontal)) {
+            return;
+        }
+
         // Tail attack overrides all other animations.
         if (tailAttackCountdown > 0) {
             renderTailAttack(

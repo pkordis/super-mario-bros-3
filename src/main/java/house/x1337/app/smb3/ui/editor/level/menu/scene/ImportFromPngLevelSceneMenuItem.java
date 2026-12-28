@@ -7,6 +7,7 @@ import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.ImportedTileChoice;
 import house.x1337.app.smb3.ui.editor.menu.GameEditorWindowMenuItem;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class ImportFromPngLevelSceneMenuItem extends GameEditorWindowMenuItem {
     private final LevelSceneTabs levelSceneTabs;
     private final PngFileImporter pngFileImporter;
     private final TileService tileService;
+    private final ImportedTileChoice importedTileChoice;
 
     @PostConstruct
     void init() {
@@ -44,6 +46,9 @@ public class ImportFromPngLevelSceneMenuItem extends GameEditorWindowMenuItem {
     private void importFromPng(final BufferedImage image) {
         try {
             final TileImportResult result = tileService.importFromImage(image, LEVEL_SCENE);
+            if (!importedTileChoice.settle(getParentFrame(), result)) {
+                return;
+            }
             final LevelSceneEditorTab newTab = fromImport(result);
 
             levelSceneTabs.openUnsaved(newTab);

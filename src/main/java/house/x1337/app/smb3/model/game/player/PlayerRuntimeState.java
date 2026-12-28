@@ -21,6 +21,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.FALLING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.FLYING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.JUMPING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
+import static house.x1337.app.smb3.enumeration.PlayerMovement.SWIMMING;
 import static java.lang.Math.clamp;
 
 @Data
@@ -38,6 +39,8 @@ public class PlayerRuntimeState implements KillTallyAware {
     public static final int PIPE_EXIT_TICKS_UP = 63;
     public static final int PIPE_SIDE_MOVE_MIN_COUNTDOWN = 16;
     public static final int RACCOON_TRANSITION_TICKS = 23;
+    public static final int SPLASH_DISABLED_AFTER_BLOCK_TICKS = 16;
+    public static final int SPLASH_DISABLED_AFTER_PIPE_TICKS = 8;
     public static final int SUIT_LOSS_TRANSITION_TICKS = 23;
     public static final int STAR_INVINCIBILITY_COUNT = 224;
     public static final int STAR_MUSIC_END_COUNT = 32;
@@ -62,6 +65,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean fireballThrowRequested;
     private boolean heldStill;
     private boolean hitCeiling;
+    private boolean inWater;
     private boolean noteBlockBoosted;
     private boolean ridingNoteBlock;
     private boolean running;
@@ -71,6 +75,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private boolean slowGravityBlocked;
     private boolean spawnSlidePending;
     private boolean starPaletteShown;
+    private boolean swimStroked;
     private boolean warpArriving;
     private boolean warpAscending;
     private boolean wasCarrying;
@@ -92,6 +97,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     private int shakeInputs;
     private int slideVelocity;
     private int slopePull;
+    private int splashDisabledCountdown;
     private int starInvincibilityCounter;
     private int turnAroundFaceCounter;
     private int warpYVelocity;
@@ -152,7 +158,7 @@ public class PlayerRuntimeState implements KillTallyAware {
     }
 
     public boolean isInAir() {
-        return movement == JUMPING || movement == FALLING || movement == FLYING;
+        return movement == JUMPING || movement == FALLING || movement == FLYING || movement == SWIMMING;
     }
 
     public boolean isSliding() {
@@ -295,6 +301,7 @@ public class PlayerRuntimeState implements KillTallyAware {
         pipeEntryDirection = null;
         exitingPortal = portal;
         pipeExitDirection = direction;
+        splashDisabledCountdown = SPLASH_DISABLED_AFTER_PIPE_TICKS;
         pipeCountdown = exitTicks(direction);
         stopSliding();
     }

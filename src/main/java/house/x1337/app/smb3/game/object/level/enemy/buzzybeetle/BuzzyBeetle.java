@@ -11,6 +11,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.base.WalkAnimationClock;
 import house.x1337.app.smb3.game.object.level.enemy.buzzybeetle.animator.BuzzyBeetleAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.shellbearing.base.ShellBearingEnemy;
+import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
@@ -57,6 +58,7 @@ public final class BuzzyBeetle implements ShellBearingEnemy {
     private static final DimensionsPixels BOUNDS_PIXELS = new DimensionsPixels(BOUNDING_BOX_WIDTH, BOUNDING_BOX_HEIGHT);
     private static final Dimensions SPRITE_DIMENSIONS = fullTile("BuzzyBeetle");
 
+    private final WaterContact waterContact = new WaterContact();
     private final BuzzyBeetleAnimator animator = getBean(BuzzyBeetleAnimator.class);
     private final WalkAnimationClock walkClock = new WalkAnimationClock();
     private final LevelObjectType type = BUZZY_BEETLE;

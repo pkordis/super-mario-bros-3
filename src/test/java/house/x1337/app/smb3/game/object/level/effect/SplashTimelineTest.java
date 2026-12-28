@@ -19,13 +19,13 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 
-class LavaSplashTimelineTest {
+class SplashTimelineTest {
 
     @Test
     @DisplayName("It grows through three pictures, breaks into droplets and is over 31 ticks after it starts")
     void itGrowsThenBreaksIntoDroplets() {
         // Prepare
-        final LavaSplashTimeline timeline = new LavaSplashTimeline();
+        final SplashTimeline timeline = new SplashTimeline();
         final List<Integer> pictures = new ArrayList<>();
         int ticks = 0;
 
@@ -46,7 +46,7 @@ class LavaSplashTimelineTest {
     @DisplayName("The droplets drift apart by up to 2 px, sink a pixel every other tick and sparkle 2 ticks in 4")
     void theDropletsDriftSinkAndSparkle() {
         // Prepare
-        final LavaSplashTimeline timeline = new LavaSplashTimeline();
+        final SplashTimeline timeline = new SplashTimeline();
         final List<Integer> spreads = new ArrayList<>();
         final List<Boolean> sparkles = new ArrayList<>();
         int ticks = 0;
@@ -73,10 +73,10 @@ class LavaSplashTimelineTest {
     @DisplayName("A splash sits 19 px into the 16 px band of the point 4 px above where it is made")
     void aSplashSitsOnTheSurfaceBand() {
         // Prepare
-        final LavaSplashMotionManager manager = new LavaSplashMotionManager();
+        final SplashMotionManager manager = new SplashMotionManager();
         try (MockedStatic<StaticBeanFactory> beans = mockStatic(StaticBeanFactory.class)) {
-            beans.when(() -> StaticBeanFactory.getBean(eq(LavaSplashAnimation.class), any(), any(), any()))
-                .thenReturn(mock(LavaSplashAnimation.class));
+            beans.when(() -> StaticBeanFactory.getBean(eq(SplashAnimation.class), any(), any(), any()))
+                .thenReturn(mock(SplashAnimation.class));
 
             // Execute
             final Coordinates topLeft = manager.splashAt(mock(GameEngine.class), 104.5, 374.25);

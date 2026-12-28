@@ -137,7 +137,7 @@ Roto-Disc and Dry Bones. The boss, Boom Boom, came with SMB3-131 (`kb/boom-boom.
 - A Podoboo placed on a cell starts 8 px right of it when it leaps from the lava, as in the original, and on the cell
   when it drops from the ceiling (`PodobooDirection.shiftX`). The editor draws both on the cell.
 - The star and a shell knock it out (the shell kill's motion); statue kills wait for the statue.
-- **The splash** (`LavaSplashMotionManager`, `LavaSplashAnimation`, `LavaSplashTimeline`), as the original's
+- **The splash** (`SplashMotionManager`, `SplashAnimation`, `SplashTimeline`), as the original's
   `Podoboo_Splash` (prg000.asm:1672-1745) and `Splash_UpdateAndDraw` (prg007.asm:1947-2048): the lava kind splashes
   as it lands (from its Y - 4) and on its last tick in the lava. The splash's top is 19 px into the 16 px band of the
   point 4 px above that Y, at the Podoboo's X. Its count starts at 1 and goes up by 1 a tick and 1 more every other

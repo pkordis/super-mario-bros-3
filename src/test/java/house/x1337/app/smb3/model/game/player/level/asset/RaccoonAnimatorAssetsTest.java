@@ -73,7 +73,14 @@ class RaccoonAnimatorAssetsTest {
         "still.png",
         "running_1.png",
         "running_2.png",
-        "running_3.png"
+        "running_3.png",
+        "swimming_1.png",
+        "swimming_2.png",
+        "swimming_3.png",
+        "swimming_idle_1.png",
+        "swimming_idle_2.png",
+        "swimming_1.png",
+        "swimming_idle_2.png"
     );
 
     private static final int CANVAS_WIDTH = (int) SPRITE_WIDTH_PIXELS;

@@ -19,6 +19,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -29,6 +30,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTI
 import static house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled.DANCING_BUSH;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
+import static house.x1337.app.smb3.enumeration.TileType.BACKGROUND_COLOR;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_LAND;
 import static house.x1337.app.smb3.enumeration.TileType.MAP_PATH;
@@ -36,6 +38,7 @@ import static house.x1337.app.smb3.enumeration.TileType.MAP_ROCK;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_PART;
 import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.SOLID;
+import static house.x1337.app.smb3.enumeration.TileType.WATER;
 import static house.x1337.app.smb3.ui.editor.level.tile.edit.TilePropertiesForm.NO_TYPE_LABEL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,7 +73,8 @@ class TilePropertiesFormTest {
         associationPanel,
         worldMapObjectPanel,
         replacementPanel,
-        tileEditing
+        tileEditing,
+        tileService
     );
     private final WorldMapObjectRecord dancingBush = WorldMapObjectRecord.builder()
         .id(MAP_OBJECT_ID)
@@ -87,9 +91,48 @@ class TilePropertiesFormTest {
         processingPanel.init();
         associationPanel.init();
         when(worldMapObjectService.getWorldMapObjects()).thenReturn(List.of(dancingBush));
+        when(tileService.canTakePixels(any(), any())).thenReturn(true);
         worldMapObjectPanel.init();
         replacementPanel.init();
         form.init();
+    }
+
+    @Test
+    @DisplayName("The Type dropdown leaves out the types another tile with the same pixels has")
+    void theTypeDropdownLeavesOutTakenTypes() {
+        // Prepare
+        final Tile sky = typedTile(1003, BACKGROUND_COLOR);
+        when(tileService.getTypesTakenBySamePixels(sky)).thenReturn(Set.of(WATER));
+
+        // Execute
+        form.load(sky);
+
+        // Verify
+        final List<String> labels = new ArrayList<>();
+        for (int index = 0; index < form.getTypeCombo().getItemCount(); index++) {
+            labels.add(form.getTypeCombo().getItemAt(index));
+        }
+        assertThat(labels).contains(BACKGROUND_COLOR.getLabel(), SOLID.getLabel())
+            .doesNotContain(WATER.getLabel());
+        assertThat(form.getTypeCombo().getSelectedItem()).isEqualTo(BACKGROUND_COLOR.getLabel());
+    }
+
+    @Test
+    @DisplayName("The replacement section leaves out a tile whose type another tile with the pixels has")
+    void theReplacementSectionLeavesOutTakenTypes() {
+        // Prepare
+        final Tile ground = typedTile(1002, SOLID);
+        final Tile sky = typedTile(1003, BACKGROUND_COLOR);
+        final Tile unresolved = tile(null, null);
+        when(tileService.getClassifiedTiles(LEVEL_SCENE)).thenReturn(List.of(ground, sky));
+        when(tileService.canTakePixels(sky, unresolved)).thenReturn(false);
+        form.showReplacement();
+
+        // Execute
+        form.load(unresolved);
+
+        // Verify
+        assertThat(replacementPanel.getTilesModel().toArray()).containsExactly(ground);
     }
 
     @Test

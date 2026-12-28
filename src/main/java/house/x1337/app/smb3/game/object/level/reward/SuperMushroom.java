@@ -14,6 +14,8 @@ import house.x1337.app.smb3.game.object.level.variant.ConfigurableVariant;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.SlopeFollowingCapable;
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
+import house.x1337.app.smb3.game.object.level.water.WaterContact;
+import house.x1337.app.smb3.game.object.level.water.WaterDetectingObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.EnumeratedImageResource;
 import house.x1337.app.smb3.model.ImageResource;
@@ -73,7 +75,8 @@ public final class SuperMushroom
     implements
         ConfigurableVariant<SuperMushroomVariantData>,
         RewardLevelObject,
-        SlopeFollowingCapable {
+        SlopeFollowingCapable,
+        WaterDetectingObject {
     private static final int RISE_TIMER_INITIAL = 61;
     private static final int RISE_MOVEMENT_THRESHOLD = 45;
     private static final int RISE_PIXEL_INTERVAL_FRAMES = 3;
@@ -90,6 +93,7 @@ public final class SuperMushroom
     private EnumeratedImageResource<SuperMushroomImageResource> rewardImages;
 
     private final PowerUpCollectProtection collectProtection = new PowerUpCollectProtection();
+    private final WaterContact waterContact = new WaterContact();
     private final GameEngine gameEngine;
     private final Coordinates offset;
 
@@ -216,11 +220,12 @@ public final class SuperMushroom
             velocity = velocity.directedX(fallDirectionRight, X_MOVE_SPEED_FIXED_POINT);
         }
 
-        // Gravity: Y velocity += fall rate, capped at terminal velocity.
-        velocity = velocity.falling(GRAVITY_FIXED_POINT, MAX_FALL_FIXED_POINT);
+        // Gravity: Y velocity += fall rate, capped at terminal velocity, both lower in water.
+        velocity = fallingThroughWater(velocity, GRAVITY_FIXED_POINT, MAX_FALL_FIXED_POINT);
 
         moveHorizontally();
         moveVertically();
+        detectWater();
 
         // After moving/landing, if the block at our feet is mid-bump, launch upward and about-face
         // to stay over it.

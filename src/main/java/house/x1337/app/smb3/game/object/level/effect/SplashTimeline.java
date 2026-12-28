@@ -8,7 +8,7 @@ import lombok.Getter;
  * and by one more on every other tick. See kb/fortress.md, "The Podoboo".
  */
 @Getter
-public final class LavaSplashTimeline {
+public final class SplashTimeline {
     static final int COUNT_PER_PICTURE_SHIFT = 3;
     static final int DROPLET_PICTURE = 3;
     static final int END_COUNT = 48;

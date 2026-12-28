@@ -38,7 +38,8 @@ public abstract class LargeTaillessAnimator<A extends LargeTaillessAnimatorAsset
             || renderKickPose(node, levelScenePlayer, orientation)
             || renderCarryPose(node, levelScenePlayer, orientation)
             || renderSomersault(node, levelScenePlayer, assets.somersault())
-            || renderSuitPose(node, levelScenePlayer, orientation)) {
+            || renderSuitPose(node, levelScenePlayer, orientation)
+            || renderSwimPose(node, levelScenePlayer, orientation)) {
             return;
         }
 
