@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.tile.configuration.interactive.single;
 
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
 
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -44,6 +45,7 @@ public sealed interface ComponentsBuilder permits EditInteractiveSingleTiledWind
         final JLabel headerLabel,
         final JTextField descriptionField,
         final JComboBox<String> objectTypeCombo,
+        final ColorVariantComboBox variantCombo,
         final JButton saveButton
     ) {
         final EditInteractiveSingleTiledWindow window = (EditInteractiveSingleTiledWindow) this;
@@ -56,7 +58,7 @@ public sealed interface ComponentsBuilder permits EditInteractiveSingleTiledWind
         final JSplitPane split = new JSplitPane(
             JSplitPane.HORIZONTAL_SPLIT,
             buildListPanel(tileList),
-            buildFormPanel(descriptionField, objectTypeCombo, saveButton)
+            buildFormPanel(descriptionField, objectTypeCombo, variantCombo, saveButton)
         );
         split.setDividerLocation(260);
         split.setResizeWeight(0.35);
@@ -86,6 +88,7 @@ public sealed interface ComponentsBuilder permits EditInteractiveSingleTiledWind
     default JPanel buildFormPanel(
         final JTextField descriptionField,
         final JComboBox<String> objectTypeCombo,
+        final ColorVariantComboBox variantCombo,
         final JButton saveButton
     ) {
         final EditInteractiveSingleTiledWindow window = (EditInteractiveSingleTiledWindow) this;
@@ -114,6 +117,10 @@ public sealed interface ComponentsBuilder permits EditInteractiveSingleTiledWind
         labelGbc.gridy++; fieldGbc.gridy++;
         form.add(new JLabel("Object Type:"), labelGbc);
         form.add(objectTypeCombo, fieldGbc);
+
+        labelGbc.gridy++; fieldGbc.gridy++;
+        form.add(new JLabel("Color variant:"), labelGbc);
+        form.add(variantCombo, fieldGbc);
 
         // Save button
         labelGbc.gridy++;

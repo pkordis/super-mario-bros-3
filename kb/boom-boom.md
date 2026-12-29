@@ -16,7 +16,7 @@ The mini-fortress boss (SMB3-131). Research is in the Jira ticket SMB3-131, "das
 
 ## The sprites
 
-`dev-toolbox/image/extract_boom_boom.py` writes everything into `sprites/enemy/boomboom/normal/` and its fortress copy:
+`dev-toolbox/image/extract_boom_boom.py` writes everything into `sprites/enemy/boomboom/normal/` and its color variant 1, `1/`:
 
 - `boomboom_0..21.png`, 32 x 32: the body (two 8 x 16 columns, the right one the left mirrored, 8 pixels in) from the
   original's per-frame pattern table, and one arm each side with its own drop per frame. Patterns `$40-$7F` come from

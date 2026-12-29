@@ -62,11 +62,6 @@ public final class TileColourPickerPanel extends JPanel {
         onColour.accept(colour);
     }
 
-    /** Shows no colour picked, without telling the listener. */
-    public void clearSelection() {
-        show(null);
-    }
-
     private void show(final Color colour) {
         selected = colour;
         swatches.select(colour);

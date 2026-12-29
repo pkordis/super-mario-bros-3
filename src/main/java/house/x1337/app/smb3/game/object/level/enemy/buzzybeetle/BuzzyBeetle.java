@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.enemy.buzzybeetle.animator.BuzzyBe
 import house.x1337.app.smb3.game.object.level.enemy.shellbearing.base.ShellBearingEnemy;
 import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -66,6 +67,7 @@ public final class BuzzyBeetle implements ShellBearingEnemy {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private BuzzyBeetleMode mode = BuzzyBeetleMode.NORMAL;
     private FixedPointVelocity velocity = STILL;
@@ -98,6 +100,7 @@ public final class BuzzyBeetle implements ShellBearingEnemy {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(BuzzyBeetleMode.class, MODE_ATTRIBUTE)
             .orElse(BuzzyBeetleMode.NORMAL);

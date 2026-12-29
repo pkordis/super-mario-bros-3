@@ -1,6 +1,6 @@
 ## 22. The Buzzy Beetle (SMB3-132)
 
-`sprites/enemy/buzzybeetle/normal/` and `sprites/fortress/enemy/buzzybeetle/normal/`, all 16 x 16, art facing left.
+`sprites/enemy/buzzybeetle/normal/` and its color variant 1, `sprites/enemy/buzzybeetle/normal/1/`, all 16 x 16, art facing left.
 The pattern table is `OPTS_SETPT5 | $0B` (prg004.asm:283), so patterns `$80`-`$BF` come from `chr011`. Palette 3:
 `PalSet_Plains` sprite palette 3 `$0F $36 $27` (prg027.asm:1484), `PalSet_Fort` sprite palette 3 `$07 $36 $27`
 (prg027.asm:1499).

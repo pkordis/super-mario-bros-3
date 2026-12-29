@@ -9,8 +9,9 @@ import java.util.Map;
 
 /** Converts an object stamp between its domain shape, holding resolved tiles, and the record it is stored as. */
 public interface ObjectStampConverter extends TilesExtractor {
+    /** @throws IllegalStateException when the stamp has no color variant */
     default ObjectStamp toObjectStamp(final ObjectStampRecord record) {
-        return ObjectStamp.builder()
+        final ObjectStamp stamp = ObjectStamp.builder()
             .id(record.getId())
             .description(record.getDescription())
             .objectType(record.getObjectType())
@@ -19,6 +20,8 @@ public interface ObjectStampConverter extends TilesExtractor {
             .updatedAt(record.getUpdatedAt())
             .data(copyOf(record.getData()))
             .build();
+        stamp.colorVariant();
+        return stamp;
     }
 
     default ObjectStampRecord toObjectStampRecord(final ObjectStamp stamp) {

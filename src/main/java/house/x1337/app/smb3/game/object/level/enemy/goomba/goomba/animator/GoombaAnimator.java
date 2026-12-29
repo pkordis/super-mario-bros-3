@@ -2,8 +2,8 @@ package house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.animator;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.model.game.enemy.asset.GoombaAnimatorAssets;
 import lombok.Getter;
@@ -18,7 +18,7 @@ import java.util.Map;
 public final class GoombaAnimator implements EnemyAnimator<GoombaAnimatorAssets, Goomba> {
     private final String framesPath = "goomba";
     private final Class<GoombaAnimatorAssets> assetsType = GoombaAnimatorAssets.class;
-    private final Map<EnemyMode, GoombaAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, GoombaAnimatorAssets> assetsByLook = new HashMap<>();
 
     /**
      * The Goomba's sprite for this tick: the flattened frame once stomped, otherwise the current step of

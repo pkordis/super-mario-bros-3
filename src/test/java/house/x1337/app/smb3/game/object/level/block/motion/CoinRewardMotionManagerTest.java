@@ -12,6 +12,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.jme3.core.CameraState;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -454,7 +455,13 @@ class CoinRewardMotionManagerTest {
     }
 
     private CompletableFuture<Integer> spawnBlockCoin() {
-        return manager.spawnCoinReward(gameEngine, SCORE_100, of(BLOCK_COLUMN, BLOCK_ROW), PROBE_Y);
+        return manager.spawnCoinReward(
+            gameEngine,
+            SCORE_100,
+            of(BLOCK_COLUMN, BLOCK_ROW),
+            ColorVariant.DEFAULT,
+            PROBE_Y
+        );
     }
 
     private void scrollTo(final double left, final double top) {

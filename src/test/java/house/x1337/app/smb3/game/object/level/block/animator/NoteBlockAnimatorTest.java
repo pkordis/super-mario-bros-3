@@ -9,17 +9,17 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.converter.AnimationImageResourceConverter;
 import house.x1337.app.smb3.game.object.level.block.Block;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.ByteBuffer;
 
@@ -48,7 +48,7 @@ class NoteBlockAnimatorTest {
     private AnimationImageResource frames;
 
     @BeforeEach
-    void prepare() throws NoSuchFieldException {
+    void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(PowerSwitchTimeWindow.class))
@@ -56,13 +56,12 @@ class NoteBlockAnimatorTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(ImageResource.class))
             .thenAnswer(invocation -> new ImageResource());
-        final String framesPath = NoteBlockAnimator.class
-            .getDeclaredField("animationFrames")
-            .getAnnotation(Value.class)
-            .value();
-        frames = new AnimationImageResourceConverter().convert(framesPath);
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class))
+            .thenReturn(new ColorVariantSprites());
         animator = new NoteBlockAnimator();
-        ReflectionTestUtils.setField(animator, "animationFrames", frames);
+        frames = new AnimationImageResourceConverter()
+            .convert(ColorVariant.DEFAULT.pathOf(animator.getAnimationFramesPath()));
     }
 
     @AfterEach
@@ -125,6 +124,7 @@ class NoteBlockAnimatorTest {
         final Block block = mock(Block.class);
         when(block.getType()).thenReturn(NOTE_BLOCK_NO_REWARD);
         when(block.getOffset()).thenReturn(of(0, 0));
+        when(block.getColorVariant()).thenReturn(ColorVariant.DEFAULT);
         animator.add(block);
         animator.registerLevel(layerGeometry(), new LevelSceneDimensions(1, 1));
     }

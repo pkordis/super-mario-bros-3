@@ -15,6 +15,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -34,6 +35,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_F
 import static house.x1337.app.smb3.enumeration.Reward.SCORE_50;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.SoundEffect.COIN;
+import static house.x1337.app.smb3.model.game.ColorVariant.DEFAULT;
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 
 @Data
@@ -53,6 +55,7 @@ public final class Coin implements AnimatableLevelObject, BreakableBrickCapabili
     private Geometry spriteGeometry = null; // Not individually attached
     private Dimensions spriteDimensions;
     private CoinType coinType;
+    private ColorVariant colorVariant = DEFAULT;
 
     @Setter
     private boolean expired;
@@ -74,6 +77,7 @@ public final class Coin implements AnimatableLevelObject, BreakableBrickCapabili
         coinType = data
             .getEnum(CoinType.class, "type")
             .orElse(FLIPPING);
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
     }
 
     @Override

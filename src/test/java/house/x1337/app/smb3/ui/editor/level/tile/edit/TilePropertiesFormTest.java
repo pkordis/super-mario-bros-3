@@ -2,23 +2,32 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.service.ColorVariantClaims;
 import house.x1337.app.smb3.service.LevelObjectService;
 import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.service.WorldMapObjectService;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
+
+import javax.swing.JOptionPane;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,6 +37,7 @@ import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled.DANCING_BUSH;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.LEVEL_OBJECT;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
 import static house.x1337.app.smb3.enumeration.TileType.BACKGROUND_COLOR;
@@ -41,10 +51,12 @@ import static house.x1337.app.smb3.enumeration.TileType.SOLID;
 import static house.x1337.app.smb3.enumeration.TileType.WATER;
 import static house.x1337.app.smb3.ui.editor.level.tile.edit.TilePropertiesForm.NO_TYPE_LABEL;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,7 +73,14 @@ class TilePropertiesFormTest {
     private final TileProcessingPanel processingPanel = new TileProcessingPanel();
     private final LevelObjectAssociationPanel associationPanel = new LevelObjectAssociationPanel(
         levelObjectService,
-        new CustomDataTablePanel()
+        new CustomDataTablePanel(),
+        new ColorVariantGuard(mock(ColorVariantClaims.class))
+    );
+    private final ColorVariantClaims colorVariantClaims = mock(ColorVariantClaims.class);
+    private final OwnLevelObjectPanel ownLevelObjectPanel = new OwnLevelObjectPanel(
+        levelObjectService,
+        new CustomDataTablePanel(),
+        new ColorVariantGuard(colorVariantClaims)
     );
     private final WorldMapObjectService worldMapObjectService = mock(WorldMapObjectService.class);
     private final WorldMapObjectAssociationPanel worldMapObjectPanel =
@@ -71,6 +90,7 @@ class TilePropertiesFormTest {
     private final TilePropertiesForm form = new TilePropertiesForm(
         processingPanel,
         associationPanel,
+        ownLevelObjectPanel,
         worldMapObjectPanel,
         replacementPanel,
         tileEditing,
@@ -83,6 +103,7 @@ class TilePropertiesFormTest {
     private final LevelObjectRecord questionBlock = LevelObjectRecord.builder()
         .id(OBJECT_ID)
         .type(QUESTION_BLOCK.name())
+        .colorVariant(0)
         .build();
 
     @BeforeEach
@@ -90,6 +111,7 @@ class TilePropertiesFormTest {
         when(levelObjectService.getSingleTiledLevelObjects()).thenReturn(List.of(questionBlock));
         processingPanel.init();
         associationPanel.init();
+        ownLevelObjectPanel.init();
         when(worldMapObjectService.getWorldMapObjects()).thenReturn(List.of(dancingBush));
         when(tileService.canTakePixels(any(), any())).thenReturn(true);
         worldMapObjectPanel.init();
@@ -383,6 +405,95 @@ class TilePropertiesFormTest {
     }
 
     @Test
+    @DisplayName("A level scene tile of type Interactive Object (Single-tiled) shows its own level object's data and "
+        + "color variant; other types and world map tiles do not")
+    void anInteractiveTileShowsItsOwnLevelObject() {
+        // Prepare
+        final Tile tile = tile(OBJECT_INTERACTIVE_SINGLE, null);
+        givenItsOwnLevelObject(tile);
+
+        // Execute
+        form.load(tile);
+
+        // Verify
+        assertThat(ownLevelObjectPanel.isVisible()).isTrue();
+        assertThat(ownLevelObjectPanel.getDataPanel().getData()).containsExactly(entry("reward", "COIN"));
+        assertThat(ownLevelObjectPanel.getVariantRow().isVisible()).isTrue();
+        assertThat(ownLevelObjectPanel.getVariantCombo().getSelectedVariant()).isEqualTo(ColorVariant.DEFAULT);
+        assertThat(ownLevelObjectPanel.getDataPanel().isEditable()).isTrue();
+        form.getTypeCombo().setSelectedItem(SOLID.getLabel());
+        assertThat(ownLevelObjectPanel.isVisible()).as("Hidden for another type").isFalse();
+        form.load(mapTile(OBJECT_INTERACTIVE_SINGLE));
+        assertThat(ownLevelObjectPanel.isVisible()).as("Hidden for a world map tile").isFalse();
+    }
+
+    @Test
+    @DisplayName("Set stores the own level object with the data and color variant edited")
+    void setStoresTheEditedOwnLevelObject() {
+        // Prepare
+        final Tile tile = tile(OBJECT_INTERACTIVE_SINGLE, null);
+        givenItsOwnLevelObject(tile);
+        form.load(tile);
+        ownLevelObjectPanel.getDataPanel().show(Map.of("reward", "SUPER_LEAF"));
+        ownLevelObjectPanel.getVariantCombo().setSelectedItem(new ColorVariant(2));
+        when(tileEditing.save(any(), any(), any(), any(LevelObjectRecord.class))).thenReturn(true);
+
+        // Execute
+        final boolean saved = form.save(null, tile);
+
+        // Verify
+        final ArgumentCaptor<LevelObjectRecord> stored = ArgumentCaptor.forClass(LevelObjectRecord.class);
+        verify(tileEditing).save(isNull(), eq(tile), any(TileChanges.class), stored.capture());
+        assertThat(saved).isTrue();
+        assertThat(stored.getValue().getId()).isEqualTo(tile.getId());
+        assertThat(stored.getValue().getType()).isEqualTo(QUESTION_BLOCK.name());
+        assertThat(stored.getValue().getData()).containsExactly(entry("reward", "SUPER_LEAF"));
+        assertThat(stored.getValue().colorVariant()).isEqualTo(new ColorVariant(2));
+        verify(colorVariantClaims).findHolder(
+            new ColorVariantKey(LEVEL_OBJECT, QUESTION_BLOCK.name(), Map.of("reward", "SUPER_LEAF")),
+            new ColorVariant(2),
+            String.valueOf(tile.getId())
+        );
+    }
+
+    @Test
+    @DisplayName("Set with the own level object unchanged stores no level object")
+    void setWithAnUnchangedOwnLevelObject() {
+        // Prepare
+        final Tile tile = tile(OBJECT_INTERACTIVE_SINGLE, null);
+        givenItsOwnLevelObject(tile);
+        form.load(tile);
+
+        // Execute
+        form.save(null, tile);
+
+        // Verify
+        verify(tileEditing).save(isNull(), eq(tile), any(TileChanges.class), (LevelObjectRecord) isNull());
+    }
+
+    @Test
+    @DisplayName("Set refuses a color variant another level object of the type and data holds")
+    void setRefusesATakenVariant() {
+        // Prepare
+        final Tile tile = tile(OBJECT_INTERACTIVE_SINGLE, null);
+        givenItsOwnLevelObject(tile);
+        form.load(tile);
+        ownLevelObjectPanel.getVariantCombo().setSelectedItem(new ColorVariant(1));
+        when(colorVariantClaims.findHolder(any(), eq(new ColorVariant(1)), any()))
+            .thenReturn(Optional.of("Question Block #1400"));
+
+        // Execute
+        final boolean saved;
+        try (MockedStatic<JOptionPane> ignored = mockStatic(JOptionPane.class)) {
+            saved = form.save(null, tile);
+        }
+
+        // Verify
+        assertThat(saved).isFalse();
+        verify(tileEditing, never()).save(any(), any(), any(), any(LevelObjectRecord.class));
+    }
+
+    @Test
     @DisplayName("Saving from the association section links the tile with its pixels")
     void savingTheAssociationLinksTheTile() {
         // Prepare
@@ -532,6 +643,16 @@ class TilePropertiesFormTest {
             .sorted()
             .forEach(labels::add);
         return labels;
+    }
+
+    private void givenItsOwnLevelObject(final Tile tile) {
+        when(levelObjectService.findById(tile.getId())).thenReturn(Optional.of(LevelObjectRecord.builder()
+            .id(tile.getId())
+            .type(QUESTION_BLOCK.name())
+            .colorVariant(0)
+            .data(Map.of("reward", "COIN"))
+            .build()));
+        when(colorVariantClaims.findFree(any())).thenReturn(List.of(new ColorVariant(1), new ColorVariant(2)));
     }
 
     private Tile tile(final TileType type, final String description) {

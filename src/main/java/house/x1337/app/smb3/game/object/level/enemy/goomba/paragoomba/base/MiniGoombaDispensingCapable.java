@@ -158,7 +158,8 @@ public abstract class MiniGoombaDispensingCapable extends ParaGoombaFamilyEnemy 
             miniGoombasToDrop--;
             getBean(MiniGoombaMotionManager.class).spawn(
                 getGameEngine(),
-                getPosition().plus(MINI_GOOMBA_SPAWN_OFFSET_PIXELS, MINI_GOOMBA_SPAWN_OFFSET_PIXELS)
+                getPosition().plus(MINI_GOOMBA_SPAWN_OFFSET_PIXELS, MINI_GOOMBA_SPAWN_OFFSET_PIXELS),
+                getColorVariant()
             );
         }
         setVelocity(getVelocity().withY((dispenserClock & DISPENSER_BOB_PHASE_BIT) != 0

@@ -8,6 +8,7 @@ import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAni
 import house.x1337.app.smb3.game.object.level.block.animation.WarpNoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.object.level.block.animation.base.BaseNoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 
@@ -58,13 +59,14 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBounceUp(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final boolean warp
     ) {
         if (isBounceActiveAt(offset)) {
             return;
         }
-        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, warp);
+        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, colorVariant, warp);
         animation.configure(animator, false);
         activeBounces.add(new Bounce(
             animation,
@@ -81,6 +83,7 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBounceDown(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final LevelScenePlayer rider,
         final boolean warp
@@ -92,7 +95,7 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
         runtimeState.setRidingNoteBlock(true);
         runtimeState.setNoteBlockBoosted(false);
         runtimeState.fall();
-        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, warp);
+        final BaseNoteBlockBounceAnimation animation = createAnimation(gameEngine, offset, colorVariant, warp);
         animation.configure(animator, true);
         activeBounces.add(new Bounce(
             animation,
@@ -104,11 +107,12 @@ public final class NoteBlockBounceMotionManager implements BlockMotionManager {
     private BaseNoteBlockBounceAnimation createAnimation(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final boolean warp
     ) {
         return warp
-            ? getBean(WarpNoteBlockBounceAnimation.class, gameEngine, offset)
-            : getBean(NoteBlockBounceAnimation.class, gameEngine, offset);
+            ? getBean(WarpNoteBlockBounceAnimation.class, gameEngine, offset, colorVariant)
+            : getBean(NoteBlockBounceAnimation.class, gameEngine, offset, colorVariant);
     }
 
 

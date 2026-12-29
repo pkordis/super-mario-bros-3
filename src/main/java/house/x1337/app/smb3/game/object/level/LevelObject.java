@@ -2,6 +2,7 @@ package house.x1337.app.smb3.game.object.level;
 
 import house.x1337.app.smb3.game.object.GameObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -79,7 +80,11 @@ public interface LevelObject extends GameObject {
     default void configure(final LevelObjectData data) {
         if (data.areAvailable()) {
             final Logger log = getLogger(getClass());
-            data.asMap().forEach((k, v) -> log.warn("LevelObject-specific data attribute: {}={}, disregarded", k, v));
+            data.asMap().forEach((k, v) -> {
+                if (!ColorVariant.ATTRIBUTE.equals(k)) {
+                    log.warn("LevelObject-specific data attribute: {}={}, disregarded", k, v);
+                }
+            });
         }
     }
 }

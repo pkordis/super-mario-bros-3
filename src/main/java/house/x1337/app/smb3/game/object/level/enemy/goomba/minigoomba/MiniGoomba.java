@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.animator.MiniGoombaAnimator;
 import house.x1337.app.smb3.game.object.level.projectile.ThrownProjectile;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -61,6 +62,7 @@ public final class MiniGoomba implements ThrownProjectile {
 
     private final MiniGoombaAnimator animator = getBean(MiniGoombaAnimator.class);
     private final LevelObjectType type = MINI_GOOMBA;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final DimensionsPixels spritePixels = CELL_PIXELS;
     private final GameEngine gameEngine;

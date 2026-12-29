@@ -1,0 +1,17 @@
+{
+  "COLOR_ERASER": {
+    "position": 0,
+    "label": "Color Eraser",
+    "toolTip": "Click a pixel to clear it and every touching pixel of its color"
+  },
+  "COLOR_FILLER": {
+    "position": 1,
+    "label": "Color Filler",
+    "toolTip": "Click a pixel to paint it and every touching pixel of its color in the color picked"
+  },
+  "PIXEL_DRAWER": {
+    "position": 2,
+    "label": "Pixel Drawer",
+    "toolTip": "Click a pixel to paint just that pixel in the color picked"
+  }
+}

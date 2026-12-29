@@ -3,9 +3,13 @@ package house.x1337.app.smb3.ui.editor.level.enemy.create;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
@@ -38,6 +42,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyMode.MODE_ATTRIBUTE;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.ENEMY;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
@@ -59,6 +64,8 @@ import static javax.swing.JSplitPane.HORIZONTAL_SPLIT;
 public final class CreateEnemyFromImageWindow extends JDialog {
     private final TileService tileService = getBean(TileService.class);
     private final EnemyStampService enemyStampService = getBean(EnemyStampService.class);
+    private final ColorVariantGuard colorVariantGuard = getBean(ColorVariantGuard.class);
+    private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final GameContext context;
 
     private int[][][] partPixels;
@@ -151,6 +158,14 @@ public final class CreateEnemyFromImageWindow extends JDialog {
         panel.add(new JLabel("Description:"), labelConstraints);
         panel.add(descriptionField, fieldConstraints);
 
+        if (!isWorldMapNpc()) {
+            labelConstraints.gridy++;
+            fieldConstraints.gridy++;
+            panel.add(new JLabel("Color variant:"), labelConstraints);
+            panel.add(variantCombo, fieldConstraints);
+            enemyTypeCombo.addActionListener(event -> offerFreeVariants());
+            offerFreeVariants();
+        }
         return panel;
     }
 
@@ -176,13 +191,27 @@ public final class CreateEnemyFromImageWindow extends JDialog {
         return footer;
     }
 
+    private void offerFreeVariants() {
+        final EnemyType enemyType = (EnemyType) enemyTypeCombo.getSelectedItem();
+        if (enemyType != null) {
+            variantCombo.offer(colorVariantGuard.freeVariants(keyOf(enemyType)), ColorVariant.DEFAULT);
+        }
+    }
+
+    private ColorVariantKey keyOf(final EnemyType enemyType) {
+        return new ColorVariantKey(ENEMY, enemyType.name());
+    }
+
     private void handleSave() {
         if (dataPanel.warnAboutDuplicateKeys(this) || warnAboutModeEntry()) {
             return;
         }
-        final Map<String, Object> data = dataPanel.getData();
-
         final EnemyType enemyType = (EnemyType) enemyTypeCombo.getSelectedItem();
+        final Map<String, Object> data = isWorldMapNpc() ? dataPanel.getData() : withColorVariant(enemyType);
+        if (data == null) {
+            return;
+        }
+
         final String typed = descriptionField.getText().trim();
         final String description = typed.isEmpty() ? null : typed;
 
@@ -233,6 +262,17 @@ public final class CreateEnemyFromImageWindow extends JDialog {
                 enemy.renderingStarterTileId(),
                 describe(data)
             );
+    }
+
+    /** @return the data with the variant picked; {@code null} when the save is refused */
+    private Map<String, Object> withColorVariant(final EnemyType enemyType) {
+        final Map<String, Object> data = dataPanel.getData();
+        final ColorVariant variant = variantCombo.getSelectedVariant();
+        if (colorVariantGuard.refusesDataKey(this, data)
+            || colorVariantGuard.refusesTaken(this, keyOf(enemyType), variant, null)) {
+            return null;
+        }
+        return colorVariantGuard.withVariant(data, variant);
     }
 
     private boolean warnAboutModeEntry() {

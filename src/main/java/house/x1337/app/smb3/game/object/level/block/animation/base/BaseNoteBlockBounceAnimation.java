@@ -4,6 +4,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
@@ -18,13 +19,16 @@ import static house.x1337.app.smb3.enumeration.BlockBounceDirection.UP;
  */
 @Getter
 public abstract class BaseNoteBlockBounceAnimation extends BlockBounceAnimation {
+    private final ColorVariant colorVariant;
     private LevelSceneObjectAnimatorSingleTiled<?> animator;
     private boolean sinking;
 
     protected BaseNoteBlockBounceAnimation(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant colorVariant
     ) {
+        this.colorVariant = colorVariant;
         super(
             gameEngine,
             offset
@@ -58,7 +62,7 @@ public abstract class BaseNoteBlockBounceAnimation extends BlockBounceAnimation 
 
     @Override
     protected Texture generateSpriteTexture(final GameEngine gameEngine) {
-        return loadTexture(gameEngine.getAssetManager(), resolveSpritePath(getSpriteAssetPath()));
+        return loadTexture(gameEngine.getAssetManager(), colorVariant.pathOf(getSpriteAssetPath()));
     }
 
     @Override

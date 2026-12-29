@@ -6,13 +6,12 @@ import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.Reward;
-import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.SlopeTerrain;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
-import house.x1337.app.smb3.model.EnumeratedImageResource;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -25,7 +24,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 
-import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.jme3.texture.Image.Format.RGBA8;
@@ -38,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -157,10 +156,7 @@ class SuperMushroomSlopeTest {
         when(gameEngine.getRootNode()).thenReturn(new Node("root"));
 
         final SuperMushroom mushroom = new SuperMushroom(gameEngine, of(column, 0));
-        mushroom.setRewardImages(new EnumeratedImageResource<>(Map.of(
-            SuperMushroomImageResource.GROWING_CAPABLE, image(),
-            SuperMushroomImageResource.LIFE_AWARDING_GREEN, image()
-        )));
+        givenThePicture(image());
         mushroom.configure((SuperMushroomVariantData) GROWING_CAPABLE.asLevelObjectType().getVariantData());
 
         // Done rising, resting on the floor and already rolling
@@ -183,5 +179,11 @@ class SuperMushroomSlopeTest {
             sRGB
         )));
         return image;
+    }
+
+    private void givenThePicture(final ImageResource picture) {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(picture);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

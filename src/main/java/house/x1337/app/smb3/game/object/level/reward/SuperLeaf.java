@@ -9,13 +9,13 @@ import house.x1337.app.smb3.game.object.level.reward.core.PowerUpCollectProtecti
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import jakarta.annotation.PostConstruct;
 import lombok.*;
-import org.springframework.beans.factory.annotation.Value;
 
 import static com.jme3.material.RenderState.FaceCullMode.Off;
 import static house.x1337.app.smb3.GameConstants.PIXELS_TO_GAME_UNITS;
@@ -29,6 +29,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @Prototype
 @RequiredArgsConstructor
 public final class SuperLeaf implements RewardLevelObject {
+    private static final String PICTURE = "classpath:/sprites/reward/leaf/{variant}/leaf_normal.png";
     private static final int DROP_INITIAL_Y_VELOCITY_FIXED_POINT = 4;
     private static final int DROP_SPAWN_Y_OFFSET_PIXELS = 12;
     private static final int DROP_TICKS = 7;
@@ -44,10 +45,7 @@ public final class SuperLeaf implements RewardLevelObject {
     /** Points awarded (and captioned) when the leaf is collected: 1000. */
     private final Reward rewardType = SCORE_1000;
 
-    /** Injected by the bean factory; package-private setter so a test can supply the art without one. */
-    @Setter(AccessLevel.PACKAGE)
-    @Value("classpath:/sprites/reward/leaf/leaf_normal.png")
-    private ImageResource imageResource;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private final PowerUpCollectProtection collectProtection = new PowerUpCollectProtection();
     private final GameEngine gameEngine;
@@ -66,6 +64,11 @@ public final class SuperLeaf implements RewardLevelObject {
     private PixelPosition position;
     private FixedPointVelocity velocity = STILL;
 
+    @Override
+    public ImageResource getImageResource() {
+        return inColorVariant(PICTURE);
+    }
+
     @PostConstruct
     void init() {
         position = PixelPosition
@@ -73,6 +76,7 @@ public final class SuperLeaf implements RewardLevelObject {
             .plusY(SPAWN_Y_OFFSET_PIXELS);
         velocity = new FixedPointVelocity(0, INITIAL_Y_VELOCITY_FIXED_POINT);
 
+        final ImageResource imageResource = getImageResource();
         spriteDimensions = new Dimensions(
             "SuperLeaf",
             imageResource.getDimensions().width() * PIXELS_TO_GAME_UNITS,

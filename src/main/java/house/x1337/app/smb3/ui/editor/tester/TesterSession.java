@@ -9,6 +9,7 @@ import house.x1337.app.smb3.game.engine.LevelRunStart;
 import house.x1337.app.smb3.game.level.portal.LevelSceneHost;
 import house.x1337.app.smb3.game.level.portal.PortalTransit;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
+import house.x1337.app.smb3.game.sprite.MissingColorVariantSpritesException;
 import house.x1337.app.smb3.model.event.PortalTransitRequestedEvent;
 import house.x1337.app.smb3.service.LevelSceneService;
 import house.x1337.app.smb3.service.PortalService;
@@ -102,6 +103,9 @@ public abstract class TesterSession implements TestSessionEventListener, LevelSc
     private void runPendingRestart() {
         try {
             onLevelSceneRestart();
+        } catch (final MissingColorVariantSpritesException missing) {
+            // A queued task's error is only logged, so it is handed to the engine, which reports it and stops
+            gameEngine.handleError("The level scene could not restart", missing);
         } finally {
             restartPending.set(false);
         }

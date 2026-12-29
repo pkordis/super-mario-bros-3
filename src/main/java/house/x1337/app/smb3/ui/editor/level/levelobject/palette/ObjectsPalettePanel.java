@@ -9,17 +9,22 @@ import house.x1337.app.smb3.ui.editor.level.service.PaletteSelectionService;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
 import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.core.ComponentsBuilder;
+import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.ObjectStampSource;
+import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantWindows;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.Font.ITALIC;
@@ -34,6 +39,8 @@ import static javax.swing.UIManager.getColor;
 @Slf4j
 @Singleton
 public class ObjectsPalettePanel extends JPanel implements ComponentsBuilder {
+    static final String CREATE_VARIANT = "Create Variant...";
+
     private final ObjectStampService objectStampService;
     private final PaletteSelectionService paletteSelectionService;
     private final LevelSceneTabs levelSceneTabs;
@@ -85,6 +92,7 @@ public class ObjectsPalettePanel extends JPanel implements ComponentsBuilder {
             return;
         }
         final ObjectButton button = ObjectButton.fromStamp(stamp);
+        button.setComponentPopupMenu(menuOf(button));
         buttonsByStampId.put(stamp.getId(), button);
 
         final JPanel grid = buildGridPanel();
@@ -92,6 +100,16 @@ public class ObjectsPalettePanel extends JPanel implements ComponentsBuilder {
         objectsPanel.add(buildGroupHeader(stamp.getName()));
         objectsPanel.add(grid);
         syncEnabledState();
+    }
+
+    /** An entry's right-click menu: Create Variant... of the stamp the entry shows when the menu is used. */
+    private JPopupMenu menuOf(final ObjectButton button) {
+        final JMenuItem createVariant = new JMenuItem(CREATE_VARIANT);
+        createVariant.addActionListener(event -> getBean(ColorVariantWindows.class)
+            .openCreation(new ObjectStampSource(button.getStamp())));
+        final JPopupMenu menu = new JPopupMenu();
+        menu.add(createVariant);
+        return menu;
     }
 
     /** Re-gates every entry against the active tab's layers, as the Enemies palette does. */

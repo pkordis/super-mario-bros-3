@@ -13,16 +13,15 @@ import house.x1337.app.smb3.game.object.level.reward.core.PowerUpCollectProtecti
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import jakarta.annotation.PostConstruct;
-import lombok.AccessLevel;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.OptionalDouble;
 
@@ -44,6 +43,8 @@ import static java.lang.Math.clamp;
 @Prototype
 @RequiredArgsConstructor
 public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
+    private static final String PICTURE = "classpath:/sprites/reward/starman/{variant}/star_normal.png";
+    private static final String RED_PICTURE = "classpath:/sprites/reward/starman/{variant}/star_red.png";
     private static final int RISE_TIMER_INITIAL = 61;
     private static final int RISE_MOVEMENT_THRESHOLD = 45;
     private static final int RISE_PIXEL_INTERVAL_FRAMES = 3;
@@ -61,14 +62,7 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
     private final LevelObjectType type = STARMAN;
     private final Reward rewardType = SCORE_1000;
 
-    /** Injected by the bean factory; package-private setters so a test can supply the art without one. */
-    @Setter(AccessLevel.PACKAGE)
-    @Value("classpath:/sprites/reward/starman/star_normal.png")
-    private ImageResource imageResource;
-
-    @Setter(AccessLevel.PACKAGE)
-    @Value("classpath:/sprites/reward/starman/star_red.png")
-    private ImageResource redImageResource;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private final PowerUpCollectProtection collectProtection = new PowerUpCollectProtection();
     private final GameEngine gameEngine;
@@ -98,6 +92,7 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
         // The star moves AWAY from the player.
         movingRight = position.x() >= closestPlayerCenterX() - SPRITE_SIZE_PIXELS / 2.0;
 
+        final ImageResource imageResource = getImageResource();
         spriteDimensions = new Dimensions(
             "Starman",
             imageResource.getDimensions().width() * PIXELS_TO_GAME_UNITS,
@@ -105,11 +100,26 @@ public final class Starman implements RewardLevelObject, SlopeFollowingCapable {
         );
         spriteGeometry = fromTexture(gameEngine.getAssetManager(), imageResource.asTexture(), spriteDimensions);
         spriteGeometry.getMaterial().getAdditionalRenderState().setFaceCullMode(Off);
-        animator = new StarmanAnimator(imageResource.asTexture(), redImageResource.asTexture());
+        animator = new StarmanAnimator(imageResource.asTexture(), inColorVariant(RED_PICTURE).asTexture());
         animator.show(spriteGeometry);
         gameEngine.getRootNode().attachChild(spriteGeometry);
         clipToEmergedPortion();
         positionSprite();
+    }
+
+    @Override
+    public ImageResource getImageResource() {
+        return inColorVariant(PICTURE);
+    }
+
+    @Override
+    public void wear(final ColorVariant variant) {
+        colorVariant = variant;
+        animator = new StarmanAnimator(
+            getImageResource().asTexture(),
+            inColorVariant(RED_PICTURE).asTexture()
+        );
+        animator.show(spriteGeometry);
     }
 
     /** Starts the star out of the bottom of its block instead of the top: it falls out and bounces away. */

@@ -45,6 +45,7 @@ not, build it in that directory so it is reusable by the next agent.
   - [db/set_vertical_scroll_modes.py](dev-toolbox/03-tool-catalogue-31-db-setverticalscrollmodes-py.md)
   - [image/extract_swim_frames.py](dev-toolbox/03-tool-catalogue-32-image-extractswimframes-py.md)
   - [db/merge_water_types.py](dev-toolbox/03-tool-catalogue-33-db-mergewatertypes-py.md)
+  - [db/set_color_variants.py](dev-toolbox/03-tool-catalogue-34-db-setcolorvariants-py.md)
 - [How to add a new tool](dev-toolbox/04-how-to-add-a-new-tool.md)
 - [Worked example — coin pop trajectory](dev-toolbox/05-worked-example-coin-pop-trajectory.md)
 - [Relationship to other KB documents](dev-toolbox/06-relationship-to-other-kb-documents.md)

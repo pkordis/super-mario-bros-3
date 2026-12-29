@@ -19,7 +19,6 @@ import house.x1337.app.smb3.game.object.level.water.WaterLevelObject;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
-import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
 
@@ -183,7 +182,7 @@ public interface StaticEnvironmentCollisionGridCapabilities {
                     of(col, row),
                     tile
                 );
-                objects[row][col].configure(new LevelObjectData(record.getData()));
+                record.configure(objects[row][col]);
             }
         }
         return objects;

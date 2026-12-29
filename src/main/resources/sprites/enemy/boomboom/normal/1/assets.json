@@ -1,0 +1,39 @@
+{
+  "frames": [
+    "boomboom_0.png",
+    "boomboom_1.png",
+    "boomboom_2.png",
+    "boomboom_3.png",
+    "boomboom_4.png",
+    "boomboom_5.png",
+    "boomboom_6.png",
+    "boomboom_7.png",
+    "boomboom_8.png",
+    "boomboom_9.png",
+    "boomboom_10.png",
+    "boomboom_11.png",
+    "boomboom_12.png",
+    "boomboom_13.png",
+    "boomboom_14.png",
+    "boomboom_15.png",
+    "boomboom_16.png",
+    "boomboom_17.png",
+    "boomboom_18.png",
+    "boomboom_19.png",
+    "boomboom_20.png",
+    "boomboom_21.png"
+  ],
+  "flash": [
+    "boomboom_flash_0.png",
+    "boomboom_flash_1.png",
+    "boomboom_flash_2.png",
+    "boomboom_flash_3.png"
+  ],
+  "ball": "ball.png",
+  "stars": [
+    "star_0.png",
+    "star_1.png",
+    "star_2.png",
+    "star_3.png"
+  ]
+}

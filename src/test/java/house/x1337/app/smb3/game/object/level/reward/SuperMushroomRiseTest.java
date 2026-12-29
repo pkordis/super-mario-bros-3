@@ -8,7 +8,6 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
-import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
@@ -20,8 +19,8 @@ import house.x1337.app.smb3.game.object.level.reward.motion.SuperMushroomMotionM
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.EnumeratedImageResource;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -37,7 +36,6 @@ import org.mockito.MockedStatic;
 
 import java.nio.FloatBuffer;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static com.jme3.texture.Image.Format.RGBA8;
@@ -285,10 +283,7 @@ class SuperMushroomRiseTest {
         when(image.asTexture()).thenReturn(texture);
 
         final SuperMushroom mushroom = new SuperMushroom(gameEngine, BLOCK);
-        mushroom.setRewardImages(new EnumeratedImageResource<>(Map.of(
-            SuperMushroomImageResource.GROWING_CAPABLE, image,
-            SuperMushroomImageResource.LIFE_AWARDING_GREEN, image
-        )));
+        givenThePicture(image);
         // As RewardDispensingLevelObject.onSuperMushroomDispensed does it
         mushroom.configure((SuperMushroomVariantData) variant.asLevelObjectType().getVariantData());
         manager.spawn(mushroom);
@@ -354,5 +349,11 @@ class SuperMushroomRiseTest {
             .getMesh()
             .getFloatBuffer(VertexBuffer.Type.Position);
         return positions.get(1);
+    }
+
+    private void givenThePicture(final ImageResource picture) {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(picture);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

@@ -1,12 +1,15 @@
 package house.x1337.app.smb3.service;
 
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.repository.EnemyRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
@@ -56,6 +59,11 @@ class EnemyStampServiceTest {
     }
 
     private EnemyRecord.EnemyRecordBuilder record(final String id) {
-        return EnemyRecord.builder().id(id).rows(1).columns(1).tileIds(new int[] {0});
+        return EnemyRecord.builder()
+            .id(id)
+            .rows(1)
+            .columns(1)
+            .tileIds(new int[] {0})
+            .data(new HashMap<>(Map.of(ColorVariant.ATTRIBUTE, 0)));
     }
 }

@@ -4,7 +4,7 @@ generate_mini_goomba_sprite.py - write the mini-goomba sprite from its CHR tile.
 Usage (from dev-toolbox):
     python image/generate_mini_goomba_sprite.py
 
-Writes src/main/resources/sprites/enemy/minigoomba/minigoomba.png, an 8x16 sprite in the Goomba's colours.
+Writes src/main/resources/sprites/enemy/minigoomba/0/minigoomba.png (color variant 0), an 8x16 sprite in the Goomba's colours.
 See kb/mini-goomba.md, "Sprite".
 
 Dependencies: Pillow  (pip install pillow)
@@ -20,7 +20,7 @@ from nes_colours import rgba  # noqa: E402
 
 CHR_DIRECTORY = os.path.expanduser('~/Projects/smb3dasm/CHR')
 OUTPUT = os.path.join(
-    os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'sprites', 'enemy', 'minigoomba'
+    os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'sprites', 'enemy', 'minigoomba', '0'
 )
 BANK = 79
 TILES = (0x3E, 0x3F)

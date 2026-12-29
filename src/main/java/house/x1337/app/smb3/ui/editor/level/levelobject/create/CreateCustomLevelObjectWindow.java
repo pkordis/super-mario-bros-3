@@ -2,7 +2,11 @@ package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 
 import javax.swing.JButton;
@@ -20,9 +24,11 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Map;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.values;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.LEVEL_OBJECT;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.SOUTH;
 import static java.awt.GridBagConstraints.HORIZONTAL;
@@ -37,6 +43,8 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
     private static final String NO_TYPE_LABEL = "- Select Type -";
 
     private final LevelObjectCreation levelObjectCreation = getBean(LevelObjectCreation.class);
+    private final ColorVariantGuard colorVariantGuard = getBean(ColorVariantGuard.class);
+    private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final JComboBox<String> objectTypeCombo = buildObjectTypeCombo();
     private final JTextField descriptionField = new JTextField(20);
     private int[] originalArgbData;
@@ -122,12 +130,18 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
 
         panel.add(new JLabel("Object Type:"), labelGbc);
         objectTypeCombo.addItemListener(e -> updateCreateButtonState());
+        objectTypeCombo.addItemListener(e -> offerFreeVariants());
         panel.add(objectTypeCombo, fieldGbc);
 
         labelGbc.gridy++;
         fieldGbc.gridy++;
         panel.add(new JLabel("Description:"), labelGbc);
         panel.add(descriptionField, fieldGbc);
+
+        labelGbc.gridy++;
+        fieldGbc.gridy++;
+        panel.add(new JLabel("Color variant:"), labelGbc);
+        panel.add(variantCombo, fieldGbc);
 
         return panel;
     }
@@ -170,7 +184,12 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
             return;
         }
 
-        if (customDataPanel.warnAboutDuplicateKeys(this)) {
+        // Read the custom data, committing a cell still being edited
+        final Map<String, Object> data = customDataPanel.getData();
+        final ColorVariant variant = variantCombo.getSelectedVariant();
+        if (customDataPanel.warnAboutDuplicateKeys(this)
+            || colorVariantGuard.refusesDataKey(this, data)
+            || colorVariantGuard.refusesTaken(this, keyOf(typeName, data), variant, null)) {
             return;
         }
 
@@ -184,8 +203,8 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
                 description.isEmpty() ? null : description,
                 originalArgbData,
                 tileEditorPanel.getWorkingPixels(),
-                // Read the custom data, committing a cell still being edited
-                customDataPanel.getData()
+                data,
+                variant
             );
         } catch (final IllegalArgumentException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid Type", JOptionPane.ERROR_MESSAGE);
@@ -200,6 +219,20 @@ public final class CreateCustomLevelObjectWindow extends JDialog {
         );
 
         dispose();
+    }
+
+    private void offerFreeVariants() {
+        final String typeName = nameForLabel((String) objectTypeCombo.getSelectedItem());
+        if (typeName != null) {
+            variantCombo.offer(colorVariantGuard.freeVariants(keyOf(typeName, Map.of())), ColorVariant.DEFAULT);
+        }
+    }
+
+    private ColorVariantKey keyOf(
+        final String typeName,
+        final Map<String, Object> data
+    ) {
+        return new ColorVariantKey(LEVEL_OBJECT, typeName, data);
     }
 
     private void updateCreateButtonState() {

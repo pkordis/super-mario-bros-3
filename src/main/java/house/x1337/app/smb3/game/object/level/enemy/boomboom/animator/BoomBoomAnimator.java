@@ -2,8 +2,8 @@ package house.x1337.app.smb3.game.object.level.enemy.boomboom.animator;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.boomboom.BoomBoom;
 import house.x1337.app.smb3.game.object.level.enemy.boomboom.BoomBoomPhase;
 import house.x1337.app.smb3.model.game.enemy.asset.BoomBoomAnimatorAssets;
@@ -19,7 +19,7 @@ import java.util.Map;
 public final class BoomBoomAnimator implements EnemyAnimator<BoomBoomAnimatorAssets, BoomBoom> {
     private final String framesPath = "boomboom";
     private final Class<BoomBoomAnimatorAssets> assetsType = BoomBoomAnimatorAssets.class;
-    private final Map<EnemyMode, BoomBoomAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, BoomBoomAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final BoomBoom boomBoom) {

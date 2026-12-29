@@ -6,6 +6,7 @@ import house.x1337.app.smb3.enumeration.BlockBounceDirection;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.base.BlockBounceAnimation;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 
@@ -16,15 +17,18 @@ import lombok.Getter;
 @Getter
 @Prototype
 public final class WoodBlockBounceAnimation extends BlockBounceAnimation {
-    private static final String SPRITE_ASSET_PATH = "sprites/object/block/wood/bump.png";
+    private static final String SPRITE_ASSET_PATH = "sprites/object/block/wood/{variant}/bump.png";
 
+    private final ColorVariant colorVariant;
     private LevelSceneObjectAnimatorSingleTiled<?> animator;
     private BlockBounceDirection direction;
 
     public WoodBlockBounceAnimation(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant colorVariant
     ) {
+        this.colorVariant = colorVariant;
         super(
             gameEngine,
             offset
@@ -43,7 +47,7 @@ public final class WoodBlockBounceAnimation extends BlockBounceAnimation {
 
     @Override
     protected Texture generateSpriteTexture(final GameEngine gameEngine) {
-        return loadTexture(gameEngine.getAssetManager(), resolveSpritePath(SPRITE_ASSET_PATH));
+        return loadTexture(gameEngine.getAssetManager(), colorVariant.pathOf(SPRITE_ASSET_PATH));
     }
 
     @Override

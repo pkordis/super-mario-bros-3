@@ -1,7 +1,9 @@
 package house.x1337.app.smb3.game.object.level.enemy.brother.boomerang;
 
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.animator.BoomerangBrotherAnimator;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.enemy.asset.ThrowingBrotherAnimatorAssets;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import org.junit.jupiter.api.AfterEach;
@@ -73,8 +75,8 @@ class BoomerangBrotherModeTest {
     void theFrames() {
         // Prepare
         final BoomerangBrotherAnimator animator = new BoomerangBrotherAnimator();
-        animator.getAssetsByMode().put(
-            GREEN,
+        animator.getAssetsByLook().put(
+            new EnemyLook(GREEN, ColorVariant.DEFAULT),
             new ThrowingBrotherAnimatorAssets(new Texture[]{walk0, walk1}, new Texture[]{raised0, raised1})
         );
         final BoomerangBrother brother = world.brother(GREEN, 0);

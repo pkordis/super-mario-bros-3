@@ -1,9 +1,13 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.LevelObjectService;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Copy;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectAssociation.Link;
@@ -32,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.LEVEL_OBJECT;
 import static house.x1337.app.smb3.ui.editor.level.tile.edit.LevelObjectChoice.NONE;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -49,7 +54,8 @@ import static javax.swing.BorderFactory.createEtchedBorder;
  * The Associate with Existing Level Object section of the tile form. Its dropdown offers every single-tiled level
  * object, plus None, which clears an existing link. The chosen object's description and data can be edited: left as
  * they are, the button links the tile to the object; once changed, it creates a new level object from them and links
- * the tile to that one. The button's label says which it will do.
+ * the tile to that one. The button's label says which it will do. A new level object takes the color variant picked,
+ * which must be free for its type.
  */
 @Prototype
 @RequiredArgsConstructor
@@ -61,6 +67,8 @@ public class LevelObjectAssociationPanel extends JPanel {
 
     private final LevelObjectService levelObjectService;
     private final CustomDataTablePanel dataPanel;
+    private final ColorVariantGuard colorVariantGuard;
+    private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final JRadioButton radio = new JRadioButton("Associate with existing level object");
     private final JComboBox<LevelObjectChoice> levelObjectCombo = new JComboBox<>();
     private final JTextField descriptionField = new JTextField(22);
@@ -93,6 +101,11 @@ public class LevelObjectAssociationPanel extends JPanel {
             }
         });
         dataPanel.onChange(this::updateEditing);
+        variantCombo.addItemListener(event -> {
+            if (event.getStateChange() == SELECTED) {
+                updateEditing();
+            }
+        });
         layOut();
         load(null);
     }
@@ -133,7 +146,8 @@ public class LevelObjectAssociationPanel extends JPanel {
             return false;
         }
         return !Objects.equals(description(), blankToNull(levelObject.getDescription()))
-            || !dataPanel.getData().equals(asShown(levelObject.getData()));
+            || !dataPanel.getData().equals(asShown(levelObject.getData()))
+            || !Objects.equals(variantCombo.getSelectedVariant(), levelObject.colorVariant());
     }
 
     public LevelObjectAssociation association() {
@@ -144,12 +158,29 @@ public class LevelObjectAssociationPanel extends JPanel {
         if (!isModified()) {
             return new Link(levelObject);
         }
-        return new Copy(levelObject, description(), dataPanel.getData());
+        return new Copy(levelObject, description(), dataPanel.getData(), variantCombo.getSelectedVariant());
     }
 
     /** @return whether the data repeats a key, in which case the author has been told */
     public boolean warnAboutDuplicateKeys(final Component parent) {
         return !selectedChoice().isNone() && dataPanel.warnAboutDuplicateKeys(parent);
+    }
+
+    /**
+     * @return whether a new level object cannot be made with the color variant picked, because the data sets one or
+     *     another level object of the type and data holds it; the author has been told
+     */
+    public boolean refusesColorVariant(final Component parent) {
+        final LevelObjectRecord levelObject = selectedChoice().levelObject();
+        if (levelObject == null || !isModified()) {
+            return false;
+        }
+        return colorVariantGuard.refusesDataKey(parent, dataPanel.getData()) || colorVariantGuard.refusesTaken(
+            parent,
+            new ColorVariantKey(LEVEL_OBJECT, levelObject.getType(), dataPanel.getData()),
+            variantCombo.getSelectedVariant(),
+            null
+        );
     }
 
     private LevelObjectChoice selectedChoice() {
@@ -162,9 +193,12 @@ public class LevelObjectAssociationPanel extends JPanel {
         if (levelObject == null) {
             descriptionField.setText("");
             dataPanel.show(Map.of());
+            variantCombo.offer(ColorVariant.DEFAULT.all(), ColorVariant.DEFAULT);
         } else {
             descriptionField.setText(levelObject.getDescription() == null ? "" : levelObject.getDescription());
             dataPanel.show(levelObject.getData() == null ? Map.of() : levelObject.getData());
+            final ColorVariant own = levelObject.colorVariant();
+            variantCombo.offer(colorVariantGuard.variantsFor(levelObject.colorVariantKey(), own), own);
         }
         updateEditing();
     }
@@ -174,6 +208,7 @@ public class LevelObjectAssociationPanel extends JPanel {
         final boolean editable = active && !none;
         levelObjectCombo.setEnabled(active);
         descriptionField.setEnabled(editable);
+        variantCombo.setEnabled(editable);
         dataPanel.setEditable(editable);
         saveButton.setEnabled(active && (!none || linked));
         if (none) {
@@ -229,6 +264,11 @@ public class LevelObjectAssociationPanel extends JPanel {
         field.gridy++;
         fields.add(new JLabel("Description:"), label);
         fields.add(descriptionField, field);
+
+        label.gridy++;
+        field.gridy++;
+        fields.add(new JLabel("Color variant:"), label);
+        fields.add(variantCombo, field);
 
         field.gridy++;
         field.gridx = 0;

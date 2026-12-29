@@ -4,8 +4,8 @@ import com.jme3.asset.DesktopAssetManager;
 import com.jme3.scene.Node;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
-import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
@@ -16,20 +16,21 @@ import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.object.level.reward.motion.SuperLeafMotionManager;
 import house.x1337.app.smb3.game.object.level.reward.motion.SuperMushroomMotionManager;
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.jme3.core.CameraState;
-import house.x1337.app.smb3.model.EnumeratedImageResource;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.MockedStatic;
 
-import java.util.Map;
 import java.util.Optional;
 
 import static com.jme3.texture.Image.Format.RGBA8;
@@ -45,6 +46,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
@@ -68,8 +70,11 @@ class PowerUpOffScreenDeletionTest {
     private LevelScene levelScene;
     private AxisAlignedBoundingBox screen;
 
+    private MockedStatic<StaticBeanFactory> staticBeanFactory;
+
     @BeforeEach
     void prepare() {
+        staticBeanFactory = mockStatic(StaticBeanFactory.class);
         mushrooms = new SuperMushroomMotionManager();
         leaves = new SuperLeafMotionManager();
 
@@ -132,6 +137,11 @@ class PowerUpOffScreenDeletionTest {
         assertThat(mushroom.getPosition().x()).as("Still at the block's X").isCloseTo(BLOCK_X, within(TOLERANCE));
         assertThat(mushrooms.getActiveInstances().contains(mushroom)).as("In play").isEqualTo(!deleted);
         assertThat(mushroom.getSpriteGeometry().getParent() == null).as("Detached").isEqualTo(deleted);
+    }
+
+    @AfterEach
+    void tearDown() {
+        staticBeanFactory.close();
     }
 
     @Test
@@ -243,10 +253,7 @@ class PowerUpOffScreenDeletionTest {
     private SuperMushroom dispenseMushroom(final SuperMushroomType variant) {
         final ImageResource image = blankSprite();
         final SuperMushroom mushroom = new SuperMushroom(gameEngine, BLOCK);
-        mushroom.setRewardImages(new EnumeratedImageResource<>(Map.of(
-            SuperMushroomImageResource.GROWING_CAPABLE, image,
-            SuperMushroomImageResource.LIFE_AWARDING_GREEN, image
-        )));
+        givenThePicture(image);
         // As RewardDispensingLevelObject.onSuperMushroomDispensed does it
         mushroom.configure((SuperMushroomVariantData) variant.asLevelObjectType().getVariantData());
         mushrooms.spawn(mushroom);
@@ -255,7 +262,7 @@ class PowerUpOffScreenDeletionTest {
 
     private SuperLeaf dispenseLeaf(final Coordinates block) {
         final SuperLeaf leaf = new SuperLeaf(gameEngine, block);
-        leaf.setImageResource(blankSprite());
+        givenThePicture(blankSprite());
         leaf.init();
         leaves.spawn(leaf);
         return leaf;
@@ -290,5 +297,11 @@ class PowerUpOffScreenDeletionTest {
 
     private static boolean isBlock(final int column, final int row) {
         return column == BLOCK.x() && row == BLOCK.y();
+    }
+
+    private void givenThePicture(final ImageResource picture) {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(picture);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

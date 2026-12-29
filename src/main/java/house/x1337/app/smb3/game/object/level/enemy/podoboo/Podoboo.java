@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
 import house.x1337.app.smb3.game.object.level.enemy.podoboo.animator.PodobooAnimator;
 import house.x1337.app.smb3.game.object.level.lava.LavaLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -80,6 +81,7 @@ public final class Podoboo implements EnemyLevelObject {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private EnemyKnockMotion knockMotion;
     private FixedPointVelocity velocity = STILL;
@@ -103,6 +105,7 @@ public final class Podoboo implements EnemyLevelObject {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data.getEnum(PodobooMode.class, MODE_ATTRIBUTE).orElse(FORTRESS);
         direction = data.getEnum(PodobooDirection.class, DIRECTION_ATTRIBUTE).orElse(LOW_TO_HIGH);
         position = PixelPosition.ofTile(offset).plus(direction.getShiftX(), 0);

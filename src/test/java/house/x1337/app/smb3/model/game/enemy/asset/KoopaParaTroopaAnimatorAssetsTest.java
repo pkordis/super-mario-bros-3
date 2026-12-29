@@ -22,10 +22,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * raised and lowered wing patterns, at the rows they occupy in their sprite.
  */
 class KoopaParaTroopaAnimatorAssetsTest {
-    private static final String GREEN_CONTEXT = "sprites/enemy/koopa/paratroopa/green/";
-    private static final String RED_CONTEXT = "sprites/enemy/koopa/paratroopa/red/";
-    private static final String RED_TROOPA_CONTEXT = "sprites/enemy/koopa/troopa/red/";
-    private static final String TROOPA_CONTEXT = "sprites/enemy/koopa/troopa/green/";
+    private static final String GREEN_CONTEXT = "sprites/enemy/koopa/paratroopa/green/0/";
+    private static final String RED_CONTEXT = "sprites/enemy/koopa/paratroopa/red/0/";
+    private static final String RED_TROOPA_CONTEXT = "sprites/enemy/koopa/troopa/red/0/";
+    private static final String TROOPA_CONTEXT = "sprites/enemy/koopa/troopa/green/0/";
 
     private static final List<String> WALK_FILENAMES = List.of(
         "koopa_paratroopa_walk_1.png",

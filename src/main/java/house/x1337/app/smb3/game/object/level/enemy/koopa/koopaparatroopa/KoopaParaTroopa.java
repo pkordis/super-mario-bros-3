@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.animat
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa;
 import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -79,6 +80,7 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private FixedPointVelocity velocity = STILL;
     private Geometry spriteGeometry;
@@ -109,6 +111,7 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(KoopaTroopaMode.class, MODE_ATTRIBUTE)
             .orElse(GREEN);
@@ -314,7 +317,7 @@ public final class KoopaParaTroopa implements KoopaTroopaBody {
             of(position.x() / TILE_SPRITE_SIZE, position.y() / TILE_SPRITE_SIZE)
         );
         troopa.configure(new LevelObjectData(
-            Map.of(MODE_ATTRIBUTE, mode.name())
+            Map.of(MODE_ATTRIBUTE, mode.name(), ColorVariant.ATTRIBUTE, colorVariant.number())
         ));
         troopa.replace(this, hitCooldownTicks);
         troopa.setLedgeTurned(flightTicks != 0);

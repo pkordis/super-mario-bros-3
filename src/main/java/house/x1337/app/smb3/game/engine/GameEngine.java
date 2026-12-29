@@ -29,7 +29,6 @@ import house.x1337.app.smb3.game.level.toadhouse.ToadHouseLevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
 import house.x1337.app.smb3.game.map.run.WorldMapRun;
-import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.object.level.placement.ObjectSpawner;
@@ -46,8 +45,8 @@ import house.x1337.app.smb3.game.sound.LevelMusic;
 import house.x1337.app.smb3.game.sound.OpenAlSoftConfiguration;
 import house.x1337.app.smb3.game.sound.PowerMeterSound;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
-import house.x1337.app.smb3.game.sprite.SpriteSet;
-import house.x1337.app.smb3.game.sprite.SpriteSetAware;
+import house.x1337.app.smb3.game.sprite.MissingColorVariantSpritesException;
+import house.x1337.app.smb3.game.sprite.MissingColorVariantSpritesReport;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.jme3.core.CameraState;
@@ -61,9 +60,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.jme3.renderer.queue.RenderQueue.Bucket.Translucent;
 import static com.jme3.renderer.queue.RenderQueue.Bucket.Transparent;
@@ -77,13 +78,13 @@ import static house.x1337.app.smb3.enumeration.GameContext.BONUS_GAME;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.GameEngineMode.RUN;
-import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CAPTURE_TOGGLE;
 import static lombok.AccessLevel.PRIVATE;
 
 @Data
+@Slf4j
 @Prototype
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = true)
@@ -94,7 +95,6 @@ public final class GameEngine extends GameEngineCapabilities {
     private final LevelCompletion levelCompletion = getBean(LevelCompletion.class, this);
     private final TimeUp timeUp = getBean(TimeUp.class, this);
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
-    private final SpriteSet spriteSet = getBean(SpriteSet.class);
     private final GameSettingsService gameSettingsService = getBean(GameSettingsService.class);
     private final ScreenPixelGrid screenPixelGrid = getBean(ScreenPixelGrid.class);
     private final SoundPlayer soundPlayer = getBean(SoundPlayer.class);
@@ -112,7 +112,6 @@ public final class GameEngine extends GameEngineCapabilities {
     private StaticEnvironmentCollisionGrid collisionGrid;
     private SpadeGameContext spadeGameContext;
     private ToadHouseTreasure toadHouseTreasure;
-    private boolean fortressLevel;
     private WorldMapContext worldMapContext;
     private WorldMapRun worldMapRun;
     private boolean showingActiveObjectsInView;
@@ -186,6 +185,26 @@ public final class GameEngine extends GameEngineCapabilities {
 
     @Override
     public void requestClose(final boolean esc) {
+        stop();
+    }
+
+    /**
+     * A run that stops on missing color variant sprites tells the author which object type and variant lack them, in
+     * a modal error dialog, instead of the engine's generic one.
+     */
+    @Override
+    public void handleError(
+        final String errorMessage,
+        final Throwable error
+    ) {
+        final MissingColorVariantSpritesReport report = getBean(MissingColorVariantSpritesReport.class);
+        final Optional<MissingColorVariantSpritesException> missing = report.findIn(error);
+        if (missing.isEmpty()) {
+            super.handleError(errorMessage, error);
+            return;
+        }
+        log.error(errorMessage, error);
+        report.show(missing.get());
         stop();
     }
 
@@ -286,11 +305,6 @@ public final class GameEngine extends GameEngineCapabilities {
         final Node cameraTarget = new Node("CameraTarget");
         rootNode.attachChild(cameraTarget);
         cameraState.setTarget(cameraTarget);
-
-        // The sprite set comes first: the layers are baked in it. A run carried through a pipe keeps the one it has.
-        if (!start.isCarryOver()) {
-            selectTheSpriteSet();
-        }
 
         // Render the level tile layers
         renderLevelTiles(cameraTarget);
@@ -604,18 +618,6 @@ public final class GameEngine extends GameEngineCapabilities {
         }
         levelCompletion.spawnCardComingIntoView();
         motionManagers.forEach(MotionManager::bringSpawnedIntoScene);
-    }
-
-    /**
-     * A run that starts in a fortress scene, or in the scene of a fortress Level, is drawn with the fortress sprites,
-     * through every scene it goes on to. The animators that keep loaded sprites drop them when the set changes.
-     */
-    private void selectTheSpriteSet() {
-        if (spriteSet != null && spriteSet.select(fortressLevel || levelScene.getType() == FORTRESS)) {
-            getBean(Animator.Registry.class).getAll(Animator.class).stream()
-                .filter(SpriteSetAware.class::isInstance)
-                .forEach(Animator::reset);
-        }
     }
 
     LevelSceneContext createLevelSceneContext() {

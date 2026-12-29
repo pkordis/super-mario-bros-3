@@ -1,10 +1,16 @@
 package house.x1337.app.smb3.model.game.enemy;
 
+import house.x1337.app.smb3.enumeration.enemy.EnemyType;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.PixelArea;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.ENEMY;
 
 /**
  * An {@link EnemyStamp}'s behaviour — the enemy counterpart of {@code TileCapabilities}.
@@ -15,6 +21,22 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
  * level scene.
  */
 public sealed interface EnemyCapabilities permits EnemyStamp {
+    /** @throws IllegalStateException when the stamp's data has no color variant */
+    default ColorVariant colorVariant() {
+        final EnemyStamp stamp = (EnemyStamp) this;
+        return new LevelObjectData(stamp.getData()).colorVariantOf("Enemy " + stamp.getName());
+    }
+
+    /** Whether the stamp has color variants: a level scene enemy has, a world map NPC has not. */
+    default boolean hasColorVariants() {
+        final EnemyType type = ((EnemyStamp) this).getEnemyType();
+        return type != null && type.belongsTo(LEVEL_SCENE);
+    }
+
+    default ColorVariantKey colorVariantKey() {
+        final EnemyType type = ((EnemyStamp) this).getEnemyType();
+        return new ColorVariantKey(ENEMY, type == null ? null : type.name());
+    }
     /** @return how many rows of parts this enemy is — the grid's own shape, never a stored field */
     default int getRows() {
         final Tile[][] tiles = ((EnemyStamp) this).getTiles();

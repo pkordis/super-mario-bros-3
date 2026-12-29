@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTile
 import house.x1337.app.smb3.game.object.level.block.WoodBlockBump;
 import house.x1337.app.smb3.game.object.level.block.animation.WoodBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 
@@ -65,20 +66,22 @@ public final class WoodBlockBounceMotionManager implements BlockMotionManager {
     public void spawnBumpUp(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator
     ) {
-        spawn(gameEngine, offset, animator, UP, Optional.empty());
+        spawn(gameEngine, offset, colorVariant, animator, UP, Optional.empty());
     }
 
     /** Bumps the block away from the player who ran into its side, and pushes the player back the way they came. */
     public void spawnSideBump(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final LevelScenePlayer bumper,
         final BlockBounceDirection direction
     ) {
-        spawn(gameEngine, offset, animator, direction, Optional.of(bumper));
+        spawn(gameEngine, offset, colorVariant, animator, direction, Optional.of(bumper));
         bumper.pushOffBumpedBlockSide(direction.opposite());
     }
 
@@ -109,6 +112,7 @@ public final class WoodBlockBounceMotionManager implements BlockMotionManager {
     private void spawn(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator,
         final BlockBounceDirection direction,
         final Optional<LevelScenePlayer> bumper
@@ -116,7 +120,12 @@ public final class WoodBlockBounceMotionManager implements BlockMotionManager {
         if (isBounceActiveAt(offset)) {
             return;
         }
-        final WoodBlockBounceAnimation animation = getBean(WoodBlockBounceAnimation.class, gameEngine, offset);
+        final WoodBlockBounceAnimation animation = getBean(
+            WoodBlockBounceAnimation.class,
+            gameEngine,
+            offset,
+            colorVariant
+        );
         animation.configure(animator, direction);
         activeBumps.add(new WoodBlockBump(animation, bumper));
     }

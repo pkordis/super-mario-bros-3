@@ -2,6 +2,7 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.WorldMapObjectRecord;
 import house.x1337.app.smb3.model.service.TileMoveSummary;
@@ -355,12 +356,13 @@ class TileEditingTest {
     }
 
     @Test
-    @DisplayName("A copy is stored under the tile's id with the source's type and the edited description and data")
+    @DisplayName("A copy is stored under the tile's id with the source's type and the edited description, data and"
+        + " color variant")
     void aCopyIsStoredUnderTheTileId() {
         // Prepare
         final Tile tile = tile(null);
         final LevelObjectRecord source = levelObject();
-        final Copy copy = new Copy(source, "Blue question block", Map.of("reward", "MUSHROOM"));
+        final Copy copy = new Copy(source, "Blue question block", Map.of("reward", "MUSHROOM"), new ColorVariant(2));
 
         // Execute
         final boolean saved = tileEditing.associate(null, tile, null, copy);
@@ -373,6 +375,7 @@ class TileEditingTest {
         assertThat(stored.getValue().getType()).isEqualTo(QUESTION_BLOCK.name());
         assertThat(stored.getValue().getDescription()).isEqualTo("Blue question block");
         assertThat(stored.getValue().getData()).containsExactly(entry("reward", "MUSHROOM"));
+        assertThat(stored.getValue().colorVariant()).isEqualTo(new ColorVariant(2));
         assertThat(tile.getLevelObjectId()).isEqualTo(TILE_ID);
         assertThat(source.getDescription()).as("The source is left as it was").isEqualTo("Question block");
         assertThat(source.getData()).containsExactly(entry("reward", "COIN"));
@@ -388,7 +391,8 @@ class TileEditingTest {
         when(tileWindows.confirmLevelObjectReplacement(any(), anyString())).thenReturn(false);
 
         // Execute
-        final boolean saved = tileEditing.associate(null, tile, null, new Copy(levelObject(), null, Map.of()));
+        final Copy copy = new Copy(levelObject(), null, Map.of(), ColorVariant.DEFAULT);
+        final boolean saved = tileEditing.associate(null, tile, null, copy);
 
         // Verify
         assertThat(saved).isFalse();
@@ -407,12 +411,34 @@ class TileEditingTest {
         when(tileWindows.confirmLayerMove(any(), anyString())).thenReturn(false);
 
         // Execute
-        final boolean saved = tileEditing.associate(null, tile, null, new Copy(levelObject(), null, Map.of()));
+        final Copy copy = new Copy(levelObject(), null, Map.of(), ColorVariant.DEFAULT);
+        final boolean saved = tileEditing.associate(null, tile, null, copy);
 
         // Verify
         assertThat(saved).isFalse();
         verifyNoInteractions(levelObjectService);
         assertThat(tile.getType()).isEqualTo(SOLID);
+    }
+
+    @Test
+    @DisplayName("Set stores the tile's own level object as edited, and none when the layer move is cancelled")
+    void setStoresTheOwnLevelObjectOnceConfirmed() {
+        // Prepare
+        final LevelObjectRecord own = LevelObjectRecord.builder().id(TILE_ID).type(QUESTION_BLOCK.name()).build();
+        final Tile tile = tile(OBJECT_INTERACTIVE_SINGLE);
+        final Tile movedTile = tile(SOLID);
+        when(storedTab.countTileCellsOutside(TILE_ID, INTERACTIVE_OBJECTS)).thenReturn(1);
+        when(tileWindows.confirmLayerMove(any(), anyString())).thenReturn(false);
+        final TileChanges changes = new TileChanges(OBJECT_INTERACTIVE_SINGLE, null, null);
+
+        // Execute
+        final boolean saved = tileEditing.save(null, tile, changes, own);
+        final boolean cancelled = tileEditing.save(null, movedTile, changes, own);
+
+        // Verify
+        assertThat(saved).isTrue();
+        assertThat(cancelled).isFalse();
+        verify(levelObjectService).upsert(own);
     }
 
     @Test

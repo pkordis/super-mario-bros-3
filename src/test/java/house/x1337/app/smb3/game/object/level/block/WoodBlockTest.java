@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
@@ -113,7 +114,14 @@ class WoodBlockTest {
 
         // Verify
         assertThat(reacted).isTrue();
-        verify(woodBounceManager).spawnSideBump(gameEngine, OFFSET, woodBlockAnimator, player, RIGHT);
+        verify(woodBounceManager).spawnSideBump(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            woodBlockAnimator,
+            player,
+            RIGHT
+        );
         verify(soundPlayer).play(BLOCK);
     }
 
@@ -128,7 +136,14 @@ class WoodBlockTest {
         woodBlock.onCollisionFromTheSide(player);
 
         // Verify
-        verify(woodBounceManager).spawnSideBump(gameEngine, OFFSET, woodBlockAnimator, player, LEFT);
+        verify(woodBounceManager).spawnSideBump(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            woodBlockAnimator,
+            player,
+            LEFT
+        );
     }
 
     @Test
@@ -144,7 +159,7 @@ class WoodBlockTest {
 
         // Verify
         assertThat(reacted).isFalse();
-        verify(woodBounceManager, never()).spawnSideBump(any(), any(), any(), any(), any());
+        verify(woodBounceManager, never()).spawnSideBump(any(), any(), any(), any(), any(), any());
         verifyNoInteractions(soundPlayer);
     }
 
@@ -180,7 +195,7 @@ class WoodBlockTest {
         woodBlock(Map.of()).onKickedObjectStrike(shellPlayer);
 
         // Verify
-        verify(woodBounceManager, times(2)).spawnBumpUp(gameEngine, OFFSET, woodBlockAnimator);
+        verify(woodBounceManager, times(2)).spawnBumpUp(gameEngine, OFFSET, ColorVariant.DEFAULT, woodBlockAnimator);
         verify(tailPlayer).bounceOffBumpedBlock();
         verify(shellPlayer, never()).bounceOffBumpedBlock();
         verify(soundPlayer, times(2)).play(BLOCK);
@@ -198,7 +213,7 @@ class WoodBlockTest {
         woodBlock.onTailAttack(player);
 
         // Verify
-        verify(woodBounceManager, never()).spawnBumpUp(any(), any(), any());
+        verify(woodBounceManager, never()).spawnBumpUp(any(), any(), any(), any());
         verify(player, never()).bounceOffBumpedBlock();
     }
 
@@ -217,8 +232,8 @@ class WoodBlockTest {
         // Verify
         verify(leafManager, times(1)).spawn(leaf);
         verify(leaf, never()).dropOutOfTheBlockBelow();
-        verify(woodBounceManager, times(2)).spawnSideBump(any(), any(), any(), any(), any());
-        verify(woodBounceManager).spawnBumpUp(gameEngine, OFFSET, woodBlockAnimator);
+        verify(woodBounceManager, times(2)).spawnSideBump(any(), any(), any(), any(), any(), any());
+        verify(woodBounceManager).spawnBumpUp(gameEngine, OFFSET, ColorVariant.DEFAULT, woodBlockAnimator);
     }
 
     @Test
@@ -284,8 +299,8 @@ class WoodBlockTest {
         assertThat(plain.getReward()).isNull();
         assertThat(plain.getBlockType()).isEqualTo(WOOD_BLOCK_NO_REWARD);
         verifyNoInteractions(leafManager, mushroomManager, coinRewardMotionManager);
-        verify(woodBounceManager).spawnSideBump(any(), any(), any(), any(), any());
-        verify(woodBounceManager).spawnBumpUp(gameEngine, OFFSET, woodBlockAnimator);
+        verify(woodBounceManager).spawnSideBump(any(), any(), any(), any(), any(), any());
+        verify(woodBounceManager).spawnBumpUp(gameEngine, OFFSET, ColorVariant.DEFAULT, woodBlockAnimator);
     }
 
     @Test

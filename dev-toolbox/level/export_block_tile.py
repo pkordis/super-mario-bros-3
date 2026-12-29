@@ -1,14 +1,15 @@
 """Exports one 16 x 16 level tile, as the original game draws it in a plains level and in a fortress.
 
 Renders the tile with the game's own tile layout, BG CHR pages and BG palette of a reference level of each kind
-(1-1 for plains, 1-F for the fortress), in Mesen's palette, and saves it below the default sprites and below
-`sprites/fortress/`. Used for the level object pictures that have no other source, such as the empty (used) block.
+(1-1 for plains, 1-F for the fortress), in Mesen's palette, and saves it as color variant 0 (the `0/` subfolder of the sprite's folder) and
+color variant 1 (the `1/` subfolder). Used for the level object pictures that have no other source, such
+as the empty (used) block.
 
     python level/export_block_tile.py --tile 0x5F --sprite object/block/empty/frame_0.png
 
 `--check` compares the export with the PNGs already there instead of writing, to vouch for the renderer (e.g.
 `--tile 0x60 --sprite object/block/question/frame_0.png --check`). Palette index 0, the backdrop, is written as PNG
-transparency. See kb/fortress.md, "The fortress sprites".
+transparency. See kb/color-variants.md, "Variant sprites".
 """
 import argparse
 import sys
@@ -22,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_level  # noqa: E402
 
 SPRITES = Path(__file__).resolve().parents[2] / "src" / "main" / "resources" / "sprites"
-LEVELS = {"default": "1-1", "fortress": "1-F"}
+LEVELS = {"0": "1-1", "1": "1-F"}
 TILE = 16
 
 
@@ -47,13 +48,14 @@ def main():
     build_dir = Path(tempfile.gettempdir()) / "smb3-level-export"
     rom_bytes, symbols = export_level.build_rom(dasm, build_dir)
     rom = export_level.Rom(rom_bytes)
-    for kind, level in LEVELS.items():
-        target = SPRITES / args.sprite if kind == "default" else SPRITES / "fortress" / args.sprite
+    for variant, level in LEVELS.items():
+        sprite = Path(args.sprite)
+        target = SPRITES / sprite.parent / variant / sprite.name
         image = render_tile(dasm, rom, symbols, level, args.tile)
         if args.check:
             existing = Image.open(target).convert("RGBA")
             same = existing.tobytes() == image.tobytes()
-            print(f"{kind}: {'same as' if same else 'DIFFERS from'} {target}")
+            print(f"variant {variant}: {'same as' if same else 'DIFFERS from'} {target}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         image.save(target)

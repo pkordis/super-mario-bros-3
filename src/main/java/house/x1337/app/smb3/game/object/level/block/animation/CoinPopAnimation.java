@@ -7,23 +7,28 @@ import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.motion.pop.PopMotion;
 import house.x1337.app.smb3.game.object.level.PopAnimation;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.model.AnimationImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Value;
 
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.model.game.Dimensions.halfTileWidth;
 
 @Getter
 @Prototype
 public final class CoinPopAnimation extends PopAnimation {
+    private static final String OBJECT_TYPE = "Popping coin";
+    private static final String FRAMES = "classpath:/sprites/object/coin/popping/{variant}/frame_{0,3}.png";
+
     private final Dimensions dimensions = halfTileWidth("CoinPopAnimation");
     private final PopMotion motion;
 
-    @Value("classpath:/sprites/object/coin/popping/frame_{0,3}.png")
-    private AnimationImageResource animationFrames;
+    @Setter
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     @Setter
     private boolean expired = false;
@@ -45,12 +50,16 @@ public final class CoinPopAnimation extends PopAnimation {
         final int newTextureIndex = motion.textureIndexAt(frameIndex);
         if (newTextureIndex != currentTextureIndex) {
             currentTextureIndex = newTextureIndex;
-            spriteGeometry.getMaterial().setTexture("ColorMap", animationFrames.getFrame(currentTextureIndex));
+            spriteGeometry.getMaterial().setTexture("ColorMap", frames().getFrame(currentTextureIndex));
         }
     }
 
     @Override
     public Texture textureForSpriteGeometry() {
-        return animationFrames.getFrame(currentTextureIndex);
+        return frames().getFrame(currentTextureIndex);
+    }
+
+    private AnimationImageResource frames() {
+        return getBean(ColorVariantSprites.class).framesOf(OBJECT_TYPE, FRAMES, colorVariant);
     }
 }

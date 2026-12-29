@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -81,14 +82,14 @@ class BlockBumpPushTest {
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);
         when(collisionGrid.getSourceLayerAt(any())).thenReturn(INTERACTIVE_OBJECTS);
-        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
+        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), any(), anyInt()))
             .thenReturn(new CompletableFuture<>());
 
         final ImageResource emptyBlockImage = mock(ImageResource.class);
         when(emptyBlockImage.getRgbData()).thenReturn(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);
         final EmptyBlock emptyBlock = mock(EmptyBlock.class);
         when(emptyBlock.getImageResource()).thenReturn(emptyBlockImage);
-        when(levelObjectService.createEmptyBlock(any(), any())).thenReturn(emptyBlock);
+        when(levelObjectService.createEmptyBlock(any(), any(), any())).thenReturn(emptyBlock);
 
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
@@ -180,7 +181,7 @@ class BlockBumpPushTest {
         block("QUESTION_BLOCK").onKickedObjectStrike(player);
 
         // Verify
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
         verify(player, never()).bounceOffBumpedBlock();
     }
 

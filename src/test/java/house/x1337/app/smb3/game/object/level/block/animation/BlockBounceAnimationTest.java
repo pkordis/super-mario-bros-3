@@ -16,8 +16,8 @@ import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
-import house.x1337.app.smb3.game.sprite.SpriteSet;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -40,6 +40,7 @@ import static house.x1337.app.smb3.GameConstants.Z_DEPTH_BRICK_BLOCK_BOUNCE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -55,6 +56,7 @@ class BlockBounceAnimationTest {
     private static final float BLOCK_WORLD_Y = ROWS - 1 - BLOCK_OFFSET.y();
     private static final int PEAK_TICK = 7;
     private static final double TOLERANCE = 1e-9;
+    private static final ColorVariant VARIANT_1 = new ColorVariant(1);
 
     /** Sprite-pixel height above the block's own cell after each tick, tick 1 first; the next tick ends it. */
     private static final int[] TRACED_BOUNCE_HEIGHTS = {0, 0, 4, 7, 9, 10, 10, 9, 7, 4, 0};
@@ -211,7 +213,8 @@ class BlockBounceAnimationTest {
         // Execute
         final BrickBlockBounceAnimation animation = new BrickBlockBounceAnimation(
             gameEngine,
-            BLOCK_OFFSET
+            BLOCK_OFFSET,
+            ColorVariant.DEFAULT
         );
         animation.configure(animator);
 
@@ -224,20 +227,29 @@ class BlockBounceAnimationTest {
     }
 
     @Test
-    @DisplayName("In a fortress run a bouncing brick and a bumped wood block show their fortress pictures")
-    void fortressBouncesShowTheFortressPictures() {
-        // Prepare
-        final SpriteSet spriteSet = new SpriteSet();
-        spriteSet.select(true);
-        staticBeanFactory.when(() -> StaticBeanFactory.getBean(SpriteSet.class)).thenReturn(spriteSet);
-
+    @DisplayName("A bouncing brick and a bumped wood block show the pictures of their block's color variant")
+    void bouncesShowThePicturesOfTheirColorVariant() {
         // Execute
-        final BrickBlockBounceAnimation brick = new BrickBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
-        final WoodBlockBounceAnimation wood = new WoodBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
+        final BrickBlockBounceAnimation brick = new BrickBlockBounceAnimation(gameEngine, BLOCK_OFFSET, VARIANT_1);
+        final WoodBlockBounceAnimation wood = new WoodBlockBounceAnimation(gameEngine, BLOCK_OFFSET, VARIANT_1);
+        final BrickBlockBounceAnimation plain = new BrickBlockBounceAnimation(
+            gameEngine,
+            BLOCK_OFFSET,
+            ColorVariant.DEFAULT
+        );
 
         // Verify
-        assertThat(pictureOf(brick.getSpriteGeometry())).isEqualTo("sprites/fortress/object/brick/plain/frame_0.png");
-        assertThat(pictureOf(wood.getSpriteGeometry())).isEqualTo("sprites/fortress/object/block/wood/bump.png");
+        assertThat(pictureOf(brick.getSpriteGeometry())).isEqualTo("sprites/object/brick/plain/1/frame_0.png");
+        assertThat(pictureOf(wood.getSpriteGeometry())).isEqualTo("sprites/object/block/wood/1/bump.png");
+        assertThat(pictureOf(plain.getSpriteGeometry())).isEqualTo("sprites/object/brick/plain/0/frame_0.png");
+    }
+
+    @Test
+    @DisplayName("A bounce in a color variant that has no sprites fails, naming the missing file")
+    void aBounceInAVariantWithoutSpritesFails() {
+        // Execute & Verify
+        assertThatThrownBy(() -> new BrickBlockBounceAnimation(gameEngine, BLOCK_OFFSET, new ColorVariant(15)))
+            .hasMessageContaining("sprites/object/brick/plain/15/frame_0.png");
     }
 
     // -------------------------------------------------------------------------
@@ -255,7 +267,11 @@ class BlockBounceAnimationTest {
     }
 
     private WoodBlockBounceAnimation woodBlockBump(final BlockBounceDirection direction) {
-        final WoodBlockBounceAnimation animation = new WoodBlockBounceAnimation(gameEngine, BLOCK_OFFSET);
+        final WoodBlockBounceAnimation animation = new WoodBlockBounceAnimation(
+            gameEngine,
+            BLOCK_OFFSET,
+            ColorVariant.DEFAULT
+        );
         animation.configure(mock(LevelSceneObjectAnimatorSingleTiled.class), direction);
         return animation;
     }

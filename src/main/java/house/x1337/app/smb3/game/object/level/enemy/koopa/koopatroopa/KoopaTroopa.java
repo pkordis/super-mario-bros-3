@@ -14,6 +14,7 @@ import house.x1337.app.smb3.game.object.level.enemy.koopa.base.KoopaTroopaFamily
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.animator.KoopaTroopaAnimator;
 import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -45,7 +46,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
  * when defeated.
  *
  * <p>This class keeps what is the troopa's own, its lifecycle and walking, and dispatches the tick by state. The
- * shell's behaviour and the answers to each kind of contact live on {@code ShellBearingEnemyCapabilities}, and the
+ * shell's behavior and the answers to each kind of contact live on {@code ShellBearingEnemyCapabilities}, and the
  * drawing on {@link KoopaTroopaFamilyEnemy}.
  */
 @Data
@@ -66,6 +67,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private FixedPointVelocity velocity = STILL;
     private Geometry leftShellFootGeometry;
@@ -105,6 +107,7 @@ public final class KoopaTroopa implements KoopaTroopaFamilyEnemy {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(KoopaTroopaMode.class, MODE_ATTRIBUTE)
             .orElse(RED);

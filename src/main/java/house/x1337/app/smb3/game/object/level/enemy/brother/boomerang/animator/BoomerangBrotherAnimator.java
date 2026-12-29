@@ -2,8 +2,8 @@ package house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.animator;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.BoomerangBrother;
 import house.x1337.app.smb3.model.game.enemy.asset.ThrowingBrotherAnimatorAssets;
 import lombok.Getter;
@@ -18,7 +18,7 @@ import java.util.Map;
 public final class BoomerangBrotherAnimator implements EnemyAnimator<ThrowingBrotherAnimatorAssets, BoomerangBrother> {
     private final String framesPath = "brother/boomerang";
     private final Class<ThrowingBrotherAnimatorAssets> assetsType = ThrowingBrotherAnimatorAssets.class;
-    private final Map<EnemyMode, ThrowingBrotherAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, ThrowingBrotherAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final BoomerangBrother brother) {

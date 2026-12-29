@@ -19,7 +19,7 @@ import static house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode.RED;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class KoopaTroopaAnimatorAssetsTest {
-    private static final String FRAMES_CONTEXT_TEMPLATE = "sprites/enemy/koopa/troopa/%s/";
+    private static final String FRAMES_CONTEXT_TEMPLATE = "sprites/enemy/koopa/troopa/%s/0/";
 
     private static final List<String> WALK_FILENAMES = List.of(
         "koopa_troopa_walk_1.png",

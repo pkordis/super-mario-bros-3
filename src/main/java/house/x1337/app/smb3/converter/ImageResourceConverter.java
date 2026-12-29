@@ -2,7 +2,6 @@ package house.x1337.app.smb3.converter;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.converter.base.BaseValueConverter;
-import house.x1337.app.smb3.game.sprite.FortressSpritePath;
 import house.x1337.app.smb3.model.ImageResource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -18,22 +17,14 @@ import javax.imageio.ImageIO;
 
 import static house.x1337.app.smb3.model.ImageResource.fromData;
 
-/** Reads a picture into an {@link ImageResource}, with the fortress version of the sprite when there is one. */
 @Slf4j
 @Singleton
 public class ImageResourceConverter extends BaseValueConverter<ImageResource> {
     private final ResourceLoader resourceLoader = new DefaultResourceLoader();
-    private final FortressSpritePath fortressSpritePath = new FortressSpritePath();
 
     @NonNull
     @Override
     public ImageResource convert(@NonNull final String source) {
-        final ImageResource imageResource = read(source);
-        fortressSpritePath.findFor(source).ifPresent(path -> imageResource.setFortressVersion(read(path)));
-        return imageResource;
-    }
-
-    private ImageResource read(final String source) {
         final Resource resource = resourceLoader.getResource(source);
         try (final InputStream is = resource.getInputStream()) {
             final BufferedImage image = ImageIO.read(is);
@@ -49,5 +40,13 @@ public class ImageResourceConverter extends BaseValueConverter<ImageResource> {
             log.error("Failed to load image resource: {}", source, e);
             return fromData(new int[0], 0, 0);
         }
+    }
+
+    /** @throws IllegalStateException naming the file when there is none at {@code source} */
+    public ImageResource convertExisting(final String source) {
+        if (!resourceLoader.getResource(source).exists()) {
+            throw new IllegalStateException("Missing sprite: " + source);
+        }
+        return convert(source);
     }
 }

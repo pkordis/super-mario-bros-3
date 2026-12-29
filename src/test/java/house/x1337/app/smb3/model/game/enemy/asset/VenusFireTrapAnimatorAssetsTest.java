@@ -21,15 +21,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class VenusFireTrapAnimatorAssetsTest {
     private static final List<String> CONTEXTS = List.of(
-        "sprites/enemy/piranha/venus/green/",
-        "sprites/enemy/piranha/venus/red/"
+        "sprites/enemy/piranha/venus/green/0/",
+        "sprites/enemy/piranha/venus/red/0/"
     );
     private static final List<String> FILES = List.of(
         "venus_fire_trap_head_1.png",
         "venus_fire_trap_head_2.png",
         "venus_fire_trap_stem.png"
     );
-    private static final String PLAIN_STEM = "sprites/enemy/piranha/plant/green/piranha_plant_stem.png";
+    private static final String PLAIN_STEM = "sprites/enemy/piranha/plant/green/0/piranha_plant_stem.png";
 
     @Test
     @DisplayName("assets.json names the two heads, then the stem, in both colours")

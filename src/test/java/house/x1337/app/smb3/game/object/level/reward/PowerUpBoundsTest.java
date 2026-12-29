@@ -4,22 +4,26 @@ import com.jme3.asset.DesktopAssetManager;
 import com.jme3.scene.Node;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture2D;
+import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.reward.core.PowerUpCollectProtection;
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.MockedStatic;
 
 import static com.jme3.texture.Image.Format.RGBA8;
 import static com.jme3.texture.image.ColorSpace.sRGB;
@@ -31,8 +35,10 @@ import static house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObje
 import static house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject.POWER_UP_BOUNDING_BOX_WIDTH;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
@@ -50,8 +56,11 @@ class PowerUpBoundsTest {
 
     private GameEngine gameEngine;
 
+    private MockedStatic<StaticBeanFactory> staticBeanFactory;
+
     @BeforeEach
     void prepare() {
+        staticBeanFactory = mockStatic(StaticBeanFactory.class);
         final LevelScene levelScene = mock(LevelScene.class);
         when(levelScene.getDimensions()).thenReturn(new LevelSceneDimensions(COLUMNS, ROWS));
 
@@ -60,6 +69,11 @@ class PowerUpBoundsTest {
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getAssetManager()).thenReturn(new DesktopAssetManager(true));
         when(gameEngine.getRootNode()).thenReturn(new Node("root"));
+    }
+
+    @AfterEach
+    void tearDown() {
+        staticBeanFactory.close();
     }
 
     @Test
@@ -225,8 +239,14 @@ class PowerUpBoundsTest {
         when(image.asTexture()).thenReturn(texture);
 
         final SuperLeaf leaf = new SuperLeaf(gameEngine, BLOCK);
-        leaf.setImageResource(image);
+        givenThePicture(image);
         leaf.init();
         return leaf;
+    }
+
+    private void givenThePicture(final ImageResource picture) {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(picture);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

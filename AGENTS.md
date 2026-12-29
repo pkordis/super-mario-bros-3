@@ -50,3 +50,6 @@ differs from what was asked.
   `javax.*` → `java.*` → static, alphabetical), `Math.clamp` instead of `Math.min`/`Math.max` combinations.
 - Follow the existing architecture; translate research into this project's patterns rather than mirroring the
   original's structure.
+- **US spelling** (`color`, `gray`, `behavior`, `center`) in all new and changed code, identifiers, data keys,
+  comments, tests, KB and tickets. Existing British spellings (`colour`, `grey`, ...) are renamed when the code
+  around them is changed; stored data keys only with a migration.

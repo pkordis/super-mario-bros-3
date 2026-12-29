@@ -13,6 +13,7 @@ import house.x1337.app.smb3.game.object.level.reward.motion.SuperLeafMotionManag
 import house.x1337.app.smb3.game.object.level.reward.motion.SuperMushroomMotionManager;
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.ItemType.COIN;
@@ -26,14 +27,9 @@ import static house.x1337.app.smb3.enumeration.SuperMushroomType.LIFE_AWARDING_G
 import static org.slf4j.LoggerFactory.getLogger;
 
 public interface RewardDispensingLevelObject extends LevelObject {
+    ColorVariant getColorVariant();
     ItemType getReward();
-
     void onCoinDispensed(LevelScenePlayer levelScenePlayer);
-
-    /**
-     * Dispenses a P-Switch. Implemented by the block that holds it, because the switch is placed
-     * into a neighbouring grid cell rather than spawned as a moving object.
-     */
     void onSwitchBlockDispensed(LevelScenePlayer levelScenePlayer);
 
     default void dispenseReward(
@@ -86,6 +82,7 @@ public interface RewardDispensingLevelObject extends LevelObject {
             levelScenePlayer.getGameEngine(),
             getOffset()
         );
+        superLeaf.wear(getColorVariant());
         if (side == BELOW) {
             superLeaf.dropOutOfTheBlockBelow();
         }
@@ -98,6 +95,7 @@ public interface RewardDispensingLevelObject extends LevelObject {
         final RewardDispenseSide side
     ) {
         final FireFlower fireFlower = getBean(FireFlower.class, levelScenePlayer.getGameEngine(), getOffset());
+        fireFlower.wear(getColorVariant());
         if (side == BELOW) {
             fireFlower.dropOutOfTheBlockBelow();
         }
@@ -115,6 +113,7 @@ public interface RewardDispensingLevelObject extends LevelObject {
             levelScenePlayer.getGameEngine(),
             getOffset()
         );
+        starman.wear(getColorVariant());
         if (side == BELOW) {
             starman.dropOutOfTheBlockBelow();
         }
@@ -135,6 +134,7 @@ public interface RewardDispensingLevelObject extends LevelObject {
         );
         if (levelObject instanceof SuperMushroom superMushroom) {
             superMushroom.configure((SuperMushroomVariantData) levelObjectType.getVariantData());
+            superMushroom.wear(getColorVariant());
             if (side == BELOW) {
                 superMushroom.dropOutOfTheBlockBelow();
             }

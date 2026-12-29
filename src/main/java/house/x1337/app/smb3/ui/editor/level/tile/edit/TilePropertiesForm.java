@@ -32,6 +32,7 @@ import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.TileType.Category.ENEMY;
 import static house.x1337.app.smb3.enumeration.TileType.Category.VIRTUAL;
+import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.TileType.fromLabel;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
@@ -53,7 +54,8 @@ import static javax.swing.border.TitledBorder.TOP;
 /**
  * The tile form shared by the tile windows: the tile's id and pixels, then two sections a radio button switches
  * between. Tile Properties sets the tile's type and description and clears any link; its Type dropdown lists the
- * types of the tile's context. Associate with Existing Level Object links the tile to a level object (see
+ * types of the tile's context. For a level scene tile of type Interactive Object (Single-tiled) it also edits the data
+ * and color variant of the tile's own level object (see {@link OwnLevelObjectPanel}). Associate with Existing Level Object links the tile to a level object (see
  * {@link LevelObjectAssociationPanel}); a linked tile opens on it. A world map tile shows Associate with Existing Map
  * Object instead (see {@link WorldMapObjectAssociationPanel}), and only when its type can be a map object. The review
  * window adds a third section, Replace an Existing Tile (see {@link TileReplacementPanel}).
@@ -66,6 +68,7 @@ public class TilePropertiesForm extends JPanel {
 
     private final TileProcessingPanel processingPanel;
     private final LevelObjectAssociationPanel associationPanel;
+    private final OwnLevelObjectPanel ownLevelObjectPanel;
     private final WorldMapObjectAssociationPanel worldMapObjectAssociationPanel;
     private final TileReplacementPanel replacementPanel;
     private final TileEditing tileEditing;
@@ -81,6 +84,7 @@ public class TilePropertiesForm extends JPanel {
     private Set<TileType> typesTaken = Set.of();
     private boolean showingTile;
     private boolean replacing;
+    private boolean levelSceneTile;
 
     @PostConstruct
     void init() {
@@ -88,6 +92,7 @@ public class TilePropertiesForm extends JPanel {
         typeCombo.addItemListener(event -> {
             if (event.getStateChange() == SELECTED) {
                 updateSetButton();
+                updateOwnLevelObject();
             }
         });
         final ButtonGroup sections = new ButtonGroup();
@@ -116,6 +121,8 @@ public class TilePropertiesForm extends JPanel {
     /** Shows the tile, or clears and disables the form when {@code tile} is {@code null}. */
     public void load(final Tile tile) {
         showingTile = tile != null;
+        levelSceneTile = tile != null && tile.getContext() != WORLD_MAP;
+        ownLevelObjectPanel.load(levelSceneTile ? tile : null);
         associationPanel.load(tile);
         worldMapObjectAssociationPanel.load(tile);
         if (replacing) {
@@ -221,7 +228,13 @@ public class TilePropertiesForm extends JPanel {
             );
         }
         if (!isAssociating()) {
-            return tileEditing.save(parent, tile, changes());
+            if (!ownLevelObjectPanel.isVisible()) {
+                return tileEditing.save(parent, tile, changes());
+            }
+            if (ownLevelObjectPanel.refuses(parent)) {
+                return false;
+            }
+            return tileEditing.save(parent, tile, changes(), ownLevelObjectPanel.edited(tile).orElse(null));
         }
         if (worldMapObjectAssociationPanel.getRadio().isSelected()) {
             return tileEditing.associateWorldMapObject(
@@ -231,7 +244,7 @@ public class TilePropertiesForm extends JPanel {
                 worldMapObjectAssociationPanel.association()
             );
         }
-        if (associationPanel.warnAboutDuplicateKeys(parent)) {
+        if (associationPanel.warnAboutDuplicateKeys(parent) || associationPanel.refusesColorVariant(parent)) {
             return false;
         }
         return tileEditing.associate(parent, tile, processingPanel.getWorkingPixels(), associationPanel.association());
@@ -245,11 +258,19 @@ public class TilePropertiesForm extends JPanel {
         replacementPanel.getRadio().setEnabled(showingTile);
         typeCombo.setEnabled(properties);
         descriptionField.setEnabled(properties);
+        ownLevelObjectPanel.setActive(properties);
+        updateOwnLevelObject();
         processingPanel.setEnabled(showingTile);
         associationPanel.setActive(showingTile && associationPanel.getRadio().isSelected());
         worldMapObjectAssociationPanel.setActive(showingTile && worldMapObjectAssociationPanel.getRadio().isSelected());
         replacementPanel.setActive(showingTile && replacementPanel.getRadio().isSelected());
         updateSetButton();
+    }
+
+    private void updateOwnLevelObject() {
+        ownLevelObjectPanel.setVisible(
+            levelSceneTile && OBJECT_INTERACTIVE_SINGLE.getLabel().equals(typeCombo.getSelectedItem())
+        );
     }
 
     private void updateSetButton() {
@@ -351,7 +372,14 @@ public class TilePropertiesForm extends JPanel {
         fields.add(descriptionField, field);
 
         label.gridy++;
+        label.gridwidth = 2;
+        label.fill = BOTH;
+        label.weightx = 1.0;
         label.weighty = 1.0;
+        label.insets = new Insets(5, 8, 5, 8);
+        fields.add(ownLevelObjectPanel, label);
+
+        label.gridy++;
         fields.add(Box.createGlue(), label);
         section.add(fields, CENTER);
 

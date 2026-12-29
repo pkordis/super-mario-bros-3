@@ -1,17 +1,18 @@
 package house.x1337.app.smb3.game.object.level.enemy.animator;
 
 import com.jme3.asset.AssetManager;
+import com.jme3.asset.AssetNotFoundException;
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
-import house.x1337.app.smb3.game.sprite.SpriteSetAware;
+import house.x1337.app.smb3.game.sprite.MissingColorVariantSpritesException;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.asset.loader.AnimatorAssetsLoader;
 import house.x1337.app.smb3.model.game.enemy.EnemyAnimatorAssets;
 import house.x1337.app.smb3.util.GameRenderer;
 
+import java.io.UncheckedIOException;
 import java.util.Map;
 
 import static com.jme3.material.RenderState.FaceCullMode.Off;
@@ -23,14 +24,13 @@ import static house.x1337.app.smb3.model.game.Dimensions.halfTileWidth;
 public interface EnemyAnimator<A extends EnemyAnimatorAssets, E extends EnemyLevelObject>
     extends
         Animator,
-        GameRenderer,
-        SpriteSetAware {
-    String SPRITES_CONTEXT = "sprites/enemy/%s/%s/";
+        GameRenderer {
+    String SPRITES_CONTEXT = "sprites/enemy/%s/%s/{variant}/";
     Dimensions WING_DIMENSIONS = halfTileWidth("EnemyWing");
 
     String getFramesPath();
     Class<A> getAssetsType();
-    Map<EnemyMode, A> getAssetsByMode();
+    Map<EnemyLook, A> getAssetsByLook();
     Texture frameTexture(E enemy);
 
     default Geometry buildSprite(final E enemy) {
@@ -65,20 +65,37 @@ public interface EnemyAnimator<A extends EnemyAnimatorAssets, E extends EnemyLev
         spriteGeometry.getMaterial().setTexture("ColorMap", frameTexture(enemy));
     }
 
+    /**
+     * @return the sprites of the enemy's mode in its color variant, loaded on first use
+     * @throws MissingColorVariantSpritesException when the variant lacks one of them
+     */
     default A assetsFor(final E enemy) {
-        return getAssetsByMode().computeIfAbsent(
-            enemy.getMode(),
-            mode -> loadAssets(mode, enemy.getAssetManager())
+        return getAssetsByLook().computeIfAbsent(
+            new EnemyLook(enemy.getMode(), enemy.getColorVariant()),
+            look -> {
+                try {
+                    return loadAssets(look, enemy.getAssetManager());
+                } catch (final AssetNotFoundException | UncheckedIOException missing) {
+                    throw new MissingColorVariantSpritesException(objectTypeOf(enemy), look.colorVariant(), missing);
+                }
+            }
         );
+    }
+
+    private String objectTypeOf(final E enemy) {
+        final String type = enemy.getType() == null ? enemy.getClass().getSimpleName() : enemy.getType().getLabel();
+        return enemy.getMode() == null ? type : type + " (" + enemy.getMode().getFramesFolder() + ")";
     }
 
     @Override
     default void reset() {
-        getAssetsByMode().clear();
+        getAssetsByLook().clear();
     }
 
-    private A loadAssets(final EnemyMode mode, final AssetManager assetManager) {
-        final String framesParentContext = SPRITES_CONTEXT.formatted(getFramesPath(), mode.getFramesFolder());
+    private A loadAssets(final EnemyLook look, final AssetManager assetManager) {
+        final String framesParentContext = look.colorVariant().pathOf(
+            SPRITES_CONTEXT.formatted(getFramesPath(), look.mode().getFramesFolder())
+        );
         return AnimatorAssetsLoader.load(
             getAssetsType(),
             framesParentContext,
@@ -87,7 +104,7 @@ public interface EnemyAnimator<A extends EnemyAnimatorAssets, E extends EnemyLev
     }
 
     private Texture loadSprite(final AssetManager assetManager, final String path) {
-        final Texture texture = assetManager.loadTexture(resolveSpritePath(path));
+        final Texture texture = assetManager.loadTexture(path);
         texture.setMagFilter(Nearest);
         texture.setMinFilter(NearestNoMipMaps);
         texture.setWrap(EdgeClamp);

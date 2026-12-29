@@ -88,8 +88,8 @@ class SplashTimelineTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sprites/effect/splash/", "sprites/fortress/effect/splash/"})
-    @DisplayName("Every half the splash shows is there, by default and in a fortress")
+    @ValueSource(strings = {"sprites/effect/splash/", "sprites/effect/splash/1/"})
+    @DisplayName("Every half the splash shows is there, in color variants 0 and 1")
     void everyHalfIsThere(final String folder) {
         // Prepare
         final List<String> names = new ArrayList<>();

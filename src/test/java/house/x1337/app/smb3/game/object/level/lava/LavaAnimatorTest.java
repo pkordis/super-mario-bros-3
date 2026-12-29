@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,9 +54,9 @@ class LavaAnimatorTest {
         inject(animator, "stillFrame", still);
 
         // Execute
-        final int[] bubbling = animator.getCurrentFramePixels();
+        final int[] bubbling = animator.getCurrentFramePixels(lava());
         when(window.isActive()).thenReturn(true);
-        final int[] stillPicture = animator.getCurrentFramePixels();
+        final int[] stillPicture = animator.getCurrentFramePixels(lava());
 
         // Verify
         assertThat(bubbling).isEqualTo(BUBBLING);
@@ -74,7 +75,13 @@ class LavaAnimatorTest {
         }
 
         // Verify
-        assertThat(animator.getCurrentFramePixels()).as("The third picture").containsOnly(2);
+        assertThat(animator.getCurrentFramePixels(lava())).as("The third picture").containsOnly(2);
+    }
+
+    private LavaLevelObject lava() {
+        final LavaLevelObject lava = mock(LavaLevelObject.class);
+        when(lava.getColorVariant()).thenReturn(ColorVariant.DEFAULT);
+        return lava;
     }
 
     private LavaAnimator bubblingSurface() throws ReflectiveOperationException {

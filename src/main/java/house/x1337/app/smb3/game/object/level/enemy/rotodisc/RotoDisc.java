@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.rotodisc.animator.RotoDiscAnimator;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -55,6 +56,7 @@ public final class RotoDisc implements EnemyLevelObject {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private FixedPointVelocity velocity = STILL;
     private Geometry spriteGeometry;
@@ -75,6 +77,7 @@ public final class RotoDisc implements EnemyLevelObject {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data.getEnum(RotoDiscMode.class, MODE_ATTRIBUTE).orElse(NORMAL);
         direction = data.getEnum(RotoDiscDirection.class, DIRECTION_ATTRIBUTE).orElse(CLOCK_WISE);
     }

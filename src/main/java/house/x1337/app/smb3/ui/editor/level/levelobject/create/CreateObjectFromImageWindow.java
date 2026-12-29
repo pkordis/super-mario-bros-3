@@ -2,9 +2,13 @@ package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.levelobject.ObjectStamp;
 import house.x1337.app.smb3.service.ObjectStampService;
 import house.x1337.app.smb3.service.TileService;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.component.CustomDataTablePanel;
 import house.x1337.app.smb3.ui.editor.level.enemy.create.EnemyTilesGridPanel;
 import house.x1337.app.smb3.ui.editor.level.levelobject.palette.ObjectsPalettePanel;
@@ -39,6 +43,7 @@ import java.util.function.Consumer;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.OBJECT_STAMP;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
@@ -61,6 +66,8 @@ import static javax.swing.JSplitPane.HORIZONTAL_SPLIT;
 public final class CreateObjectFromImageWindow extends JDialog {
     private final TileService tileService = getBean(TileService.class);
     private final ObjectStampService objectStampService = getBean(ObjectStampService.class);
+    private final ColorVariantGuard colorVariantGuard = getBean(ColorVariantGuard.class);
+    private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final JComboBox<LevelObjectTypeMultiTiled> typeCombo = new JComboBox<>(neutralTypes());
     private final JTextField descriptionField = new JTextField(24);
     private final JButton saveButton = new JButton("Save");
@@ -153,6 +160,12 @@ public final class CreateObjectFromImageWindow extends JDialog {
         panel.add(new JLabel("Description:"), labelConstraints);
         panel.add(descriptionField, fieldConstraints);
 
+        labelConstraints.gridy++;
+        fieldConstraints.gridy++;
+        panel.add(new JLabel("Color variant:"), labelConstraints);
+        panel.add(variantCombo, fieldConstraints);
+        typeCombo.addActionListener(event -> offerFreeVariants());
+        offerFreeVariants();
         return panel;
     }
 
@@ -174,12 +187,28 @@ public final class CreateObjectFromImageWindow extends JDialog {
         return footer;
     }
 
+    private void offerFreeVariants() {
+        final LevelObjectTypeMultiTiled type = (LevelObjectTypeMultiTiled) typeCombo.getSelectedItem();
+        if (type != null) {
+            variantCombo.offer(colorVariantGuard.freeVariants(keyOf(type)), ColorVariant.DEFAULT);
+        }
+    }
+
+    private ColorVariantKey keyOf(final LevelObjectTypeMultiTiled type) {
+        return new ColorVariantKey(OBJECT_STAMP, type.name());
+    }
+
     private void handleSave() {
         final LevelObjectTypeMultiTiled type = (LevelObjectTypeMultiTiled) typeCombo.getSelectedItem();
         if (type == null || dataPanel.warnAboutDuplicateKeys(this) || warnAboutSize(type)) {
             return;
         }
-        final Map<String, Object> data = dataPanel.getData();
+        final ColorVariant variant = variantCombo.getSelectedVariant();
+        if (colorVariantGuard.refusesDataKey(this, dataPanel.getData())
+            || colorVariantGuard.refusesTaken(this, keyOf(type), variant, null)) {
+            return;
+        }
+        final Map<String, Object> data = colorVariantGuard.withVariant(dataPanel.getData(), variant);
         final String typed = descriptionField.getText().trim();
         final String description = typed.isEmpty() ? null : typed;
 

@@ -14,10 +14,13 @@ import org.mockito.MockedStatic;
 
 import javax.swing.border.LineBorder;
 
+import java.util.Map;
+
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.TileType.ENEMY_PART;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
+import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.GRAY;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -263,6 +266,7 @@ class EnemyButtonOutOfLayerStateTest {
             .enemyType(GOOMBA_NORMAL)
             .tiles(new Tile[][] {{NULL_TILE}})
             .renderingStarter(of(0, 0))
+            .data(Map.of(ATTRIBUTE, 0))
             .build();
     }
 }

@@ -28,6 +28,7 @@ import house.x1337.app.smb3.game.object.level.effect.PoofMotionManager;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -93,6 +94,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     private LevelObjectType type;
     private ItemType reward;
     private BlockType blockType;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
     private boolean invisible;
     private int numberOfCoins = 1;
     private int coinsGiven;
@@ -103,6 +105,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             .getEnum(BlockType.class, "blockType")
             .orElseThrow();
         type = Enum.valueOf(LevelObjectTypeSingleTiled.class, blockType.name());
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         if (blockType == NOTE_BLOCK_WARP) {
             invisible = true;
             return;
@@ -210,6 +213,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         woodBlockBounceMotionManager.spawnSideBump(
             gameEngine,
             offset,
+            colorVariant,
             getAnimator(),
             levelScenePlayer,
             playerOnTheLeft ? BlockBounceDirection.RIGHT : BlockBounceDirection.LEFT
@@ -234,6 +238,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         noteBlockBounceMotionManager.spawnBounceDown(
             gameEngine,
             offset,
+            colorVariant,
             getAnimator(),
             levelScenePlayer,
             blockType == NOTE_BLOCK_WARP
@@ -301,7 +306,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         eraseFromBakedTexture(interactiveObjectsLayerGeometry, dimensions);
 
         // Step 2: Place a fresh EmptyBlock at the same position in the collision grid.
-        final EmptyBlock emptyBlock = levelObjectService.createEmptyBlock(gameEngine, offset);
+        final EmptyBlock emptyBlock = levelObjectService.createEmptyBlock(gameEngine, offset, colorVariant);
         collisionGrid.placeLevelObjectAt(offset, emptyBlock);
 
         // Step 3: Bake the empty block tile directly into the texture.
@@ -355,6 +360,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
                 levelScenePlayer.getGameEngine(),
                 SCORE_100,
                 offset,
+                colorVariant,
                 levelScenePlayer.getCollisionGrid().getBumpProbeY()
             )
             .whenCompleteAsync((score, error) -> {
@@ -390,6 +396,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         }
         final Coordinates switchOffset = of(offset.x(), offset.y() - 1);
         final SwitchBlock switchBlock = getBean(SwitchBlock.class, gameEngine, switchOffset);
+        switchBlock.setColorVariant(colorVariant);
         final SwitchBlockAnimator switchBlockAnimator = switchBlock.getSwitchBlockAnimator();
 
         levelScenePlayer
@@ -404,7 +411,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             gameEngine.getLevelScene().getDimensions(),
             switchOffset,
             switchBlockAnimator
-                .getAnimationFrames()
+                .framesOf(switchBlock)
                 .getFrameRgbData(0)
         );
 
@@ -472,7 +479,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
             gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS),
             gameEngine.getLevelScene().getDimensions(),
             offset,
-            animator.getCurrentFramePixels()
+            animator.getCurrentFramePixels(this)
         );
         log.debug("{} revealed at {}x{}", blockType, offset.x(), offset.y());
     }
@@ -486,7 +493,7 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
         if (woodBlockBounceMotionManager.isBounceActiveAt(offset)) {
             return false;
         }
-        woodBlockBounceMotionManager.spawnBumpUp(gameEngine, offset, getAnimator());
+        woodBlockBounceMotionManager.spawnBumpUp(gameEngine, offset, colorVariant, getAnimator());
         dispenseTheRewardOnce(levelScenePlayer, ABOVE);
         getSoundPlayer().play(BLOCK);
         return true;
@@ -517,7 +524,13 @@ public class Block implements AnimatableLevelObject, BreakableBrickCapabilities,
     }
 
     private void bounceNoteBlockUp() {
-        noteBlockBounceMotionManager.spawnBounceUp(gameEngine, offset, getAnimator(), blockType == NOTE_BLOCK_WARP);
+        noteBlockBounceMotionManager.spawnBounceUp(
+            gameEngine,
+            offset,
+            colorVariant,
+            getAnimator(),
+            blockType == NOTE_BLOCK_WARP
+        );
     }
 
     private boolean isCoinSubstituted() {

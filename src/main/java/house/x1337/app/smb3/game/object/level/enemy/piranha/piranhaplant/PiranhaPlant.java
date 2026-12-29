@@ -9,6 +9,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.base.PiranhaPlantFamilyEnemy;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.animator.PiranhaPlantAnimator;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -38,6 +39,7 @@ public final class PiranhaPlant implements PiranhaPlantFamilyEnemy {
     private final Dimensions spriteDimensions = PART_DIMENSIONS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private FixedPointVelocity velocity = STILL;
     private Geometry spriteGeometry;
@@ -63,6 +65,7 @@ public final class PiranhaPlant implements PiranhaPlantFamilyEnemy {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(PiranhaPlantMode.class, MODE_ATTRIBUTE)
             .orElse(GREEN);

@@ -22,6 +22,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
@@ -146,8 +147,8 @@ class CoinPowerSwitchSubstitutionTest {
         coin.onCollisionFromBelow(player);
 
         // Verify
-        verify(brickBlockMotionManager).spawnBounce(gameEngine, COIN_OFFSET, coinAnimator);
-        verify(brickBlockMotionManager, never()).spawnBreak(any(), any());
+        verify(brickBlockMotionManager).spawnBounce(gameEngine, COIN_OFFSET, ColorVariant.DEFAULT, coinAnimator);
+        verify(brickBlockMotionManager, never()).spawnBreak(any(), any(), any());
         assertTrue(coin.isCollidable(), "a bounced brick stays solid");
     }
 
@@ -164,7 +165,7 @@ class CoinPowerSwitchSubstitutionTest {
         coin.onCollisionFromBelow(player);
 
         // Verify
-        verify(brickBlockMotionManager).spawnBreak(gameEngine, COIN_OFFSET);
+        verify(brickBlockMotionManager).spawnBreak(gameEngine, COIN_OFFSET, ColorVariant.DEFAULT);
         verify(coinAnimator).unregisterAt(COIN_OFFSET);
         verify(collisionGrid).removeLevelObjectAt(COIN_OFFSET);
         // Smashing a brick scores 10 points.
@@ -255,7 +256,7 @@ class CoinPowerSwitchSubstitutionTest {
         coin.onTailAttack(player);
 
         // Verify - the tail breaks the brick before any suit check.
-        verify(brickBlockMotionManager).spawnBreak(gameEngine, COIN_OFFSET);
+        verify(brickBlockMotionManager).spawnBreak(gameEngine, COIN_OFFSET, ColorVariant.DEFAULT);
         assertTrue(coin.isCollected());
     }
 

@@ -2,8 +2,8 @@ package house.x1337.app.smb3.game.object.level.enemy.rotodisc.animator;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.rotodisc.RotoDisc;
 import house.x1337.app.smb3.model.game.enemy.asset.RotoDiscAnimatorAssets;
 import lombok.Getter;
@@ -20,7 +20,7 @@ import static house.x1337.app.smb3.enumeration.PlayerMode.FIRE;
 public final class RotoDiscAnimator implements EnemyAnimator<RotoDiscAnimatorAssets, RotoDisc> {
     private final String framesPath = "rotodisc";
     private final Class<RotoDiscAnimatorAssets> assetsType = RotoDiscAnimatorAssets.class;
-    private final Map<EnemyMode, RotoDiscAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, RotoDiscAnimatorAssets> assetsByLook = new HashMap<>();
 
     /** The first colour is the closest player's suit's, as the player's own colours are borrowed. */
     @Override

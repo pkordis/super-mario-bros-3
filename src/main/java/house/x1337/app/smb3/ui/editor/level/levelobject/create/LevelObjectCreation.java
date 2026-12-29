@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import house.x1337.app.smb3.service.LevelObjectService;
@@ -30,7 +31,8 @@ public class LevelObjectCreation {
         final String description,
         final int[] originalArgbData,
         final int[] editedArgbData,
-        final Map<String, Object> data
+        final Map<String, Object> data,
+        final ColorVariant variant
     ) {
         final TileRecord tileRecord = tileService.createCustomTile(
             OBJECT_INTERACTIVE_SINGLE,
@@ -42,7 +44,8 @@ public class LevelObjectCreation {
             .id(tileRecord.getId())
             .type(type)
             .description(description)
-            .data(data == null || data.isEmpty() ? null : data)
+            .colorVariant(variant.number())
+            .data(data)
             .build();
         levelObjectService.upsert(record);
         tileService.findById(tileRecord.getId()).ifPresent(tilePalettes::addTile);

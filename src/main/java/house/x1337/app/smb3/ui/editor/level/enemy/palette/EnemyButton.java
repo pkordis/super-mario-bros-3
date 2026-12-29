@@ -47,11 +47,18 @@ public class EnemyButton extends LayerGatedToggleButton {
 
     protected String describe(final EnemyStamp enemy) {
         return "%s — %d x %d tiles, anchored at row %d, column %d".formatted(
-            enemy.getEnemyType().getLabel(),
+            nameOf(enemy),
             enemy.getColumns(),
             enemy.getRows(),
             enemy.getRenderingStarter().y(),
             enemy.getRenderingStarter().x()
         );
+    }
+
+    /** The palette heads each type's entries with the type, so an entry names its stamp and its color variant. */
+    private String nameOf(final EnemyStamp enemy) {
+        return enemy.hasColorVariants()
+            ? "%s, variant %s".formatted(enemy.getName(), enemy.colorVariant())
+            : enemy.getName();
     }
 }

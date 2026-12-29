@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
 @Slf4j
 @Singleton
 public class RotoDiscStartPicture {
-    static final String RESOURCE = "classpath:sprites/enemy/rotodisc/normal/rotodisc_frame_1_palette_2.png";
+    static final String RESOURCE = "classpath:sprites/enemy/rotodisc/normal/0/rotodisc_frame_1_palette_2.png";
 
     @Getter(lazy = true)
     private final BufferedImage image = read();

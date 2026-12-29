@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.object.level.block.animation.CoinPopAnimation;
 import house.x1337.app.smb3.game.object.level.reward.animation.ScorePopupAnimation;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -105,6 +106,7 @@ public final class CoinRewardMotionManager implements MotionManager {
      * @param gameEngine the game engine
      * @param reward     what the caption shows and the future completes with
      * @param offset     the block's cell
+     * @param variant    the block's color variant, which the coin takes
      * @param probeY     the Y of the probe that hit the block, in level pixels
      * @return completed with the caption's points when the coin lands; never, if the coin leaves the screen first
      */
@@ -112,6 +114,7 @@ public final class CoinRewardMotionManager implements MotionManager {
         final GameEngine gameEngine,
         final Reward reward,
         final Coordinates offset,
+        final ColorVariant variant,
         final int probeY
     ) {
         final CoinPopAnimation coin = getBean(
@@ -121,6 +124,7 @@ public final class CoinRewardMotionManager implements MotionManager {
             offset,
             BLOCK_COIN_MOTION
         );
+        coin.setColorVariant(variant);
         final double spriteTop = probeY - BLOCK_COIN_ABOVE_PROBE_PIXELS + SPRITE_LINE_DELAY_PIXELS;
         coin.setWorldOffset(
             worldOffsetOf(gameEngine, offset.x() * TILE_SPRITE_SIZE + BLOCK_COIN_X_OFFSET_PIXELS, spriteTop)

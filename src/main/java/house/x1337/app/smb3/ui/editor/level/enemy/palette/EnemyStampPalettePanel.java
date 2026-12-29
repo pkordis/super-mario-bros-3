@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.enemy.palette;
 
 import house.x1337.app.smb3.enumeration.GameContext;
+import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.service.EnemyStampService;
 import house.x1337.app.smb3.ui.editor.level.enemy.edit.EnemyContextMenu;
@@ -29,10 +30,12 @@ import static javax.swing.BorderFactory.createEmptyBorder;
 import static javax.swing.UIManager.getColor;
 
 /**
- * A palette of enemy stamps, the ones whose type belongs to {@link #getContext()}: one section per stamp, headed by its
- * name. Selecting one arms the active tab's grid to place it. While the layer the stamps belong on is not the active
- * one every entry is greyed, but still clickable, and a click switches to that layer before arming the stamp (see
- * {@link LayerGatedToggleButton}). An armed stamp is released as soon as that layer stops being the active one.
+ * A palette of enemy stamps, the ones whose type belongs to {@link #getContext()}: one section per enemy type, headed
+ * by the type's label, holding all its stamps: its color variants from the lowest up, stamps without one in the
+ * order they are added. Selecting one arms the active tab's grid to place it. While the layer the stamps belong on is
+ * not the active one every entry is greyed, but still clickable, and a click switches to that layer before arming the
+ * stamp (see {@link LayerGatedToggleButton}). An armed stamp is released as soon as that layer stops being the active
+ * one.
  */
 @Slf4j
 public abstract class EnemyStampPalettePanel extends JPanel implements ComponentsBuilder {
@@ -40,12 +43,14 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
     private final PaletteSelectionService paletteSelectionService;
     private final EnemyContextMenu enemyContextMenu;
 
+    @Getter(AccessLevel.PACKAGE)
     private final JPanel enemiesPanel = buildTilesPanel();
     private final JScrollPane scrollPane = buildScrollPane(enemiesPanel);
 
     @Getter(AccessLevel.PACKAGE)
     private final JLabel hintLabel = new JLabel();
     private final Map<String, EnemyButton> buttonsByEnemyId = new LinkedHashMap<>();
+    private final Map<EnemyType, JPanel> gridsByType = new LinkedHashMap<>();
 
     protected EnemyStampPalettePanel(
         final EnemyStampService enemyStampService,
@@ -86,8 +91,9 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
     }
 
     /**
-     * Adds a stamp's section, or shows the newer copy of it if it is already listed. A stamp of another context is
-     * ignored. Called when the palette is first built, straight after a stamp is created, and after one is edited.
+     * Adds a stamp to its type's section, opening the section for the type's first stamp, or shows the newer copy of
+     * it if it is already listed, moved to its variant's place. A stamp of another context is ignored. Called when the
+     * palette is first built, straight after a stamp is created, and after one is edited.
      */
     public void addEnemy(final EnemyStamp enemy) {
         if (!enemy.isWellFormed()) {
@@ -101,6 +107,7 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
         final EnemyButton existing = buttonsByEnemyId.get(enemy.getId());
         if (existing != null) {
             existing.show(enemy);
+            place(gridsByType.get(enemy.getEnemyType()), existing);
             return;
         }
 
@@ -108,13 +115,39 @@ public abstract class EnemyStampPalettePanel extends JPanel implements Component
         button.setComponentPopupMenu(enemyContextMenu.forEnemy(button::getEnemy));
         buttonsByEnemyId.put(enemy.getId(), button);
 
-        final JPanel grid = buildGridPanel();
-        grid.add(button);
-        enemiesPanel.add(buildGroupHeader(enemy.getName()));
-        enemiesPanel.add(grid);
+        place(gridsByType.computeIfAbsent(enemy.getEnemyType(), this::openSection), button);
         enemiesPanel.revalidate();
         enemiesPanel.repaint();
         syncEnabledState();
+    }
+
+    /** Puts {@code button} before the first entry of a higher variant, so the section runs from the lowest variant. */
+    private void place(
+        final JPanel grid,
+        final EnemyButton button
+    ) {
+        grid.remove(button);
+        final int variant = variantOf(button);
+        int index = 0;
+        while (index < grid.getComponentCount() && variantOf((EnemyButton) grid.getComponent(index)) <= variant) {
+            index++;
+        }
+        grid.add(button, index);
+        grid.revalidate();
+        grid.repaint();
+    }
+
+    /** @return the entry's color variant number; -1 for a stamp with no variants, which keeps the order of adding */
+    private int variantOf(final EnemyButton button) {
+        final EnemyStamp enemy = button.getEnemy();
+        return enemy.hasColorVariants() ? enemy.colorVariant().number() : -1;
+    }
+
+    private JPanel openSection(final EnemyType type) {
+        final JPanel grid = buildGridPanel();
+        enemiesPanel.add(buildGroupHeader(type.getLabel()));
+        enemiesPanel.add(grid);
+        return grid;
     }
 
     /**

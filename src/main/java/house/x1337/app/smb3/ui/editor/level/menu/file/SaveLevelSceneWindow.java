@@ -202,7 +202,7 @@ public final class SaveLevelSceneWindow extends JDialog {
         labelGbc.gridy++;
         fieldGbc.gridy++;
         form.add(new JLabel("Scene type:"), labelGbc);
-        sceneTypeCombo.setToolTipText("A fortress scene, and the scenes it leads to, use the fortress sprites");
+        sceneTypeCombo.setToolTipText("A fortress scene switches on the fortress rules; the stamps give its look");
         form.add(sceneTypeCombo, fieldGbc);
 
         // ── Required-field legend ─────────────────────────────────────────────
@@ -267,8 +267,6 @@ public final class SaveLevelSceneWindow extends JDialog {
         tab.setCameraTimeline(scrollModeSelection.timelineToSave());
         tab.setVerticalScrollMode((VerticalScrollMode) verticalScrollModeCombo.getSelectedItem());
         tab.setSceneType((LevelType) sceneTypeCombo.getSelectedItem());
-        // A fortress scene shows its level objects in the fortress colours
-        tab.getLevelSceneEditorGrid().repaint();
 
         final LevelScene levelScene = LevelSceneEditorTabFactory.fromLevelSceneEditor(tab);
         levelScene.setTitle(title);

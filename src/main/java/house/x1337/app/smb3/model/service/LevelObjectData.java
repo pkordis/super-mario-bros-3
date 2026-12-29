@@ -1,8 +1,12 @@
 package house.x1337.app.smb3.model.service;
 
+import house.x1337.app.smb3.model.game.ColorVariant;
+
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+
+import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
 
 public record LevelObjectData(Map<String, Object> asMap) {
     public <T extends Enum<T>> Optional<T> getEnum(
@@ -33,6 +37,22 @@ public record LevelObjectData(Map<String, Object> asMap) {
         } catch (final NumberFormatException e) {
             return OptionalInt.empty();
         }
+    }
+
+    /** @return the stamp's color variant; empty when the data has none */
+    public Optional<ColorVariant> findColorVariant() {
+        final OptionalInt number = getInteger(ATTRIBUTE);
+        return number.isPresent() ? Optional.of(new ColorVariant(number.getAsInt())) : Optional.empty();
+    }
+
+    /**
+     * @param owner names the stamp in the error
+     * @throws IllegalStateException when the data has no color variant
+     */
+    public ColorVariant colorVariantOf(final String owner) {
+        return findColorVariant().orElseThrow(() -> new IllegalStateException(
+            owner + " has no " + ATTRIBUTE + " in its data"
+        ));
     }
 
     public boolean areAvailable() {

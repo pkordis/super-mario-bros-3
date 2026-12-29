@@ -2,9 +2,7 @@ package house.x1337.app.smb3.game.object.level.block.animator;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
-import house.x1337.app.smb3.model.AnimationImageResource;
 import lombok.Getter;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -18,7 +16,5 @@ public final class NoteBlockAnimator extends BaseNoteBlockAnimator {
         NOTE_BLOCK_NO_REWARD,
         NOTE_BLOCK_WITH_REWARD
     );
-
-    @Value("classpath:/sprites/object/block/note/normal/frame_{0,3}.png")
-    private AnimationImageResource animationFrames;
+    private final String animationFramesPath = "classpath:/sprites/object/block/note/normal/{variant}/frame_{0,3}.png";
 }

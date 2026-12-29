@@ -19,6 +19,7 @@ import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.WoodBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -88,10 +89,11 @@ class WoodBlockBounceMotionManagerTest {
         // The animations are prototype beans; the bean factory hands out real ones built from the same arguments
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(eq(WoodBlockBounceAnimation.class), any(), any()))
+            .when(() -> StaticBeanFactory.getBean(eq(WoodBlockBounceAnimation.class), any(), any(), any()))
             .thenAnswer(invocation -> new WoodBlockBounceAnimation(
                 invocation.getArgument(1),
-                invocation.getArgument(2)
+                invocation.getArgument(2),
+                invocation.getArgument(3)
             ));
     }
 
@@ -108,7 +110,7 @@ class WoodBlockBounceMotionManagerTest {
         runtimeState.setTo(JUMPING);
 
         // Execute
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
 
         // Verify
         assertThat(position.getDX()).isCloseTo(-1.0, within(TOLERANCE));
@@ -124,7 +126,7 @@ class WoodBlockBounceMotionManagerTest {
         playerAt(BLOCK_LEFT + 14, -2.5, 0);
 
         // Execute
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, LEFT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, LEFT);
 
         // Verify
         assertThat(position.getDX()).isCloseTo(1.0, within(TOLERANCE));
@@ -135,7 +137,7 @@ class WoodBlockBounceMotionManagerTest {
     void theSideBumpMovesOnX() {
         // Prepare
         playerAt(BLOCK_LEFT - 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
         final Spatial sprite = rootNode.getChild(0);
         final int[] displacements = {0, 0, 4, 7, 9, 10, 10, 9, 7, 4, 0};
 
@@ -158,7 +160,7 @@ class WoodBlockBounceMotionManagerTest {
     void thePeakStrikesTheEnemiesInTheWay() {
         // Prepare
         playerAt(BLOCK_LEFT + 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, LEFT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, LEFT);
         final AxisAlignedBoundingBox struck = new AxisAlignedBoundingBox(
             BLOCK_LEFT - 10,
             BLOCK_TOP,
@@ -179,7 +181,7 @@ class WoodBlockBounceMotionManagerTest {
     void aPlayerStillAgainstItIsPushedAgain() {
         // Prepare
         playerAt(BLOCK_LEFT - 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
         for (int tick = 1; tick < BOUNCE_TICKS; tick++) {
             tick();
         }
@@ -200,7 +202,7 @@ class WoodBlockBounceMotionManagerTest {
     void aPlayerClearOfItIsLeftAlone() {
         // Prepare
         playerAt(BLOCK_LEFT - 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
         for (int tick = 1; tick < BOUNCE_TICKS; tick++) {
             tick();
         }
@@ -219,8 +221,8 @@ class WoodBlockBounceMotionManagerTest {
     void onlyABumpUpKnocks() {
         // Prepare
         final Coordinates beside = of(OFFSET.x() + 2, OFFSET.y());
-        manager.spawnBumpUp(gameEngine, OFFSET, animator);
-        manager.spawnSideBump(gameEngine, beside, animator, player, RIGHT);
+        manager.spawnBumpUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator);
+        manager.spawnSideBump(gameEngine, beside, ColorVariant.DEFAULT, animator, player, RIGHT);
 
         // Execute & Verify
         for (int tick = 1; tick <= BOUNCE_TICKS; tick++) {
@@ -238,11 +240,11 @@ class WoodBlockBounceMotionManagerTest {
     void aBumpingBlockDoesNotRestart() {
         // Prepare
         playerAt(BLOCK_LEFT - 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
         tick();
 
         // Execute
-        manager.spawnBumpUp(gameEngine, OFFSET, animator);
+        manager.spawnBumpUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator);
 
         // Verify
         assertThat(rootNode.getChildren()).as("One moving block").hasSize(1);
@@ -254,7 +256,7 @@ class WoodBlockBounceMotionManagerTest {
     void resetDropsTheBumps() {
         // Prepare
         playerAt(BLOCK_LEFT - 14, 0, 0);
-        manager.spawnSideBump(gameEngine, OFFSET, animator, player, RIGHT);
+        manager.spawnSideBump(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, player, RIGHT);
         tick();
 
         // Execute

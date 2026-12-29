@@ -11,6 +11,7 @@ import house.x1337.app.smb3.game.object.level.enemy.base.GroundWalkingEnemy;
 import house.x1337.app.smb3.game.object.level.enemy.drybones.animator.DryBonesAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -70,6 +71,7 @@ public final class DryBones implements GroundWalkingEnemy {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private DryBonesMode mode = NORMAL;
     private EnemyKnockMotion knockMotion;
@@ -94,6 +96,7 @@ public final class DryBones implements GroundWalkingEnemy {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data.getEnum(DryBonesMode.class, MODE_ATTRIBUTE).orElse(NORMAL);
     }
 
