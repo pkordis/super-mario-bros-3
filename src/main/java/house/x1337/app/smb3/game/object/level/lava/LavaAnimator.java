@@ -53,8 +53,16 @@ public final class LavaAnimator extends LevelSceneObjectAnimatorSingleTiled<Lava
     }
 
     @Override
-    protected int[] getFramePixels(final int frameIndex) {
-        return isPowerSwitchActive() ? stillFrame.getRgbData() : super.getFramePixels(frameIndex);
+    public AnimationImageResource framesOf(final LavaLevelObject lava) {
+        return animationFrames;
+    }
+
+    @Override
+    protected int[] getFramePixels(
+        final LavaLevelObject lava,
+        final int frameIndex
+    ) {
+        return isPowerSwitchActive() ? stillFrame.getRgbData() : super.getFramePixels(lava, frameIndex);
     }
 
     @Override

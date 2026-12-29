@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.animator.ParaGoombaAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.paragoomba.base.MiniGoombaDispensingCapable;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -50,6 +51,7 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private Geometry spriteGeometry;
     private GoombaMode mode = NORMAL;
@@ -81,6 +83,7 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(GoombaMode.class, MODE_ATTRIBUTE)
             .orElse(NORMAL);
@@ -260,7 +263,7 @@ public final class ParaGoomba extends MiniGoombaDispensingCapable {
             of(position.x() / TILE_SPRITE_SIZE, position.y() / TILE_SPRITE_SIZE)
         );
         goomba.configure(new LevelObjectData(
-            Map.of(MODE_ATTRIBUTE, mode.name())
+            Map.of(MODE_ATTRIBUTE, mode.name(), ColorVariant.ATTRIBUTE, colorVariant.number())
         ));
         goomba.replace(this, hitCooldownTicks);
         return goomba;

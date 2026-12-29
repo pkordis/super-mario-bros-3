@@ -84,7 +84,7 @@ class BlockSoundTest {
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getCollisionGrid()).thenReturn(collisionGrid);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);
-        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
+        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), any(), anyInt()))
             .thenReturn(new CompletableFuture<>());
 
         final ImageResource pressedImage = mock(ImageResource.class);

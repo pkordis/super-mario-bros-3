@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.util.List;
+import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
@@ -31,6 +32,7 @@ import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJE
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
+import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -194,6 +196,7 @@ class WorldMapNpcPalettePanelTest {
             .enemyType(type)
             .tiles(new Tile[][] {{NULL_TILE}})
             .renderingStarter(of(0, 0))
+            .data(Map.of(ATTRIBUTE, 0))
             .build();
     }
 }

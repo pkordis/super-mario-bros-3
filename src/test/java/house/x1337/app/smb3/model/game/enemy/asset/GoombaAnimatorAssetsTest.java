@@ -16,7 +16,7 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GoombaAnimatorAssetsTest {
-    private static final String FRAMES_CONTEXT = "sprites/enemy/goomba/normal/";
+    private static final String FRAMES_CONTEXT = "sprites/enemy/goomba/normal/0/";
     private static final String SQUISHED_FRAME_FILENAME = "goomba_squished.png";
     private static final int WALK_FRAME_COUNT = 2;
     private static final int FEET_ROW = TILE_SPRITE_SIZE - 1;

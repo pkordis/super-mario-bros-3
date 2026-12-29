@@ -19,6 +19,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
@@ -141,7 +142,13 @@ class NoteBlockRewardTest {
         noteBlock.onCollisionFromBelow(player);
 
         // Verify
-        verify(bounceManager, times(2)).spawnBounceUp(gameEngine, OFFSET, noteBlockAnimator, false);
+        verify(bounceManager, times(2)).spawnBounceUp(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            noteBlockAnimator,
+            false
+        );
         verify(leafManager, times(1)).spawn(leaf);
         verify(leaf, never()).dropOutOfTheBlockBelow();
         verify(player, times(2)).bounceOffBumpedBlock();
@@ -158,7 +165,14 @@ class NoteBlockRewardTest {
         noteBlock.onCollisionFromAbove(player);
 
         // Verify
-        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, noteBlockAnimator, player, false);
+        verify(bounceManager).spawnBounceDown(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            noteBlockAnimator,
+            player,
+            false
+        );
         verify(leaf).dropOutOfTheBlockBelow();
         verify(leafManager).spawn(leaf);
     }
@@ -245,7 +259,7 @@ class NoteBlockRewardTest {
         final Block fromAbove = noteBlock("COIN");
         final LevelScenePlayer player = player(false);
         when(collisionGrid.getBumpProbeY()).thenReturn(0);
-        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
+        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), any(), anyInt()))
             .thenReturn(new CompletableFuture<>());
 
         // Execute
@@ -253,7 +267,7 @@ class NoteBlockRewardTest {
         fromAbove.onCollisionFromAbove(player);
 
         // Verify
-        verify(coinRewardMotionManager, times(2)).spawnCoinReward(eq(gameEngine), any(), eq(OFFSET), eq(0));
+        verify(coinRewardMotionManager, times(2)).spawnCoinReward(eq(gameEngine), any(), eq(OFFSET), any(), eq(0));
     }
 
     @Test

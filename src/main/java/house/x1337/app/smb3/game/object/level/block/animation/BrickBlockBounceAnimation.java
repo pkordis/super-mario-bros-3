@@ -5,10 +5,9 @@ import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.base.BlockBounceAnimation;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
-
-import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 /**
  * Bounces a plain brick block that a small player hit from below, pausing the brick's shimmer
@@ -17,14 +16,17 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 @Getter
 @Prototype
 public final class BrickBlockBounceAnimation extends BlockBounceAnimation {
-    private static final String SPRITE_ASSET_PATH = "sprites/object/brick/plain/frame_0.png";
+    private static final String SPRITE_ASSET_PATH = "sprites/object/brick/plain/{variant}/frame_0.png";
 
+    private final ColorVariant colorVariant;
     private LevelSceneObjectAnimatorSingleTiled<?> animator;
 
     public BrickBlockBounceAnimation(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant colorVariant
     ) {
+        this.colorVariant = colorVariant;
         super(
             gameEngine,
             offset
@@ -39,7 +41,7 @@ public final class BrickBlockBounceAnimation extends BlockBounceAnimation {
 
     @Override
     protected Texture generateSpriteTexture(final GameEngine gameEngine) {
-        return loadTexture(gameEngine.getAssetManager(), resolveSpritePath(SPRITE_ASSET_PATH));
+        return loadTexture(gameEngine.getAssetManager(), colorVariant.pathOf(SPRITE_ASSET_PATH));
     }
 
 

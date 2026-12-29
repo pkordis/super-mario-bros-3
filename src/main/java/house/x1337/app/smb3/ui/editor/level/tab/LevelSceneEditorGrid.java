@@ -3,7 +3,6 @@ package house.x1337.app.smb3.ui.editor.level.tab;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.VirtualObjectType;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
-import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.MovingArea;
 import house.x1337.app.smb3.model.game.PixelArea;
@@ -36,16 +35,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SCALE;
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
-import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
-import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
-import static house.x1337.app.smb3.enumeration.TileType.OBJECT_INTERACTIVE_SINGLE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.LEVEL_COMPLETION_CARD;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.MARIO_SPAWN_POINT;
@@ -54,7 +48,6 @@ import static house.x1337.app.smb3.enumeration.VirtualObjectType.TOAD_SPAWN_POIN
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.awt.Color.BLACK;
-import static java.awt.image.BufferedImage.TYPE_INT_ARGB;
 import static java.awt.event.KeyEvent.VK_DOWN;
 import static java.awt.event.KeyEvent.VK_ESCAPE;
 import static java.awt.event.KeyEvent.VK_LEFT;
@@ -78,7 +71,7 @@ public class LevelSceneEditorGrid extends JPanel
     static final Color MOVING_AREA_COLOUR = new Color(255, 140, 0);
     static final Color MOVING_AREA_CORNER_COLOUR = new Color(255, 140, 0, 120);
 
-    private final Map<TileImageKey, BufferedImage> tileImageCache = new HashMap<>();
+    private final Map<Integer, BufferedImage> tileImageCache = new HashMap<>();
     private final LevelSceneEditorTab tab;
     private final SpawnPointSprite spawnPointSprite;
     private final EnemyImages enemyImages;
@@ -271,27 +264,9 @@ public class LevelSceneEditorGrid extends JPanel
         blockerFlash.stop();
     }
 
-    /**
-     * A tile shows its own stamp. In a fortress scene a level object's stamp is shown in its picture's fortress colours.
-     */
+    /** A tile shows its own stamp, as the palette does, whatever the scene's type. */
     private BufferedImage imageOf(final Tile tile) {
-        final boolean fortress = tab.getSceneType() == FORTRESS;
-        return tileImageCache.computeIfAbsent(new TileImageKey(tile.getId(), fortress), key -> {
-            if (!fortress || tile.getType() != OBJECT_INTERACTIVE_SINGLE) {
-                return tile.toImage();
-            }
-            final LevelObjectPictures pictures = getBean(LevelObjectPictures.class);
-            return Optional.ofNullable(pictures)
-                .flatMap(found -> found.inFortressColours(tile))
-                .map(this::toImage)
-                .orElseGet(tile::toImage);
-        });
-    }
-
-    private BufferedImage toImage(final int[] pixels) {
-        final BufferedImage image = new BufferedImage(TILE_SPRITE_SIZE, TILE_SPRITE_SIZE, TYPE_INT_ARGB);
-        image.setRGB(0, 0, TILE_SPRITE_SIZE, TILE_SPRITE_SIZE, pixels, 0, TILE_SPRITE_SIZE);
-        return image;
+        return tileImageCache.computeIfAbsent(tile.getId(), id -> tile.toImage());
     }
 
     private void drawTile(
@@ -311,11 +286,7 @@ public class LevelSceneEditorGrid extends JPanel
      * tile's current pixel data (used after a tile is classified and its {@code argbData} changes).
      */
     public void invalidateTile(final int tileId) {
-        tileImageCache.remove(new TileImageKey(tileId, false));
-        tileImageCache.remove(new TileImageKey(tileId, true));
-    }
-
-    private record TileImageKey(int tileId, boolean fortress) {
+        tileImageCache.remove(tileId);
     }
 
     /**

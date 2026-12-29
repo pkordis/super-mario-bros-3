@@ -9,9 +9,11 @@ import house.x1337.app.smb3.game.object.level.block.animator.SwitchBlockAnimator
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.event.PowerSwitchActivatedEvent;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
@@ -53,6 +55,8 @@ public class SwitchBlock implements AnimatableLevelObject {
      * every frame the player rests on the tile, so the press has to be idempotent.
      */
     private boolean pressed;
+    @Setter
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     /**
      * Presses the switch: retires it from the animator, drops its collision box and repaints the cell
@@ -72,6 +76,7 @@ public class SwitchBlock implements AnimatableLevelObject {
         switchBlockAnimator.unregisterAt(offset);
 
         final PressedSwitchBlock pressedSwitchBlock = getBean(PressedSwitchBlock.class, gameEngine, offset);
+        pressedSwitchBlock.setColorVariant(colorVariant);
         levelScenePlayer
             .getCollisionGrid()
             .placeLevelObjectAt(offset, pressedSwitchBlock);

@@ -28,6 +28,7 @@ import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
 import house.x1337.app.smb3.game.object.level.variant.LevelObjectVariantsAware;
 import house.x1337.app.smb3.model.game.collision.RampProfile;
 import house.x1337.app.smb3.ui.editor.component.browse.core.BrowseTableOwner;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.paint.PixelTool;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -186,6 +187,7 @@ class GameEnumHydratorTest {
 
     Stream<Class<?>> gameEnums() {
         return Stream.of(
+            BrowseTableOwner.Field.class,
             EnemyType.class,
             FadeProfile.class,
             FireworksFade.class,
@@ -195,21 +197,21 @@ class GameEnumHydratorTest {
             LevelObjectTypeMultiTiled.class,
             LevelObjectTypeSingleTiled.class,
             LevelSceneLayerType.class,
-            BrowseTableOwner.Field.class,
             MusicTrack.class,
-            PortalType.class,
             PiranhaPlantMode.class,
-            ScrollMode.class,
+            PixelTool.class,
+            PortalType.class,
             RampProfile.class,
+            ScrollMode.class,
             SoundEffect.class,
             TileType.class,
             ToadHouseType.class,
             VerticalScrollMode.class,
             VirtualLevelObjectType.class,
             VirtualObjectType.class,
+            WoodenPlatformBehaviour.class,
             WorldMapLayerType.class,
             WorldMapLevelFont.class,
-            WoodenPlatformBehaviour.class,
             WorldMapObjectTypeSingleTiled.class
         );
     }

@@ -1,10 +1,11 @@
 ## 21. Fortress sprites, lava and the fortress enemies (SMB3-127)
 
-- **Fortress versions** (`sprites/fortress/`, same relative paths as below `sprites/`): tiles rendered by the game's own
+- **Fortress versions**, color variant 1 since SMB3-135 (the `1/` subfolder beside each `0/` folder; until then
+  `sprites/fortress/`, same relative paths as below `sprites/`): tiles rendered by the game's own
   loader with tileset 2, its BG CHR pages and the fortress BG palette; sprites recoloured from the existing PNGs with
   `PalSet_Fort` sprite set 0 (prg027.asm:1499), each file's palette taken from its object attributes. The same
   renderer with plains settings reproduces the plains PNGs, apart from one stray `$38` pixel in the plains ? block
-  frames 1 and 2. What changes and why: `kb/fortress.md`, "The fortress sprites".
+  frames 1 and 2. What changes and why: `kb/fortress.md`, "The fortress sprites"; how variants are used: `kb/color-variants.md`.
 - **Lava** (`sprites/object/lava/lava_surface_1..4.png`): tile `$94` in the four CHR banks of the level's cycle
   (`$60`, `$62`, `$64`, `$66`), BG palette 4 group 2. The body (`$95`) is the same in every bank, so it is not
   animated.

@@ -1,6 +1,8 @@
 package house.x1337.app.smb3.util.converter;
 
 import house.x1337.app.smb3.enumeration.enemy.EnemyType;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.repository.EnemyRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -18,8 +20,11 @@ import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
+import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.ENEMY;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 
 /**
@@ -124,25 +129,34 @@ class EnemyConverterTest {
     void roundTripsCustomData() {
         // Prepare
         final EnemyStamp original = converter.toEnemy(record(1, 1, new int[] {1}, 0, 0));
-        original.setData(Map.of("speed", "fast", "colour", "red"));
+        original.setData(Map.of("speed", "fast", "colour", "red", ATTRIBUTE, 0));
 
         // Execute
         final EnemyRecord stored = converter.toEnemyRecord(original);
         final EnemyStamp restored = converter.toEnemy(stored);
 
         // Verify
-        assertThat(stored.getData()).containsOnly(entry("speed", "fast"), entry("colour", "red"));
-        assertThat(restored.getData()).containsOnly(entry("speed", "fast"), entry("colour", "red"));
+        assertThat(stored.getData()).containsOnly(
+            entry("speed", "fast"),
+            entry("colour", "red"),
+            entry(ATTRIBUTE, 0)
+        );
+        assertThat(restored.getData()).containsOnly(
+            entry("speed", "fast"),
+            entry("colour", "red"),
+            entry(ATTRIBUTE, 0)
+        );
         assertThat(restored.getData())
             .as("The stamp gets its own copy, not the document's map")
             .isNotSameAs(stored.getData());
     }
 
     @Test
-    @DisplayName("An enemy saved before custom data existed loads with empty data")
+    @DisplayName("A map NPC saved before custom data existed loads with empty data")
     void legacyRecordWithoutDataLoadsEmpty() {
         // Prepare - a document deserialized without a data field leaves it null
         final EnemyRecord legacy = record(1, 1, new int[] {1}, 0, 0);
+        legacy.setEnemyType(HAMMER_BRO);
         legacy.setData(null);
 
         // Execute
@@ -151,6 +165,34 @@ class EnemyConverterTest {
         // Verify
         assertThat(enemy.getData()).isNotNull().isEmpty();
         assertThat(converter.toEnemyRecord(enemy).getData()).isNotNull().isEmpty();
+    }
+
+    @Test
+    @DisplayName("A level scene enemy stored without a color variant cannot be read")
+    void aLevelSceneEnemyWithoutAVariantFails() {
+        // Prepare
+        final EnemyRecord record = record(1, 1, new int[] {1}, 0, 0);
+        record.setData(new HashMap<>());
+
+        // Execute & Verify
+        assertThatThrownBy(() -> converter.toEnemy(record))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining(ATTRIBUTE);
+    }
+
+    @Test
+    @DisplayName("A stored stamp's color variant is read from its data")
+    void theColorVariantIsRead() {
+        // Prepare
+        final EnemyRecord record = record(1, 1, new int[] {1}, 0, 0);
+        record.setData(new HashMap<>(Map.of(ATTRIBUTE, 7)));
+
+        // Execute
+        final EnemyStamp enemy = converter.toEnemy(record);
+
+        // Verify
+        assertThat(enemy.colorVariant()).isEqualTo(new ColorVariant(7));
+        assertThat(enemy.colorVariantKey()).isEqualTo(new ColorVariantKey(ENEMY, GOOMBA_NORMAL.name()));
     }
 
     // -------------------------------------------------------------------------
@@ -172,6 +214,7 @@ class EnemyConverterTest {
             .columns(columns)
             .tileIds(tileIds)
             .renderingStarter(of(starterColumn, starterRow))
+            .data(new HashMap<>(Map.of(ATTRIBUTE, 0)))
             .build();
     }
 

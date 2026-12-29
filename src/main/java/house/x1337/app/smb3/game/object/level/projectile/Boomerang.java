@@ -6,6 +6,7 @@ import house.x1337.app.smb3.enumeration.SoundEffect;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.enemy.brother.base.ThrowingBrotherFamilyEnemy;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -49,6 +50,7 @@ public final class Boomerang implements ThrownProjectile {
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final DimensionsPixels spritePixels = SPRITE_PIXELS;
     private final GameEngine gameEngine;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private FixedPointVelocity velocity;
     private Geometry spriteGeometry;
@@ -71,6 +73,7 @@ public final class Boomerang implements ThrownProjectile {
         final boolean towardsTheRight
     ) {
         this.thrower = thrower;
+        colorVariant = thrower.getColorVariant();
         position = thrower.figureTopLeft();
         velocity = new FixedPointVelocity(towardsTheRight ? THROW_X_SPEED : -THROW_X_SPEED, THROW_Y_VELOCITY);
         turnCount = towardsTheRight ? 1 : 0;

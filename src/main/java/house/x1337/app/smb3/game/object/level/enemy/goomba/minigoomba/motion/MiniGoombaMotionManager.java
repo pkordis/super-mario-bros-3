@@ -6,6 +6,7 @@ import house.x1337.app.smb3.game.object.level.ActiveLevelObjectMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.minigoomba.MiniGoomba;
 import house.x1337.app.smb3.game.object.level.reward.animation.ScorePopupAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
@@ -33,11 +34,14 @@ public final class MiniGoombaMotionManager implements ActiveLevelObjectMotionMan
     private final List<MiniGoomba> activeInstances = new ArrayList<>();
     private final List<ScorePopupAnimation> activeScorePopups = new ArrayList<>();
 
+    /** Drops a Mini-Goomba from {@code origin}, in {@code colorVariant}, the look of the enemy that drops it. */
     public void spawn(
         final GameEngine gameEngine,
-        final PixelPosition origin
+        final PixelPosition origin,
+        final ColorVariant colorVariant
     ) {
         final MiniGoomba miniGoomba = getBean(MiniGoomba.class, gameEngine);
+        miniGoomba.setColorVariant(colorVariant);
         miniGoomba.dropFrom(origin);
         miniGoomba.spawnIntoScene();
         activeInstances.add(miniGoomba);

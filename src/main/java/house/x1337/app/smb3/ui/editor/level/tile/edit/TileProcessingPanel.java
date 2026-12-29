@@ -3,6 +3,7 @@ package house.x1337.app.smb3.ui.editor.level.tile.edit;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.ui.tile.Tile;
+import house.x1337.app.smb3.ui.editor.level.tile.edit.paint.PixelTool;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.paint.TileColourPickerPanel;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.paint.TileToolsPanel;
 import jakarta.annotation.PostConstruct;
@@ -13,14 +14,16 @@ import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 
+import static house.x1337.app.smb3.ui.editor.level.tile.edit.paint.PixelTool.COLOR_ERASER;
+import static house.x1337.app.smb3.ui.editor.level.tile.edit.paint.PixelTool.PIXEL_DRAWER;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.EAST;
 import static java.awt.BorderLayout.WEST;
 
 /**
- * The tile's pixels with the Tools panel on their left and the Color Picker on their right. Either the color eraser
- * or one color is in use: picking a color turns the eraser off, and the eraser clears the color picked. The eraser
- * is in use when the panel opens.
+ * A tile's pixels, or a whole stamp's, with the Tools panel on their left and the Color Picker on their right. One tool
+ * is in use at a time, the eraser when the panel opens. Picking a color while the eraser is in use switches to the
+ * pixel drawer; the filler and the drawer keep the color picked when another tool is chosen.
  */
 @Prototype
 @Getter(AccessLevel.PACKAGE)
@@ -37,13 +40,22 @@ public final class TileProcessingPanel extends JPanel {
         add(toolsPanel, WEST);
         add(gridHolder, CENTER);
         add(colourPickerPanel, EAST);
-        toolsPanel.onEraser(this::useEraser);
+        toolsPanel.onTool(this::useTool);
         colourPickerPanel.onColour(this::useColour);
-        useEraser();
+        useTool(COLOR_ERASER);
     }
 
     public void loadTile(final Tile tile) {
         grid.loadTile(tile);
+    }
+
+    /** Shows a whole stamp's pixels, {@code width} by {@code height} of them, row by row, to edit. */
+    public void loadStamp(
+        final int[] pixels,
+        final int width,
+        final int height
+    ) {
+        grid.loadPixels(pixels, width, height);
     }
 
     public int[] getWorkingPixels() {
@@ -54,14 +66,15 @@ public final class TileProcessingPanel extends JPanel {
         grid.paintAt(pixel);
     }
 
-    private void useEraser() {
-        grid.useEraser();
-        toolsPanel.setEraserSelected(true);
-        colourPickerPanel.clearSelection();
+    private void useTool(final PixelTool tool) {
+        grid.useTool(tool);
+        toolsPanel.select(tool);
     }
 
     private void useColour(final Color colour) {
         grid.useColour(colour);
-        toolsPanel.setEraserSelected(false);
+        if (toolsPanel.selected() == COLOR_ERASER) {
+            useTool(PIXEL_DRAWER);
+        }
     }
 }

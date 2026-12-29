@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.Goomba;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -26,7 +27,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 /**
  * An invisible dispenser placed beside a side pipe's lip. On a steady pulse it sends a Goomba sliding out to the right,
  * from the cell left of its own, on three pulses in four and only while the player is on that side. It is never
- * deleted off screen. See kb/dynamic-entities.md, "Goomba pipe".
+ * deleted off-screen. See kb/dynamic-entities.md, "Goomba pipe".
  */
 @Data
 @Prototype
@@ -48,6 +49,7 @@ public final class GoombaPipe implements DispenserLevelObject {
     private GoombaMode mode = NORMAL;
     private PixelPosition position;
     private boolean spawnedIntoScene;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
     private int pulseTimer = FIRST_PULSE_TICKS;
     private int pulseInCycle;
 
@@ -61,6 +63,7 @@ public final class GoombaPipe implements DispenserLevelObject {
         mode = data
             .getEnum(GoombaMode.class, MODE_ATTRIBUTE)
             .orElse(NORMAL);
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
     }
 
     /** Counts down to the next pulse; the pulse is spent even when no Goomba comes out. */
@@ -90,6 +93,7 @@ public final class GoombaPipe implements DispenserLevelObject {
         }
         final Goomba goomba = getBean(Goomba.class, gameEngine, lip);
         goomba.setMode(mode);
+        goomba.setColorVariant(colorVariant);
         goomba.slideOutOfAPipe(start, true);
         getActiveObjectGrid().spawnEnemy(goomba);
     }

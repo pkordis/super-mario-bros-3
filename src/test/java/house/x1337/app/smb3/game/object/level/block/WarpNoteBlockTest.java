@@ -18,6 +18,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -88,7 +89,7 @@ class WarpNoteBlockTest {
         when(gameEngine.getSoundPlayer()).thenReturn(soundPlayer);
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);
-        when(warpNoteBlockAnimator.getCurrentFramePixels()).thenReturn(framePixels);
+        when(warpNoteBlockAnimator.getCurrentFramePixels(any())).thenReturn(framePixels);
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
             if (type == SoundPlayer.class) {
@@ -145,7 +146,13 @@ class WarpNoteBlockTest {
         final InOrder inOrder = inOrder(warpNoteBlockAnimator, bounceManager, player);
         inOrder.verify(warpNoteBlockAnimator).add(block);
         inOrder.verify(warpNoteBlockAnimator).writeTile(eq(dimensions), any(), eq(framePixels), eq(OFFSET), anyInt());
-        inOrder.verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, warpNoteBlockAnimator, true);
+        inOrder.verify(bounceManager).spawnBounceUp(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            warpNoteBlockAnimator,
+            true
+        );
         inOrder.verify(player).bounceOffBumpedBlock();
         assertThat(block.isHidden()).as("Hidden afterwards").isFalse();
         assertThat(block.isCollidable()).as("Solid afterwards").isTrue();
@@ -166,7 +173,13 @@ class WarpNoteBlockTest {
         final InOrder inOrder = inOrder(warpNoteBlockAnimator, bounceManager);
         inOrder.verify(warpNoteBlockAnimator).add(block);
         inOrder.verify(warpNoteBlockAnimator).writeTile(eq(dimensions), any(), eq(framePixels), eq(OFFSET), anyInt());
-        inOrder.verify(bounceManager).spawnBounceUp(gameEngine, OFFSET, warpNoteBlockAnimator, true);
+        inOrder.verify(bounceManager).spawnBounceUp(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            warpNoteBlockAnimator,
+            true
+        );
         verify(soundPlayer).play(BLOCK);
         verify(player).bounceOffBumpedBlock();
         assertThat(block.isHidden()).isFalse();
@@ -202,7 +215,7 @@ class WarpNoteBlockTest {
         // Verify
         assertThat(bumped).isFalse();
         assertThat(block.isHidden()).isTrue();
-        verify(bounceManager, never()).spawnBounceDown(any(), any(), any(), any(), anyBoolean());
+        verify(bounceManager, never()).spawnBounceDown(any(), any(), any(), any(), any(), anyBoolean());
         verifyNoInteractions(warpNoteBlockAnimator, soundPlayer);
     }
 
@@ -220,7 +233,14 @@ class WarpNoteBlockTest {
 
         // Verify
         verify(warpNoteBlockAnimator).add(block);
-        verify(bounceManager).spawnBounceDown(gameEngine, OFFSET, warpNoteBlockAnimator, player, true);
+        verify(bounceManager).spawnBounceDown(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            warpNoteBlockAnimator,
+            player,
+            true
+        );
         verify(soundPlayer, times(3)).play(BLOCK);
         assertNoReward();
     }

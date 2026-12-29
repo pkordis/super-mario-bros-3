@@ -1,8 +1,11 @@
 package house.x1337.app.smb3.ui.editor.level.enemy.edit;
 
 import house.x1337.app.smb3.annotation.Prototype;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.ui.editor.GameEditorWindow;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
+import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.level.enemy.create.EnemyTilesGridPanel;
 import house.x1337.app.smb3.ui.editor.level.enemy.create.EnemyTilesGridPanel.Tool;
 import jakarta.annotation.PostConstruct;
@@ -33,6 +36,8 @@ import static javax.swing.BorderFactory.createTitledBorder;
 public final class EditEnemyWindow extends JDialog {
     private final EnemyStampEditing enemyStampEditing = getBean(EnemyStampEditing.class);
     private final EnemyTilesGridPanel gridPanel = getBean(EnemyTilesGridPanel.class);
+    private final ColorVariantGuard colorVariantGuard = getBean(ColorVariantGuard.class);
+    private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final JLabel hint = new JLabel();
     private final EnemyStamp enemy;
     private int[][][] pixels;
@@ -88,6 +93,10 @@ public final class EditEnemyWindow extends JDialog {
         choice.add(renderingStarter);
         choice.add(pixelRemover);
         choice.add(hint);
+        final ColorVariant own = enemy.colorVariant();
+        variantCombo.offer(colorVariantGuard.variantsFor(enemy.colorVariantKey(), own), own);
+        choice.add(new JLabel("Color variant:"));
+        choice.add(variantCombo);
         return choice;
     }
 
@@ -108,7 +117,12 @@ public final class EditEnemyWindow extends JDialog {
     private JPanel buildFooter() {
         final JButton save = new JButton("Save");
         save.addActionListener(event -> {
-            if (enemyStampEditing.save(this, enemy, gridPanel.getRenderingStarter(), pixels)) {
+            final ColorVariant variant = enemy.hasColorVariants() ? variantCombo.getSelectedVariant() : null;
+            if (variant != null
+                && colorVariantGuard.refusesTaken(this, enemy.colorVariantKey(), variant, enemy.getId())) {
+                return;
+            }
+            if (enemyStampEditing.save(this, enemy, gridPanel.getRenderingStarter(), pixels, variant)) {
                 dispose();
             }
         });

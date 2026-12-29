@@ -14,11 +14,13 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.level.block.animator.BrickBlockAnimator;
 import house.x1337.app.smb3.game.object.level.block.motion.BrickBlockMotionManager;
 import house.x1337.app.smb3.game.object.level.block.motion.CoinRewardMotionManager;
+import house.x1337.app.smb3.game.object.level.reward.SuperLeaf;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -71,6 +73,7 @@ class CoinBrickTest {
     private final LevelObjectService levelObjectService = mock(LevelObjectService.class);
     private final StaticEnvironmentCollisionGrid collisionGrid = mock(StaticEnvironmentCollisionGrid.class);
     private final MultiCoinRun multiCoinRun = new MultiCoinRun();
+    private final SuperLeaf superLeaf = mock(SuperLeaf.class);
 
     private MockedStatic<StaticBeanFactory> staticBeanFactory;
     private GameEngine gameEngine;
@@ -85,16 +88,16 @@ class CoinBrickTest {
         when(gameEngine.getSoundPlayer()).thenAnswer(invocation -> StaticBeanFactory.getBean(SoundPlayer.class));
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);
-        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
+        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), any(), anyInt()))
             .thenReturn(new CompletableFuture<>());
-        when(brickBlockAnimator.getCurrentFramePixels()).thenReturn(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);
+        when(brickBlockAnimator.getCurrentFramePixels(any())).thenReturn(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);
         playerData = new PlayerData();
 
         final ImageResource emptyBlockImage = mock(ImageResource.class);
         when(emptyBlockImage.getRgbData()).thenReturn(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);
         final EmptyBlock emptyBlock = mock(EmptyBlock.class);
         when(emptyBlock.getImageResource()).thenReturn(emptyBlockImage);
-        when(levelObjectService.createEmptyBlock(any(), any())).thenReturn(emptyBlock);
+        when(levelObjectService.createEmptyBlock(any(), any(), any())).thenReturn(emptyBlock);
 
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
@@ -112,6 +115,9 @@ class CoinBrickTest {
             }
             if (type == MultiCoinRun.class) {
                 return multiCoinRun;
+            }
+            if (type == SuperLeaf.class) {
+                return superLeaf;
             }
             if (type == PowerSwitchTimeWindow.class) {
                 return new PowerSwitchTimeWindow();
@@ -140,8 +146,8 @@ class CoinBrickTest {
         // Verify
         assertThat(brick.getReward()).isEqualTo(COIN);
         assertThat(playerData.getCoins()).as("Coins").isEqualTo(1);
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
-        verify(brickBlockMotionManager, never()).spawnBounce(any(), any(), any());
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
+        verify(brickBlockMotionManager, never()).spawnBounce(any(), any(), any(), any());
     }
 
     @Test
@@ -157,14 +163,14 @@ class CoinBrickTest {
             tick(10);
         }
         final int coinsBeforeTheLast = playerData.getCoins();
-        verify(levelObjectService, never()).createEmptyBlock(any(), any());
+        verify(levelObjectService, never()).createEmptyBlock(any(), any(), any());
         brick.onCollisionFromBelow(player);
 
         // Verify
         assertThat(coinsBeforeTheLast).as("Coins after nine hits").isEqualTo(9);
         assertThat(playerData.getCoins()).as("Coins after ten hits").isEqualTo(10);
-        verify(brickBlockMotionManager, times(9)).spawnBounce(eq(gameEngine), eq(OFFSET), any());
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(brickBlockMotionManager, times(9)).spawnBounce(eq(gameEngine), eq(OFFSET), any(), any());
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
         verify(player, times(10)).bounceOffBumpedBlock();
     }
 
@@ -182,7 +188,7 @@ class CoinBrickTest {
 
         // Verify
         assertThat(playerData.getCoins()).as("Coins").isEqualTo(2);
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
     }
 
     @Test
@@ -198,8 +204,8 @@ class CoinBrickTest {
         brick.onCollisionFromBelow(player);
 
         // Verify
-        verify(levelObjectService, never()).createEmptyBlock(any(), any());
-        verify(brickBlockMotionManager, times(2)).spawnBounce(eq(gameEngine), eq(OFFSET), any());
+        verify(levelObjectService, never()).createEmptyBlock(any(), any(), any());
+        verify(brickBlockMotionManager, times(2)).spawnBounce(eq(gameEngine), eq(OFFSET), any(), any());
     }
 
     @Test
@@ -217,7 +223,7 @@ class CoinBrickTest {
         brick.onCollisionFromBelow(player);
 
         // Verify
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
     }
 
     @Test
@@ -234,8 +240,8 @@ class CoinBrickTest {
         first.onCollisionFromBelow(player);
 
         // Verify
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
-        verify(levelObjectService, never()).createEmptyBlock(gameEngine, OTHER_OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
+        verify(levelObjectService, never()).createEmptyBlock(gameEngine, OTHER_OFFSET, ColorVariant.DEFAULT);
         assertThat(multiCoinRun.isRunningFor(second)).as("The second brick's run").isTrue();
     }
 
@@ -253,7 +259,7 @@ class CoinBrickTest {
 
         // Verify
         assertThat(playerData.getCoins()).as("Coins").isEqualTo(1);
-        verify(brickBlockMotionManager, times(1)).spawnBounce(any(), any(), any());
+        verify(brickBlockMotionManager, times(1)).spawnBounce(any(), any(), any(), any());
     }
 
     @Test
@@ -272,8 +278,8 @@ class CoinBrickTest {
 
         // Verify
         assertThat(playerData.getCoins()).as("Coins").isEqualTo(3);
-        verify(brickBlockMotionManager, times(2)).spawnBounce(eq(gameEngine), eq(OFFSET), any());
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(brickBlockMotionManager, times(2)).spawnBounce(eq(gameEngine), eq(OFFSET), any(), any());
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
     }
 
     @ParameterizedTest
@@ -288,7 +294,7 @@ class CoinBrickTest {
 
         // Verify
         assertThat(brick.getNumberOfCoins()).isEqualTo(1);
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
     }
 
     @Test
@@ -314,7 +320,7 @@ class CoinBrickTest {
         // Verify
         assertThat(questionBlock.getNumberOfCoins()).as("Question block").isEqualTo(1);
         assertThat(leafBrick.getNumberOfCoins()).as("Leaf brick").isEqualTo(1);
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
     }
 
     @Test
@@ -330,7 +336,42 @@ class CoinBrickTest {
         assertThat(brick.isHidden()).as("Hidden").isFalse();
         assertThat(brick.isCollidable()).as("Solid").isTrue();
         verify(brickBlockAnimator).add(brick);
-        verify(levelObjectService, never()).createEmptyBlock(any(), any());
+        verify(levelObjectService, never()).createEmptyBlock(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("A coin brick in color variant 3 bounces, pops its coins and leaves its empty block in variant 3")
+    void theBlocksEffectsTakeItsVariant() {
+        // Prepare
+        final ColorVariant three = new ColorVariant(3);
+        final Block brick = coinBrick(Map.of("numberOfCoins", 2, ColorVariant.ATTRIBUTE, 3));
+        final LevelScenePlayer player = player();
+
+        // Execute
+        brick.onCollisionFromBelow(player);
+        tick(10);
+        brick.onCollisionFromBelow(player);
+
+        // Verify
+        assertThat(brick.getColorVariant()).isEqualTo(three);
+        verify(brickBlockMotionManager).spawnBounce(eq(gameEngine), eq(OFFSET), eq(three), any());
+        verify(coinRewardMotionManager, times(2))
+            .spawnCoinReward(eq(gameEngine), any(), eq(OFFSET), eq(three), anyInt());
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, three);
+    }
+
+    @Test
+    @DisplayName("A Super Leaf from a block in color variant 3 is drawn in variant 3")
+    void aDispensedLeafTakesTheBlocksVariant() {
+        // Prepare
+        final Block block = block("QUESTION_BLOCK", Map.of("reward", "SUPER_LEAF", ColorVariant.ATTRIBUTE, 3));
+        final LevelScenePlayer player = player();
+
+        // Execute
+        block.onCollisionFromBelow(player);
+
+        // Verify
+        verify(superLeaf).wear(new ColorVariant(3));
     }
 
     private void tick(final int ticks) {

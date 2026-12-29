@@ -1,13 +1,28 @@
 package house.x1337.app.smb3.model.game.levelobject;
 
+import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.MultiTileArea;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.OBJECT_STAMP;
 
 /** An {@link ObjectStamp}'s behavior: its shape, where a placement of it lies, and whether it can be used. */
 public sealed interface ObjectStampCapabilities permits ObjectStamp {
+    /** @throws IllegalStateException when the stamp's data has no color variant */
+    default ColorVariant colorVariant() {
+        final ObjectStamp stamp = (ObjectStamp) this;
+        return new LevelObjectData(stamp.getData()).colorVariantOf("Object " + stamp.getName());
+    }
+
+    default ColorVariantKey colorVariantKey() {
+        final LevelObjectTypeMultiTiled type = ((ObjectStamp) this).getObjectType();
+        return new ColorVariantKey(OBJECT_STAMP, type == null ? null : type.name());
+    }
     default int getRows() {
         final Tile[][] tiles = ((ObjectStamp) this).getTiles();
         return tiles == null ? 0 : tiles.length;

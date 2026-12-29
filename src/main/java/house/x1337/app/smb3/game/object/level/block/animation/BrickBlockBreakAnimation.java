@@ -6,7 +6,7 @@ import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
-import house.x1337.app.smb3.game.sprite.SpriteSetAware;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.WorldOffset;
@@ -19,7 +19,7 @@ import static house.x1337.app.smb3.GameConstants.Z_DEPTH_BRICK_BLOCK_FRAGMENT;
 
 @Getter
 @Prototype
-public final class BrickBlockBreakAnimation implements GameRenderer, SpriteSetAware {
+public final class BrickBlockBreakAnimation implements GameRenderer {
     private static final double UPPER_INITIAL_Y_VELOCITY = 5.0 / TILE_SPRITE_SIZE;
     private static final double LOWER_INITIAL_Y_VELOCITY = 2.0 / TILE_SPRITE_SIZE;
     private static final double GRAVITY_STEP = -1.0 / TILE_SPRITE_SIZE;
@@ -31,7 +31,7 @@ public final class BrickBlockBreakAnimation implements GameRenderer, SpriteSetAw
         16.0f / TILE_SPRITE_SIZE
     );
     private static final int FLIP_PERIOD = 4;
-    private static final String FRAGMENT_ASSET = "sprites/object/brick/plain/fragment.png";
+    private static final String FRAGMENT_ASSET = "sprites/object/brick/plain/{variant}/fragment.png";
     private final Coordinates offset;
 
     private final WorldOffset worldOffset;
@@ -75,7 +75,8 @@ public final class BrickBlockBreakAnimation implements GameRenderer, SpriteSetAw
 
     public BrickBlockBreakAnimation(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant colorVariant
     ) {
         this.offset = offset;
         this.worldOffset = WorldOffset.of(
@@ -98,7 +99,7 @@ public final class BrickBlockBreakAnimation implements GameRenderer, SpriteSetAw
         tick = 0;
         hiddenMask = 0;
 
-        final Texture texture = loadTexture(gameEngine.getAssetManager(), resolveSpritePath(FRAGMENT_ASSET));
+        final Texture texture = loadTexture(gameEngine.getAssetManager(), colorVariant.pathOf(FRAGMENT_ASSET));
         for (int i = 0; i < 4; i++) {
             fragmentGeometries[i] = fromTexture(
                 gameEngine.getAssetManager(),

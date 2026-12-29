@@ -17,8 +17,8 @@ import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BuzzyBeetleAnimatorAssetsTest {
-    private static final String FRAMES_CONTEXT = "sprites/enemy/buzzybeetle/normal/";
-    private static final String FORTRESS_FRAMES_CONTEXT = "sprites/fortress/enemy/buzzybeetle/normal/";
+    private static final String FRAMES_CONTEXT = "sprites/enemy/buzzybeetle/normal/0/";
+    private static final String VARIANT_1_FRAMES_CONTEXT = "sprites/enemy/buzzybeetle/normal/1/";
 
     @Test
     @DisplayName("The descriptor names the walk cycle, the shell, and the roll with the resting shell third")
@@ -51,9 +51,9 @@ class BuzzyBeetleAnimatorAssetsTest {
     }
 
     @Test
-    @DisplayName("Every frame is a single 16x16 tile, in the default and the fortress sprites")
+    @DisplayName("Every frame is a single 16x16 tile, in color variants 0 and 1")
     void everyFrameIsOneTile() throws IOException {
-        for (final String context : List.of(FRAMES_CONTEXT, FORTRESS_FRAMES_CONTEXT)) {
+        for (final String context : List.of(FRAMES_CONTEXT, VARIANT_1_FRAMES_CONTEXT)) {
             for (final String filename : filenames()) {
                 // Execute
                 final BufferedImage frame = readFrame(context + filename);

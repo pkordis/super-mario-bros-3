@@ -3,7 +3,9 @@ package house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa;
 import com.jme3.material.Material;
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopaparatroopa.animator.KoopaParaTroopaAnimator;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.WorldOffset;
 import house.x1337.app.smb3.model.game.enemy.asset.KoopaParaTroopaAnimatorAssets;
 import org.junit.jupiter.api.AfterEach;
@@ -214,12 +216,16 @@ class KoopaParaTroopaWingTest {
         final Texture[] up = {mock(Texture.class), mock(Texture.class)};
         final Texture[] down = {mock(Texture.class), mock(Texture.class)};
         final KoopaParaTroopaAnimator animator = new KoopaParaTroopaAnimator();
-        animator.getAssetsByMode().put(GREEN, new KoopaParaTroopaAnimatorAssets(new Texture[2], up, down));
+        animator.getAssetsByLook().put(
+            new EnemyLook(GREEN, ColorVariant.DEFAULT),
+            new KoopaParaTroopaAnimatorAssets(new Texture[2], up, down)
+        );
         final Material material = mock(Material.class);
         final Geometry wingGeometry = mock(Geometry.class);
         when(wingGeometry.getMaterial()).thenReturn(material);
         final KoopaParaTroopa paratroopa = mock(KoopaParaTroopa.class);
         when(paratroopa.getMode()).thenReturn(GREEN);
+        when(paratroopa.getColorVariant()).thenReturn(ColorVariant.DEFAULT);
         when(paratroopa.getWingGeometry()).thenReturn(wingGeometry);
         when(paratroopa.isWingUp()).thenReturn(true);
 

@@ -5,12 +5,12 @@ import house.x1337.app.smb3.converter.AnimationImageResourceConverter;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.springframework.beans.factory.annotation.Value;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.NOTE_BLOCK_WARP;
@@ -23,7 +23,7 @@ class WarpNoteBlockAnimatorTest {
     private AnimationImageResource plainFrames;
 
     @BeforeEach
-    void prepare() throws NoSuchFieldException {
+    void prepare() {
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(PowerSwitchTimeWindow.class))
@@ -31,8 +31,8 @@ class WarpNoteBlockAnimatorTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(ImageResource.class))
             .thenAnswer(invocation -> new ImageResource());
-        warpFrames = frames(WarpNoteBlockAnimator.class);
-        plainFrames = frames(NoteBlockAnimator.class);
+        warpFrames = frames(new WarpNoteBlockAnimator().getAnimationFramesPath());
+        plainFrames = frames(new NoteBlockAnimator().getAnimationFramesPath());
     }
 
     @AfterEach
@@ -61,11 +61,7 @@ class WarpNoteBlockAnimatorTest {
         }
     }
 
-    private AnimationImageResource frames(final Class<?> animatorType) throws NoSuchFieldException {
-        final String framesPath = animatorType
-            .getDeclaredField("animationFrames")
-            .getAnnotation(Value.class)
-            .value();
-        return new AnimationImageResourceConverter().convert(framesPath);
+    private AnimationImageResource frames(final String framesPath) {
+        return new AnimationImageResourceConverter().convert(ColorVariant.DEFAULT.pathOf(framesPath));
     }
 }

@@ -4,10 +4,12 @@
 A Tiles palette tile can become an enemy, an object or a map NPC, built from the tile's own pixels instead of a PNG.
 
 - **The menu** (`TileContextMenu`, below Edit and Replace With...): a level scene tile offers **Create Enemy from
-  Tile...** and **Create Object from Tile...**, a world map tile **Create NPC from Tile...**. Only from the palettes,
+  Tile...** and **Create Object from Tile...**, a world map tile **Create NPC from Tile...**. A level object tile
+  (`OBJECT_INTERACTIVE_SINGLE`) also offers **Create Variant...** (`kb/color-variants.md`, "Create Variant"). Only from the palettes,
   not from a tile on the grid.
 - **The window** is the one Create from Image opens (`CreateEnemyFromImageWindow` with the tile's context, or
-  `CreateObjectFromImageWindow`), given `tile.toImage()`. The part tile it stores is the source tile itself, found by
+  `CreateObjectFromImageWindow`), given `tile.toImage()`. A level scene stamp gets its color variant from the
+  window's drop-down (`kb/color-variants.md`). The part tile it stores is the source tile itself, found by
   its pixels (`TileService.createEnemyPartTiles`). `whenCreated` hands the saved stamp to `TileStampCreation`.
 - **Once saved** (`TileStampCreation.standFor`):
   - the tile record keeps the stamp: `Tile.replacedByEnemyStampId` or `replacedByObjectStampId`

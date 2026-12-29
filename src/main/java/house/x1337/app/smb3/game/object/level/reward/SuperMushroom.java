@@ -17,15 +17,14 @@ import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
 import house.x1337.app.smb3.game.object.level.water.WaterContact;
 import house.x1337.app.smb3.game.object.level.water.WaterDetectingObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
-import house.x1337.app.smb3.model.EnumeratedImageResource;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.OptionalDouble;
 
@@ -89,8 +88,6 @@ public final class SuperMushroom
     private static final int BLOCK_BUMP_Y_VELOCITY = -48;
     private static final int SPRITE_SIZE_PIXELS = TILE_SPRITE_SIZE;
 
-    @Value("house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource")
-    private EnumeratedImageResource<SuperMushroomImageResource> rewardImages;
 
     private final PowerUpCollectProtection collectProtection = new PowerUpCollectProtection();
     private final WaterContact waterContact = new WaterContact();
@@ -99,6 +96,7 @@ public final class SuperMushroom
 
     private LevelObjectType type;
     private SuperMushroomImageResource imageResourceType;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
     private Reward rewardType;
 
     private Dimensions spriteDimensions;
@@ -303,7 +301,7 @@ public final class SuperMushroom
 
     @Override
     public ImageResource getImageResource() {
-        return rewardImages.select(imageResourceType);
+        return inColorVariant(imageResourceType.getPath());
     }
 
     /**

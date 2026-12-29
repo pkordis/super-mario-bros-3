@@ -16,6 +16,7 @@ import house.x1337.app.smb3.game.object.level.enemy.placement.EnemySpawner;
 import house.x1337.app.smb3.game.object.level.reward.motion.StarmanMotionManager;
 import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
@@ -287,8 +288,7 @@ class StarmanTest {
 
     private Starman star() {
         final Starman star = new Starman(gameEngine, BLOCK);
-        star.setImageResource(image());
-        star.setRedImageResource(image());
+        givenThePictures();
         star.init();
         manager.spawn(star);
         return star;
@@ -323,5 +323,11 @@ class StarmanTest {
 
     private boolean isSolid(final int column, final int row) {
         return row == FLOOR_ROW || row == ceilingRow || column == wallColumn && row < FLOOR_ROW;
+    }
+
+    private void givenThePictures() {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenAnswer(invocation -> image());
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

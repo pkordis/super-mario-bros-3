@@ -33,46 +33,28 @@ Roto-Disc and Dry Bones. The boss, Boom Boom, came with SMB3-131 (`kb/boom-boom.
 
 ### The port
 
-- A sprite's fortress version is the PNG with the same path below `sprites/fortress/` as the default one has below
-  `sprites/` (`FortressSpritePath`). 106 PNGs are there, rendered from the game's data (tiles) or recoloured with the
-  fortress palettes (sprites); the export scripts were scratch work outside the repository.
-- `SpriteSet` (a singleton) says whether the run uses the fortress sprites. `GameEngine.buildLevel` selects it when a
-  run starts (not when it is carried through a pipe): fortress when the scene is `FORTRESS` or the World Map Level's
-  type is `FORTRESS` (`WorldMapRun.isFortress`, passed by `WorldMapTesterSession` as
-  `GameEngine.fortressLevel`). The selection holds through every scene the run goes on to.
-- Pictures injected as `ImageResource`s (blocks, coins, rewards, scores): `ImageResourceConverter` attaches the
-  fortress version as `ImageResource.fortressVersion`, and `getRgbData()` / `asTexture()` hand it out while the
-  fortress set is selected.
-- Textures loaded through jME (enemies, the boomerang, the Mini-Goomba): the animator resolves the path through
-  `SpriteSetAware.resolveSpritePath`. Those animators drop their loaded sprites when the set changes.
-- The block bounces and the brick break load their picture by path too, so `BlockBounceAnimation` (the brick, wood
-  block and note block bounces) and `BrickBlockBreakAnimation` (the fragments) are `SpriteSetAware` and resolve it
-  the same way. Before, a fortress run showed the plains brick, wood block and warp note block while they bounced,
-  and plains fragments.
-- The TIME-UP picture (`TimeUpOverlayState`) reloads its texture whenever the sprite set's path for it changes.
-- **Level object tiles are drawn from the extracted sprites, never from the author's pixels.** Each
+- **Since SMB3-135 the scene type changes nothing in how a scene looks**, in the game or on the editor grid: the
+  `SpriteSet` / `FortressSpritePath` machinery, `ImageResource.fortressVersion`, `GameEngine.fortressLevel` and the
+  grid's fortress recolor are gone. The designer picks every look by placing the stamp of a color variant; see
+  `kb/color-variants.md`.
+- The fortress sprites are color variant 1: each former `sprites/fortress/<path>` file is now the `1/` subfolder of
+  its default folder (`sprites/enemy/goomba/normal/1/goomba_left.png`), and the files a fortress set lacked (because
+  they looked the same) were copied from the default, `assets.json` included. 158 files moved and 27 were copied.
+  They were rendered from the game's data (tiles) or recolored with the fortress palettes (sprites).
+- A fortress scene keeps its look by using variant 1 stamps (made with Create Variant). Making them for the existing
+  fortress scenes is left to the designer.
+- **Level object tiles are drawn from the extracted sprites in the game, never from the author's pixels.** Each
   `LevelObjectTypeSingleTiled` with a sprite names it in `picture` (game-enum JSON): the blocks (brick, ?, note, warp
   note, wood, P-Switch, pressed P-Switch, empty), the coin and the rewards. `LevelObjectPictures` resolves a tile of
-  type `OBJECT_INTERACTIVE_SINGLE` through its level object record to that picture, in the default or fortress
-  colours, and is used:
-  - by the game's layer bake (`GameEngineRenderer.bakeLayerGeometry`), in the run's `SpriteSet`. `GameEngine.buildLevel`
-    selects the set before it bakes the layers;
-  - by `LevelObjectRecordCapabilities.toLevelObject` and `ImageResourceLoader.loadForLevelObjectType`, so a block's own
-    picture (the empty block baked after a ? block is hit, its bounce) is the sprite and follows the set;
-  - by the editor grid (`LevelSceneEditorGrid.imageOf`) only for its colours: the grid shows each tile's own stamp,
-    marks and all. In a `FORTRESS` scene a level object's stamp is recoloured with its picture's fortress change
-    (`LevelObjectPictures.inFortressColours`: every colour the default picture has where the fortress one differs is
-    swapped the same way; other colours, such as a coin-count mark's white, stay). The Save Scene window repaints the
-    grid after a change of type. The palette buttons keep the tiles' own pictures.
-  A picture smaller than a tile (the Super Leaf, 16 x 14) stands on the tile's bottom edge, centred. The stored
-  tiles stay in the database, classified as before; in the game only their pixels go unused for these types.
+  type `OBJECT_INTERACTIVE_SINGLE` through its level object record to that picture in the record's color variant.
+  A picture smaller than a tile (the Super Leaf, 16 x 14) stands on the tile's bottom edge, centred. The editor grid
+  shows each tile's own stamp.
 - Every other tile (terrain, pipes, decorations, the lava) is the author's: a fortress scene is built from fortress
   tiles there.
-- The empty block, `sprites/object/block/empty/frame_0.png` and its fortress version, is `TILEA_BLOCKEMPTY` `$5F`
+- The empty block, `sprites/object/block/empty/0/frame_0.png` and its variant 1 (`1/frame_0.png`), is `TILEA_BLOCKEMPTY` `$5F`
   rendered by `dev-toolbox/level/export_block_tile.py` with the BG pages and palettes of 1-1 and 1-F (the same
   renderer reproduces the ? block and wood block PNGs exactly, `--check`). In the fortress its black turns `$07`, as
   the ? block's, since both sit in BG palette group 1 (`$40-$7F`).
-
 ## Lava
 
 ### What the original does [research]

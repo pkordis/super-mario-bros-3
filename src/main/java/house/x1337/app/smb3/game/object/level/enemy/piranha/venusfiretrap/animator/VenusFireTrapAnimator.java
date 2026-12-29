@@ -3,8 +3,8 @@ package house.x1337.app.smb3.game.object.level.enemy.piranha.venusfiretrap.anima
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.animator.PiranhaPlantFamilyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.venusfiretrap.VenusFireTrap;
 import house.x1337.app.smb3.model.game.enemy.asset.VenusFireTrapAnimatorAssets;
@@ -29,7 +29,7 @@ public final class VenusFireTrapAnimator
         PiranhaPlantFamilyAnimator<VenusFireTrapAnimatorAssets, VenusFireTrap> {
     private final String framesPath = "piranha/venus";
     private final Class<VenusFireTrapAnimatorAssets> assetsType = VenusFireTrapAnimatorAssets.class;
-    private final Map<EnemyMode, VenusFireTrapAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, VenusFireTrapAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final VenusFireTrap venusFireTrap) {

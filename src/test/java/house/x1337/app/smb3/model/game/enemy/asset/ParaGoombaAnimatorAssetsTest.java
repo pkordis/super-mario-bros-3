@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 8x16 wing.
  */
 class ParaGoombaAnimatorAssetsTest {
-    private static final String FRAMES_CONTEXT_TEMPLATE = "sprites/enemy/paragoomba/%s/";
+    private static final String FRAMES_CONTEXT_TEMPLATE = "sprites/enemy/paragoomba/%s/0/";
     private static final int WALK_FRAME_COUNT = 2;
     private static final int WING_WIDTH = TILE_SPRITE_SIZE / 2;
 

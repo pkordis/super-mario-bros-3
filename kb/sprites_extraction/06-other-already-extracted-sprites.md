@@ -1,6 +1,9 @@
 <!-- Sprite Extraction — Knowledge Base -->
 ## 6. Other already-extracted sprites (index)
 
+The sprites of objects with color variants sit in a variant subfolder of the folder named here, `0/` for the default
+look (e.g. `sprites/object/block/question/0/frame_0.png`); see `kb/color-variants.md`, "Variant sprites".
+
 | Sprite              | Resource path                                         | Source CHR / notes                    |
 |---------------------|-------------------------------------------------------|---------------------------------------|
 | Question block      | `sprites/object/block/question/frame_0..3.png`        | 4-frame animation                     |

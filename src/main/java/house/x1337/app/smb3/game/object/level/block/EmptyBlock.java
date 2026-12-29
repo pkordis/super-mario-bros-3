@@ -48,7 +48,7 @@ public class EmptyBlock implements LevelObject {
      * @param gameEngine the game engine
      */
     public void triggerBounce(final GameEngine gameEngine) {
-        motionManager.spawnBounce(gameEngine, offset);
+        motionManager.spawnBounce(gameEngine, offset, imageResource);
         bounced = true;
     }
 }

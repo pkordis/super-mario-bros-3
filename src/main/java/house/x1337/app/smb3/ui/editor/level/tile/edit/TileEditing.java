@@ -108,6 +108,23 @@ public class TileEditing {
     }
 
     /**
+     * As {@link #save(Component, Tile, TileChanges)}, storing {@code ownLevelObject}, the tile's own level object as
+     * edited, once the layer move is confirmed; {@code null} stores none.
+     */
+    public boolean save(
+        final Component parent,
+        final Tile tile,
+        final TileChanges changes,
+        final LevelObjectRecord ownLevelObject
+    ) {
+        return save(parent, tile, changes, () -> {
+            if (ownLevelObject != null) {
+                levelObjectService.upsert(ownLevelObject);
+            }
+        });
+    }
+
+    /**
      * Links {@code tile} to a level object, to a new one made from a changed level object, or to none. A linked tile
      * takes the type of the level object's own tile and keeps its own description; linked to another tile's object,
      * it is merged into that tile.

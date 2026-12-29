@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.enemy.edit;
 
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.EnemyStampService;
@@ -109,7 +110,7 @@ class EnemyStampEditingTest {
         final int[][][] pixels = editing.editablePixelsOf(redTroopa);
 
         // Execute
-        final boolean saved = editing.save(parent, redTroopa, of(0, 0), pixels);
+        final boolean saved = editing.save(parent, redTroopa, of(0, 0), pixels, ColorVariant.DEFAULT);
 
         // Verify
         assertThat(saved).isTrue();
@@ -117,7 +118,7 @@ class EnemyStampEditingTest {
         assertThat(edited).isNotSameAs(redTroopa);
         assertThat(edited.getRenderingStarter()).isEqualTo(of(0, 0));
         assertThat(edited.getId()).isEqualTo("red");
-        assertThat(edited.getData()).containsEntry("speed", "slow");
+        assertThat(edited.getData()).containsEntry("speed", "slow").containsEntry(ColorVariant.ATTRIBUTE, 0);
         verify(enemyStampPalettes).addEnemy(edited);
         verify(grid).repaint();
         verify(tileService, never()).updateTile(any());
@@ -132,7 +133,7 @@ class EnemyStampEditingTest {
         pixels[1][0][5] = 0;
 
         // Execute
-        final boolean saved = editing.save(parent, redTroopa, of(0, 1), pixels);
+        final boolean saved = editing.save(parent, redTroopa, of(0, 1), pixels, ColorVariant.DEFAULT);
 
         // Verify
         assertThat(saved).isTrue();
@@ -155,7 +156,7 @@ class EnemyStampEditingTest {
         when(enemyWindows.confirmSharedParts(any(), anyString())).thenReturn(false);
 
         // Execute
-        final boolean saved = editing.save(parent, redTroopa, of(0, 0), pixels);
+        final boolean saved = editing.save(parent, redTroopa, of(0, 0), pixels, ColorVariant.DEFAULT);
 
         // Verify
         assertThat(saved).isFalse();
@@ -174,13 +175,24 @@ class EnemyStampEditingTest {
         when(enemyWindows.confirmSharedParts(any(), anyString())).thenReturn(true);
 
         // Execute
-        final boolean saved = editing.save(parent, redTroopa, of(0, 1), pixels);
+        final boolean saved = editing.save(parent, redTroopa, of(0, 1), pixels, ColorVariant.DEFAULT);
 
         // Verify
         assertThat(saved).isTrue();
         assertThat(head.getArgbData()[0]).isZero();
         verify(tileService).updateTile(head);
         verify(enemyStampPalettes).addEnemy(greenTroopa);
+    }
+
+    @Test
+    @DisplayName("A new color variant is saved in the stamp's data")
+    void aNewColorVariantIsSaved() {
+        // Execute
+        editing.save(parent, redTroopa, of(0, 1), editing.editablePixelsOf(redTroopa), new ColorVariant(3));
+
+        // Verify
+        assertThat(upserted().colorVariant()).isEqualTo(new ColorVariant(3));
+        assertThat(redTroopa.getData()).as("The stored stamp is untouched").doesNotContainKey(ColorVariant.ATTRIBUTE);
     }
 
     @Test

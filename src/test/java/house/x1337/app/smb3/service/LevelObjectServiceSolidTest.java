@@ -3,6 +3,7 @@ package house.x1337.app.smb3.service;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.LevelObjectRepository;
@@ -94,13 +95,22 @@ class LevelObjectServiceSolidTest {
 
     private Tile tileOf(final LevelObjectTypeSingleTiled type, final Map<String, Object> data) {
         final Tile tile = plainTile(OBJECT_INTERACTIVE_SINGLE);
-        records.add(LevelObjectRecord.builder().id(tile.getId()).type(type.name()).data(new HashMap<>(data)).build());
+        records.add(LevelObjectRecord.builder()
+            .id(tile.getId())
+            .type(type.name())
+            .colorVariant(0)
+            .data(new HashMap<>(data))
+            .build());
         return tile;
     }
 
     private Tile tileOf(final LevelObjectTypeMultiTiled type, final TileType tileType) {
         final Tile tile = plainTile(tileType);
-        records.add(LevelObjectRecord.builder().id(tile.getId()).type(type.name()).build());
+        records.add(LevelObjectRecord.builder()
+            .id(tile.getId())
+            .type(type.name())
+            .colorVariant(0)
+            .build());
         return tile;
     }
 

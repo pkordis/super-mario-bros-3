@@ -21,8 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PiranhaPlantAnimatorAssetsTest {
     private static final List<String> CONTEXTS = List.of(
-        "sprites/enemy/piranha/plant/green/",
-        "sprites/enemy/piranha/plant/red/"
+        "sprites/enemy/piranha/plant/green/0/",
+        "sprites/enemy/piranha/plant/red/0/"
     );
     private static final List<String> FILES = List.of(
         "piranha_plant_head_1.png",

@@ -1,42 +1,58 @@
 package house.x1337.app.smb3.ui.editor.level.tile.edit.paint;
 
-import lombok.Getter;
-
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
+import java.awt.Component;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Consumer;
 
+import static java.util.Comparator.comparingInt;
 import static javax.swing.BorderFactory.createEtchedBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 
-/** The pixel tools of the tile editor. For now only the color eraser. */
+/** The pixel tools of the tile editor, one button each, of which exactly one is pressed. */
 public final class TileToolsPanel extends JPanel {
-    @Getter
-    private final JToggleButton eraserButton = new JToggleButton("Colour Eraser");
-    private Runnable onEraser = () -> { };
+    private final Map<PixelTool, JToggleButton> buttons = new EnumMap<>(PixelTool.class);
+    private Consumer<PixelTool> onTool = tool -> { };
 
     public TileToolsPanel() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(createTitledBorder(createEtchedBorder(), "Tools"));
-        eraserButton.setToolTipText("Click a pixel to clear it and every touching pixel of its colour");
-        eraserButton.addActionListener(event -> {
-            // The eraser stays on until a color is picked: a second click does not turn it off
-            eraserButton.setSelected(true);
-            onEraser.run();
+        final ButtonGroup group = new ButtonGroup();
+        Arrays.stream(PixelTool.values()).sorted(comparingInt(PixelTool::getPosition)).forEach(tool -> {
+            final JToggleButton button = new JToggleButton(tool.getLabel());
+            button.setToolTipText(tool.getToolTip());
+            button.setAlignmentX(Component.LEFT_ALIGNMENT);
+            button.addActionListener(event -> onTool.accept(tool));
+            group.add(button);
+            buttons.put(tool, button);
+            add(button);
         });
-        add(eraserButton);
     }
 
-    public void onEraser(final Runnable listener) {
-        onEraser = listener;
+    public void onTool(final Consumer<PixelTool> listener) {
+        onTool = listener;
     }
 
-    public void setEraserSelected(final boolean selected) {
-        eraserButton.setSelected(selected);
+    /** Presses the tool's button, without telling the listener. */
+    public void select(final PixelTool tool) {
+        buttons.get(tool).setSelected(true);
     }
 
-    public boolean isEraserSelected() {
-        return eraserButton.isSelected();
+    /** @return the tool pressed */
+    public PixelTool selected() {
+        return buttons.entrySet().stream()
+            .filter(entry -> entry.getValue().isSelected())
+            .map(Map.Entry::getKey)
+            .findFirst()
+            .orElseThrow();
     }
 
+    public JToggleButton buttonOf(final PixelTool tool) {
+        return buttons.get(tool);
+    }
 }

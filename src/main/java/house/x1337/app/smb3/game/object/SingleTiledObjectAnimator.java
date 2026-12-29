@@ -2,7 +2,6 @@ package house.x1337.app.smb3.game.object;
 
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Image;
-import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import lombok.Getter;
@@ -21,7 +20,7 @@ import static lombok.AccessLevel.PROTECTED;
 /**
  * Plays one looping animation on a population of single-tiled objects by painting each frame into the cell of the
  * baked layer texture that holds the object. Subclasses say which layer geometry an object is painted into, and
- * define the frames and the ticks each frame shows for.
+ * define the frames of an object and the ticks each frame shows for.
  */
 public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledObject> implements Animator {
     @Getter(PROTECTED)
@@ -38,7 +37,7 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
     protected abstract boolean isPaintable();
     protected abstract boolean supports(A object);
     protected abstract int getTicksPerFrame();
-    public abstract AnimationImageResource getAnimationFrames();
+    public abstract AnimationImageResource framesOf(A object);
 
     public void add(final A object) {
         if (supports(object)) {
@@ -54,7 +53,7 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
         if (tick % getTicksPerFrame() != 0) {
             return;
         }
-        final int nextFrame = (currentFrame + 1) % getAnimationFrames().number();
+        final int nextFrame = (currentFrame + 1) % framesOf(animatableObjects.getFirst()).number();
         paintFrame(nextFrame);
         currentFrame = nextFrame;
     }
@@ -97,12 +96,15 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
         }
     }
 
-    protected int[] getFramePixels(final int frameIndex) {
-        return getAnimationFrames().getFrameRgbData(frameIndex);
+    protected int[] getFramePixels(
+        final A object,
+        final int frameIndex
+    ) {
+        return framesOf(object).getFrameRgbData(frameIndex);
     }
 
-    public int[] getCurrentFramePixels() {
-        return getFramePixels(currentFrame);
+    public int[] getCurrentFramePixels(final A object) {
+        return getFramePixels(object, currentFrame);
     }
 
     protected void repaintCurrentFrame() {
@@ -138,7 +140,6 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
     }
 
     private void paintFrame(final int frameIndex) {
-        final int[] pixels = getFramePixels(frameIndex);
         final int imageWidth = columns * TILE_SPRITE_SIZE;
         final Set<Image> paintedImages = newSetFromMap(new IdentityHashMap<>());
         for (final A object : animatableObjects) {
@@ -148,7 +149,7 @@ public abstract class SingleTiledObjectAnimator<A extends AnimatableSingleTiledO
                 continue;
             }
             final Image image = (geometry.getMaterial().getTextureParam("ColorMap").getTextureValue()).getImage();
-            writeTile(image.getData(0), rows, imageWidth, pixels, object.getOffset());
+            writeTile(image.getData(0), rows, imageWidth, getFramePixels(object, frameIndex), object.getOffset());
             paintedImages.add(image);
         }
         paintedImages.forEach(Image::setUpdateNeeded);

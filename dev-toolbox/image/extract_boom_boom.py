@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Extract Boom Boom's frames, the ? ball and the explosion star from the original game's CHR banks, in the plain and
-the fortress sprite palettes, into the project's sprite folders. The squashed frame is also made in each of the four sprite
+the fortress sprite palettes, into the project's sprite folders: color variant 0 (the `0/` subfolder) and color variant 1
+(the `1/` subfolder). The squashed frame is also made in each of the four sprite
 palettes, for the flashing before the explosion.
 
 Boom Boom is 32x32: a 16x32 body two 8x16 sprites wide, its right column the left one mirrored, drawn 8 pixels in,
@@ -43,10 +44,10 @@ ARM_DROP_RIGHT = [16, 16, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 8, 16, 16, 8, 16
 FRAMES = len(ARM_LEFT)
 SQUASHED_FRAME = 8
 
-# Sprite palettes 0-3, plain levels and fortresses
+# Sprite palettes 0-3 by color variant folder: plain levels (variant 0) and fortresses (variant 1)
 PALETTES = {
-    "": [(0x16, 0x36, 0x0F), (0x0F, 0x30, 0x16), (0x0F, 0x30, 0x2A), (0x0F, 0x36, 0x27)],
-    "fortress": [(0x16, 0x27, 0x0C), (0x06, 0x30, 0x16), (0x0F, 0x30, 0x2C), (0x07, 0x36, 0x27)],
+    "0": [(0x16, 0x36, 0x0F), (0x0F, 0x30, 0x16), (0x0F, 0x30, 0x2A), (0x0F, 0x36, 0x27)],
+    "1": [(0x16, 0x27, 0x0C), (0x06, 0x30, 0x16), (0x0F, 0x30, 0x2C), (0x07, 0x36, 0x27)],
 }
 
 
@@ -91,18 +92,17 @@ def save(pixels: list[list[int]], colours: tuple[int, int, int], path: Path) -> 
 def main() -> None:
     banks = {number: Image.open(DASM / "CHR" / f"chr{number:03d}.pcx") for number in (4, 19, 51, 77)}
     for folder, palettes in PALETTES.items():
-        root = SPRITES / folder if folder else SPRITES
+        root = SPRITES / "enemy" / "boomboom" / "normal" / folder
         for frame in range(FRAMES):
-            save(boom_boom_frame(frame, banks), palettes[3], root / "enemy" / "boomboom" / "normal" / f"boomboom_{frame}.png")
+            save(boom_boom_frame(frame, banks), palettes[3], root / f"boomboom_{frame}.png")
         for palette, colours in enumerate(palettes):
-            save(boom_boom_frame(SQUASHED_FRAME, banks), colours, root / "enemy" / "boomboom" / "normal"
-                 / f"boomboom_flash_{palette}.png")
+            save(boom_boom_frame(SQUASHED_FRAME, banks), colours, root / f"boomboom_flash_{palette}.png")
         ball = [left + right for left, right in zip(
             read_sprite(banks[19], 0xBD, 0x80, True), read_sprite(banks[19], 0xBF, 0x80, True))]
-        save(ball, palettes[1], root / "enemy" / "boomboom" / "normal" / "ball.png")
+        save(ball, palettes[1], root / "ball.png")
         star = read_sprite(banks[4], 0x73, 0x40, True)
         for palette, colours in enumerate(palettes):
-            save(star, colours, root / "enemy" / "boomboom" / "normal" / f"star_{palette}.png")
+            save(star, colours, root / f"star_{palette}.png")
 
 
 if __name__ == "__main__":

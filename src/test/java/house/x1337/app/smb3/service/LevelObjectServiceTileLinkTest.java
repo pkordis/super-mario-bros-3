@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.service;
 
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.LevelObjectRepository;
@@ -7,7 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.GOOMBA;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_FLIPPING;
@@ -100,7 +103,11 @@ class LevelObjectServiceTileLinkTest {
     }
 
     private LevelObjectRecord record(final int id, final String type) {
-        return LevelObjectRecord.builder().id(id).type(type).build();
+        return LevelObjectRecord.builder()
+            .id(id)
+            .type(type)
+            .colorVariant(0)
+            .build();
     }
 
     private Tile tile(final int id, final Integer levelObjectId) {

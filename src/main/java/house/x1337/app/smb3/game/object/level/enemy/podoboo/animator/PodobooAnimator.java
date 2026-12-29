@@ -2,8 +2,8 @@ package house.x1337.app.smb3.game.object.level.enemy.podoboo.animator;
 
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.podoboo.Podoboo;
 import house.x1337.app.smb3.model.game.enemy.asset.PodobooAnimatorAssets;
 import lombok.Getter;
@@ -18,7 +18,7 @@ import java.util.Map;
 public final class PodobooAnimator implements EnemyAnimator<PodobooAnimatorAssets, Podoboo> {
     private final String framesPath = "podoboo";
     private final Class<PodobooAnimatorAssets> assetsType = PodobooAnimatorAssets.class;
-    private final Map<EnemyMode, PodobooAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, PodobooAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final Podoboo podoboo) {

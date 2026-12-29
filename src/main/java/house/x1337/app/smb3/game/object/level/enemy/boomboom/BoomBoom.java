@@ -14,6 +14,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.jme3.core.CameraState;
 import house.x1337.app.smb3.jme3.core.Clipping;
 import house.x1337.app.smb3.model.event.BossBattleStartedEvent;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -139,6 +140,7 @@ public final class BoomBoom implements EnemyLevelObject {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private BoomBoomMode mode = BOUNCING;
     private BoomBoomPhase phase = BoomBoomPhase.WAITING;
@@ -177,6 +179,7 @@ public final class BoomBoom implements EnemyLevelObject {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data.getEnum(BoomBoomMode.class, MODE_ATTRIBUTE).orElse(BOUNCING);
     }
 

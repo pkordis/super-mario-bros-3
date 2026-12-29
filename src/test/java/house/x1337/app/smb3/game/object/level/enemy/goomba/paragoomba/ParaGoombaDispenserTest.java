@@ -202,7 +202,7 @@ class ParaGoombaDispenserTest {
 
         // Verify
         final ArgumentCaptor<PixelPosition> origins = ArgumentCaptor.forClass(PixelPosition.class);
-        verify(miniGoombaMotionManager, times(4)).spawn(any(), origins.capture());
+        verify(miniGoombaMotionManager, times(4)).spawn(any(), origins.capture(), any());
         assertThat(dispenser.getDispenserPhase()).as("Back to fluttering").isEqualTo(FLUTTER_DOWN);
         assertThat(origins.getAllValues())
             .as("Dropped 4 px right and 4 px below where it hung, 32 ticks apart")
@@ -221,7 +221,7 @@ class ParaGoombaDispenserTest {
         tick(dispenser, PHASE_TICKS);
 
         // Verify
-        verify(miniGoombaMotionManager, times(2)).spawn(any(), any());
+        verify(miniGoombaMotionManager, times(2)).spawn(any(), any(), any());
     }
 
     @Test
@@ -236,7 +236,7 @@ class ParaGoombaDispenserTest {
         tick(dispenser, PHASE_TICKS);
 
         // Verify
-        verify(miniGoombaMotionManager, times(0)).spawn(any(), any());
+        verify(miniGoombaMotionManager, times(0)).spawn(any(), any(), any());
     }
 
     @Test

@@ -27,6 +27,13 @@ public class AnimationImageResourceConverter extends BaseValueConverter<Animatio
         return builder.build();
     }
 
+    /** @throws IllegalStateException naming the first frame that has no file */
+    public AnimationImageResource convertExisting(@NonNull final String source) {
+        final AnimationImageResource.AnimationImageResourceBuilder builder = AnimationImageResource.builder();
+        paths(source).forEach(path -> builder.imageResource(imageResourceConverter.convertExisting(path)));
+        return builder.build();
+    }
+
     static List<String> paths(@NonNull final String source) {
         final List<String> paths = new ArrayList<>();
         expandAlternatives(source).forEach(path -> paths.addAll(expandFrameNumbers(path)));

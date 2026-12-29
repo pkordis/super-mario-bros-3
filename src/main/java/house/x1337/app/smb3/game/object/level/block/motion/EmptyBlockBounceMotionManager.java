@@ -11,13 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.EMPTY_BLOCK;
 
 @Singleton
 @RequiredArgsConstructor
 public final class EmptyBlockBounceMotionManager implements BlockMotionManager {
     private final List<EmptyBlockBounceAnimation> activeBounces = new ArrayList<>();
-    private final ImageResource emptyBlockTileResource = loadForLevelObjectType(EMPTY_BLOCK);
 
     @Override
     public void update() {
@@ -41,7 +39,8 @@ public final class EmptyBlockBounceMotionManager implements BlockMotionManager {
 
     public void spawnBounce(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ImageResource picture
     ) {
         for (final EmptyBlockBounceAnimation existing : activeBounces) {
             if (existing.getOffset().equals(offset)) {
@@ -52,7 +51,7 @@ public final class EmptyBlockBounceMotionManager implements BlockMotionManager {
             EmptyBlockBounceAnimation.class,
             gameEngine,
             offset,
-            emptyBlockTileResource
+            picture
         ));
     }
 

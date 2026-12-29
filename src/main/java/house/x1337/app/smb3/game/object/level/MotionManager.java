@@ -3,7 +3,6 @@ package house.x1337.app.smb3.game.object.level;
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.sound.SoundPlayerAware;
 import house.x1337.app.smb3.util.CastCapable;
-import house.x1337.app.smb3.util.loader.ImageResourceLoader;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ListableBeanFactory;
@@ -13,7 +12,7 @@ import java.util.List;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static java.util.Comparator.comparing;
 
-public interface MotionManager extends ImageResourceLoader, SoundPlayerAware {
+public interface MotionManager extends SoundPlayerAware {
     void update();
 
     /**

@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
@@ -31,15 +32,16 @@ public interface EnemyLevelObject extends ActiveLevelObject {
     int TICKS_PER_WALK_FRAME = 8;
     int WALK_SPEED_FIXED_POINT = 8;
 
-    EnemyMode getMode();
-    void motionUpdate();
-    boolean isExpired();
-    void setExpired(boolean expired);
-    void spawnIntoScene();
-    boolean isSpawnedIntoScene();
-    void setSpawnedIntoScene(boolean spawnedIntoScene);
+    ColorVariant getColorVariant();
     DimensionsPixels getBoundsPixels();
+    EnemyMode getMode();
+    boolean isExpired();
+    boolean isSpawnedIntoScene();
     void hurt(LevelScenePlayer levelScenePlayer);
+    void motionUpdate();
+    void setExpired(boolean expired);
+    void setSpawnedIntoScene(boolean spawnedIntoScene);
+    void spawnIntoScene();
 
     default boolean isHittable() {
         return true;

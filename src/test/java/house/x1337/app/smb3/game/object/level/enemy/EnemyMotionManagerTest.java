@@ -18,6 +18,7 @@ import house.x1337.app.smb3.game.player.PlayerData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.jme3.core.CameraState;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -657,6 +658,7 @@ class EnemyMotionManagerTest {
         private final GameEngine gameEngine;
         private final FixedPointVelocity velocity = STILL;
         private final EnemyMode mode = NORMAL;
+        private final ColorVariant colorVariant = ColorVariant.DEFAULT;
         private final DimensionsPixels boundsPixels = new DimensionsPixels(16, 16);
         @Setter
         private boolean spawnedIntoScene = true;

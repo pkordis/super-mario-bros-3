@@ -3,8 +3,8 @@ package house.x1337.app.smb3.game.object.level.enemy.buzzybeetle.animator;
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.buzzybeetle.BuzzyBeetle;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.enemy.asset.BuzzyBeetleAnimatorAssets;
@@ -25,7 +25,7 @@ public final class BuzzyBeetleAnimator implements EnemyAnimator<BuzzyBeetleAnima
 
     private final String framesPath = "buzzybeetle";
     private final Class<BuzzyBeetleAnimatorAssets> assetsType = BuzzyBeetleAnimatorAssets.class;
-    private final Map<EnemyMode, BuzzyBeetleAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, BuzzyBeetleAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final BuzzyBeetle buzzyBeetle) {

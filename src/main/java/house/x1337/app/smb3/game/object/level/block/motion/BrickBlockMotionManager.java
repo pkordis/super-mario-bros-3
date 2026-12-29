@@ -5,7 +5,7 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
 import house.x1337.app.smb3.game.object.level.block.animation.BrickBlockBounceAnimation;
 import house.x1337.app.smb3.game.object.level.block.animation.BrickBlockBreakAnimation;
-import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 
 import java.util.ArrayList;
@@ -52,19 +52,21 @@ public final class BrickBlockMotionManager implements BlockMotionManager {
 
     public void spawnBreak(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant colorVariant
     ) {
         for (final BrickBlockBreakAnimation existing : activeBreaks) {
             if (existing.getOffset().equals(offset)) {
                 return;
             }
         }
-        activeBreaks.add(getBean(BrickBlockBreakAnimation.class, gameEngine, offset));
+        activeBreaks.add(getBean(BrickBlockBreakAnimation.class, gameEngine, offset, colorVariant));
     }
 
     public void spawnBounce(
         final GameEngine gameEngine,
         final Coordinates offset,
+        final ColorVariant colorVariant,
         final LevelSceneObjectAnimatorSingleTiled<?> animator
     ) {
         // Don't spawn if a bounce is already active at this tile
@@ -73,7 +75,12 @@ public final class BrickBlockMotionManager implements BlockMotionManager {
                 return;
             }
         }
-        final BrickBlockBounceAnimation animation = getBean(BrickBlockBounceAnimation.class, gameEngine, offset);
+        final BrickBlockBounceAnimation animation = getBean(
+            BrickBlockBounceAnimation.class,
+            gameEngine,
+            offset,
+            colorVariant
+        );
         animation.configure(animator);
         activeBounces.add(animation);
     }

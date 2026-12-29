@@ -11,17 +11,38 @@
   windows and both contexts. Set is enabled only once a type is chosen. `changes()` hands back a `TileChanges` (type,
   description, the edited pixels). The review window puts its list ("Tiles Without a Type") beside the form and
   closes once the list is empty; the edit window shows the form alone, is modal, and closes on Set.
-- **Pixel tools (SMB3-129).** `TileProcessingPanel` holds the 16 x 16 grid (`TilePixelGrid`, 10 px a pixel) between
-  two panels from `ui.editor.level.tile.edit.paint`. On its left, **Tools** (`TileToolsPanel`) has the Colour Eraser
-  toggle: a click clears the pixel and every pixel touching it of the same colour to transparent, the flood fill
-  the grid always had. On its right, **Colour Picker** (`TileColourPickerPanel`) shows Mesen's default palette in its
-  4 rows of 16 as 12 px swatches (`PaletteSwatchGrid`, `MesenPalette`; a colour repeated later in the palette, the
-  extra blacks and the second white, is left as an empty cell, so 54 colours, white as `FFFFFF` as in the sprites),
-  the colour picked with its hex, and **More colours...**. That opens `MoreColoursWindow`: the palette at 22 px and a
-  Custom colour hex box (`HexColourParser`: six hex digits, `#` optional) with a live preview; Select takes the typed
-  or clicked colour. With a colour picked, a click paints just that pixel, opaque, transparent pixels included.
-  Exactly one is in use: picking a colour turns the eraser off, choosing the eraser drops the colour; the eraser is in
-  use when the form opens. Tests: `TileProcessingPanelTest`, `PaletteColoursTest`.
+- **Pixel tools (SMB3-129, SMB3-135).** `TileProcessingPanel` holds the 16 x 16 grid (`TilePixelGrid`, 10 px a pixel)
+  between two panels from `ui.editor.level.tile.edit.paint`. On its left, **Tools** (`TileToolsPanel`) has one toggle
+  button per `PixelTool`, top to bottom by `position`, in one `ButtonGroup`, so exactly one is pressed:
+  - **Color Eraser**: a click clears the pixel and every pixel touching it of the same color to transparent.
+  - **Color Filler**: a click paints the pixel and every pixel touching it of the same color (transparent included)
+    in the color picked.
+  - **Pixel Drawer**: a click paints just that pixel, opaque, transparent pixels included.
+
+  On its right, **Color Picker** (`TileColourPickerPanel`) shows Mesen's default palette in its 4 rows of 16 as 12 px
+  swatches (`PaletteSwatchGrid`, `MesenPalette`; a color repeated later in the palette, the extra blacks and the
+  second white, is left as an empty cell, so 54 colors, white as `FFFFFF` as in the sprites), the color picked with
+  its hex, and **More colours...**. That opens `MoreColoursWindow`: the palette at 22 px and a Custom colour hex box
+  (`HexColourParser`: six hex digits, `#` optional) with a live preview; Select takes the typed or clicked color. The
+  eraser is in use when the form opens. Picking a color while the eraser is in use switches to the Pixel Drawer (the
+  flow before SMB3-135); with the filler or drawer in use it keeps that tool. Choosing another tool keeps the color
+  picked; the filler and the drawer do nothing until one is. The same panel, tools included, serves the Edit Tile
+  window and Create Variant (`loadStamp`, `kb/color-variants.md`, "Create Variant"). Tests:
+  `TileProcessingPanelTest`, `PixelToolTest`, `PaletteColoursTest`.
+- **The own level object (SMB3-135).** In Tile properties, a level scene tile whose Type is Interactive Object
+  (Single-tiled) also shows `OwnLevelObjectPanel`: the Color variant drop-down and the data table of the level object
+  under the tile's own id (`LevelObjectService.findById`). It follows the Type dropdown: another type, or a world map
+  tile, hides it. The variant row shows only when that record has a level object type, offering its own variant and
+  the free ones of its type and data. Set checks the data for repeated keys and a `colorVariant` row, and, when the
+  data or variant changed, that no other level object of the type and the edited data holds the variant; then
+  `TileEditing.save(parent, tile, changes, ownLevelObject)` stores the edited record with the tile, after the layer
+  move confirmation. Unchanged, no record is stored; a tile with no record yet gets one of no type when data was typed
+  in (its type and variant come later, from Edit Interactive Objects - Single Tiled). Tests: `TilePropertiesFormTest`,
+  `TileEditingTest`.
+- **Color variant (SMB3-135).** The Associate with Existing Level Object section has a Color variant drop-down: the
+  chosen level object's own variant and the free ones of its type and data. Another variant, like another description
+  or data, creates a new level object, which the save refuses when another level object of the type and the edited
+  data holds it. The variant is on the record, not in the data table.
 - **The Type dropdown follows the tile's context.** A tile's context is set when it is imported or created and
   stored with it, so the form needs no choice of its own: `load(tile)` lists `- (none)` and then, by label, the
   non-virtual types whose `context` holds the tile's (`TileType.belongsTo`). A `LEVEL_SCENE` tile (or one with no

@@ -12,16 +12,15 @@ import house.x1337.app.smb3.game.object.level.reward.core.PowerUpCollectProtecti
 import house.x1337.app.smb3.game.object.level.reward.core.RewardLevelObject;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import jakarta.annotation.PostConstruct;
-import lombok.AccessLevel;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.OptionalDouble;
 
@@ -42,6 +41,7 @@ import static java.lang.Math.clamp;
 @Prototype
 @RequiredArgsConstructor
 public final class FireFlower implements RewardLevelObject, SlopeFollowingCapable {
+    private static final String PICTURE = "classpath:/sprites/reward/flower/{variant}/fire_flower.png";
     private static final int RISE_TIMER_INITIAL = 61;
     private static final int RISE_MOVEMENT_THRESHOLD = 45;
     private static final int RISE_PIXEL_INTERVAL_FRAMES = 3;
@@ -54,9 +54,7 @@ public final class FireFlower implements RewardLevelObject, SlopeFollowingCapabl
     private final LevelObjectType type = FIRE_FLOWER;
     private final Reward rewardType = SCORE_1000;
 
-    @Setter(AccessLevel.PACKAGE)
-    @Value("classpath:/sprites/reward/flower/fire_flower.png")
-    private ImageResource imageResource;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private final PowerUpCollectProtection collectProtection = new PowerUpCollectProtection();
     private final GameEngine gameEngine;
@@ -75,11 +73,17 @@ public final class FireFlower implements RewardLevelObject, SlopeFollowingCapabl
     private PixelPosition position;
     private FixedPointVelocity velocity = STILL;
 
+    @Override
+    public ImageResource getImageResource() {
+        return inColorVariant(PICTURE);
+    }
+
     @PostConstruct
     void init() {
         // One pixel above the block cell's origin: the 15 px creep then ends exactly on the block's top edge
         position = PixelPosition.ofTile(offset).plusY(SPAWN_Y_OFFSET_PIXELS);
         riseTimer = RISE_TIMER_INITIAL;
+        final ImageResource imageResource = getImageResource();
         spriteDimensions = new Dimensions(
             "FireFlower",
             imageResource.getDimensions().width() * PIXELS_TO_GAME_UNITS,

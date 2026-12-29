@@ -3,7 +3,7 @@ package house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.animat
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.animator.PiranhaPlantFamilyAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.piranha.piranhaplant.PiranhaPlant;
 import house.x1337.app.smb3.model.game.enemy.asset.PiranhaPlantAnimatorAssets;
@@ -23,7 +23,7 @@ public final class PiranhaPlantAnimator
         PiranhaPlantFamilyAnimator<PiranhaPlantAnimatorAssets, PiranhaPlant> {
     private final String framesPath = "piranha/plant";
     private final Class<PiranhaPlantAnimatorAssets> assetsType = PiranhaPlantAnimatorAssets.class;
-    private final Map<EnemyMode, PiranhaPlantAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, PiranhaPlantAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final PiranhaPlant piranhaPlant) {

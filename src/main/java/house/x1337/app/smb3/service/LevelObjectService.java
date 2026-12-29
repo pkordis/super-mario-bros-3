@@ -5,6 +5,7 @@ import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
 import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.EmptyBlock;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -38,9 +39,15 @@ public class LevelObjectService {
     private final Map<Integer, LevelObjectRecord> cache = new HashMap<>();
     private final LevelObjectRepository levelObjectRepository;
 
+    /** @throws IllegalStateException when a level object with a type has no color variant */
     @PostConstruct
     public void initCache() {
-        levelObjectRepository.findAll().forEach(record -> cache.put(record.getId(), record));
+        levelObjectRepository.findAll().forEach(record -> {
+            if (record.getType() != null) {
+                record.colorVariant();
+            }
+            cache.put(record.getId(), record);
+        });
         log.info("Level object cache initialised with {} entries.", cache.size());
     }
 
@@ -91,6 +98,16 @@ public class LevelObjectService {
             .collect(Collectors.toUnmodifiableSet());
     }
 
+    /** @return the record under {@code id}, the own level object of the tile with that id */
+    public Optional<LevelObjectRecord> findById(final int id) {
+        return Optional.ofNullable(cache.get(id));
+    }
+
+    /** @return every level object record, classified or not */
+    public Collection<LevelObjectRecord> findAll() {
+        return List.copyOf(cache.values());
+    }
+
     public List<LevelObjectRecord> getSingleTiledLevelObjects() {
         return cache
             .values()
@@ -130,13 +147,15 @@ public class LevelObjectService {
         return Optional.of(matchedId);
     }
 
+    /** @return an empty block drawn in {@code variant}, the look of the block it replaces */
     public EmptyBlock createEmptyBlock(
         final GameEngine gameEngine,
-        final Coordinates offset
+        final Coordinates offset,
+        final ColorVariant variant
     ) {
         final Optional<Integer> emptyBlockId = getLevelObjectIdOfType(EMPTY_BLOCK);
         return (EmptyBlock) cache
             .get(emptyBlockId.orElseThrow())
-            .toLevelObject(gameEngine, offset);
+            .toLevelObject(gameEngine, offset, null, variant);
     }
 }

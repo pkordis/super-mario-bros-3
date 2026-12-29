@@ -4,6 +4,7 @@ import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.enumeration.WorldMapLayerType;
 import house.x1337.app.smb3.enumeration.WorldMapObjectTypeSingleTiled;
 import house.x1337.app.smb3.game.object.SingleTiledObjectAnimator;
+import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.game.WorldMapDimensions;
 
 import java.util.EnumMap;
@@ -15,6 +16,12 @@ public abstract class WorldMapObjectAnimator extends SingleTiledObjectAnimator<W
     private final Map<WorldMapLayerType, Geometry> layerGeometries = new EnumMap<>(WorldMapLayerType.class);
 
     public abstract List<WorldMapObjectTypeSingleTiled> getSupportedTypes();
+    public abstract AnimationImageResource getAnimationFrames();
+
+    @Override
+    public AnimationImageResource framesOf(final WorldMapObject object) {
+        return getAnimationFrames();
+    }
 
     public void registerMap(
         final Map<WorldMapLayerType, Geometry> layerGeometries,

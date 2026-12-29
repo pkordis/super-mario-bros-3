@@ -117,7 +117,6 @@ public class WorldMapTesterSession extends TesterSession {
         worldMapRun.enter(level);
         getGameEngine().setLevelTime(level.getTime());
         getGameEngine().setToadHouseTreasure(level.getToadHouseTreasure());
-        getGameEngine().setFortressLevel(worldMapRun.isFortress(level));
         getSoundPlayer().stopMusic();
         getSoundPlayer().play(LEVEL_START);
         fadingEngine().closeTheBorder(() -> getGameEngine().enqueue(() -> arriveInTheLevel(levelScene.get())));

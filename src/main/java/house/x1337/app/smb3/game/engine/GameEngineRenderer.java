@@ -17,7 +17,6 @@ import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimator;
 import house.x1337.app.smb3.game.object.level.AnimatableLevelObject;
 import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
-import house.x1337.app.smb3.game.sprite.SpriteSet;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.MovingArea;
@@ -101,7 +100,7 @@ public interface GameEngineRenderer extends Application, GameRenderer {
      * Bakes a single layer's tiles into a {@code (columns × TILE_SPRITE_SIZE)} by
      * {@code (rows × TILE_SPRITE_SIZE)} RGBA texture and wraps it in a level-sized {@link Quad}.
      * Empty or non-renderable cells become fully transparent pixels. A tile standing for a level object with a
-     * picture is drawn with that picture, in the run's sprite set ({@link LevelObjectPictures}).
+     * picture is drawn with that picture, in its record's color variant ({@link LevelObjectPictures}).
      */
     private Geometry bakeLayerGeometry(
         final LevelScene.LevelSceneLayer layer,
@@ -152,13 +151,10 @@ public interface GameEngineRenderer extends Application, GameRenderer {
 
     private int[] bakedPixelsOf(final Tile tile) {
         final LevelObjectPictures pictures = getBean(LevelObjectPictures.class);
-        final SpriteSet spriteSet = getBean(SpriteSet.class);
         if (pictures == null) {
             return tile.getArgbData();
         }
-        return pictures
-            .pixelsFor(tile, spriteSet != null && spriteSet.isFortress())
-            .orElseGet(tile::getArgbData);
+        return pictures.pixelsFor(tile).orElseGet(tile::getArgbData);
     }
 
     private void positionCameraTarget(

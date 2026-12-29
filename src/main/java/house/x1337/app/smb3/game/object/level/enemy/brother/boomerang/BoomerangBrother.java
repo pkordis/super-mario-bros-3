@@ -11,6 +11,7 @@ import house.x1337.app.smb3.game.object.level.enemy.brother.boomerang.animator.B
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
 import house.x1337.app.smb3.game.object.level.projectile.Boomerang;
 import house.x1337.app.smb3.game.object.level.projectile.ThrownProjectile;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.motion.FixedPointVelocity;
@@ -56,6 +57,7 @@ public final class BoomerangBrother implements ThrowingBrotherFamilyEnemy {
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private EnemyKnockMotion knockMotion;
     private FixedPointVelocity velocity = STILL;
@@ -84,6 +86,7 @@ public final class BoomerangBrother implements ThrowingBrotherFamilyEnemy {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(ThrowingBrotherMode.class, MODE_ATTRIBUTE)
             .orElse(GREEN);

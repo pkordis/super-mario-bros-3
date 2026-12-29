@@ -1,5 +1,6 @@
 package house.x1337.app.smb3.ui.editor.level.levelobject.create;
 
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.repository.TileRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -53,7 +54,8 @@ class LevelObjectCreationTest {
             "Wood",
             original,
             edited,
-            Map.of("reward", "SUPER_LEAF")
+            Map.of("reward", "SUPER_LEAF"),
+            ColorVariant.DEFAULT
         );
 
         // Verify
@@ -67,18 +69,26 @@ class LevelObjectCreationTest {
     }
 
     @Test
-    @DisplayName("No custom data is stored as none")
-    void noDataIsStoredAsNone() {
+    @DisplayName("The data is stored as given, and the color variant on the record beside it")
+    void theDataIsStoredAsGiven() {
         // Prepare
         final int[] tilePixels = pixels(0);
         when(tileService.createCustomTile(OBJECT_INTERACTIVE_SINGLE, null, tilePixels, tilePixels))
             .thenReturn(TileRecord.builder().id(TILE_ID).build());
 
         // Execute
-        final LevelObjectRecord record = creation.create("QUESTION_BLOCK", null, tilePixels, tilePixels, Map.of());
+        final LevelObjectRecord record = creation.create(
+            "QUESTION_BLOCK",
+            null,
+            tilePixels,
+            tilePixels,
+            Map.of("reward", "COIN"),
+            new ColorVariant(2)
+        );
 
         // Verify
-        assertThat(record.getData()).isNull();
+        assertThat(record.getData()).containsExactlyEntriesOf(Map.of("reward", "COIN"));
+        assertThat(record.colorVariant()).isEqualTo(new ColorVariant(2));
     }
 
     private int[] pixels(final int value) {

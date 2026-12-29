@@ -22,9 +22,11 @@ public interface EnemyConverter extends TilesExtractor {
      * Rebuilds an enemy from its stored document, resolving every part id through the tiles provider. An
      * id the tiles collection no longer holds becomes {@code NULL_TILE} rather than {@code null}, so the
      * grid never has gaps — the same tolerance {@code toLevelSceneLayer} applies to a level's layers.
+     *
+     * @throws IllegalStateException when a level scene enemy has no color variant
      */
     default EnemyStamp toEnemy(final EnemyRecord record) {
-        return EnemyStamp.builder()
+        final EnemyStamp enemy = EnemyStamp.builder()
             .id(record.getId())
             .description(record.getDescription())
             .enemyType(record.getEnemyType())
@@ -33,6 +35,10 @@ public interface EnemyConverter extends TilesExtractor {
             .updatedAt(record.getUpdatedAt())
             .data(copyOf(record.getData()))
             .build();
+        if (enemy.hasColorVariants()) {
+            enemy.colorVariant();
+        }
+        return enemy;
     }
 
     /**

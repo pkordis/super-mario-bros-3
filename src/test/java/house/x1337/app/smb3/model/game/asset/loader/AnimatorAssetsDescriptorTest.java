@@ -40,7 +40,7 @@ class AnimatorAssetsDescriptorTest {
 
     static Stream<Arguments> descriptors() {
         return Stream.of(
-            Arguments.of(GoombaAnimatorAssets.class, "sprites/enemy/goomba/normal/"),
+            Arguments.of(GoombaAnimatorAssets.class, "sprites/enemy/goomba/normal/0/"),
             Arguments.of(NormalAnimatorAssets.class, "sprites/player/mario/level/normal/"),
             Arguments.of(RaccoonAnimatorAssets.class, "sprites/player/mario/level/raccoon/"),
             Arguments.of(ShrunkAnimatorAssets.class, "sprites/player/mario/level/shrunk/"),

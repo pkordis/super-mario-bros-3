@@ -7,7 +7,6 @@ import com.jme3.texture.Texture2D;
 import house.x1337.app.smb3.bean.StaticBeanFactory;
 import house.x1337.app.smb3.enumeration.SuperMushroomType;
 import house.x1337.app.smb3.enumeration.enemy.KoopaTroopaMode;
-import house.x1337.app.smb3.enumeration.resource.SuperMushroomImageResource;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.StaticEnvironmentCollisionGrid;
 import house.x1337.app.smb3.game.engine.GameEngine;
@@ -24,8 +23,8 @@ import house.x1337.app.smb3.game.object.level.reward.SuperMushroom;
 import house.x1337.app.smb3.game.object.level.variant.SuperMushroomVariantData;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
-import house.x1337.app.smb3.model.EnumeratedImageResource;
 import house.x1337.app.smb3.model.ImageResource;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -291,10 +290,7 @@ class PitFallTest {
     private SuperMushroom dispenseMushroom(final SuperMushroomType variant) {
         final ImageResource image = blankSprite();
         final SuperMushroom mushroom = new SuperMushroom(gameEngine, MUSHROOM_BLOCK);
-        mushroom.setRewardImages(new EnumeratedImageResource<>(Map.of(
-            SuperMushroomImageResource.GROWING_CAPABLE, image,
-            SuperMushroomImageResource.LIFE_AWARDING_GREEN, image
-        )));
+        givenThePicture(image);
         // As RewardDispensingLevelObject.onSuperMushroomDispensed does it
         mushroom.configure((SuperMushroomVariantData) variant.asLevelObjectType().getVariantData());
         return mushroom;
@@ -330,5 +326,11 @@ class PitFallTest {
             Arrays.fill(row, EMPTY_LEVEL_OBJECT);
         }
         return objects;
+    }
+
+    private void givenThePicture(final ImageResource picture) {
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(picture);
+        staticBeanFactory.when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class)).thenReturn(sprites);
     }
 }

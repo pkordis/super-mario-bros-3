@@ -1,12 +1,17 @@
 package house.x1337.app.smb3.game.object.level.reward.core;
 
+import com.jme3.scene.Geometry;
 import house.x1337.app.smb3.enumeration.Reward;
 import house.x1337.app.smb3.game.engine.GameEngineAware;
 import house.x1337.app.smb3.game.object.level.ActiveLevelObject;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
 import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.util.GameRenderer;
+
+import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 
 public interface RewardLevelObject extends ActiveLevelObject, GameEngineAware, GameRenderer {
     int POWER_UP_BOUNDING_BOX_HEIGHT = 8;
@@ -16,6 +21,8 @@ public interface RewardLevelObject extends ActiveLevelObject, GameEngineAware, G
 
     ImageResource getImageResource();
     Reward getRewardType();
+    ColorVariant getColorVariant();
+    void setColorVariant(ColorVariant colorVariant);
     boolean isCollected();
     boolean isExpired();
     void setExpired(boolean expired);
@@ -31,6 +38,20 @@ public interface RewardLevelObject extends ActiveLevelObject, GameEngineAware, G
             inclusiveLeft + POWER_UP_BOUNDING_BOX_WIDTH + 1,
             inclusiveTop + POWER_UP_BOUNDING_BOX_HEIGHT + 1
         );
+    }
+
+    /** Draws the reward in {@code variant} from now on: the look of the block that dispensed it. */
+    default void wear(final ColorVariant variant) {
+        setColorVariant(variant);
+        final Geometry sprite = getSpriteGeometry();
+        if (sprite != null) {
+            sprite.getMaterial().setTexture("ColorMap", getImageResource().asTexture());
+        }
+    }
+
+    /** @param path a picture's path, naming the variant's folder with {@value ColorVariant#PLACEHOLDER} */
+    default ImageResource inColorVariant(final String path) {
+        return getBean(ColorVariantSprites.class).pictureOf(getType().getLabel(), path, getColorVariant());
     }
 
     default void motionUpdate() {

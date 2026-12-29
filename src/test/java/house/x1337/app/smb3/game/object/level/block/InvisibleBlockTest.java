@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.game.sound.SoundPlayer;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.service.LevelObjectData;
@@ -74,14 +75,14 @@ class InvisibleBlockTest {
         when(gameEngine.getLevelScene()).thenReturn(levelScene);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayerGeometry);
         when(collisionGrid.getSourceLayerAt(any())).thenReturn(INTERACTIVE_OBJECTS);
-        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), anyInt()))
+        when(coinRewardMotionManager.spawnCoinReward(any(), any(), any(), any(), anyInt()))
             .thenReturn(new CompletableFuture<>());
 
         final ImageResource emptyBlockImage = mock(ImageResource.class);
         when(emptyBlockImage.getRgbData()).thenReturn(new int[TILE_SPRITE_SIZE * TILE_SPRITE_SIZE]);
         final EmptyBlock emptyBlock = mock(EmptyBlock.class);
         when(emptyBlock.getImageResource()).thenReturn(emptyBlockImage);
-        when(levelObjectService.createEmptyBlock(any(), any())).thenReturn(emptyBlock);
+        when(levelObjectService.createEmptyBlock(any(), any(), any())).thenReturn(emptyBlock);
 
         staticBeanFactory = mockStatic(StaticBeanFactory.class, invocation -> {
             final Class<?> type = invocation.getArgument(0);
@@ -167,7 +168,7 @@ class InvisibleBlockTest {
         block.onCollisionFromBelow(player);
 
         // Verify
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
         verify(collisionGrid).placeLevelObjectAt(any(), any(EmptyBlock.class));
         verify(player).bounceOffBumpedBlock();
         assertThat(block.isHidden()).as("Hidden afterwards").isFalse();
@@ -184,7 +185,7 @@ class InvisibleBlockTest {
         block.onTailAttack(player);
 
         // Verify
-        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET);
+        verify(levelObjectService).createEmptyBlock(gameEngine, OFFSET, ColorVariant.DEFAULT);
         verify(player).bounceOffBumpedBlock();
         assertThat(block.isHidden()).as("Hidden afterwards").isFalse();
     }
@@ -200,7 +201,7 @@ class InvisibleBlockTest {
         block.onKickedObjectStrike(player);
 
         // Verify
-        verify(levelObjectService, never()).createEmptyBlock(any(), any());
+        verify(levelObjectService, never()).createEmptyBlock(any(), any(), any());
         assertThat(block.isHidden()).as("Still hidden").isTrue();
     }
 
@@ -215,7 +216,7 @@ class InvisibleBlockTest {
         block.onCollisionFromAbove(player);
 
         // Verify
-        verify(levelObjectService, never()).createEmptyBlock(any(), any());
+        verify(levelObjectService, never()).createEmptyBlock(any(), any(), any());
         assertThat(block.isHidden()).as("Still hidden").isTrue();
     }
 

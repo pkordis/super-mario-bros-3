@@ -1,6 +1,6 @@
 package house.x1337.app.smb3.game.object.level.block.animator;
 
-import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTiled;
+import house.x1337.app.smb3.game.object.level.ColorVariantObjectAnimator;
 import house.x1337.app.smb3.game.object.level.block.Block;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import lombok.Getter;
@@ -12,7 +12,7 @@ import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
  * of {@code frame_1.png}. While a P-Switch is active the blocks stand still on the first frame.
  */
 @Getter
-public abstract class BaseNoteBlockAnimator extends LevelSceneObjectAnimatorSingleTiled<Block> {
+public abstract class BaseNoteBlockAnimator extends ColorVariantObjectAnimator<Block> {
     private final PowerSwitchTimeWindow powerSwitchTimeWindow = getBean(PowerSwitchTimeWindow.class);
     private final int ticksPerFrame = 8;
 
@@ -30,8 +30,11 @@ public abstract class BaseNoteBlockAnimator extends LevelSceneObjectAnimatorSing
     }
 
     @Override
-    protected int[] getFramePixels(final int frameIndex) {
-        return super.getFramePixels(powerSwitchTimeWindow.isActive() ? 0 : frameIndex);
+    protected int[] getFramePixels(
+        final Block block,
+        final int frameIndex
+    ) {
+        return super.getFramePixels(block, powerSwitchTimeWindow.isActive() ? 0 : frameIndex);
     }
 
     private void repaintOnWindowChange() {

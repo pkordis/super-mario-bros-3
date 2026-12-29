@@ -8,7 +8,9 @@ scene's `EnemyStampCapabilities` and `WorldMapEditorTab` both implement. Each ta
 the level scene adds the stamp rules against the static environment (`allowsApplication`, the Goomba pipe below) and
 its layer-wide overlap rule (section 8). In both, an enemy is placed on a cell and moves a cell at a time
 (`kb/world-map-editor.md`, section 12). The Enemies palette and the map NPC palette share `EnemyStampPalettePanel`,
-each listing the stamps of its context (`EnemyType.context`).
+each listing the stamps of its context (`EnemyType.context`) in one section per `EnemyType`, headed by its label: the color
+variants of a type share its section, from the lowest variant up (an edit that changes the variant moves the entry), and an entry's tooltip names the stamp and its
+variant (`EnemyButton.describe`).
 
 An enemy is stored as an `EnemyPlacement`: its stamp id and the top-left level pixel (`x`, `y`) of the cell its
 rendering starter part is on, so both are multiples of 16. Its cell is that pixel divided by 16 (`rendererCell`). The

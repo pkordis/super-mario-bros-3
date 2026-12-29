@@ -8,17 +8,23 @@ import house.x1337.app.smb3.game.object.level.LevelObjectType;
 import house.x1337.app.smb3.game.object.level.block.Block;
 import house.x1337.app.smb3.game.sprite.LevelObjectPictures;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
+import house.x1337.app.smb3.model.game.ColorVariantKey;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.service.TileService;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
 import static house.x1337.app.smb3.model.ImageResource.fromData;
+import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
+import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.LEVEL_OBJECT;
 
 public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord {
     /**
@@ -51,6 +57,37 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
         }
     }
 
+    /** @throws IllegalStateException when the record has no color variant */
+    default ColorVariant colorVariant() {
+        final LevelObjectRecord record = (LevelObjectRecord) this;
+        if (record.getColorVariant() == null) {
+            throw new IllegalStateException("Level object #" + record.getId() + " has no " + ATTRIBUTE);
+        }
+        return new ColorVariant(record.getColorVariant());
+    }
+
+    /** @return the key of the record's type and data: records that differ in either may hold the same variant */
+    default ColorVariantKey colorVariantKey() {
+        final LevelObjectRecord record = (LevelObjectRecord) this;
+        return new ColorVariantKey(LEVEL_OBJECT, record.getType(), record.getData());
+    }
+
+    /**
+     * Configures {@code levelObject}, made from this record, with a copy of the record's data, adding the block type
+     * of a block and the color variant of a typed record. The record's own data is left as it is.
+     */
+    default void configure(final LevelObject levelObject) {
+        final LevelObjectRecord record = (LevelObjectRecord) this;
+        final Map<String, Object> data = record.getData() == null ? new HashMap<>() : new HashMap<>(record.getData());
+        if (levelObject instanceof Block) {
+            data.put("blockType", record.getType());
+        }
+        if (record.getType() != null) {
+            colorVariant().writeTo(data);
+        }
+        levelObject.configure(new LevelObjectData(data));
+    }
+
     /**
      * Instantiates a fresh {@link LevelObject} for this record, drawn as the record's own tile. See
      * {@link #toLevelObject(GameEngine, Coordinates, Tile)}.
@@ -68,8 +105,8 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
 
     /**
      * Instantiates a fresh {@link LevelObject} for this record. A single-tiled object is drawn with its type's picture
-     * when it has one ({@link LevelObjectPictures}), else with the pixels of {@code tile}, the tile in its cell.
-     * A multi-tiled one ignores it: its sprites come from its own assets.
+     * in the record's color variant when it has one ({@link LevelObjectPictures}), else with the pixels of
+     * {@code tile}, the tile in its cell. A multi-tiled one ignores it: its sprites come from its own assets.
      *
      * @throws IllegalArgumentException if the type string cannot be resolved to either enum.
      */
@@ -79,24 +116,31 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
         final Tile tile
     ) {
         final LevelObjectType type = resolveLevelObjectType();
+        return toLevelObject(gameEngine, offset, tile, type.isSingleTiled() ? colorVariant() : ColorVariant.DEFAULT);
+    }
+
+    /** As {@link #toLevelObject(GameEngine, Coordinates, Tile)}, with the picture of {@code variant}. */
+    default LevelObject toLevelObject(
+        final GameEngine gameEngine,
+        final Coordinates offset,
+        final Tile tile,
+        final ColorVariant variant
+    ) {
+        final LevelObjectType type = resolveLevelObjectType();
         if (type.isSingleTiled()) {
-            final ImageResource imageResource = pictureOf(type)
+            final ImageResource imageResource = pictureOf(type, variant)
                 .orElseGet(() -> tile == null ? null : fromData(tile.getArgbData(), TILE_SIZE, TILE_SIZE));
-            final LevelObject newLevelObject = getBean(
-                type.getInstanceType(),
-                gameEngine,
-                imageResource,
-                offset
-            );
-            enrichData(type, newLevelObject);
-            return newLevelObject;
+            return getBean(type.getInstanceType(), gameEngine, imageResource, offset);
         }
         return getBean(type.getInstanceType(), gameEngine, offset);
     }
 
-    private Optional<ImageResource> pictureOf(final LevelObjectType type) {
+    private Optional<ImageResource> pictureOf(
+        final LevelObjectType type,
+        final ColorVariant variant
+    ) {
         final LevelObjectPictures pictures = getBean(LevelObjectPictures.class);
-        return pictures == null ? Optional.empty() : pictures.pictureOf(type);
+        return pictures == null ? Optional.empty() : pictures.pictureOf(type, variant);
     }
 
     @NonNull
@@ -104,17 +148,5 @@ public sealed interface LevelObjectRecordCapabilities permits LevelObjectRecord 
         return findLevelObjectType().orElseThrow(() -> new IllegalArgumentException(
             "Cannot resolve LevelObjectType for type=\"" + ((LevelObjectRecord) this).getType() + "\""
         ));
-    }
-
-    private void enrichData(final LevelObjectType type, final LevelObject newLevelObject) {
-        if (!(newLevelObject instanceof Block)) {
-            return;
-        }
-        final LevelObjectRecord record = (LevelObjectRecord) this;
-        if (record.getData() == null) {
-            // A record created without any data stores none
-            record.setData(new HashMap<>());
-        }
-        record.getData().put("blockType", type.toString());
     }
 }

@@ -57,7 +57,7 @@ public interface BreakableBrickCapabilities extends AnimatableLevelObject, GameE
                 .getLevelScene()
                 .getDimensions()
         );
-        getBean(BrickBlockMotionManager.class).spawnBreak(getGameEngine(), getOffset());
+        getBean(BrickBlockMotionManager.class).spawnBreak(getGameEngine(), getOffset(), getColorVariant());
         getSoundPlayer().play(BREAKING_BLOCK);
         levelScenePlayer
             .getPlayerData()
@@ -66,7 +66,7 @@ public interface BreakableBrickCapabilities extends AnimatableLevelObject, GameE
 
     default void bumpBrick() {
         getBean(BrickBlockMotionManager.class)
-            .spawnBounce(getGameEngine(), getOffset(), getAnimator());
+            .spawnBounce(getGameEngine(), getOffset(), getColorVariant(), getAnimator());
     }
 
     default void bakeTileToTexture(

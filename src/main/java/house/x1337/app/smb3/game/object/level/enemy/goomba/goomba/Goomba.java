@@ -15,6 +15,7 @@ import house.x1337.app.smb3.game.object.level.enemy.goomba.base.GoombaFamilyEnem
 import house.x1337.app.smb3.game.object.level.enemy.goomba.goomba.animator.GoombaAnimator;
 import house.x1337.app.smb3.game.object.level.enemy.motion.EnemyKnockMotion;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.DimensionsPixels;
@@ -72,6 +73,7 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
     private final DimensionsPixels boundsPixels = BOUNDS_PIXELS;
     private final GameEngine gameEngine;
     private final Coordinates offset;
+    private ColorVariant colorVariant = ColorVariant.DEFAULT;
 
     private EnemyKnockMotion whamMotion;
     private FixedPointVelocity velocity = STILL;
@@ -99,6 +101,7 @@ public final class Goomba implements GoombaFamilyEnemy, SlotSuccessor {
 
     @Override
     public void configure(final LevelObjectData data) {
+        data.findColorVariant().ifPresent(variant -> colorVariant = variant);
         mode = data
             .getEnum(GoombaMode.class, MODE_ATTRIBUTE)
             .orElse(NORMAL);

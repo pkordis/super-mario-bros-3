@@ -3,8 +3,8 @@ package house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.animator;
 import com.jme3.scene.Geometry;
 import com.jme3.texture.Texture;
 import house.x1337.app.smb3.annotation.Singleton;
-import house.x1337.app.smb3.enumeration.enemy.EnemyMode;
 import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyAnimator;
+import house.x1337.app.smb3.game.object.level.enemy.animator.EnemyLook;
 import house.x1337.app.smb3.game.object.level.enemy.koopa.koopatroopa.KoopaTroopa;
 import house.x1337.app.smb3.model.game.Dimensions;
 import house.x1337.app.smb3.model.game.enemy.asset.KoopaTroopaAnimatorAssets;
@@ -27,7 +27,7 @@ public final class KoopaTroopaAnimator implements EnemyAnimator<KoopaTroopaAnima
 
     private final String framesPath = "koopa/troopa";
     private final Class<KoopaTroopaAnimatorAssets> assetsType = KoopaTroopaAnimatorAssets.class;
-    private final Map<EnemyMode, KoopaTroopaAnimatorAssets> assetsByMode = new HashMap<>();
+    private final Map<EnemyLook, KoopaTroopaAnimatorAssets> assetsByLook = new HashMap<>();
 
     @Override
     public Texture frameTexture(final KoopaTroopa koopaTroopa) {

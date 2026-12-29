@@ -15,16 +15,17 @@ import house.x1337.app.smb3.game.object.level.block.Block;
 import house.x1337.app.smb3.game.object.level.block.animator.BrickBlockAnimator;
 import house.x1337.app.smb3.game.object.level.reward.Coin;
 import house.x1337.app.smb3.game.object.level.reward.animation.CoinAnimator;
+import house.x1337.app.smb3.game.sprite.ColorVariantSprites;
 import house.x1337.app.smb3.game.time.PowerSwitchTimeWindow;
 import house.x1337.app.smb3.model.AnimationImageResource;
 import house.x1337.app.smb3.model.ImageResource;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
@@ -37,6 +38,7 @@ import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.BRICK_
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_FLIPPING;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -63,6 +65,14 @@ class PowerSwitchSubstitutionWhileHaltedTest {
         staticBeanFactory
             .when(() -> StaticBeanFactory.getBean(PowerSwitchTimeWindow.class))
             .thenReturn(powerSwitchTimeWindow);
+        final AnimationImageResource frames = animationFrames();
+        final ImageResource substitute = substitute();
+        final ColorVariantSprites sprites = mock(ColorVariantSprites.class);
+        when(sprites.framesOf(any(), any(), any())).thenReturn(frames);
+        when(sprites.pictureOf(any(), any(), any())).thenReturn(substitute);
+        staticBeanFactory
+            .when(() -> StaticBeanFactory.getBean(ColorVariantSprites.class))
+            .thenReturn(sprites);
     }
 
     @AfterEach
@@ -75,8 +85,6 @@ class PowerSwitchSubstitutionWhileHaltedTest {
     void aBrickSwapsItsLookWhileHalted() {
         // Prepare
         final BrickBlockAnimator animator = new BrickBlockAnimator();
-        ReflectionTestUtils.setField(animator, "animationFrames", animationFrames());
-        ReflectionTestUtils.setField(animator, "powerSwitchedCoinImageResource", substitute());
         final Block block = mock(Block.class);
 
         // Execute & Verify
@@ -89,8 +97,6 @@ class PowerSwitchSubstitutionWhileHaltedTest {
     void aCoinSwapsItsLookWhileHalted() {
         // Prepare
         final CoinAnimator animator = new CoinAnimator();
-        ReflectionTestUtils.setField(animator, "animationFrames", animationFrames());
-        ReflectionTestUtils.setField(animator, "powerSwitchedBrickImageResource", substitute());
         final Coin coin = mock(Coin.class);
 
         // Execute & Verify
@@ -104,8 +110,6 @@ class PowerSwitchSubstitutionWhileHaltedTest {
         // Prepare
         powerSwitchTimeWindow.activate();
         final BrickBlockAnimator animator = new BrickBlockAnimator();
-        ReflectionTestUtils.setField(animator, "animationFrames", animationFrames());
-        ReflectionTestUtils.setField(animator, "powerSwitchedCoinImageResource", substitute());
 
         // Execute
         register(animator, mock(Block.class), BRICK_BLOCK_NO_REWARD);
@@ -138,6 +142,7 @@ class PowerSwitchSubstitutionWhileHaltedTest {
     ) {
         when(object.getType()).thenReturn(type);
         when(object.getOffset()).thenReturn(of(0, 0));
+        when(object.getColorVariant()).thenReturn(ColorVariant.DEFAULT);
         animator.add(object);
         animator.registerLevel(layerGeometry(), new LevelSceneDimensions(1, 1));
     }

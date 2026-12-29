@@ -17,6 +17,7 @@ import house.x1337.app.smb3.game.object.level.LevelSceneObjectAnimatorSingleTile
 import house.x1337.app.smb3.game.object.level.block.animation.NoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.object.level.block.animation.WarpNoteBlockBounceAnimation;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.LevelSceneDimensions;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
@@ -82,16 +83,18 @@ class NoteBlockBounceMotionManagerTest {
         // The animations are prototype beans; the bean factory hands out real ones built from the same arguments
         staticBeanFactory = mockStatic(StaticBeanFactory.class);
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(eq(NoteBlockBounceAnimation.class), any(), any()))
+            .when(() -> StaticBeanFactory.getBean(eq(NoteBlockBounceAnimation.class), any(), any(), any()))
             .thenAnswer(invocation -> new NoteBlockBounceAnimation(
                 invocation.getArgument(1),
-                invocation.getArgument(2)
+                invocation.getArgument(2),
+                invocation.getArgument(3)
             ));
         staticBeanFactory
-            .when(() -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()))
+            .when(() -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any(), any()))
             .thenAnswer(invocation -> new WarpNoteBlockBounceAnimation(
                 invocation.getArgument(1),
-                invocation.getArgument(2)
+                invocation.getArgument(2),
+                invocation.getArgument(3)
             ));
     }
 
@@ -104,7 +107,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block struck from below bounces up and knocks what stands on it until the tick the bounce ends")
     void aStruckBlockBouncesUpAndKnocks() {
         // Prepare
-        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
+        manager.spawnBounceUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, false);
 
         // Execute & Verify
         verify(animator).pauseAt(OFFSET);
@@ -126,7 +129,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block landed on sinks and comes back up, and never knocks what stands on it")
     void aLandedOnBlockSinksWithoutKnocking() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
         final Spatial sprite = rootNode.getChild(0);
 
         // Execute & Verify
@@ -151,7 +154,7 @@ class NoteBlockBounceMotionManagerTest {
         runtimeState.stop();
 
         // Execute
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
 
         // Verify
         assertThat(runtimeState.isInAir()).as("The rider leaves the ground").isTrue();
@@ -177,7 +180,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A jump pressed during the ride launches the rider twice as fast")
     void aBoostedRideLaunchesTwiceAsFast() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
         for (int tick = 0; tick < 5; tick++) {
             tick();
         }
@@ -197,12 +200,19 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A block already bouncing does not start over when it is landed on or struck again")
     void aBouncingBlockDoesNotRestart() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
         tick();
 
         // Execute
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, mock(LevelScenePlayer.class), false);
-        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
+        manager.spawnBounceDown(
+            gameEngine,
+            OFFSET,
+            ColorVariant.DEFAULT,
+            animator,
+            mock(LevelScenePlayer.class),
+            false
+        );
+        manager.spawnBounceUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, false);
 
         // Verify
         assertThat(rootNode.getChildren()).as("One moving block").hasSize(1);
@@ -213,7 +223,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("Restarting the level drops the bounces and ends the ride without a launch")
     void resetEndsTheRide() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
         tick();
         tick();
         runtimeState.setNoteBlockBoosted(true);
@@ -233,19 +243,19 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A warp note block bounces wearing its own look, up or down")
     void aWarpNoteBlockBouncesWearingItsOwnLook() {
         // Execute
-        manager.spawnBounceUp(gameEngine, OFFSET, animator, true);
+        manager.spawnBounceUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, true);
         for (int tick = 0; tick <= BOUNCE_TICKS; tick++) {
             tick();
         }
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, true);
 
         // Verify
         staticBeanFactory.verify(
-            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()),
+            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any(), any()),
             times(2)
         );
         staticBeanFactory.verify(
-            () -> StaticBeanFactory.getBean(eq(NoteBlockBounceAnimation.class), any(), any()),
+            () -> StaticBeanFactory.getBean(eq(NoteBlockBounceAnimation.class), any(), any(), any()),
             never()
         );
     }
@@ -254,11 +264,11 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A plain note block bounces wearing the plain look")
     void aPlainNoteBlockBouncesWearingThePlainLook() {
         // Execute
-        manager.spawnBounceUp(gameEngine, OFFSET, animator, false);
+        manager.spawnBounceUp(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, false);
 
         // Verify
         staticBeanFactory.verify(
-            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any()),
+            () -> StaticBeanFactory.getBean(eq(WarpNoteBlockBounceAnimation.class), any(), any(), any()),
             never()
         );
     }
@@ -267,7 +277,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A plain launch off a warp note block is the plain -3.5, and starts no warp")
     void aPlainLaunchOffAWarpBlockDoesNotWarp() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, true);
 
         // Execute
         for (int tick = 0; tick < BOUNCE_TICKS; tick++) {
@@ -288,7 +298,7 @@ class NoteBlockBounceMotionManagerTest {
 
         // Execute & Verify
         for (int launch = 1; launch <= 2; launch++) {
-            manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, true);
+            manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, true);
             tick();
             runtimeState.setNoteBlockBoosted(true);
             for (int tick = 1; tick < BOUNCE_TICKS; tick++) {
@@ -305,7 +315,7 @@ class NoteBlockBounceMotionManagerTest {
     @DisplayName("A boosted launch off a plain note block is the -7 launch and starts no warp")
     void aBoostedLaunchOffAPlainBlockDoesNotWarp() {
         // Prepare
-        manager.spawnBounceDown(gameEngine, OFFSET, animator, rider, false);
+        manager.spawnBounceDown(gameEngine, OFFSET, ColorVariant.DEFAULT, animator, rider, false);
         tick();
         runtimeState.setNoteBlockBoosted(true);
 

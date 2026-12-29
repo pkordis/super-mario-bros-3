@@ -1,6 +1,7 @@
 package house.x1337.app.smb3.ui.editor.level.enemy.edit;
 
 import house.x1337.app.smb3.annotation.Singleton;
+import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
@@ -64,13 +65,15 @@ public class EnemyStampEditing {
      * @param enemy            the enemy as it is stored
      * @param renderingStarter the part to anchor it by from now on
      * @param pixels           its parts' pixels as edited, from {@link #editablePixelsOf(EnemyStamp)}
+     * @param colorVariant     its color variant from now on; {@code null} for a world map NPC, which has none
      * @return {@code false} when the author cancelled because other enemies share a changed part; nothing changed
      */
     public boolean save(
         final Component parent,
         final EnemyStamp enemy,
         final Coordinates renderingStarter,
-        final int[][][] pixels
+        final int[][][] pixels,
+        final ColorVariant colorVariant
     ) {
         final Map<Tile, int[]> changedParts = changedParts(enemy, pixels);
         final List<EnemyStamp> sharing = enemiesSharing(enemy, changedParts);
@@ -81,6 +84,10 @@ public class EnemyStampEditing {
             part.setArgbData(edited.clone());
             tileService.updateTile(part);
         });
+        final Map<String, Object> data = new HashMap<>(enemy.getData());
+        if (colorVariant != null) {
+            colorVariant.writeTo(data);
+        }
         final EnemyStamp edited = EnemyStamp
             .builder()
             .id(enemy.getId())
@@ -89,7 +96,7 @@ public class EnemyStampEditing {
             .tiles(enemy.getTiles())
             .renderingStarter(renderingStarter)
             .updatedAt(currentTimeMillis())
-            .data(enemy.getData())
+            .data(data)
             .build();
         enemyStampService.upsert(edited);
         enemyStampPalettes.addEnemy(edited);
