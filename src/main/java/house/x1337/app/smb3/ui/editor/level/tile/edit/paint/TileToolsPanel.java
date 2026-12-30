@@ -5,6 +5,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
@@ -14,7 +15,7 @@ import static java.util.Comparator.comparingInt;
 import static javax.swing.BorderFactory.createEtchedBorder;
 import static javax.swing.BorderFactory.createTitledBorder;
 
-/** The pixel tools of the tile editor, one button each, of which exactly one is pressed. */
+/** The pixel tools of the tile editor, one button each and all of one width, of which exactly one is pressed. */
 public final class TileToolsPanel extends JPanel {
     private final Map<PixelTool, JToggleButton> buttons = new EnumMap<>(PixelTool.class);
     private Consumer<PixelTool> onTool = tool -> { };
@@ -27,6 +28,8 @@ public final class TileToolsPanel extends JPanel {
             final JToggleButton button = new JToggleButton(tool.getLabel());
             button.setToolTipText(tool.getToolTip());
             button.setAlignmentX(Component.LEFT_ALIGNMENT);
+            // Stretched to the panel's width, which the widest button sets, so the buttons are as wide as each other
+            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, button.getPreferredSize().height));
             button.addActionListener(event -> onTool.accept(tool));
             group.add(button);
             buttons.put(tool, button);

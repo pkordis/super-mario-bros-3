@@ -12,9 +12,6 @@ import static house.x1337.app.smb3.GameConstants.*;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.JUMPING;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.LEFT;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT;
-import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.DOWN;
-import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.SUSTAINED;
-import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.UP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.JUMP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TAIL_WAG;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_JUMP;
@@ -194,7 +191,6 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
 
     default void handleVerticalMovement(final PlayerInputHandler inputHandler) {
         final PlayerRuntimeState runtimeState = getRuntimeState();
-        final PlayerOrientation orientation = getOrientation();
         final PlayerPosition position = getPosition();
         final boolean jumpPressed = inputHandler.consumePress(HANDLER_JUMP);
         if (jumpPressed) {
@@ -284,18 +280,6 @@ public interface LevelScenePlayerMoveCapable extends LevelScenePlayerDataAware {
         }
 
         cutJumpShortWhileClinging();
-
-        // Track vertical orientation from the resolved DY for this frame.
-        // Mirrors how playerOrientationHorizontal reflects the active movement
-        // direction: UP when rising (DY < 0), DOWN when falling (DY > 0),
-        // SUSTAINED when grounded. This is read by collision handling on the
-        // Y axis in the same way horizontal orientation is read on the X axis.
-        if (!runtimeState.isInAir()) {
-            orientation.setVertical(SUSTAINED);
-        } else if (position.getDY() < 0) {
-            orientation.setVertical(UP);
-        } else {
-            orientation.setVertical(DOWN);
-        }
+        trackVerticalOrientation();
     }
 }

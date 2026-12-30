@@ -191,7 +191,7 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
         return findObjectPlacements()
             .stream()
             .filter(placement -> findObjectStampOf(placement)
-                .filter(ObjectStamp::isWoodenPlatform)
+                .filter(ObjectStamp::isFreeFallingWoodenPlatform)
                 .map(stamp -> stamp.cellsOf(placement).equals(cells))
                 .orElse(false))
             .findFirst();

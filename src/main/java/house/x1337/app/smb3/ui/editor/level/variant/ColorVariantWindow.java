@@ -6,6 +6,7 @@ import house.x1337.app.smb3.ui.editor.GameEditorWindow;
 import house.x1337.app.smb3.ui.editor.component.ColorVariantComboBox;
 import house.x1337.app.smb3.ui.editor.component.ColorVariantGuard;
 import house.x1337.app.smb3.ui.editor.level.tile.edit.TileProcessingPanel;
+import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.ObjectStampSource;
 import jakarta.annotation.PostConstruct;
 
 import javax.swing.JButton;
@@ -18,6 +19,7 @@ import java.awt.FlowLayout;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.bean.StaticBeanFactory.getBean;
+import static house.x1337.app.smb3.ui.editor.level.variant.ColorVariantWindowMode.EDIT;
 import static java.awt.BorderLayout.CENTER;
 import static java.awt.BorderLayout.NORTH;
 import static java.awt.BorderLayout.SOUTH;
@@ -27,28 +29,36 @@ import static javax.swing.JOptionPane.INFORMATION_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
- * The whole stamp's pixels, with the Edit Tile pixel tools, and the color variants still free for the stamp's type and
- * mode. Save makes the edited stamp a new stamp of the variant picked; Cancel makes nothing.
+ * The whole stamp's pixels, with the Edit Tile pixel tools, and a color variant drop-down. Creating, it offers the
+ * variants still free for the stamp's type and mode, and Save makes the edited stamp a new stamp of the variant picked.
+ * Editing an object stamp, it offers the stamp's own variant and the free ones, and Save stores the edits on the stamp
+ * itself. Cancel saves nothing.
  */
 @Prototype
-public final class CreateColorVariantWindow extends JDialog {
+public final class ColorVariantWindow extends JDialog {
     private final ColorVariantCreation colorVariantCreation = getBean(ColorVariantCreation.class);
     private final ColorVariantGuard colorVariantGuard = getBean(ColorVariantGuard.class);
     private final TileProcessingPanel processingPanel = getBean(TileProcessingPanel.class);
     private final ColorVariantComboBox variantCombo = new ColorVariantComboBox();
     private final ColorVariantSource source;
+    private final ColorVariantWindowMode mode;
 
-    public CreateColorVariantWindow(
+    public ColorVariantWindow(
         final GameEditorWindow parent,
-        final ColorVariantSource source
+        final ColorVariantSource source,
+        final ColorVariantWindowMode mode
     ) {
         super(parent);
+        if (mode == EDIT && !(source instanceof ObjectStampSource)) {
+            throw new IllegalArgumentException("Only an object stamp is edited here, not " + source.name());
+        }
         this.source = source;
+        this.mode = mode;
     }
 
     @PostConstruct
     void init() {
-        setTitle("Create Variant - " + source.name());
+        setTitle(mode.getTitle() + " - " + source.name());
         setModal(true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -57,10 +67,16 @@ public final class CreateColorVariantWindow extends JDialog {
             source.tiles()[0].length * TILE_SPRITE_SIZE,
             source.tiles().length * TILE_SPRITE_SIZE
         );
-        variantCombo.offer(colorVariantGuard.freeVariants(source.key()), ColorVariant.DEFAULT);
 
         final JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        header.add(new JLabel("Made from color variant %s. New variant:".formatted(source.colorVariant())));
+        if (mode == EDIT) {
+            final ColorVariant own = source.colorVariant();
+            variantCombo.offer(colorVariantGuard.variantsFor(source.key(), own), own);
+            header.add(new JLabel("Color variant:"));
+        } else {
+            variantCombo.offer(colorVariantGuard.freeVariants(source.key()), ColorVariant.DEFAULT);
+            header.add(new JLabel("Made from color variant %s. New variant:".formatted(source.colorVariant())));
+        }
         header.add(variantCombo);
 
         final JPanel root = new JPanel(new BorderLayout(8, 8));
@@ -85,6 +101,23 @@ public final class CreateColorVariantWindow extends JDialog {
     }
 
     private void save() {
+        if (mode == EDIT) {
+            saveEdits((ObjectStampSource) source);
+        } else {
+            saveNewVariant();
+        }
+    }
+
+    private void saveEdits(final ObjectStampSource object) {
+        final ColorVariant variant = variantCombo.getSelectedVariant();
+        if (colorVariantGuard.refusesTaken(this, object.key(), variant, object.stamp().getId())) {
+            return;
+        }
+        colorVariantCreation.edit(object, processingPanel.getWorkingPixels(), variant);
+        dispose();
+    }
+
+    private void saveNewVariant() {
         final ColorVariant variant = variantCombo.getSelectedVariant();
         if (colorVariantGuard.refusesTaken(this, source.key(), variant, null)) {
             return;

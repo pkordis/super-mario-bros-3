@@ -32,4 +32,24 @@ class PixelToolTest {
             panel.buttonOf(PIXEL_DRAWER)
         );
     }
+
+    @Test
+    @DisplayName("The tool buttons are all as wide as the widest of them")
+    void theToolButtonsHaveOneWidth() {
+        // Prepare
+        final TileToolsPanel panel = new TileToolsPanel();
+        final int widest = Arrays.stream(PixelTool.values())
+            .mapToInt(tool -> panel.buttonOf(tool).getPreferredSize().width)
+            .max()
+            .orElseThrow();
+
+        // Execute
+        panel.setSize(panel.getPreferredSize());
+        panel.doLayout();
+
+        // Verify
+        assertThat(Arrays.stream(PixelTool.values()).map(tool -> panel.buttonOf(tool).getWidth()))
+            .as("Every button is laid out at the widest one's width")
+            .containsOnly(widest);
+    }
 }

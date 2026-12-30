@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_NORMAL;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.GOOMBA_RED;
@@ -55,7 +55,7 @@ class ColorVariantClaimsTest {
         ));
         when(objectStampService.findAll()).thenReturn(List.of(ObjectStamp.builder()
             .id("platform")
-            .objectType(WOODEN_PLATFORM)
+            .objectType(WOODEN_PLATFORM_FREE_FALL)
             .data(Map.of(ATTRIBUTE, 0))
             .build()));
         when(levelObjectService.findAll()).thenReturn(List.of(
@@ -85,7 +85,7 @@ class ColorVariantClaimsTest {
         assertThat(claims.findHolder(NORMAL_GOOMBA, new ColorVariant(1), "goomba-1")).isEmpty();
         assertThat(claims.findHolder(new ColorVariantKey(ENEMY, GOOMBA_RED.name()), new ColorVariant(1), null))
             .isEmpty();
-        assertThat(claims.findHolder(new ColorVariantKey(OBJECT_STAMP, WOODEN_PLATFORM.name()), new ColorVariant(1),
+        assertThat(claims.findHolder(new ColorVariantKey(OBJECT_STAMP, WOODEN_PLATFORM_FREE_FALL.name()), new ColorVariant(1),
             null)).isEmpty();
     }
 

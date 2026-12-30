@@ -52,7 +52,7 @@ can come in up to 16 looks, 0 to 15. The designer picks a look by placing that v
   `EnemyContextMenu`), an Objects palette entry (`ObjectsPalettePanel.menuOf`) and a Tiles palette tile of type
   `OBJECT_INTERACTIVE_SINGLE` (`TileContextMenu`; a tile with no typed level object gets a message instead). The
   menus look up `ColorVariantWindows` on use, as the palettes build them.
-- **The window** (`CreateColorVariantWindow`, modal) shows the whole stamp as one picture
+- **The window** (`ColorVariantWindow` in `ColorVariantWindowMode.CREATE`, modal) shows the whole stamp as one picture
   (`ColorVariantCreation.pixelsOf`: the parts laid out by row and column, an empty part transparent) in
   `TileProcessingPanel.loadStamp`, the Edit Tile pixel editor with its Tools (Color Eraser, Color Filler, Pixel Drawer,
   `kb/editor/07-editing-tiles.md`, "Pixel tools") and Color Picker (Mesen palette, More colours...). `TilePixelGrid`
@@ -66,6 +66,25 @@ can come in up to 16 looks, 0 to 15. The designer picks a look by placing that v
   - A single-tiled level object: `LevelObjectCreation.create` makes the edited pixels a new
     `OBJECT_INTERACTIVE_SINGLE` tile and the new record under its id. Unchanged pixels are refused, as another tile
     with them already has the type.
+
+### Edit Object
+
+- **Where.** Edit on the right-click menu of every Objects palette entry (`ObjectsPalettePanel.menuOf`), above Create
+  Variant... (SMB3-136). Enemy stamps have their own Edit window and single-tiled level objects the tile form, so only
+  object stamps open this one.
+- **The window** is the Create Variant window in `ColorVariantWindowMode.EDIT` (`ColorVariantWindows.openEdit`),
+  titled Edit Object: the same picture, pixel tools and Color Picker. Its drop-down offers the stamp's own variant,
+  selected, and the free ones of its key (`ColorVariantGuard.variantsFor`); Save checks the variant with the stamp's
+  own id (`refusesTaken`), so it keeps its own.
+- **Save** (`ColorVariantCreation.edit`) stores the stamp again under its own id, with the variant picked, the edited
+  parts as tiles (`TileService.createEnemyPartTiles`, as above: a tile already holding a part's pixels is reused, an
+  empty part stays empty) and the rest of its record as it was. The tiles it had are never repainted, as other stamps
+  or cells may share them, and stay in the store. An edit changing neither the pixels nor the variant stores nothing.
+  The palette entry shows the stamp at once (`ObjectsPalettePanel.addStamp`), and every open tab's grid repaints:
+  placements name the stamp by id and the grid caches its picture per stamp instance (`ObjectImages`), so the new
+  instance is drawn everywhere, stored scenes included when opened.
+- A changed variant changes the sprites the game loads (Variant sprites, below); the editor does not check that they
+  exist.
 
 ## In the game
 

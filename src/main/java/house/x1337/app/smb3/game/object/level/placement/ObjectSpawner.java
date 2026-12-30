@@ -54,7 +54,7 @@ public final class ObjectSpawner extends BaseSpawner<PlacedObject> {
                 placement.column(), placement.row(), placement.stampId());
             return;
         }
-        if (!stamp.get().isWoodenPlatform()) {
+        if (!stamp.get().isFreeFallingWoodenPlatform()) {
             log.debug("Object placement at col={}, row={} is a {}, which does nothing in the game yet.",
                 placement.column(), placement.row(), stamp.get().getObjectType());
             return;

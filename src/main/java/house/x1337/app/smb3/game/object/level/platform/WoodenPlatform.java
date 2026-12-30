@@ -23,7 +23,7 @@ import java.util.List;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.GameConstants.Z_DEPTH_PLATFORM;
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 
 /**
@@ -42,7 +42,7 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
     private static final DimensionsPixels BOX = new DimensionsPixels(WIDTH_PIXELS, HEIGHT_PIXELS);
     private static final Dimensions SPRITE_DIMENSIONS = new Dimensions("WoodenPlatform", 3, 1);
 
-    private final LevelObjectType type = WOODEN_PLATFORM;
+    private final LevelObjectType type = WOODEN_PLATFORM_FREE_FALL;
     private final Dimensions spriteDimensions = SPRITE_DIMENSIONS;
     private final List<LevelScenePlayer> riders = new ArrayList<>();
     private final GameEngine gameEngine;
