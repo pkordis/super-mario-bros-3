@@ -16,9 +16,10 @@ import static house.x1337.app.smb3.enumeration.TimerPace.REAL_TIME;
 @AllArgsConstructor
 public final class GameSettings {
     private TimerPace timerPace = REAL_TIME;
+    private boolean keepPlatformsNearTheirPlacement = false;
 
     /** @return a copy, so a caller can change it without touching these settings */
     public GameSettings copy() {
-        return new GameSettings(timerPace);
+        return new GameSettings(timerPace, keepPlatformsNearTheirPlacement);
     }
 }

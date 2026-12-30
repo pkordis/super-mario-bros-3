@@ -27,6 +27,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class GameSettingsService {
     static final String TIMER_PACE_FIELD = "timerPace";
+    static final String KEEP_PLATFORMS_NEAR_THEIR_PLACEMENT_FIELD = "keepPlatformsNearTheirPlacement";
 
     private final GameSettingsRepository gameSettingsRepository;
 
@@ -58,40 +59,64 @@ public class GameSettingsService {
 
     private GameSettings toGameSettings(final Map<String, Object> fields) {
         final GameSettings loaded = new GameSettings();
-        loaded.setTimerPace(readEnum(fields, loaded.getTimerPace()));
+        loaded.setTimerPace(readEnum(fields, TIMER_PACE_FIELD, TimerPace.class, loaded.getTimerPace()));
+        loaded.setKeepPlatformsNearTheirPlacement(readBoolean(
+            fields,
+            KEEP_PLATFORMS_NEAR_THEIR_PLACEMENT_FIELD,
+            loaded.isKeepPlatformsNearTheirPlacement()
+        ));
         return loaded;
     }
 
     private Map<String, Object> toFields(final GameSettings toSave) {
         final Map<String, Object> fields = new LinkedHashMap<>();
         fields.put(TIMER_PACE_FIELD, toSave.getTimerPace().name());
+        fields.put(KEEP_PLATFORMS_NEAR_THEIR_PLACEMENT_FIELD, toSave.isKeepPlatformsNearTheirPlacement());
         return fields;
     }
 
     private <E extends Enum<E>> E readEnum(
         final Map<String, Object> fields,
+        final String field,
+        final Class<E> type,
         final E fallback
     ) {
-        final Object value = fields.get(TIMER_PACE_FIELD);
+        final Object value = fields.get(field);
         if (value == null) {
-            log.warn("Game setting '{}' is not saved; using its default {}.", TIMER_PACE_FIELD, fallback);
-            return fallback;
+            return missing(field, fallback);
         }
         if (value instanceof final String name) {
             try {
-                @SuppressWarnings("unchecked")
-                final E enumValue = Enum.valueOf((Class<E>) TimerPace.class, name);
-                return enumValue;
+                return Enum.valueOf(type, name);
             } catch (final IllegalArgumentException e) {
                 // Falls through to the warning below
             }
         }
-        log.warn(
-            "Game setting '{}' has an unreadable value '{}'; using its default {}.",
-            TIMER_PACE_FIELD,
-            value,
-            fallback
-        );
+        return unreadable(field, value, fallback);
+    }
+
+    private boolean readBoolean(
+        final Map<String, Object> fields,
+        final String field,
+        final boolean fallback
+    ) {
+        final Object value = fields.get(field);
+        if (value == null) {
+            return missing(field, fallback);
+        }
+        if (value instanceof final Boolean flag) {
+            return flag;
+        }
+        return unreadable(field, value, fallback);
+    }
+
+    private <T> T missing(final String field, final T fallback) {
+        log.warn("Game setting '{}' is not saved; using its default {}.", field, fallback);
+        return fallback;
+    }
+
+    private <T> T unreadable(final String field, final Object value, final T fallback) {
+        log.warn("Game setting '{}' has an unreadable value '{}'; using its default {}.", field, value, fallback);
         return fallback;
     }
 }

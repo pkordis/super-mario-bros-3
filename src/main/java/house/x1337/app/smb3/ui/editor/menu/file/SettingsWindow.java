@@ -35,6 +35,9 @@ public final class SettingsWindow extends JDialog {
     private final JCheckBox standardTimerCheckBox = new JCheckBox(
         "Standard level timer: one step every 41 frames instead of every second"
     );
+    private final JCheckBox keepPlatformsCheckBox = new JCheckBox(
+        "Keep moving platforms in play while their starting point is near the view"
+    );
 
     public SettingsWindow(
         final Frame owner,
@@ -44,6 +47,7 @@ public final class SettingsWindow extends JDialog {
         this.gameSettingsService = gameSettingsService;
         this.settings = gameSettingsService.getSettings();
         standardTimerCheckBox.setSelected(settings.getTimerPace() == STANDARD);
+        keepPlatformsCheckBox.setSelected(settings.isKeepPlatformsNearTheirPlacement());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
@@ -78,6 +82,8 @@ public final class SettingsWindow extends JDialog {
         rowGbc.gridy = 0;
 
         form.add(standardTimerCheckBox, rowGbc);
+        rowGbc.gridy = 1;
+        form.add(keepPlatformsCheckBox, rowGbc);
         return form;
     }
 
@@ -99,6 +105,7 @@ public final class SettingsWindow extends JDialog {
 
     private void save() {
         settings.setTimerPace(standardTimerCheckBox.isSelected() ? STANDARD : REAL_TIME);
+        settings.setKeepPlatformsNearTheirPlacement(keepPlatformsCheckBox.isSelected());
         gameSettingsService.save(settings);
         dispose();
     }

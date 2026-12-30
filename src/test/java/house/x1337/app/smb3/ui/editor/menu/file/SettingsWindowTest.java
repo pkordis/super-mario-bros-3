@@ -42,23 +42,28 @@ class SettingsWindowTest {
     }
 
     @Test
-    @DisplayName("With nothing saved the window opens with the standard timer unticked")
+    @DisplayName("With nothing saved the window opens with every setting unticked")
     void opensUntickedByDefault() {
         // Execute
         final SettingsWindow window = new SettingsWindow(null, service);
 
         // Verify
+        assertThat(componentsOf(window.getContentPane(), JCheckBox.class)).hasSize(2);
         assertThat(standardTimerCheckBox(window).isSelected()).isFalse();
+        assertThat(keepPlatformsCheckBox(window).isSelected()).isFalse();
         assertThat(window.isModal()).isTrue();
         assertThat(window.getTitle()).isEqualTo("Settings");
         window.dispose();
     }
 
     @Test
-    @DisplayName("With the standard timer saved the window opens with it ticked")
+    @DisplayName("With both settings saved on the window opens with them ticked")
     void opensOnTheSavedSettings() {
         // Prepare
-        when(repository.load()).thenReturn(Optional.of(Map.of("timerPace", "STANDARD")));
+        when(repository.load()).thenReturn(Optional.of(Map.of(
+            "timerPace", "STANDARD",
+            "keepPlatformsNearTheirPlacement", true
+        )));
         service.load();
 
         // Execute
@@ -66,6 +71,7 @@ class SettingsWindowTest {
 
         // Verify
         assertThat(standardTimerCheckBox(window).isSelected()).isTrue();
+        assertThat(keepPlatformsCheckBox(window).isSelected()).isTrue();
         window.dispose();
     }
 
@@ -75,13 +81,15 @@ class SettingsWindowTest {
         // Prepare
         final SettingsWindow window = new SettingsWindow(null, service);
         standardTimerCheckBox(window).setSelected(true);
+        keepPlatformsCheckBox(window).setSelected(true);
 
         // Execute
         button(window, "Save").doClick();
 
         // Verify
-        verify(repository).save(Map.of("timerPace", "STANDARD"));
+        verify(repository).save(Map.of("timerPace", "STANDARD", "keepPlatformsNearTheirPlacement", true));
         assertThat(service.getSettings().getTimerPace()).isEqualTo(STANDARD);
+        assertThat(service.getSettings().isKeepPlatformsNearTheirPlacement()).isTrue();
         assertThat(window.isDisplayable()).as("Closed").isFalse();
     }
 
@@ -102,9 +110,19 @@ class SettingsWindowTest {
     }
 
     private JCheckBox standardTimerCheckBox(final SettingsWindow window) {
-        final List<JCheckBox> checkBoxes = componentsOf(window.getContentPane(), JCheckBox.class);
-        assertThat(checkBoxes).as("The only setting").hasSize(1);
-        return checkBoxes.getFirst();
+        return checkBox(window, "Standard level timer");
+    }
+
+    private JCheckBox keepPlatformsCheckBox(final SettingsWindow window) {
+        return checkBox(window, "Keep moving platforms");
+    }
+
+    private JCheckBox checkBox(final SettingsWindow window, final String textStart) {
+        return componentsOf(window.getContentPane(), JCheckBox.class)
+            .stream()
+            .filter(checkBox -> checkBox.getText().startsWith(textStart))
+            .findFirst()
+            .orElseThrow();
     }
 
     private AbstractButton button(final SettingsWindow window, final String text) {

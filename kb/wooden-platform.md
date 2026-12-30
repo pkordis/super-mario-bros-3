@@ -211,3 +211,22 @@ Four `WoodenPlatformBehaviour` modes on the free fall platform's stamp: `OSCILLA
 - Riders and push back are those of section 3: a horizontal platform carries its rider by its X step; a vertical
   one moves its rider's feet with its top only, and rising into the feet is the `previousTop` case.
 - The original's 1 px raise on spawn is not ported, as for the drifting platform.
+
+## 7. Off-screen removal (SMB3-139)
+
+### What the original does [research]
+
+- `Object_DeleteOffScreen` (`prg000.asm` :4191) deletes an object whose X is past `Horz_Scroll` + $120 or
+  `Horz_Scroll` - $30, and `Object_SetDeadAndNotSpawned` clears its `Level_ObjectsSpawned` bit.
+- `Level_ObjectsSpawnByScroll` (`prg005.asm`) spawns a not-spawned object only when `Horz_Scroll` +
+  `LOSBS_LookAhead[Scroll_LastDir]` (16 or -32), rounded down to the column, is its column. It starts afresh.
+- No exception for platforms: a moving platform carried past a deletion edge by its own motion, while its placement
+  column is inside the look-ahead window, is gone until the camera scrolls far enough away and back.
+
+### The port
+
+`PlacedPlatformMotionManager` removes a platform that is past the deletion edges (`isPastTheDeletionEdge`, 48 px left,
+32 px right). With the game setting `keepPlatformsNearTheirPlacement` on (`kb/settings.md`, 2.3), it also needs the
+placement's X (`PlacedPlatform.getOffset`, the stamp's top-left cell) to be past them: until then the platform keeps
+moving off-screen. Once the placement is past an edge, the look-ahead is sure to reach its column on the way back, so
+the platform respawns fresh. This covers every behaviour and the cable-bound platforms. Off by default.
