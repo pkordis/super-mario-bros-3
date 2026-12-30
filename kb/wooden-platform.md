@@ -28,12 +28,14 @@ Values are px/tick unless they say sixteenths; positive Y is down.
   - else the side: a moving platform sets the player's X velocity to its own when the player is ahead of it, to 0
     otherwise; a still one sets it to 0, or to +/-$04 when the player presses away from it.
 - **Others, not ported:** `OBJ_WOODENPLATFORMFLOAT` ($3E) floats on water; `OBJ_WOODENPLATUNSTABLE` ($44).
-  `OBJ_WOODENPLATFORMFALL` ($3C) is ported as the cable-bound platform, section 5.
+  `OBJ_WOODENPLATFORMFALL` ($3C) is ported as the cable-bound platform, section 5, and the four oscillating logs as
+  behaviours, section 6.
 
 ## 2. The port
 
 - **`WoodenPlatformBehaviour`** (game enum): `DRIFT_LEFT_FALL_ONCE_STOOD_ON` with `horizontalVelocity` -8
-  (sixteenths) and `fallsOnceStoodOn` true. A platform with no behaviour stays where it was placed and is solid.
+  (sixteenths) and `fallsOnceStoodOn` true, and the four `OSCILLATE_*` modes of section 6 (`oscillationAxis`,
+  `fullSpeedTicks`). A platform with no behaviour stays where it was placed and is solid.
 - **`WoodenPlatform`** (`game.object.level.platform`, `MovingSolidLevelObject`): built like an enemy from
   `LevelObjectTypeMultiTiled.WOODEN_PLATFORM.instanceType` with the game engine and its top-left cell, then `dress`ed
   with its stamp's tiles and its placement's behaviour. Its sprite is the three parts' pixels in one 48 x 16 texture;
@@ -78,7 +80,8 @@ Player collision with active objects is overlap only, and the terrain is static,
 ## 4. Tests
 
 `WoodenPlatformTest` (drift, stop and fall, terminal speed, carrying, head bump, side push, landing through
-`handleCollision`, no landing from below or beside), `LevelSceneEditorTabWoodenPlatformTest`, `ObjectStampTest`,
+`handleCollision`, no landing from below or beside), `WoodenPlatformOscillationTest` (travel, top-speed hold, easing,
+riders), `LevelSceneEditorTabWoodenPlatformTest`, `ObjectStampTest`,
 `ObjectPlacementStorageTest`. Cable-bound: `CableRouteTracerTest`, `CableBoundWoodenPlatformTest`,
 `LevelSceneCableNetworkTest`, `LevelSceneEditorTabCableBoundPlatformTest`.
 
@@ -169,3 +172,42 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
 - The cable is followed pixel by pixel along tiles joined end to end, not re-planned on tile centers from a fixed set
   of path tiles, so any one-line cable drawing works. Junctions are not supported (the nearest join wins).
 - A cable cog is a level object with its own animator, not a background tile.
+
+## 6. Oscillating platforms (SMB3-138)
+
+Four `WoodenPlatformBehaviour` modes on the free fall platform's stamp: `OSCILLATE_HORIZONTALLY_LONG`, `_SHORT`,
+`OSCILLATE_VERTICALLY_LONG`, `_SHORT`. They never fall.
+
+### What the original does [research]
+
+`OBJ_OSCILLATING_H` ($27), `_HS` ($37), `_V` ($28), `_VS` ($38), all 48 x 16 with no hit action.
+
+- **Init.** $27 and $28: `ObjInit_WoodenPlat` (`prg002.asm` :2131), only Y - 1. The X velocity, `Objects_Var5`
+  (direction) and `Objects_Timer` start at 0. $37 and $38: `ObjInit_OscillatingShort` (:2152) also sets
+  `Objects_Var4` = 1, the short timer.
+- **`Platform_Oscillate`** (:2282): nothing while `Objects_Timer` is not 0, nor on odd `Level_NoStopCnt`. Otherwise
+  the X velocity gets `OscXVel[Var5]` (-1, +1; carry clear). Reaching `OscXVelLimit[Var5]` (-$10, +$10) flips `Var5`
+  and sets the timer to `OscTimerSets[Var4]`: $41 (65) long, $23 (35) short.
+- **`ObjNorm_OscillatingH`** (:2271): oscillate, `Object_ApplyXVel`, `PlayerPlatform_Collide`.
+  **`ObjNorm_OscillatingV`** (:2315) runs the same code on the Y velocity (copied in and out of the X velocity),
+  applies Y, and clears `Object_VelCarry`: no sideways carry.
+- **Timer.** `Objects_Timer` counts down in the object loop (`prg000.asm` :1855) before the object runs, not while
+  halted. With the every-other-tick step, 65 and 35 give 66 and 36 ticks at full speed, the flip tick included.
+- **Placed in** 1-6, 5-9, 6-3, 6-4 and a few sub-levels; the short vertical one only in 5-9.
+
+### The port
+
+`WoodenPlatformOscillation`, made in `WoodenPlatform.dress` for a behaviour with an `oscillationAxis` (`Axis.X` or
+`Y`), gives `motionUpdate` the velocity before the platform steps:
+
+- From rest, the speed changes by 1 sixteenth every other tick toward 16 (1 px) in the current direction, which
+  starts negative: left or up first, the placement being the right or bottom end.
+- On reaching 16 the direction flips and the speed is held for `fullSpeedTicks` ticks (66 long, 36 short), the
+  tick it was reached included. Then the every-other-tick steps go the other way, through 0 at the far end.
+- So speeding up (-1, -1, -2, -2, ... -16) and slowing down to the end mirror each other. Long: 96 px end to end, a
+  sweep of 128 ticks; short: 66 px, 98 ticks. A new distance is a new JSON entry.
+- The step is every other tick of the platform's own updates, not of a level counter: the first step is on its
+  first tick. The ranges are the same for either parity.
+- Riders and push back are those of section 3: a horizontal platform carries its rider by its X step; a vertical
+  one moves its rider's feet with its top only, and rising into the feet is the `previousTop` case.
+- The original's 1 px raise on spawn is not ported, as for the drifting platform.

@@ -2,6 +2,36 @@
   "DRIFT_LEFT_FALL_ONCE_STOOD_ON": {
     "label": "Drifts left, falls once stood on",
     "horizontalVelocity": -8,
-    "fallsOnceStoodOn": true
+    "fallsOnceStoodOn": true,
+    "oscillationAxis": null,
+    "fullSpeedTicks": 0
+  },
+  "OSCILLATE_HORIZONTALLY_LONG": {
+    "label": "Oscillates left and right - Long",
+    "horizontalVelocity": 0,
+    "fallsOnceStoodOn": false,
+    "oscillationAxis": "X",
+    "fullSpeedTicks": 66
+  },
+  "OSCILLATE_HORIZONTALLY_SHORT": {
+    "label": "Oscillates left and right - Short",
+    "horizontalVelocity": 0,
+    "fallsOnceStoodOn": false,
+    "oscillationAxis": "X",
+    "fullSpeedTicks": 36
+  },
+  "OSCILLATE_VERTICALLY_LONG": {
+    "label": "Oscillates up and down - Long",
+    "horizontalVelocity": 0,
+    "fallsOnceStoodOn": false,
+    "oscillationAxis": "Y",
+    "fullSpeedTicks": 66
+  },
+  "OSCILLATE_VERTICALLY_SHORT": {
+    "label": "Oscillates up and down - Short",
+    "horizontalVelocity": 0,
+    "fallsOnceStoodOn": false,
+    "oscillationAxis": "Y",
+    "fullSpeedTicks": 36
   }
 }

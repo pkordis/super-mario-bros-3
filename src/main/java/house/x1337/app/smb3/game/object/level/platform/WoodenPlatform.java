@@ -29,8 +29,8 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 /**
  * A wooden platform: a solid plank three tiles wide that the players stand on, drawn with its stamp's tiles. Without a
  * behavior it stays where it was placed. With one it moves sideways, and a platform that falls once stood on stops
- * on the tick a player first stands on it and from then on falls ever faster, whether anyone stays on it. See
- * kb/wooden-platform.md.
+ * on the tick a player first stands on it and from then on falls ever faster, whether anyone stays on it. An
+ * oscillating one moves back and forth along its axis forever. See kb/wooden-platform.md.
  */
 @Data
 @Prototype
@@ -52,6 +52,7 @@ public final class WoodenPlatform implements PlacedPlatform, GameRenderer {
     private PixelPosition drawnFrom;
     private FixedPointVelocity velocity = STILL;
     private WoodenPlatformBehaviour behaviour;
+    private WoodenPlatformOscillation oscillation;
     private Tile[][] tiles;
     private Geometry spriteGeometry;
     private boolean spawnedIntoScene;
@@ -68,6 +69,9 @@ public final class WoodenPlatform implements PlacedPlatform, GameRenderer {
         this.tiles = parts;
         this.behaviour = movement;
         this.velocity = movement == null ? STILL : new FixedPointVelocity(movement.getHorizontalVelocity(), 0);
+        this.oscillation = movement == null || movement.getOscillationAxis() == null
+            ? null
+            : new WoodenPlatformOscillation(movement.getOscillationAxis(), movement.getFullSpeedTicks());
     }
 
     public void spawnIntoScene() {
@@ -88,6 +92,9 @@ public final class WoodenPlatform implements PlacedPlatform, GameRenderer {
         final boolean stoodOn = !riders.isEmpty();
         final PixelPosition previous = position;
         drawnFrom = position;
+        if (oscillation != null) {
+            velocity = oscillation.nextVelocity();
+        }
         if (velocity.y() > MAX_FALL_FIXED_POINT) {
             velocity = velocity.withY(MAX_FALL_FIXED_POINT);
         }
