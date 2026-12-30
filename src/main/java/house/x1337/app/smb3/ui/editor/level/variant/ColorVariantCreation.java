@@ -12,6 +12,7 @@ import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.levelobject.create.LevelObjectCreation;
 import house.x1337.app.smb3.ui.editor.level.levelobject.palette.ObjectsPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
 import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.EnemySource;
 import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.LevelObjectSource;
@@ -32,8 +33,8 @@ import static java.lang.System.currentTimeMillis;
 
 /**
  * Makes a color variant of a stamp: a new stamp of the same type and mode, drawn with the edited pixels as new tiles,
- * holding the variant picked and the rest of the source stamp's record. The source stays as it is. See
- * kb/color-variants.md, "Create Variant".
+ * holding the variant picked and the rest of the source stamp's record. The source stays as it is. Also saves the edits
+ * of an object stamp on the stamp itself. See kb/color-variants.md, "Create Variant" and "Edit Object".
  */
 @Singleton
 @RequiredArgsConstructor
@@ -45,6 +46,7 @@ public class ColorVariantCreation {
     private final EnemyStampPalettes enemyStampPalettes;
     private final ObjectsPalettePanel objectsPalettePanel;
     private final TilePalettes tilePalettes;
+    private final LevelSceneTabs levelSceneTabs;
 
     /** @return the stamp's pixels as one picture, row by row; an empty part is transparent */
     public int[] pixelsOf(final ColorVariantSource source) {
@@ -86,6 +88,38 @@ public class ColorVariantCreation {
             case ObjectStampSource object -> createObjectStamp(object.stamp(), pixels, variant);
             case LevelObjectSource levelObject -> createLevelObject(levelObject.record(), pixels, variant);
         };
+    }
+
+    /**
+     * Stores the edited pixels and variant on the object stamp itself, under its id, so every placement of it shows
+     * them. The tiles it had are left as they are, as other stamps or cells may share them.
+     *
+     * @param pixels the stamp's pixels as edited, laid out as {@link #pixelsOf(ColorVariantSource)} gives them
+     * @return whether anything changed; nothing is stored when neither the pixels nor the variant did
+     */
+    public boolean edit(
+        final ObjectStampSource source,
+        final int[] pixels,
+        final ColorVariant variant
+    ) {
+        final ObjectStamp edited = source.stamp();
+        if (variant.equals(edited.colorVariant()) && Arrays.equals(pixels, pixelsOf(source))) {
+            return false;
+        }
+        final int[] tileIds = partTilesOf(edited.getTiles(), pixels, edited.getDescription());
+        final ObjectStamp stamp = ObjectStamp.builder()
+            .id(edited.getId())
+            .description(edited.getDescription())
+            .objectType(edited.getObjectType())
+            .tiles(objectStampService.toTileGrid(tileIds, edited.getRows(), edited.getColumns()))
+            .renderingStarter(edited.getRenderingStarter())
+            .updatedAt(currentTimeMillis())
+            .data(dataOf(edited.getData(), variant))
+            .build();
+        objectStampService.upsert(stamp);
+        objectsPalettePanel.addStamp(stamp);
+        levelSceneTabs.getLevelSceneTabs().forEach(tab -> tab.getLevelSceneEditorGrid().repaint());
+        return true;
     }
 
     private String createEnemy(

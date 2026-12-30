@@ -8,7 +8,7 @@ import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.OBJECT_STAMP;
 
 /** An {@link ObjectStamp}'s behavior: its shape, where a placement of it lies, and whether it can be used. */
@@ -33,8 +33,8 @@ public sealed interface ObjectStampCapabilities permits ObjectStamp {
         return (tiles == null || tiles.length == 0 || tiles[0] == null) ? 0 : tiles[0].length;
     }
 
-    default boolean isWoodenPlatform() {
-        return ((ObjectStamp) this).getObjectType() == WOODEN_PLATFORM;
+    default boolean isFreeFallingWoodenPlatform() {
+        return ((ObjectStamp) this).getObjectType() == WOODEN_PLATFORM_FREE_FALL;
     }
 
     /** The stamp placed with its rendering starter part on {@code rendererCell}, with no behavior. */

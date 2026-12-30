@@ -13,7 +13,9 @@
   closes once the list is empty; the edit window shows the form alone, is modal, and closes on Set.
 - **Pixel tools (SMB3-129, SMB3-135).** `TileProcessingPanel` holds the 16 x 16 grid (`TilePixelGrid`, 10 px a pixel)
   between two panels from `ui.editor.level.tile.edit.paint`. On its left, **Tools** (`TileToolsPanel`) has one toggle
-  button per `PixelTool`, top to bottom by `position`, in one `ButtonGroup`, so exactly one is pressed:
+  button per `PixelTool`, top to bottom by `position`, in one `ButtonGroup`, so exactly one is pressed. Every button
+  may stretch to the panel's width (maximum width unbounded), which the widest label sets, so the three are equally
+  wide (SMB3-136):
   - **Color Eraser**: a click clears the pixel and every pixel touching it of the same color to transparent.
   - **Color Filler**: a click paints the pixel and every pixel touching it of the same color (transparent included)
     in the color picked.

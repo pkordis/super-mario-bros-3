@@ -10,6 +10,7 @@ import house.x1337.app.smb3.game.object.level.CarriableLevelObject;
 import house.x1337.app.smb3.game.player.Player;
 import house.x1337.app.smb3.input.PlayerInputHandler;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.game.player.PlayerOrientation;
 import house.x1337.app.smb3.model.game.player.PlayerPosition;
 import house.x1337.app.smb3.model.game.player.PlayerRuntimeState;
 
@@ -36,6 +37,9 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.SLIDING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.SWIMMING;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.WALKING;
+import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.DOWN;
+import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.SUSTAINED;
+import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.UP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.POWER_DOWN;
 import static house.x1337.app.smb3.enumeration.SoundEffect.SKID;
 import static house.x1337.app.smb3.enumeration.SoundEffect.TANOOKI;
@@ -78,6 +82,20 @@ public interface LevelScenePlayerRuntimeStateAware
         return getRuntimeState().resolveKillReward();
     }
 
+    /**
+     * Sets the vertical orientation from this tick's vertical speed, which the collision pass reads to strike what the
+     * head rises into: up when rising in the air, down otherwise in the air, sustained on the ground.
+     */
+    default void trackVerticalOrientation() {
+        final PlayerOrientation orientation = getOrientation();
+        if (!getRuntimeState().isInAir()) {
+            orientation.setVertical(SUSTAINED);
+        } else if (getPosition().getDY() < 0) {
+            orientation.setVertical(UP);
+        } else {
+            orientation.setVertical(DOWN);
+        }
+    }
     default int determineHeightOffset() {
         return (isSmall() || getRuntimeState().isDucking()) ? 20 : 10;
     }

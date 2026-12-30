@@ -3,7 +3,6 @@ package house.x1337.app.smb3.service;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled;
 import house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled;
 import house.x1337.app.smb3.enumeration.TileType;
-import house.x1337.app.smb3.model.game.ColorVariant;
 import house.x1337.app.smb3.model.repository.LevelObjectRecord;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.repository.LevelObjectRepository;
@@ -16,7 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.BRICK_BLOCK_NO_REWARD;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.COIN_FLIPPING;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.LAVA;
@@ -84,7 +83,7 @@ class LevelObjectServiceSolidTest {
         // Prepare
         final Tile terrain = plainTile(SOLID);
         final Tile bush = plainTile(BUSH);
-        final Tile platformPart = tileOf(WOODEN_PLATFORM, SOLID);
+        final Tile platformPart = tileOf(WOODEN_PLATFORM_FREE_FALL, SOLID);
         levelObjectService.initCache();
 
         // Execute & Verify

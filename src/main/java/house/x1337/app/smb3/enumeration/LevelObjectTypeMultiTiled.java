@@ -33,7 +33,8 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     PODOBOO,
     ROTO_DISC,
     VENUS_FIRE_TRAP,
-    WOODEN_PLATFORM;
+    WOODEN_PLATFORM_CABLE_BOUND,
+    WOODEN_PLATFORM_FREE_FALL;
 
     private final boolean singleTiled = false;
     private String label;

@@ -11,6 +11,9 @@ import house.x1337.app.smb3.service.TileService;
 import house.x1337.app.smb3.ui.editor.level.enemy.palette.EnemyStampPalettes;
 import house.x1337.app.smb3.ui.editor.level.levelobject.create.LevelObjectCreation;
 import house.x1337.app.smb3.ui.editor.level.levelobject.palette.ObjectsPalettePanel;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorGrid;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneEditorTab;
+import house.x1337.app.smb3.ui.editor.level.tab.LevelSceneTabs;
 import house.x1337.app.smb3.ui.editor.level.tile.palette.TilePalettes;
 import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.EnemySource;
 import house.x1337.app.smb3.ui.editor.level.variant.ColorVariantSource.LevelObjectSource;
@@ -27,7 +30,7 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeSingleTiled.QUESTION_BLOCK;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.KOOPA_TROOPA_RED;
 import static house.x1337.app.smb3.model.game.ColorVariant.ATTRIBUTE;
@@ -39,9 +42,13 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Create Variant makes a new stamp of the same type and mode from the edited pixels, leaving the source as it is. */
+/**
+ * Create Variant makes a new stamp of the same type and mode from the edited pixels, leaving the source as it is; Edit
+ * stores them on the object stamp itself.
+ */
 class ColorVariantCreationTest {
     private static final int TILE_PIXELS = 256;
     private static final int RED = 0xFFFF0000;
@@ -54,6 +61,7 @@ class ColorVariantCreationTest {
     private final LevelObjectCreation levelObjectCreation = mock(LevelObjectCreation.class);
     private final EnemyStampPalettes enemyStampPalettes = mock(EnemyStampPalettes.class);
     private final ObjectsPalettePanel objectsPalettePanel = mock(ObjectsPalettePanel.class);
+    private final LevelSceneTabs levelSceneTabs = mock(LevelSceneTabs.class);
     private final ColorVariantCreation creation = new ColorVariantCreation(
         tileService,
         enemyStampService,
@@ -61,7 +69,8 @@ class ColorVariantCreationTest {
         levelObjectCreation,
         enemyStampPalettes,
         objectsPalettePanel,
-        mock(TilePalettes.class)
+        mock(TilePalettes.class),
+        levelSceneTabs
     );
     private final Tile head = Tile.builder().id(11).argbData(filled(RED)).build();
     private final Tile body = Tile.builder().id(12).argbData(filled(BLUE)).build();
@@ -125,7 +134,7 @@ class ColorVariantCreationTest {
         // Prepare
         final ObjectStamp platform = ObjectStamp.builder()
             .id("platform")
-            .objectType(WOODEN_PLATFORM)
+            .objectType(WOODEN_PLATFORM_FREE_FALL)
             .tiles(new Tile[][] {{head}})
             .renderingStarter(of(0, 0))
             .data(Map.of(ATTRIBUTE, 0))
@@ -139,7 +148,7 @@ class ColorVariantCreationTest {
         // Verify
         final ArgumentCaptor<ObjectStamp> stamp = ArgumentCaptor.forClass(ObjectStamp.class);
         verify(objectStampService).upsert(stamp.capture());
-        assertThat(stamp.getValue().getObjectType()).isEqualTo(WOODEN_PLATFORM);
+        assertThat(stamp.getValue().getObjectType()).isEqualTo(WOODEN_PLATFORM_FREE_FALL);
         assertThat(stamp.getValue().colorVariant()).isEqualTo(TWO);
         verify(objectsPalettePanel).addStamp(stamp.getValue());
     }
@@ -171,6 +180,92 @@ class ColorVariantCreationTest {
             Map.of("reward", "SUPER_LEAF"),
             TWO
         );
+    }
+
+    @Test
+    @DisplayName("Editing an object stamp stores the edited parts and the variant on the stamp itself, under its id")
+    void anEditedObjectStampKeepsItsId() {
+        // Prepare
+        final ObjectStamp platform = platform();
+        final ObjectStampSource source = new ObjectStampSource(platform);
+        final int[] pixels = creation.pixelsOf(source);
+        Arrays.fill(pixels, 0, 16, BLUE);
+        final Tile[][] grid = {{body, body}};
+        when(tileService.createEnemyPartTiles(anyList(), eq("Platform"), eq(LEVEL_SCENE)))
+            .thenReturn(new int[] {12, 12});
+        when(tileService.findById(any(Integer.class))).thenReturn(Optional.empty());
+        when(objectStampService.toTileGrid(new int[] {12, 12}, 1, 2)).thenReturn(grid);
+        final LevelSceneEditorTab tab = mock(LevelSceneEditorTab.class);
+        final LevelSceneEditorGrid editorGrid = mock(LevelSceneEditorGrid.class);
+        when(tab.getLevelSceneEditorGrid()).thenReturn(editorGrid);
+        when(levelSceneTabs.getLevelSceneTabs()).thenReturn(List.of(tab));
+
+        // Execute
+        final boolean changed = creation.edit(source, pixels, TWO);
+
+        // Verify
+        assertThat(changed).isTrue();
+        final ArgumentCaptor<List<int[]>> parts = ArgumentCaptor.captor();
+        verify(tileService).createEnemyPartTiles(parts.capture(), eq("Platform"), eq(LEVEL_SCENE));
+        assertThat(parts.getValue()).hasSize(2);
+        assertThat(parts.getValue().getFirst()[0]).isEqualTo(BLUE);
+
+        final ArgumentCaptor<ObjectStamp> stamp = ArgumentCaptor.forClass(ObjectStamp.class);
+        verify(objectStampService).upsert(stamp.capture());
+        assertThat(stamp.getValue().getId()).isEqualTo("platform");
+        assertThat(stamp.getValue().getObjectType()).isEqualTo(WOODEN_PLATFORM_FREE_FALL);
+        assertThat(stamp.getValue().getDescription()).isEqualTo("Platform");
+        assertThat(stamp.getValue().getRenderingStarter()).isEqualTo(of(1, 0));
+        assertThat(stamp.getValue().getTiles()).isSameAs(grid);
+        assertThat(stamp.getValue().getData()).containsOnly(entry("speed", "slow"), entry(ATTRIBUTE, 2));
+        verify(objectsPalettePanel).addStamp(stamp.getValue());
+        verify(editorGrid).repaint();
+        assertThat(head.getArgbData()).as("The tile the stamp had is not repainted").isEqualTo(filled(RED));
+        assertThat(platform.getData()).as("The source copy stays as it is").containsEntry(ATTRIBUTE, 0);
+    }
+
+    @Test
+    @DisplayName("Editing only the variant keeps the stamp's pixels, as tiles that already hold them")
+    void anEditedVariantOnly() {
+        // Prepare
+        final ObjectStampSource source = new ObjectStampSource(platform());
+        when(tileService.createEnemyPartTiles(anyList(), any(), eq(LEVEL_SCENE))).thenReturn(new int[] {11, 12});
+        when(tileService.findById(any(Integer.class))).thenReturn(Optional.empty());
+
+        // Execute
+        final boolean changed = creation.edit(source, creation.pixelsOf(source), TWO);
+
+        // Verify
+        assertThat(changed).isTrue();
+        final ArgumentCaptor<List<int[]>> parts = ArgumentCaptor.captor();
+        verify(tileService).createEnemyPartTiles(parts.capture(), any(), eq(LEVEL_SCENE));
+        assertThat(parts.getValue()).containsExactly(head.getArgbData(), body.getArgbData());
+        verify(objectStampService).toTileGrid(new int[] {11, 12}, 1, 2);
+    }
+
+    @Test
+    @DisplayName("An edit that changes neither the pixels nor the variant stores nothing")
+    void anUnchangedEditStoresNothing() {
+        // Prepare
+        final ObjectStampSource source = new ObjectStampSource(platform());
+
+        // Execute
+        final boolean changed = creation.edit(source, creation.pixelsOf(source), ColorVariant.DEFAULT);
+
+        // Verify
+        assertThat(changed).isFalse();
+        verifyNoInteractions(tileService, objectStampService, objectsPalettePanel, levelSceneTabs);
+    }
+
+    private ObjectStamp platform() {
+        return ObjectStamp.builder()
+            .id("platform")
+            .description("Platform")
+            .objectType(WOODEN_PLATFORM_FREE_FALL)
+            .tiles(new Tile[][] {{head, body}})
+            .renderingStarter(of(1, 0))
+            .data(Map.of("speed", "slow", ATTRIBUTE, 0))
+            .build();
     }
 
     private static int[] filled(final int argb) {

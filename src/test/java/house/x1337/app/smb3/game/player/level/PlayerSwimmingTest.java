@@ -25,7 +25,9 @@ import static house.x1337.app.smb3.enumeration.PlayerMovement.STILL;
 import static house.x1337.app.smb3.enumeration.PlayerMovement.SWIMMING;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.LEFT;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT;
+import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.DOWN;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.SUSTAINED;
+import static house.x1337.app.smb3.enumeration.PlayerOrientationVertical.UP;
 import static house.x1337.app.smb3.enumeration.SoundEffect.ENEMY_STOMP;
 import static house.x1337.app.smb3.enumeration.WaterProbe.OPEN;
 import static house.x1337.app.smb3.enumeration.WaterProbe.SOLID;
@@ -82,6 +84,7 @@ class PlayerSwimmingTest {
         when(player.getSoundPlayer()).thenReturn(soundPlayer);
         doCallRealMethod().when(player).updateWaterState(any(), any(), anyInt());
         doCallRealMethod().when(player).handleSwimVerticalMovement(any());
+        doCallRealMethod().when(player).trackVerticalOrientation();
         doCallRealMethod().when(player).handleUnderwaterHorizontalMovement(any());
         doCallRealMethod().when(player).breatheOut(any());
         doCallRealMethod().when(player).applyWaterRestrictions();
@@ -289,6 +292,53 @@ class PlayerSwimmingTest {
 
         // Verify
         assertThat(position.getDY()).isCloseTo(1.0 + 4 / 16.0, within(TOLERANCE));
+    }
+
+    @Test
+    @DisplayName("A stroke turns the swimmer up, so the collision pass strikes what the head rises into")
+    void aStrokeFacesUp() {
+        // Prepare
+        runtimeState.setInWater(true);
+        runtimeState.setTo(STILL);
+        orientation.setVertical(DOWN);
+        when(input.consumePress(HANDLER_JUMP)).thenReturn(true);
+
+        // Execute
+        player.handleSwimVerticalMovement(input);
+
+        // Verify
+        assertThat(orientation.getVertical()).isEqualTo(UP);
+    }
+
+    @Test
+    @DisplayName("A sinking swimmer faces down")
+    void aSinkingSwimmerFacesDown() {
+        // Prepare
+        runtimeState.setInWater(true);
+        runtimeState.setTo(SWIMMING);
+        orientation.setVertical(UP);
+        position.setDY(0.5);
+
+        // Execute
+        player.handleSwimVerticalMovement(input);
+
+        // Verify
+        assertThat(orientation.getVertical()).isEqualTo(DOWN);
+    }
+
+    @Test
+    @DisplayName("A player on the pool floor faces neither up nor down")
+    void onThePoolFloorTheOrientationIsSustained() {
+        // Prepare
+        runtimeState.setInWater(true);
+        runtimeState.setTo(STILL);
+        orientation.setVertical(UP);
+
+        // Execute
+        player.handleSwimVerticalMovement(input);
+
+        // Verify
+        assertThat(orientation.getVertical()).isEqualTo(SUSTAINED);
     }
 
     @Test

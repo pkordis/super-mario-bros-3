@@ -65,6 +65,12 @@ Run each tick after the low-clearance check and before the player moves (`Player
   frames; kicking.
 - **Stomping.** Nothing can be stomped in water: coming down on an object is touching it (`ActiveObjectGrid`,
   prg000.asm:3854-3870).
+- **Bumping blocks** (SMB3-136). A swimmer whose head rises into a block strikes it from below exactly as a jumping
+  player does: the head hit has no water check (`Player_DetectSolids`, prg008.asm:4553-4580; swimming counts as in the
+  air, prg008.asm:2771). The collision pass strikes the head's tile only while the vertical orientation is up, which
+  `trackVerticalOrientation` (`LevelScenePlayerRuntimeStateAware`) sets from the vertical speed at the end of both
+  the land and the swim vertical movement (up rising, down sinking, sustained on the pool floor). The bounce off the
+  block (`bounceOffBumpedBlock`) leaves the player swimming and starts the 16 ticks without a splash.
 
 ## Animation (`BaseLevelScenePlayerAnimator.renderSwimPose`)
 
@@ -122,4 +128,4 @@ prg007.asm:1534-1939.
 ## Tests
 
 `PlayerSwimmingTest`, `SwimAnimationTest`, `WaterContactTest`, `WaterDetectingObjectTest`, `WaterBubbleTest`,
-`WaterSplashPlacementTest`, `WaterProbeTest`, `ActiveObjectGridTest.noStompInWater`.
+`WaterSplashPlacementTest`, `WaterProbeTest`, `ActiveObjectGridTest.noStompInWater`, `CollisionGridSwimBumpTest`.

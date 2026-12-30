@@ -237,15 +237,15 @@ public interface LevelScenePlayerSwimCapable extends LevelScenePlayerDataAware {
                 position.setDY(STROKE_Y_VELOCITY);
             }
         }
-        if (!runtimeState.isInAir()) {
-            return;
+        if (runtimeState.isInAir()) {
+            if (position.getDY() < 0) {
+                position.addToDY(SWIM_GRAVITY);
+            } else if ((levelTicks() & SINK_TICK_BIT) == 0) {
+                position.addToDY(SWIM_GRAVITY);
+            }
+            position.setDY(clamp(position.getDY(), -SWIM_MAX_Y_VELOCITY, SWIM_MAX_Y_VELOCITY));
         }
-        if (position.getDY() < 0) {
-            position.addToDY(SWIM_GRAVITY);
-        } else if ((levelTicks() & SINK_TICK_BIT) == 0) {
-            position.addToDY(SWIM_GRAVITY);
-        }
-        position.setDY(clamp(position.getDY(), -SWIM_MAX_Y_VELOCITY, SWIM_MAX_Y_VELOCITY));
+        trackVerticalOrientation();
     }
 
     /** What water takes away on each tick in it: the kill chain and the star's somersault. */

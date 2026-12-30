@@ -40,6 +40,7 @@ import static javax.swing.UIManager.getColor;
 @Singleton
 public class ObjectsPalettePanel extends JPanel implements ComponentsBuilder {
     static final String CREATE_VARIANT = "Create Variant...";
+    static final String EDIT = "Edit";
 
     private final ObjectStampService objectStampService;
     private final PaletteSelectionService paletteSelectionService;
@@ -102,12 +103,16 @@ public class ObjectsPalettePanel extends JPanel implements ComponentsBuilder {
         syncEnabledState();
     }
 
-    /** An entry's right-click menu: Create Variant... of the stamp the entry shows when the menu is used. */
-    private JPopupMenu menuOf(final ObjectButton button) {
+    /** An entry's right-click menu: Edit and Create Variant... of the stamp the entry shows when the menu is used. */
+    JPopupMenu menuOf(final ObjectButton button) {
+        final JMenuItem edit = new JMenuItem(EDIT);
+        edit.addActionListener(event -> getBean(ColorVariantWindows.class)
+            .openEdit(new ObjectStampSource(button.getStamp())));
         final JMenuItem createVariant = new JMenuItem(CREATE_VARIANT);
         createVariant.addActionListener(event -> getBean(ColorVariantWindows.class)
             .openCreation(new ObjectStampSource(button.getStamp())));
         final JPopupMenu menu = new JPopupMenu();
+        menu.add(edit);
         menu.add(createVariant);
         return menu;
     }

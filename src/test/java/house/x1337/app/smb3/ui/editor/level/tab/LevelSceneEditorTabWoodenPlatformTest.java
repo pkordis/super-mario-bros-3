@@ -34,7 +34,7 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.BRICK_BLOCK;
-import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM;
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.AIR;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.STATIC_ENVIRONMENT;
@@ -65,7 +65,7 @@ class LevelSceneEditorTabWoodenPlatformTest {
     private final ObjectStamp platform = ObjectStamp
         .builder()
         .id("platform")
-        .objectType(WOODEN_PLATFORM)
+        .objectType(WOODEN_PLATFORM_FREE_FALL)
         .tiles(new Tile[][] {{tile(41), tile(42), tile(43)}})
         .renderingStarter(of(1, 0))
         .build();
