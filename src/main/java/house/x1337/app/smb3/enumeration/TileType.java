@@ -76,6 +76,9 @@ public enum TileType {
     // Lava
     LAVA,
 
+    // Cable
+    CABLE,
+
     // World map: Background
     MAP_LAND,
     MAP_WATER,

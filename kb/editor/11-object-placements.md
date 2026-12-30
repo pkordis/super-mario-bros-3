@@ -58,3 +58,12 @@ has no brown). It is not stored on its own: it is the `behaviour` of the platfor
   one preselected; OK sets it, Cancel keeps what was there. Placing it on a platform that has one reopens the modal.
 - **Many per scene, one per platform.** A platform with a behaviour gets an orange border, hidden with the NPC layer.
 - **Removing:** a right click on the platform takes the behaviour off; removing or moving the platform removes it.
+
+### Cable-bound platforms (SMB3-137)
+
+A `WOODEN_PLATFORM_CABLE_BOUND` stamp (2 x 4) takes no platform behaviour (`findPlatformCovering` only finds free fall
+platforms). It is placed only over a cable: a `CABLE` tile on the Land Decorations layer under one of its middle cells,
+either middle column in either row (`ObjectPlacementCapabilities.isOverACable`). Off a cable the placement is refused
+and the stamp's box blinks (`refusePlacement`); moving a selected one off its cable with the arrow keys is refused too.
+What it does in the game is in `kb/wooden-platform.md`, section 5. A cable cog is a single-tiled level object
+(Cable Cog) painted on the Interactive Objects layer at a cable's end.

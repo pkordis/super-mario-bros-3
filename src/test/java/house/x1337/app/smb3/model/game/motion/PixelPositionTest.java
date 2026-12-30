@@ -113,4 +113,20 @@ class PixelPositionTest {
         // Execute & Verify - truncation would give 0 here and wrongly probe the first column
         assertThat(offLeftEdge.column()).isEqualTo(-1);
     }
+
+    @Test
+    @DisplayName("A position part of the way to another lies on the straight line between them")
+    void aPositionPartOfTheWayLiesBetween() {
+        // Prepare
+        final PixelPosition from = new PixelPosition(10, 20);
+        final PixelPosition to = new PixelPosition(11, 19);
+
+        // Execute
+        final PixelPosition quarter = from.towards(to, 0.25);
+
+        // Verify
+        assertThat(quarter.x()).isCloseTo(10.25, within(TOLERANCE));
+        assertThat(quarter.y()).isCloseTo(19.75, within(TOLERANCE));
+        assertThat(from.towards(to, 1)).isEqualTo(to);
+    }
 }

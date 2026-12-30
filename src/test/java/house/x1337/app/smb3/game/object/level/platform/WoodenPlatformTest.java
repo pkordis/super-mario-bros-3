@@ -198,6 +198,28 @@ class WoodenPlatformTest {
     }
 
     @Test
+    @DisplayName("A player whose feet the platform rose into on its last tick still lands on it")
+    void aPlayerTheRisingPlatformMetLandsOnIt() {
+        // Prepare
+        platform.dress(parts(), null);
+        platform.setDrawnFrom(platform.getPosition().plusY(1));
+        final PlayerPosition position = positionAt(70, TOP + 0.5 - 32, 0, 1.5);
+        position.snapshotPrevious();
+        position.addToY(1.5);
+        final PlayerRuntimeState runtimeState = new PlayerRuntimeState();
+        runtimeState.setTo(FALLING);
+        final LevelScenePlayer player = player(position, runtimeState);
+
+        // Execute
+        collisionGrid().handleCollision(player, false);
+
+        // Verify
+        assertThat(position.getY()).isCloseTo(TOP - 32, within(TOLERANCE));
+        assertThat(runtimeState.isInAir()).isFalse();
+        assertThat(platform.getRiders()).containsExactly(player);
+    }
+
+    @Test
     @DisplayName("A player whose feet were below the platform's top at the start of the tick does not land on it")
     void aPlayerBelowTheTopDoesNotLand() {
         // Prepare

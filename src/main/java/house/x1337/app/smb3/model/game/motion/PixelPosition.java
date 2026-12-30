@@ -36,6 +36,14 @@ public record PixelPosition(double x, double y) {
         return new PixelPosition(x, y + dy);
     }
 
+    /** The position {@code fraction} of the way from this one to {@code other}. */
+    public PixelPosition towards(
+        final PixelPosition other,
+        final double fraction
+    ) {
+        return new PixelPosition(x + (other.x - x) * fraction, y + (other.y - y) * fraction);
+    }
+
     /**
      * Advances both axes by one frame of the given velocity.
      *

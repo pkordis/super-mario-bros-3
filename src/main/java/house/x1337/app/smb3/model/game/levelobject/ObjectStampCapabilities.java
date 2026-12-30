@@ -8,6 +8,7 @@ import house.x1337.app.smb3.model.game.MultiTileArea;
 import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 
+import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_CABLE_BOUND;
 import static house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled.WOODEN_PLATFORM_FREE_FALL;
 import static house.x1337.app.smb3.model.game.ColorVariantKey.Kind.OBJECT_STAMP;
 
@@ -35,6 +36,10 @@ public sealed interface ObjectStampCapabilities permits ObjectStamp {
 
     default boolean isFreeFallingWoodenPlatform() {
         return ((ObjectStamp) this).getObjectType() == WOODEN_PLATFORM_FREE_FALL;
+    }
+
+    default boolean isCableBoundWoodenPlatform() {
+        return ((ObjectStamp) this).getObjectType() == WOODEN_PLATFORM_CABLE_BOUND;
     }
 
     /** The stamp placed with its rendering starter part on {@code rendererCell}, with no behavior. */

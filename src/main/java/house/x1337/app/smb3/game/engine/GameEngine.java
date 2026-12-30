@@ -582,6 +582,7 @@ public final class GameEngine extends GameEngineCapabilities {
         // produces smooth, jitter-free movement.
         final double alpha = simulationAccumulator / SIMULATION_DT;
         allPlayers.forEach(player -> player.interpolateVisualPosition(alpha));
+        motionManagers.forEach(manager -> manager.interpolateVisualPositions(alpha));
         cameraState.placeOnTarget();
         if (gameContext == LEVEL_SCENE) {
             levelSceneContext.update();

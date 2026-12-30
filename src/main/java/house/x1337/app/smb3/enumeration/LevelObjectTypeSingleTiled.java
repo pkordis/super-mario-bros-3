@@ -37,7 +37,10 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     ONE_UP_MUSHROOM,
     STARMAN,
     SUPER_LEAF,
-    SUPER_MUSHROOM;
+    SUPER_MUSHROOM,
+
+    // Decorations
+    CABLE_COG;
 
     private final boolean singleTiled = true;
     private String label;
@@ -64,7 +67,8 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
                  WALL_SPIKE,
                  WOOD_BLOCK_NO_REWARD,
                  WOOD_BLOCK_WITH_REWARD -> true;
-            case COIN_FLIPPING,
+            case CABLE_COG,
+                 COIN_FLIPPING,
                  FIRE_FLOWER,
                  LAVA,
                  NOTE_BLOCK_WARP,

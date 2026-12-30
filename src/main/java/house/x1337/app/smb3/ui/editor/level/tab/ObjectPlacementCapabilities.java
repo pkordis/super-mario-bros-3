@@ -18,14 +18,17 @@ import java.util.Optional;
 
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
+import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.DECORATIONS_LAND;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.NON_PLAYABLE_CHARACTERS;
+import static house.x1337.app.smb3.enumeration.TileType.CABLE;
 import static house.x1337.app.smb3.enumeration.VirtualObjectType.WOODEN_PLATFORM_BEHAVIOUR;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
 import static java.lang.Math.floorDiv;
 
 /**
  * The objects placed in a level scene's NPC layer, always on the tile grid, and the behaviours given to its wooden
- * platforms. An object blocks other objects and enemies with its whole box. See kb/editor.md, "Object placements".
+ * platforms. An object blocks other objects and enemies with its whole box, and a cable-bound wooden platform goes only
+ * over a cable. See kb/editor.md, "Object placements".
  */
 public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
     ObjectStampService getObjectStampService();
@@ -116,6 +119,7 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
     /**
      * Places the stamp with its rendering starter part on {@code cell}, and selects it. Refused off the active NPC
      * layer, when its box would leave the scene, and when that box overlaps an enemy or another object, which blink.
+     * A cable-bound wooden platform off a cable is refused too, and its box blinks.
      */
     default void placeObject(final ObjectStamp stamp, final Coordinates cell) {
         if (!isNpcLayerActive() || !stamp.isWellFormed()) {
@@ -126,6 +130,10 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
         if (isOutsideTheScene(cells) || refusesObjectOverlap(cells.toPixelArea(), null)) {
             return;
         }
+        if (stamp.isCableBoundWoodenPlatform() && !isOverACable(cells)) {
+            getLevelSceneEditorGrid().refusePlacement(List.of(cells.toPixelArea()));
+            return;
+        }
         findObjectPlacements().add(placement);
         setSelectedObjectPlacement(placement);
         getLevelSceneEditorGrid().notePlacement(cells.toPixelArea());
@@ -134,7 +142,7 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
 
     /**
      * Moves the selected object by whole cells. A moved object loses its behaviour. Refused when its box would leave
-     * the scene or overlap an enemy or another object.
+     * the scene or overlap an enemy or another object, and when a cable-bound wooden platform would leave its cable.
      *
      * @return whether it moved
      */
@@ -149,7 +157,8 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
         final Optional<MultiTileArea> cells = cellsOf(moved);
         if (cells.isEmpty()
             || isOutsideTheScene(cells.get())
-            || refusesObjectOverlap(cells.get().toPixelArea(), selected)) {
+            || refusesObjectOverlap(cells.get().toPixelArea(), selected)
+            || isCableBoundOffACable(moved, cells.get())) {
             return false;
         }
         placements.set(index, moved);
@@ -167,6 +176,40 @@ public interface ObjectPlacementCapabilities extends EnemyStampCapabilities {
         final String behaviour = selected.behaviour() == null ? "none" : selected.behaviour().getLabel();
         return "  |  selected object at col=" + selected.column() + " row=" + selected.row()
             + ", behaviour: " + behaviour + " (arrows: 1 cell)";
+    }
+
+    /**
+     * Whether a cable-bound wooden platform over {@code cells} has a cable tile, on the land decorations layer, under
+     * one of its middle cells: either of its two middle columns, in either of its rows.
+     */
+    default boolean isOverACable(final MultiTileArea cells) {
+        final Tile[][] tiles = getLayers() == null ? null : getLayers()
+            .stream()
+            .filter(layer -> layer.getType() == DECORATIONS_LAND)
+            .findFirst()
+            .map(LevelSceneLayer::getTiles)
+            .orElse(null);
+        if (tiles == null) {
+            return false;
+        }
+        final int leftMiddleColumn = cells.column() + cells.columns() / 2 - 1;
+        for (int row = cells.row(); row <= cells.lastRow(); row++) {
+            for (int column = leftMiddleColumn; column <= leftMiddleColumn + 1; column++) {
+                if (row >= 0 && row < tiles.length && column >= 0 && column < tiles[row].length
+                    && tiles[row][column] != null && tiles[row][column].getType() == CABLE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isCableBoundOffACable(
+        final ObjectPlacement placement,
+        final MultiTileArea cells
+    ) {
+        return findObjectStampOf(placement).filter(ObjectStamp::isCableBoundWoodenPlatform).isPresent()
+            && !isOverACable(cells);
     }
 
     default boolean isOutsideTheScene(final MultiTileArea cells) {

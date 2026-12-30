@@ -44,6 +44,15 @@ public interface MotionManager extends SoundPlayerAware {
     }
 
     /**
+     * Draws the objects {@code alpha} (0 to 1) of the way from where they were at the start of the last tick to where
+     * they are, as the players are drawn, so that what a player stands on moves as smoothly as possible. Called once
+     * a frame. Default: nothing, the objects being drawn where they are.
+     */
+    default void interpolateVisualPositions(final double alpha) {
+        // Do nothing
+    }
+
+    /**
      * Drops whatever state belongs to one level. Managers whose population is spawned during play (the
      * reward items) empty themselves as their objects are collected or expire and need nothing here;
      * managers that are handed the objects a level was <em>authored</em> with — the enemies — must clear
