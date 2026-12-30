@@ -519,6 +519,7 @@ A wooden platform is a solid plank three tiles wide (48 x 16 px) the player stan
 - 4. Tests: `WoodenPlatformTest` (drift, stop and fall, terminal speed, carrying, head bump, side p...
 - 5. Cable-bound platforms (SMB3-137): `LevelObjectTypeMultiTiled.WOODEN_PLATFORM_CABLE_BOUND`, a 2 x 4 stamp (64 x 32) with t...
 - 6. Oscillating platforms (SMB3-138): four `WoodenPlatformBehaviour` modes, horizontal or vertical, 96 or 66 px, easing at both ends.
+- 7. Off-screen removal (SMB3-139): the original's deletion and respawn edges, and the setting that keeps a platform while its placement is in view.
 
 ## [world-map-editor](world-map-editor.md)
 

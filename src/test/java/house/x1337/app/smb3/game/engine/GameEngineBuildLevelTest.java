@@ -297,7 +297,7 @@ class GameEngineBuildLevelTest {
     @DisplayName("A fresh start counts the timer at the pace saved in the settings")
     void aFreshStartTakesTheSavedTimerPace() {
         // Prepare
-        gameSettingsService.save(new GameSettings(STANDARD));
+        gameSettingsService.save(new GameSettings(STANDARD, false));
 
         // Execute
         gameEngine.buildLevel();
@@ -311,7 +311,7 @@ class GameEngineBuildLevelTest {
     void aCarriedOverStartKeepsTheRunsTimerPace() {
         // Prepare
         gameEngine.buildLevel();
-        gameSettingsService.save(new GameSettings(STANDARD));
+        gameSettingsService.save(new GameSettings(STANDARD, false));
 
         // Execute
         gameEngine.buildLevel(carryOver(RACCOON));

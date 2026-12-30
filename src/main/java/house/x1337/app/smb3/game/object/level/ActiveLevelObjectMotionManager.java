@@ -32,7 +32,13 @@ public interface ActiveLevelObjectMotionManager<E extends ActiveLevelObject> ext
         final ActiveLevelObject instance,
         final AxisAlignedBoundingBox screen
     ) {
-        final double x = instance.getPosition().x();
+        return isPastTheDeletionEdge(instance.getPosition().x(), screen);
+    }
+
+    default boolean isPastTheDeletionEdge(
+        final double x,
+        final AxisAlignedBoundingBox screen
+    ) {
         return x <= screen.left() - DELETE_PAST_LEFT_EDGE_PIXELS
             || x > screen.right() + DELETE_PAST_RIGHT_EDGE_PIXELS;
     }

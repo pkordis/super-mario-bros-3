@@ -35,7 +35,8 @@ How generic game configuration is stored, edited and applied (SMB3-50), and the 
 ### Adding a setting
 
 1. A field on `GameSettings` with its default as the initial value (and in `copy()` / the all-args constructor).
-2. Read and write it in `GameSettingsService.toGameSettings` / `toFields`, under its own field name.
+2. Read and write it in `GameSettingsService.toGameSettings` / `toFields`, under its own field name (`readEnum`,
+   `readBoolean`).
 3. One row in `SettingsWindow.buildFormPanel()`, read in the constructor and written in `save()`.
 4. The game code that uses it reads `GameSettingsService.getSettings()`.
 
@@ -79,3 +80,11 @@ The countdown a level starts with is counted in *time units*, which are timer st
   becomes active, never steps, so no hurry-up and no time-out, and the time bonus at the level's end is 0.
   `clear` forgets it.
 - **Toad Houses** always have 0.
+
+### 2.3 Keep platforms near their placement — `keepPlatformsNearTheirPlacement` (`false` default) (SMB3-139)
+
+The checkbox "Keep moving platforms in play while their starting point is near the view". Off, a placed wooden
+platform is removed as soon as it is past the deletion edges, as in the original game. On, it is removed only once
+its placement is past them too (`kb/wooden-platform.md`, section 7). Stored as a boolean; a missing or non-boolean
+value reads as `false`. `ObjectSpawner.spawn` gives it to the platform managers when a level's placements are read,
+so a change applies from the next level run.

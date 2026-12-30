@@ -36,10 +36,20 @@ public final class ObjectSpawner extends BaseSpawner<PlacedObject> {
         super(gameEngine);
     }
 
-    /** Reads the level's object placements after dropping the previous level's platforms; nothing spawns yet. */
+    /**
+     * Reads the level's object placements after dropping the previous level's platforms, and gives the platforms'
+     * managers the off-screen setting in effect; nothing spawns yet.
+     */
     @Override
     public void spawn() {
-        getMotionManagers(PlacedPlatformMotionManager.class).forEach(PlacedPlatformMotionManager::reset);
+        final boolean keepPlatformsNearTheirPlacement = getGameEngine()
+            .getGameSettingsService()
+            .getSettings()
+            .isKeepPlatformsNearTheirPlacement();
+        getMotionManagers(PlacedPlatformMotionManager.class).forEach(manager -> {
+            manager.reset();
+            manager.setKeepingPlatformsNearTheirPlacement(keepPlatformsNearTheirPlacement);
+        });
         clearPlacements();
         setOpeningScreenSpawned(false);
         final LevelSceneLayer layer = getLevelScene().getNonPlayableCharactersLayer();
