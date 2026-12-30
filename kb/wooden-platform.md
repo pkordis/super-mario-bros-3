@@ -27,8 +27,8 @@ Values are px/tick unless they say sixteenths; positive Y is down.
     becomes $10 (1 px down);
   - else the side: a moving platform sets the player's X velocity to its own when the player is ahead of it, to 0
     otherwise; a still one sets it to 0, or to +/-$04 when the player presses away from it.
-- **Others, not ported:** `OBJ_WOODENPLATFORMFALL` ($3C, `ObjNorm_PathFollowPlat`, 1-6 and 3-2) follows path tiles
-  and falls at the end; `OBJ_WOODENPLATFORMFLOAT` ($3E) floats on water; `OBJ_WOODENPLATUNSTABLE` ($44).
+- **Others, not ported:** `OBJ_WOODENPLATFORMFLOAT` ($3E) floats on water; `OBJ_WOODENPLATUNSTABLE` ($44).
+  `OBJ_WOODENPLATFORMFALL` ($3C) is ported as the cable-bound platform, section 5.
 
 ## 2. The port
 
@@ -54,7 +54,11 @@ Player collision with active objects is overlap only, and the terrain is static,
 - **Landing and standing.** In `StaticEnvironmentCollisionGrid.handleCollision`, when the player is not rising and no
   terrain is under the feet, `standsOnAMovingSolid` asks every `MovingSolidMotionManager` for a solid whose top the
   feet come down on or rest on (`MovingSolidLevelObject.supportsFeetOf`): a foot (X + 4 to X + 11) over its top, the
-  feet (Y + 32) not below the top at the start of the tick (`prevY`) and not above it now. The player's feet are put on
+  feet (Y + 32) not below the top at the start of the tick (`prevY`) and not above it now. "The top" for the start
+  of the tick is the higher of its current top and its top before it last moved (`previousTop`, a placed platform's
+  `drawnFrom`): the player is checked before the platform moves, so a platform rising a pixel a tick can rise into feet
+  that were just above it. Without that the player missed the landing, sank into the plank and was pushed out to the
+  nearer edge, often off it. The player's feet are put on
   the top, the player stops (as on ground) with DY 0, and is handed to the solid (`carry`). Doing this in the terrain
   pass, not after the objects move, means the player is on the ground when the animation picks its frame and when the
   next tick's jump is read, so there is no falling frame on a platform.
@@ -75,4 +79,93 @@ Player collision with active objects is overlap only, and the terrain is static,
 
 `WoodenPlatformTest` (drift, stop and fall, terminal speed, carrying, head bump, side push, landing through
 `handleCollision`, no landing from below or beside), `LevelSceneEditorTabWoodenPlatformTest`, `ObjectStampTest`,
-`ObjectPlacementStorageTest`.
+`ObjectPlacementStorageTest`. Cable-bound: `CableRouteTracerTest`, `CableBoundWoodenPlatformTest`,
+`LevelSceneCableNetworkTest`, `LevelSceneEditorTabCableBoundPlatformTest`.
+
+## 5. Cable-bound platforms (SMB3-137)
+
+`LevelObjectTypeMultiTiled.WOODEN_PLATFORM_CABLE_BOUND`, a 2 x 4 stamp (64 x 32) with the 48 x 16 plank 8 px in from
+its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from the cable it is placed on.
+
+### What the original does [research]
+
+`OBJ_WOODENPLATFORMFALL` ($3C, 1-6 and 3-2), `OBJ_FALLINGPLATFORM` ($3A) and `OBJ_WOODENPLATUNSTABLE` ($44) all run
+`ObjNorm_PathFollowPlat` (`prg002.asm` :2518).
+
+- **Init** (`ObjInit_FallingPlatform` :2458) centers the platform: X |= 8, Y |= 6. `ObjInit_WoodenFallingPlat`
+  (:2455, $3C only) also sets `Objects_Var4` = 1 first.
+- **`Objects_Var4`** is the state. 0: still, the velocities are applied (both 0) and a player standing on it
+  (`PlayerPlatform_Collide`) ORs in 1, so it starts on the next tick. 1: following the path. 2 or more: falling,
+  `INC Objects_YVel` every tick (capped at `OBJECT_MAXFALL` by `Object_ApplyYVel`). So $3A waits for a landing and $3C
+  starts at once; the ticket's "the original does not wait" holds for $3C only.
+- **Planning**, only when centered on the grid (Y low nibble 6 while moving vertically, else X low nibble 8): the four
+  tiles of detection group 9 (`prg000.asm` :236, Y/X offsets 4/20, 4/28, 12/20, 12/28, the 2 x 2 cells around the
+  48-px platform's center) are read, and the 13 `WoodenPlat_ScanIndices` (:2473) are tried around the travel direction
+  (`Objects_Var5`) for a path tile matching `WoodenPlat_PathTiles` / `_PathTilesAlt`. The match sets the velocities
+  from `WoodenPlat_XVel` / `_YVel` (:2502-2515): $10 (1 px) on a horizontal, vertical or 45-degree tile; $08 / $10 on
+  the steep ones. So the platform's center moves one pixel a tick on its dominant axis.
+- **Ends.** `TILE4_PLATFORMPULLER` ($D0, the cog) in the travel direction flips it (`EOR #$08`, :2626): it turns
+  back. Any other tile: `INC Objects_Var4`, so 1 becomes 2 and the platform falls straight down from a standstill
+  (the stop velocities, index 16, are 0, 0). The ticket's "the platform stops with Var4 = 1" was a misreading: running
+  off a path is the fall.
+- **The cog** is a background tile ($D0 of tileset 4), animated like every animated background tile by the CHR bank
+  cycle: 4 frames, 8 ticks each (`kb/sprites_extraction/08-animated-background-tiles-the-shimmer-cycle.md`).
+
+### The port
+
+- **Cable.** `TileType.CABLE` (Land Decorations layer, not colliding). The cable is the tiles' non-transparent pixels,
+  read through `CableNetwork` (`LevelSceneCableNetwork` in the game: the land decorations layer, and the terrain for
+  the cogs). No tile set is needed to tell the directions apart, as the original's path tiles do. A cable tile is one
+  piece of line.
+- **Cog.** `LevelObjectTypeSingleTiled.CABLE_COG` (`CableCogLevelObject`, not collidable), a single-tiled level object:
+  its tile is typed `OBJECT_INTERACTIVE_SINGLE`, and a level object record of type Cable Cog with the tile's id names
+  it. Without that record the tile is an unconfigured interactive tile, which the terrain makes solid
+  (`StaticEnvironmentCollisionGridCapabilities.toLevelObjects`), and the cable does not see a cog there.
+  `CableCogAnimator` turns it, 4 frames at 8 ticks, in the layer its tile is on (`getSourceLayerAt`)
+  (`sprites/object/cable/cog/0/`, written by `dev-toolbox/level/export_cable_cog.py`).
+- **The route** (`CableRouteTracer`) is found tile by tile, so that cable art which does not quite meet at a tile's
+  edge still joins (SMB3-137 review: in W01-L06-S01 two steep tiles meet at a peak two pixels thick, where a
+  pixel-by-pixel walk ran into a dead end and saw a free end).
+  - Each cable tile is one piece of line: its pixels in order, from one of the two farthest apart, by distance from
+    it.
+  - The start tile holds the cable pixel nearest the stamp's center (within 16 px on each axis).
+  - From each end of a tile's piece, the walk joins the unvisited cable tile with an end within 3 px, the nearest
+    one. A tile under a cog is never joined: the cog ends the cable there. Coming back to the start tile's other end
+    closes a loop.
+  - An end with no join has a cog when a cog's cell is within 3 px of it, and is free otherwise.
+  - The pieces are put end to end, a gap between two joined ends filled with a straight line of pixels, and corners
+    are cut so a staircase is crossed diagonally. `CableRoute` holds the pixels in order, an open cable from its left
+    end.
+- **Riding** (`CableBoundWoodenPlatform`, state `CableRideState`): the plank's center (24, 8 from its top-left) is put on
+  the start pixel, then moves one route pixel a tick, which gives the original's 1 px a tick on straight and 45-degree
+  cable and half a pixel sideways on steep cable.
+  - Loop, or a cog at both ends: `RIDING` from the start.
+  - Otherwise (one cog, or none): `WAITING` until a player stands on it, `RIDING` from the next tick.
+  - Reaching a cog: turns back on the same tick. Reaching a free end: stops on that tick (`FALLING`), then falls as
+    the free fall platform does: 1/16 px more each tick, at most 4 px.
+  - No cable near the center: `STILL`, a solid plank where it was placed.
+- **Direction: right first.** `CableRoute.firstDirection` walks each way from the start pixel to the first point not
+  straight above or below it (or to the end, or halfway round a loop) and takes the way whose point is further right;
+  when both are as far right, the lower one (so a vertical cable goes down). On an open cable's end it is the only
+  way there is. On a loop this is clockwise from the top side and counterclockwise from the bottom side. It replaced
+  a clockwise rule (shoelace sum of the route), which sent a platform on a hook-shaped cog-cog cable left into a cog
+  first. On a one-cog cable going right may first lead to the cog; it turns back there and then runs to the free end.
+- **Drawing between ticks.** The players are drawn between their position at the start of the last tick and their
+  current one (`PlayerPosition.interpolateBetweenPreviousAndCurrent`), while a platform drawn at its current
+  position jumps a pixel a tick: on 45-degree cable that showed as shaking against the camera and a 0-1 px gap under
+  the rider's feet. So each `PlacedPlatform` keeps `drawnFrom` (its position at the start of its last tick; reset by
+  `holdStill` while gameplay is halted) and `placeSprite(alpha)` draws it the same fraction of the way as the players,
+  through `MotionManager.interpolateVisualPositions`, which `GameEngine` calls right after the players interpolate.
+  The free fall platform is drawn the same way.
+- **Spawning and removal.** `ObjectSpawner` streams the placements as for the free fall platform;
+  `CableBoundWoodenPlatformMotionManager` and `WoodenPlatformMotionManager` share `PlacedPlatformMotionManager` (spawn
+  on the first tick, removal and release past the deletion edges or below the level). A respawned platform starts
+  over from its placement, as the original's object does.
+- **Editor.** See `kb/editor/11-object-placements.md`, "Cable-bound platforms".
+
+### Differences from the original
+
+- One-cog and no-cog cables wait for a landing; $3C starts at once (the ticket asks for the wait; $3A does it).
+- The cable is followed pixel by pixel along tiles joined end to end, not re-planned on tile centers from a fixed set
+  of path tiles, so any one-line cable drawing works. Junctions are not supported (the nearest join wins).
+- A cable cog is a level object with its own animator, not a background tile.

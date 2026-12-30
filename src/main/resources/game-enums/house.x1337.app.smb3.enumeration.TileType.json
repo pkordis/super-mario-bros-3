@@ -230,6 +230,13 @@
     "context": ["LEVEL_SCENE"],
     "worldMapLayerOwningType": null
   },
+  "CABLE": {
+    "label": "Cable",
+    "category": "NON_COLLIDING",
+    "levelSceneLayerOwningType": "DECORATIONS_LAND",
+    "context": ["LEVEL_SCENE"],
+    "worldMapLayerOwningType": null
+  },
   "MAP_LAND": {
     "label": "Land",
     "category": "NON_COLLIDING",

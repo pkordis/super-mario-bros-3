@@ -35,7 +35,8 @@ public interface MovingSolidLevelObject extends ActiveLevelObject {
 
     /**
      * Whether {@code player}'s feet come down on the object's top this tick or rest on it: a foot is over the top, and
-     * the feet were not below it at the start of the tick and are not above it now.
+     * the feet were not below the top at the start of the tick, nor below where it was before the object last moved
+     * (it may have risen into them), and are not above it now.
      */
     default boolean supportsFeetOf(final LevelScenePlayer player) {
         if (!isSpawnedIntoScene()) {
@@ -47,9 +48,15 @@ public interface MovingSolidLevelObject extends ActiveLevelObject {
             && position.getX() + RIGHT_FOOT_X + 1 > bounds.left();
         final double feet = position.getY() + PLAYER_HEIGHT_PIXELS;
         final double previousFeet = position.getPrevY() + PLAYER_HEIGHT_PIXELS;
+        final double highestTop = Math.max(bounds.top(), previousTop());
         return footOverTheTop
-            && previousFeet <= bounds.top() + CONTACT_TOLERANCE_PIXELS
+            && previousFeet <= highestTop + CONTACT_TOLERANCE_PIXELS
             && feet >= bounds.top() - CONTACT_TOLERANCE_PIXELS;
+    }
+
+    /** The object's top before it last moved. Default: where it is now, for an object that never moves. */
+    default double previousTop() {
+        return getBounds().top();
     }
 
     /** Puts {@code player}'s feet on the object's top. */

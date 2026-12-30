@@ -35,7 +35,7 @@ import static house.x1337.app.smb3.model.game.motion.FixedPointVelocity.STILL;
 @Data
 @Prototype
 @RequiredArgsConstructor
-public final class WoodenPlatform implements MovingSolidLevelObject, GameRenderer {
+public final class WoodenPlatform implements PlacedPlatform, GameRenderer {
     static final int WIDTH_PIXELS = 3 * TILE_SPRITE_SIZE;
     static final int HEIGHT_PIXELS = TILE_SPRITE_SIZE;
     static final int FALL_ACCELERATION = 1;
@@ -49,6 +49,7 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
     private final Coordinates offset;
 
     private PixelPosition position;
+    private PixelPosition drawnFrom;
     private FixedPointVelocity velocity = STILL;
     private WoodenPlatformBehaviour behaviour;
     private Tile[][] tiles;
@@ -59,6 +60,7 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
     @PostConstruct
     void init() {
         position = PixelPosition.ofTile(offset);
+        drawnFrom = position;
     }
 
     /** Gives the platform its parts to be drawn with, and how it moves; {@code null} for none. */
@@ -75,7 +77,7 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
         spawnedIntoScene = true;
         spriteGeometry = buildSprite();
         gameEngine.getRootNode().attachChild(spriteGeometry);
-        positionSprite();
+        placeSprite(1);
     }
 
     /**
@@ -85,6 +87,7 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
     public void motionUpdate() {
         final boolean stoodOn = !riders.isEmpty();
         final PixelPosition previous = position;
+        drawnFrom = position;
         if (velocity.y() > MAX_FALL_FIXED_POINT) {
             velocity = velocity.withY(MAX_FALL_FIXED_POINT);
         }
@@ -98,7 +101,24 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
         }
         moveThePlayers(previous, riders, levelScenePlayers());
         riders.clear();
-        positionSprite();
+    }
+
+    /** The quad's origin is its bottom-left corner, which sits on the platform's bottom edge. */
+    @Override
+    public void placeSprite(final double alpha) {
+        if (spriteGeometry == null) {
+            return;
+        }
+        final PixelPosition drawn = drawnFrom.towards(position, alpha);
+        final int rows = gameEngine.getLevelScene().getDimensions().rows();
+        final float worldX = (float) (drawn.x() / TILE_SPRITE_SIZE);
+        final float worldY = (rows - 1) - (float) (drawn.y() / TILE_SPRITE_SIZE);
+        getScreenPixelGrid().place(spriteGeometry, worldX, worldY, Z_DEPTH_PLATFORM);
+    }
+
+    @Override
+    public void holdStill() {
+        drawnFrom = position;
     }
 
     @Override
@@ -151,16 +171,5 @@ public final class WoodenPlatform implements MovingSolidLevelObject, GameRendere
             }
         }
         return fromTexture(gameEngine.getAssetManager(), loadTexture(pixels, BOX), SPRITE_DIMENSIONS);
-    }
-
-    /** The quad's origin is its bottom-left corner, which sits on the platform's bottom edge. */
-    private void positionSprite() {
-        if (spriteGeometry == null) {
-            return;
-        }
-        final int rows = gameEngine.getLevelScene().getDimensions().rows();
-        final float worldX = (float) (position.x() / TILE_SPRITE_SIZE);
-        final float worldY = (rows - 1) - (float) (position.y() / TILE_SPRITE_SIZE);
-        getScreenPixelGrid().place(spriteGeometry, worldX, worldY, Z_DEPTH_PLATFORM);
     }
 }
