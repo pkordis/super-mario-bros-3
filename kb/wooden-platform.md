@@ -99,8 +99,11 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
   (:2455, $3C only) also sets `Objects_Var4` = 1 first.
 - **`Objects_Var4`** is the state. 0: still, the velocities are applied (both 0) and a player standing on it
   (`PlayerPlatform_Collide`) ORs in 1, so it starts on the next tick. 1: following the path. 2 or more: falling,
-  `INC Objects_YVel` every tick (capped at `OBJECT_MAXFALL` by `Object_ApplyYVel`). So $3A waits for a landing and $3C
-  starts at once; the ticket's "the original does not wait" holds for $3C only.
+  `INC Objects_YVel` every tick (capped at `OBJECT_MAXFALL` by `Object_ApplyYVel`). So $3A and $44 wait for a landing
+  and $3C starts at once.
+- **How the levels use them (SMB3-140, World 6-4):** the two $3C ride closed loops with no cog (columns $46 and $4D)
+  and move as soon as they spawn. The $44 (column $2E) rides an open path with a cog at its top end and a free end,
+  and waits for the player.
 - **Planning**, only when centered on the grid (Y low nibble 6 while moving vertically, else X low nibble 8): the four
   tiles of detection group 9 (`prg000.asm` :236, Y/X offsets 4/20, 4/28, 12/20, 12/28, the 2 x 2 cells around the
   48-px platform's center) are read, and the 13 `WoodenPlat_ScanIndices` (:2473) are tried around the travel direction
@@ -168,7 +171,9 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
 
 ### Differences from the original
 
-- One-cog and no-cog cables wait for a landing; $3C starts at once (the ticket asks for the wait; $3A does it).
+- One stamp stands for both wooden path platforms, and the cable decides how it starts: a loop or a cog at each end
+  starts at once, as $3C does on 6-4's loops; one cog or none waits for a landing, as $44 does on 6-4's one-cog path.
+  The original picks this by the object, not by the path.
 - The cable is followed pixel by pixel along tiles joined end to end, not re-planned on tile centers from a fixed set
   of path tiles, so any one-line cable drawing works. Junctions are not supported (the nearest join wins).
 - A cable cog is a level object with its own animator, not a background tile.
