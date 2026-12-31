@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.model.game.Coordinates.of;
@@ -56,12 +57,15 @@ public final class CableRouteTracer {
             pixels.addAll(bridge(pixels.getLast(), pixels.getFirst()));
         }
         final List<Coordinates> points = leftEndFirst(cutCorners(pixels), forward.closed());
+        final boolean open = !forward.closed();
         return Optional.of(new CableRoute(
             points,
             indexNearest(points, seed.get()),
             forward.closed(),
-            !forward.closed() && hasCogNear(network, points.getFirst()),
-            !forward.closed() && hasCogNear(network, points.getLast())
+            open && hasCogNear(network::isCogAt, points.getFirst()),
+            open && hasCogNear(network::isCogAt, points.getLast()),
+            open && (hasCogNear(network::isAutoStartCogAt, points.getFirst())
+                || hasCogNear(network::isAutoStartCogAt, points.getLast()))
         ));
     }
 
@@ -252,8 +256,8 @@ public final class CableRouteTracer {
         return !loop && lastFirst ? points.reversed() : points;
     }
 
-    private boolean hasCogNear(final CableNetwork network, final Coordinates end) {
-        return cellsAround(end).stream().anyMatch(network::isCogAt);
+    private boolean hasCogNear(final Predicate<Coordinates> cogAt, final Coordinates end) {
+        return cellsAround(end).stream().anyMatch(cogAt);
     }
 
     /** The cells within reach of {@code pixel}, its own included. */

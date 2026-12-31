@@ -6,12 +6,14 @@ import house.x1337.app.smb3.game.engine.GameEngine;
 import house.x1337.app.smb3.game.level.scene.LevelScene.LevelSceneLayer;
 import house.x1337.app.smb3.game.object.level.cable.CableCogLevelObject;
 import house.x1337.app.smb3.model.game.Coordinates;
+import house.x1337.app.smb3.model.service.LevelObjectData;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static house.x1337.app.smb3.GameConstants.EMPTY_LEVEL_OBJECT;
 import static house.x1337.app.smb3.GameConstants.NULL_TILE;
@@ -69,6 +71,30 @@ class LevelSceneCableNetworkTest {
         assertThat(network.isCogAt(of(3, 1))).isTrue();
         assertThat(network.isCogAt(of(4, 1))).isFalse();
         assertThat(cog.isCollidable()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A cog starts the platform on its cable at once only when its data sets auto to true")
+    void aCogWithAutoSetStartsThePlatform() {
+        // Prepare
+        final StaticEnvironmentCollisionGrid grid = mock(StaticEnvironmentCollisionGrid.class);
+        final CableCogLevelObject plain = new CableCogLevelObject(mock(GameEngine.class), null, of(1, 1));
+        plain.configure(new LevelObjectData(Map.of()));
+        final CableCogLevelObject auto = new CableCogLevelObject(mock(GameEngine.class), null, of(2, 1));
+        auto.configure(new LevelObjectData(Map.of("auto", true)));
+        final CableCogLevelObject autoAsText = new CableCogLevelObject(mock(GameEngine.class), null, of(3, 1));
+        autoAsText.configure(new LevelObjectData(Map.of("auto", "true")));
+        when(grid.getLevelObjectAt(of(1, 1))).thenReturn(plain);
+        when(grid.getLevelObjectAt(of(2, 1))).thenReturn(auto);
+        when(grid.getLevelObjectAt(of(3, 1))).thenReturn(autoAsText);
+        when(grid.getLevelObjectAt(of(4, 1))).thenReturn(EMPTY_LEVEL_OBJECT);
+        final LevelSceneCableNetwork network = new LevelSceneCableNetwork(layerOf(emptyTiles()), grid);
+
+        // Execute & Verify
+        assertThat(network.isAutoStartCogAt(of(1, 1))).as("No auto in the data").isFalse();
+        assertThat(network.isAutoStartCogAt(of(2, 1))).isTrue();
+        assertThat(network.isAutoStartCogAt(of(3, 1))).as("As the editor stores it").isTrue();
+        assertThat(network.isAutoStartCogAt(of(4, 1))).as("No cog").isFalse();
     }
 
     private Tile tileWithBottomLine(final TileType type) {

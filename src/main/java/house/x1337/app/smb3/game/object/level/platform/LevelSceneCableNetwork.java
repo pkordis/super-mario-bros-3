@@ -49,4 +49,10 @@ public record LevelSceneCableNetwork(
     public boolean isCogAt(final Coordinates cell) {
         return collisionGrid != null && collisionGrid.getLevelObjectAt(cell) instanceof CableCogLevelObject;
     }
+
+    @Override
+    public boolean isAutoStartCogAt(final Coordinates cell) {
+        return collisionGrid != null && collisionGrid.getLevelObjectAt(cell) instanceof final CableCogLevelObject cog
+            && cog.isAutoStart();
+    }
 }

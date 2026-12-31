@@ -14,6 +14,7 @@ import static java.lang.Math.floorDiv;
 final class FakeCableNetwork implements CableNetwork {
     private final Set<Coordinates> pixels = new HashSet<>();
     private final Set<Coordinates> cogs = new HashSet<>();
+    private final Set<Coordinates> autoStartCogs = new HashSet<>();
 
     @Override
     public List<Coordinates> cablePixelsIn(final Coordinates cell) {
@@ -26,6 +27,11 @@ final class FakeCableNetwork implements CableNetwork {
     @Override
     public boolean isCogAt(final Coordinates cell) {
         return cogs.contains(cell);
+    }
+
+    @Override
+    public boolean isAutoStartCogAt(final Coordinates cell) {
+        return autoStartCogs.contains(cell);
     }
 
     FakeCableNetwork pixel(final int x, final int y) {
@@ -56,6 +62,12 @@ final class FakeCableNetwork implements CableNetwork {
     FakeCableNetwork cog(final int column, final int row) {
         cogs.add(of(column, row));
         return this;
+    }
+
+    /** A cog set to start the platform on its cable without waiting to be stood on. */
+    FakeCableNetwork autoStartCog(final int column, final int row) {
+        autoStartCogs.add(of(column, row));
+        return cog(column, row);
     }
 
     /** A cable tile on {@code cell}, drawn by 16 rows of 16 characters, {@code #} for a cable pixel. */

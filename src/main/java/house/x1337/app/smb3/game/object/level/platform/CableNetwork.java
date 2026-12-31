@@ -6,8 +6,7 @@ import java.util.List;
 
 /** The cable tiles of a level and the cogs at their ends. Pixels are level pixels; cells are tile columns and rows. */
 public interface CableNetwork {
-    /** The cable pixels drawn in {@code cell}; empty when it holds no cable tile. */
     List<Coordinates> cablePixelsIn(Coordinates cell);
-
+    boolean isAutoStartCogAt(Coordinates cell);
     boolean isCogAt(Coordinates cell);
 }

@@ -33,9 +33,9 @@ import static house.x1337.app.smb3.game.object.level.platform.CableRideState.WAI
  * two, and the solid plank is the {@value #PLANK_WIDTH_PIXELS} x {@value #PLANK_HEIGHT_PIXELS} px in its middle,
  * {@value #PLANK_INSET_PIXELS} px in from the stamp's left and top.
  *
- * <p>It first goes the way that leads right. On a loop, or between two cogs, it starts at once; it turns back at each
- * cog. On a cable with a free end it waits for a player to stand on it, turns back at a cog, and falls as the free fall
- * platform does once it runs off the free end. See kb/wooden-platform.md, "Cable-bound platforms".
+ * <p>It first goes the way that leads right. On a loop, or on a cable with a cog set to start it, it starts at once;
+ * otherwise it waits for a player to stand on it. It turns back at each cog, and falls as the free fall platform does
+ * once it runs off a free end. See kb/wooden-platform.md, "Cable-bound platforms".
  */
 @Data
 @Prototype

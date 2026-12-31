@@ -49,8 +49,8 @@ class CableRouteTracerTest {
     }
 
     @Test
-    @DisplayName("A cable with a cog at each end starts at once")
-    void twoCogsStartAtOnce() {
+    @DisplayName("A cable with a cog at each end waits for a player when neither cog is set to start it")
+    void twoPlainCogsWait() {
         // Prepare
         final FakeCableNetwork network = new FakeCableNetwork().horizontal(48, 95, 48).cog(2, 3).cog(6, 3);
 
@@ -60,7 +60,50 @@ class CableRouteTracerTest {
         // Verify
         assertThat(route.cogAtStart()).isTrue();
         assertThat(route.cogAtEnd()).isTrue();
+        assertThat(route.startsAtOnce()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A cable with a cog at each end starts at once when either cog is set to start it")
+    void eitherAutoStartCogStartsAtOnce() {
+        // Prepare
+        final FakeCableNetwork leftSet = new FakeCableNetwork().horizontal(48, 95, 48).autoStartCog(2, 3).cog(6, 3);
+        final FakeCableNetwork rightSet = new FakeCableNetwork().horizontal(48, 95, 48).cog(2, 3).autoStartCog(6, 3);
+
+        // Execute
+        final CableRoute fromLeft = tracer.trace(leftSet, of(64, 48)).orElseThrow();
+        final CableRoute fromRight = tracer.trace(rightSet, of(64, 48)).orElseThrow();
+
+        // Verify
+        assertThat(fromLeft.startsAtOnce()).as("Left cog set").isTrue();
+        assertThat(fromRight.startsAtOnce()).as("Right cog set").isTrue();
+    }
+
+    @Test
+    @DisplayName("A cable with one cog, set to start it, and a free end starts at once")
+    void oneAutoStartCogStartsAtOnce() {
+        // Prepare
+        final FakeCableNetwork network = new FakeCableNetwork().horizontal(48, 100, 48).autoStartCog(2, 3);
+
+        // Execute
+        final CableRoute route = tracer.trace(network, of(64, 48)).orElseThrow();
+
+        // Verify
+        assertThat(route.cogAtEnd()).isFalse();
         assertThat(route.startsAtOnce()).isTrue();
+    }
+
+    @Test
+    @DisplayName("A cog set to start a platform that is not at an end of the cable does not start it")
+    void anAutoStartCogAwayFromTheEndsDoesNotStartIt() {
+        // Prepare
+        final FakeCableNetwork network = new FakeCableNetwork().horizontal(48, 100, 48).autoStartCog(4, 1);
+
+        // Execute
+        final CableRoute route = tracer.trace(network, of(64, 48)).orElseThrow();
+
+        // Verify
+        assertThat(route.startsAtOnce()).isFalse();
     }
 
     @Test
@@ -249,7 +292,8 @@ class CableRouteTracerTest {
         assertThat(route.pointAt(0)).isEqualTo(of(16, 40));
         assertThat(route.pointAt(route.size() - 1)).isEqualTo(of(47, 40));
         assertThat(route.size()).as("The gap is bridged pixel by pixel").isEqualTo(32);
-        assertThat(route.startsAtOnce()).isTrue();
+        assertThat(route.cogAtStart()).isTrue();
+        assertThat(route.cogAtEnd()).isTrue();
         assertThatEachStepIsToANeighbor(route);
     }
 
