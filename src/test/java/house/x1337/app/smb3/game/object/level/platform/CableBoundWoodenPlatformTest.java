@@ -77,10 +77,11 @@ class CableBoundWoodenPlatformTest {
     }
 
     @Test
-    @DisplayName("Between two cogs the platform starts at once, a pixel a tick, and turns back at each cog")
+    @DisplayName("Between two cogs, one set to start it, the platform starts at once, a pixel a tick, and turns back at "
+        + "each cog")
     void betweenTwoCogsThePlatformGoesBackAndForth() {
         // Prepare
-        platform.setCableNetwork(new FakeCableNetwork().horizontal(48, 95, CABLE_Y).cog(2, 3).cog(6, 3));
+        platform.setCableNetwork(new FakeCableNetwork().horizontal(48, 95, CABLE_Y).cog(2, 3).autoStartCog(6, 3));
 
         // Execute & Verify
         platform.motionUpdate();
@@ -94,6 +95,27 @@ class CableBoundWoodenPlatformTest {
         assertPlankCenterAt(48, CABLE_Y);
         platform.motionUpdate();
         assertPlankCenterAt(49, CABLE_Y);
+    }
+
+    @Test
+    @DisplayName("Between two cogs neither set to start it, the platform waits until a player stands on it")
+    void betweenTwoPlainCogsThePlatformWaitsForAPlayer() {
+        // Prepare
+        platform.setCableNetwork(new FakeCableNetwork().horizontal(48, 95, CABLE_Y).cog(2, 3).cog(6, 3));
+        tick(20);
+        assertThat(platform.getState()).isEqualTo(WAITING);
+        assertPlankCenterAt(64, CABLE_Y);
+        final LevelScenePlayer player = player(positionAt(60, 40 - 32));
+
+        // Execute & Verify
+        platform.carry(player);
+        platform.motionUpdate();
+        assertThat(platform.getState()).isEqualTo(RIDING);
+        assertPlankCenterAt(64, CABLE_Y);
+        tick(31);
+        assertPlankCenterAt(95, CABLE_Y);
+        platform.motionUpdate();
+        assertPlankCenterAt(94, CABLE_Y);
     }
 
     @Test
@@ -183,7 +205,7 @@ class CableBoundWoodenPlatformTest {
     @DisplayName("It is drawn from where it was at the start of its last tick, and where it is when it holds still")
     void itIsDrawnFromWhereItWasAtTheStartOfTheTick() {
         // Prepare
-        platform.setCableNetwork(new FakeCableNetwork().horizontal(48, 95, CABLE_Y).cog(2, 3).cog(6, 3));
+        platform.setCableNetwork(new FakeCableNetwork().horizontal(48, 95, CABLE_Y).autoStartCog(2, 3).cog(6, 3));
         platform.motionUpdate();
 
         // Execute

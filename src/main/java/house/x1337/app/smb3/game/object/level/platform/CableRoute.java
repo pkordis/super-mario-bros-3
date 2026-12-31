@@ -13,13 +13,15 @@ import java.util.List;
  * @param loop       whether the cable closes on itself
  * @param cogAtStart whether a cog sits at the first pixel's end (never for a loop)
  * @param cogAtEnd   whether a cog sits at the last pixel's end (never for a loop)
+ * @param autoStart  whether a cog at one of the ends starts the platform without waiting to be stood on
  */
 public record CableRoute(
     List<Coordinates> points,
     int startIndex,
     boolean loop,
     boolean cogAtStart,
-    boolean cogAtEnd
+    boolean cogAtEnd,
+    boolean autoStart
 ) {
     public int size() {
         return points.size();
@@ -31,7 +33,7 @@ public record CableRoute(
 
     /** Whether a platform on this cable moves from the start, without waiting to be stood on. */
     public boolean startsAtOnce() {
-        return loop || (cogAtStart && cogAtEnd);
+        return loop || autoStart;
     }
 
     /**

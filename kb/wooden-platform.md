@@ -104,6 +104,11 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
 - **How the levels use them (SMB3-140, World 6-4):** the two $3C ride closed loops with no cog (columns $46 and $4D)
   and move as soon as they spawn. The $44 (column $2E) rides an open path with a cog at its top end and a free end,
   and waits for the player.
+- **Cog-to-cog paths go either way (SMB3-141).** Nothing in the path, its tiles or the cogs decides the start; only
+  the object does, and the levels pick it case by case. 1-6: the $3C at column $21 rides a cog-to-cog path and starts
+  at once, the $44 at $78 rides a cog-to-cog path too and waits, and the $44 at $4D (one cog, a free end) waits. 3-2:
+  the $3C at $0B and $0F ride cog-to-cog paths and start at once; the $44 at $1B and $52 ride paths with free ends
+  and wait.
 - **Planning**, only when centered on the grid (Y low nibble 6 while moving vertically, else X low nibble 8): the four
   tiles of detection group 9 (`prg000.asm` :236, Y/X offsets 4/20, 4/28, 12/20, 12/28, the 2 x 2 cells around the
   48-px platform's center) are read, and the 13 `WoodenPlat_ScanIndices` (:2473) are tried around the travel direction
@@ -145,8 +150,10 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
 - **Riding** (`CableBoundWoodenPlatform`, state `CableRideState`): the plank's center (24, 8 from its top-left) is put on
   the start pixel, then moves one route pixel a tick, which gives the original's 1 px a tick on straight and 45-degree
   cable and half a pixel sideways on steep cable.
-  - Loop, or a cog at both ends: `RIDING` from the start.
-  - Otherwise (one cog, or none): `WAITING` until a player stands on it, `RIDING` from the next tick.
+  - Loop, or a cog at either end whose level object record has `data.auto = true` (`CableCogLevelObject.autoStart`,
+    read through `CableNetwork.isAutoStartCogAt`; SMB3-141): `RIDING` from the start.
+  - Otherwise (two cogs neither set, one cog, or none): `WAITING` until a player stands on it, `RIDING` from the
+    next tick.
   - Reaching a cog: turns back on the same tick. Reaching a free end: stops on that tick (`FALLING`), then falls as
     the free fall platform does: 1/16 px more each tick, at most 4 px.
   - No cable near the center: `STILL`, a solid plank where it was placed.
@@ -171,9 +178,10 @@ its left and top. It takes no `WoodenPlatformBehaviour`: how it moves comes from
 
 ### Differences from the original
 
-- One stamp stands for both wooden path platforms, and the cable decides how it starts: a loop or a cog at each end
-  starts at once, as $3C does on 6-4's loops; one cog or none waits for a landing, as $44 does on 6-4's one-cog path.
-  The original picks this by the object, not by the path.
+- One stamp stands for both wooden path platforms. A loop starts at once, as $3C does on 6-4's loops. An open cable
+  starts at once when a cog at one of its ends has `auto = true`, as a $3C does (1-6 column $21, 3-2), and waits for
+  a landing otherwise, as a $44 does (1-6 column $78, 6-4's one-cog path). The original picks this by the object;
+  the port by a flag on a cog, so a cog tile with `auto` needs its own level object record.
 - The cable is followed pixel by pixel along tiles joined end to end, not re-planned on tile centers from a fixed set
   of path tiles, so any one-line cable drawing works. Junctions are not supported (the nearest join wins).
 - A cable cog is a level object with its own animator, not a background tile.

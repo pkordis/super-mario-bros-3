@@ -66,4 +66,6 @@ platforms). It is placed only over a cable: a `CABLE` tile on the Land Decoratio
 either middle column in either row (`ObjectPlacementCapabilities.isOverACable`). Off a cable the placement is refused
 and the stamp's box blinks (`refusePlacement`); moving a selected one off its cable with the arrow keys is refused too.
 What it does in the game is in `kb/wooden-platform.md`, section 5. A cable cog is a single-tiled level object
-(Cable Cog) painted on the Interactive Objects layer at a cable's end.
+(Cable Cog) painted on the Interactive Objects layer at a cable's end. Its record's data may set `auto` to `true`
+(SMB3-141): the platform on a cable with such a cog at either end starts by itself; otherwise only a loop does, and
+every other platform waits for a player to stand on it.
