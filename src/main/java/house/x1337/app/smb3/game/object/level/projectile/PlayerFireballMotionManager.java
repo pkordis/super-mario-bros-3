@@ -2,6 +2,9 @@ package house.x1337.app.smb3.game.object.level.projectile;
 
 import house.x1337.app.smb3.annotation.Singleton;
 import house.x1337.app.smb3.game.engine.GameEngine;
+import house.x1337.app.smb3.game.engine.level.LevelSceneContext;
+import house.x1337.app.smb3.game.level.hammerbro.HammerBroLevelScene;
+import house.x1337.app.smb3.game.level.hammerbro.TreasureBox;
 import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.player.level.LevelScenePlayer;
 import house.x1337.app.smb3.model.game.collision.AxisAlignedBoundingBox;
@@ -13,8 +16,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.PlayerOrientationHorizontal.RIGHT;
 import static house.x1337.app.smb3.enumeration.SoundEffect.BLOCK;
+import static java.lang.Math.floor;
 
 /**
  * Owns Fire Mario's fireballs, in {@value #SLOT_COUNT} slots; a poof keeps its slot until it is over. The tick runs
@@ -116,6 +121,10 @@ public final class PlayerFireballMotionManager implements MotionManager {
             fireball.testPointY() + 1
         );
         fireball.strikeObjects(gameEngine.getActiveObjectGrid().query(searched), screen);
+        final LevelSceneContext levelSceneContext = gameEngine.getLevelSceneContext();
+        if (levelSceneContext instanceof final HammerBroLevelScene hammerBroScene) {
+            checkTreasureBoxHit(fireball, hammerBroScene);
+        }
     }
 
     /** Frozen and still drawn: neither the fireballs nor the poofs move, and no throw is made. */
@@ -150,6 +159,31 @@ public final class PlayerFireballMotionManager implements MotionManager {
         if (fireball != null) {
             fireball.detach();
             slots.set(slot, null);
+        }
+    }
+
+    /**
+     * Checks if the fireball hits any treasure boxes in a Hammer Bro battle. Treasure boxes are not in the active
+     * object grid, so they need special handling.
+     */
+    private void checkTreasureBoxHit(
+        final PlayerFireball fireball,
+        final HammerBroLevelScene hammerBroScene
+    ) {
+        if (hammerBroScene.getBattle() == null) {
+            return;
+        }
+        for (final TreasureBox box : hammerBroScene.getBattle().getBoxes()) {
+            if (!box.isVisible()) {
+                continue;
+            }
+            final int dx = fireball.testPointX() - (int) floor(box.getPosition().x());
+            final int dy = fireball.testPointY() - (int) floor(box.getPosition().y());
+            if (dx >= 0 && dx < TILE_SPRITE_SIZE && dy >= 0 && dy < TILE_SPRITE_SIZE) {
+                fireball.poof();
+                fireball.getSoundPlayer().play(BLOCK);
+                break;
+            }
         }
     }
 }

@@ -108,6 +108,7 @@ public final class GameEngine extends GameEngineCapabilities {
     private InventoryAward inventoryAward;
     private ActiveObjectGrid<ActiveLevelObject> activeObjectGrid;
     private LevelScene levelScene;
+    @Getter
     private LevelSceneContext levelSceneContext = new DefaultLevelScene();
     private ObjectSpawner objectSpawner;
     private StaticEnvironmentCollisionGrid collisionGrid;

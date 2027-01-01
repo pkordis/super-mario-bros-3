@@ -316,6 +316,7 @@ public class WorldMapPlayer implements Player, GameRenderer, GameEngineAware {
         walk.tick(pad, worldMapRun).ifPresent(getSoundPlayer()::play);
         if (enterPressed && !walk.isMoving()) {
             worldMapRun.findLevelAt(walk.cell())
+                .filter(level -> !worldMapRun.isCleared(level))
                 .ifPresent(level -> gameEngine.publish(new WorldMapLevelEntryRequestedEvent(level)));
         }
         if (completePressed && !walk.isMoving()) {

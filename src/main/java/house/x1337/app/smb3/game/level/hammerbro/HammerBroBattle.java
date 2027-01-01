@@ -63,12 +63,22 @@ public final class HammerBroBattle {
     private void tickTheBoxes() {
         boolean allGranted = true;
         boolean allSoundsPlayed = true;
+        boolean anyJustCollected = false;
+        int notYetCollected = 0;
 
         for (final TreasureBox box : boxes) {
             final boolean grantedBefore = box.isGranted();
+            final boolean waitingBefore = box.getPhase() == TreasureBox.Phase.WAITING;
             box.tick(surroundings);
+            final boolean waitingAfter = box.getPhase() == TreasureBox.Phase.WAITING;
             if (!grantedBefore && box.isGranted()) {
                 box.findCollector().ifPresent(player -> lastCollector = player);
+            }
+            if (waitingBefore && !waitingAfter) {
+                anyJustCollected = true;
+            }
+            if (box.getPhase() == TreasureBox.Phase.WAITING) {
+                notYetCollected++;
             }
             if (!box.isGranted()) {
                 allGranted = false;
@@ -76,6 +86,10 @@ public final class HammerBroBattle {
             if (!box.isClearSoundPlayed()) {
                 allSoundsPlayed = false;
             }
+        }
+
+        if (anyJustCollected && notYetCollected == 0) {
+            surroundings.stopTheClock();
         }
 
         if (allGranted && allSoundsPlayed) {

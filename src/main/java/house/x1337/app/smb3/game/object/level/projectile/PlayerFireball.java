@@ -223,12 +223,13 @@ public final class PlayerFireball implements GameEngineAware, GameRenderer {
         final EnemyLevelObject enemy,
         final AxisAlignedBoundingBox screen
     ) {
-        if (!enemy.isHittable() || enemy.isWeaponImmune() || !isWhollyOnScreen(enemy, screen)
-            || !reaches(enemy, enemy.getFireballHitBox())) {
+        if (!isWhollyOnScreen(enemy, screen) || !reaches(enemy, enemy.getFireballHitBox())) {
             return;
         }
-        if (enemy.isFireImmune()) {
-            poofAgainstAFireImmuneObject();
+        if (enemy.isFireImmune() || !enemy.isHittable() || enemy.isWeaponImmune()) {
+            if (enemy.isFireImmune()) {
+                poofAgainstAFireImmuneObject();
+            }
             return;
         }
         poof();

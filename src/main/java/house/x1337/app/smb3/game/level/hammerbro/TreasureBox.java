@@ -180,7 +180,6 @@ public final class TreasureBox {
         yVelocity = OPEN_Y_VELOCITY;
         clearSoundTimer = CLEAR_SOUND_DELAY;
         surroundings.play(POWER_UP_BLOCK);
-        surroundings.stopTheClock();
         surroundings.puffAt(position);
     }
 

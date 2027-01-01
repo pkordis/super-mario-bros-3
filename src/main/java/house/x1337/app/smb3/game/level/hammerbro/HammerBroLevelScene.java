@@ -24,6 +24,7 @@ import house.x1337.app.smb3.model.game.motion.PixelPosition;
 import house.x1337.app.smb3.model.game.player.PlayerIdentity;
 import house.x1337.app.smb3.service.InventoryItemService;
 import house.x1337.app.smb3.util.GameRenderer;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,6 +46,7 @@ import static house.x1337.app.smb3.model.game.Coordinates.of;
  * the scene. See kb/hammer-bro-battle.md.
  */
 @Slf4j
+@Getter
 @RequiredArgsConstructor
 public final class HammerBroLevelScene implements LevelSceneContext, TreasureBoxSurroundings, GameRenderer {
     static final String BOX_SPRITE = "sprites/object/treasure_box/0/treasure_box.png";
