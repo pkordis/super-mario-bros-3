@@ -28,6 +28,8 @@ public enum EnemyType {
     GOOMBA_PIPE_RIGHT,
     GOOMBA_RED,
     HAMMER_BRO,
+    HAMMER_BROTHER,
+    HAMMER_BRO_VARIANT,
     HELP_BUBBLE,
     KOOPA_PARATROOPA_GREEN,
     KOOPA_PARATROOPA_RED,
@@ -75,6 +77,11 @@ public enum EnemyType {
 
     public boolean isMapLock() {
         return this == LOCK;
+    }
+
+    /** A map NPC that switches the battle scene of the brothers associated with it, never seen on the running map. */
+    public boolean isMapBrotherVariant() {
+        return this == HAMMER_BRO_VARIANT;
     }
 
     public boolean belongsTo(final GameContext gameContext) {

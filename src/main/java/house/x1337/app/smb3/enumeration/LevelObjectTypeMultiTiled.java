@@ -24,6 +24,8 @@ public enum LevelObjectTypeMultiTiled implements LevelObjectType {
     EMPTY_BLOCK,
     GOOMBA,
     GOOMBA_PIPE_RIGHT_NORMAL,
+    HAMMER,
+    HAMMER_BROTHER,
     KOOPA_PARATROOPA,
     KOOPA_TROOPA,
     MINI_GOOMBA,

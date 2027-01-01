@@ -142,5 +142,11 @@
     "picture": "classpath:/sprites/object/cable/cog/{variant}/frame_0.png",
     "instanceType": "house.x1337.app.smb3.game.object.level.cable.CableCogLevelObject",
     "variantData": null
+  },
+  "TREASURE_BOX": {
+    "label": "Treasure Box (Hammer Bro battle reward)",
+    "picture": "classpath:/sprites/object/treasure_box/{variant}/treasure_box.png",
+    "instanceType": "house.x1337.app.smb3.game.level.hammerbro.TreasureBoxMarker",
+    "variantData": null
   }
 }

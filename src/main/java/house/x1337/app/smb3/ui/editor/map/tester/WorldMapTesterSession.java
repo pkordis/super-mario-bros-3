@@ -107,15 +107,16 @@ public class WorldMapTesterSession extends TesterSession {
             enterTheSpadeGame(level);
             return;
         }
+        final Level battle = worldMapRun.battleOf(level);
         final Optional<LevelScene> levelScene = worldMapRun.isToadHouse(level)
             ? levelSceneService.findToadHouse()
-            : levelSceneService.findById(level.getLevelSceneId());
+            : levelSceneService.findById(battle.getLevelSceneId());
         if (levelScene.isEmpty()) {
             return;
         }
         travelling = true;
         worldMapRun.enter(level);
-        getGameEngine().setLevelTime(level.getTime());
+        getGameEngine().setLevelTime(battle.getTime());
         getGameEngine().setToadHouseTreasure(level.getToadHouseTreasure());
         getSoundPlayer().stopMusic();
         getSoundPlayer().play(LEVEL_START);

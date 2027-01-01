@@ -40,7 +40,10 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
     SUPER_MUSHROOM,
 
     // Decorations
-    CABLE_COG;
+    CABLE_COG,
+
+    // Markers
+    TREASURE_BOX;
 
     private final boolean singleTiled = true;
     private String label;
@@ -77,6 +80,7 @@ public enum LevelObjectTypeSingleTiled implements LevelObjectType, LevelObjectVa
                  STARMAN,
                  SUPER_LEAF,
                  SUPER_MUSHROOM,
+                 TREASURE_BOX,
                  WATER -> false;
         };
     }

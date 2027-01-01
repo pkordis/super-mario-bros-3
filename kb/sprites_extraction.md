@@ -32,3 +32,4 @@ disassembly CHR data and from gameplay captures, without repeating prior researc
 - [21. Fortress sprites, lava and the fortress enemies (SMB3-127)](sprites_extraction/21-fortress-sprites-lava-and-the-fortress.md)
 - [22. The Buzzy Beetle (SMB3-132)](sprites_extraction/22-the-buzzy-beetle.md)
 - [23. Swimming frames and the water bubble (SMB3-133)](sprites_extraction/23-swimming-and-the-water-bubble.md)
+- [24. The Hammer Brother, the hammer and the treasure box (SMB3-142)](sprites_extraction/24-the-hammer-brother-the-hammer-and.md)

@@ -217,6 +217,16 @@ public final class ActiveObjectGrid<T extends ActiveLevelObject> {
         enemySpawner.spawnOne(enemy);
     }
 
+    /** See {@link EnemySpawner#countUnbeatenPlacedEnemies(Class)}. */
+    public long countUnbeatenPlacedEnemies(final Class<?> kind) {
+        return enemySpawner.countUnbeatenPlacedEnemies(kind);
+    }
+
+    /** See {@link EnemySpawner#countActivePlacedEnemies(Class)}. */
+    public long countActivePlacedEnemies(final Class<?> kind) {
+        return enemySpawner.countActivePlacedEnemies(kind);
+    }
+
     /**
      * Converts a sprite-pixel coordinate to the index of the cell it falls in. The grid is infinite
      * in all directions, so negative coordinates yield negative indices.

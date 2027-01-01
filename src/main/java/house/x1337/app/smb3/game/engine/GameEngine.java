@@ -8,6 +8,7 @@ import com.jme3.system.AppSettings;
 import house.x1337.app.smb3.annotation.Prototype;
 import house.x1337.app.smb3.enumeration.GameContext;
 import house.x1337.app.smb3.enumeration.GameEngineMode;
+import house.x1337.app.smb3.enumeration.LevelType;
 import house.x1337.app.smb3.enumeration.PlayerMode;
 import house.x1337.app.smb3.game.camera.ScreenPixelGrid;
 import house.x1337.app.smb3.game.collision.ActiveObjectGrid;
@@ -25,6 +26,7 @@ import house.x1337.app.smb3.game.hud.InventoryPanel;
 import house.x1337.app.smb3.game.hud.factory.HeadsUpDisplayFactory;
 import house.x1337.app.smb3.game.level.completion.LevelCompletion;
 import house.x1337.app.smb3.game.level.completion.LevelCompletionMessageOverlayState;
+import house.x1337.app.smb3.game.level.hammerbro.HammerBroLevelScene;
 import house.x1337.app.smb3.game.level.toadhouse.ToadHouseLevelScene;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.ToadHouseTreasure;
@@ -78,7 +80,6 @@ import static house.x1337.app.smb3.enumeration.GameContext.BONUS_GAME;
 import static house.x1337.app.smb3.enumeration.GameContext.LEVEL_SCENE;
 import static house.x1337.app.smb3.enumeration.GameContext.WORLD_MAP;
 import static house.x1337.app.smb3.enumeration.GameEngineMode.RUN;
-import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static house.x1337.app.smb3.enumeration.PlayerIdentityType.MARIO;
 import static house.x1337.app.smb3.input.PlayerInputHandler.HANDLER_CAPTURE_TOGGLE;
 import static lombok.AccessLevel.PRIVATE;
@@ -622,9 +623,15 @@ public final class GameEngine extends GameEngineCapabilities {
     }
 
     LevelSceneContext createLevelSceneContext() {
-        return levelScene.getType() == TOAD_HOUSE
-            ? new ToadHouseLevelScene(this, toadHouseTreasure)
-            : new DefaultLevelScene();
+        final LevelType type = levelScene.getType();
+        if (type == null) {
+            return new DefaultLevelScene();
+        }
+        return switch (type) {
+            case HAMMER_BRO -> new HammerBroLevelScene(this);
+            case TOAD_HOUSE -> new ToadHouseLevelScene(this, toadHouseTreasure);
+            default -> new DefaultLevelScene();
+        };
     }
 
     public void setupLevel(final LevelScene levelScene) {

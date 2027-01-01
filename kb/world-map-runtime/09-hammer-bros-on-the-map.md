@@ -59,6 +59,19 @@ meeting, so a missing scene does not ask every tick), and entering stops the wal
   the player back on their cell.
 - A brother without a Level is never fought; the player walks through him.
 
+### Variants (SMB3-142)
+
+A Hammer Bro variant (`kb/world-map-editor.md`, section 19) is an NPC the running map never shows. `WorldMapRun`
+keeps it out of the still NPCs (`brotherVariants`), so it is not drawn, its Level is never found by A
+(`findLevelAt` needs the Level's NPC among the still ones) and does not stop the player, and the patrol does not count
+it among the NPCs that never move: a brother landing on its cell stops there.
+
+When the player meets a brother, `WorldMapRun.battleOf(level)` gives the Level the fight runs: the variant on the
+brother's current cell whose `brotherLevelIds` has the brother's Level, or else the brother's own.
+`WorldMapTesterSession.onLevelEntryRequested` runs that Level's scene with its time, but enters the brother's Level
+(`WorldMapRun.enter`), so beating or losing the fight is the brother's, as without a variant. The scene's own end is
+in `kb/hammer-bro-battle.md`. Tests: `WorldMapRunTest` (`aVariantRunsItsBattleForItsBrothers`, `aVariantIsNeverSeen`).
+
 ### Drawing
 
 `WorldMapBrotherSprites`, built by `WorldMapScene`, ticked by `GameEngine`: one 16 x 16 quad per brother still on the

@@ -61,6 +61,11 @@ public interface LevelObject extends GameObject {
         return false;
     }
 
+    /** Whether the game draws the object at all; a mark only the editor shows is erased when the scene starts. */
+    default boolean isShownInTheGame() {
+        return true;
+    }
+
     default boolean isPassableForPlayers() {
         return false;
     }

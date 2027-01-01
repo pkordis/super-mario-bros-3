@@ -54,6 +54,37 @@ public class WorldMapLevelEditing {
         getBean(LockWindow.class, getFrameForComponent(tab), tab, lockCell, levelService).setVisible(true);
     }
 
+    /**
+     * Opens the window of the Hammer Bro variant on {@code cell}. One {@code justPlaced} goes again when the window is
+     * cancelled, or at once on a map that is not stored yet.
+     */
+    public void openVariantWindow(
+        final WorldMapEditorTab tab,
+        final Coordinates cell,
+        final boolean justPlaced
+    ) {
+        if (tab.getMapId() == null) {
+            showMessageDialog(tab, "Save the map before adding Levels to it.", "Map Not Saved", WARNING_MESSAGE);
+            if (justPlaced) {
+                removeNpcAt(tab, cell);
+            }
+            return;
+        }
+        refreshSceneTitles(tab);
+        final HammerBroVariantWindow window = getBean(
+            HammerBroVariantWindow.class,
+            getFrameForComponent(tab),
+            tab,
+            cell,
+            this,
+            levelSceneService
+        );
+        window.setVisible(true);
+        if (justPlaced && !window.isSaved()) {
+            removeNpcAt(tab, cell);
+        }
+    }
+
     public void refreshSceneTitles(final WorldMapEditorTab tab) {
         final Map<String, String> levelSceneTitles = tab.getLevelSceneTitles();
         levelSceneTitles.clear();
@@ -88,6 +119,14 @@ public class WorldMapLevelEditing {
 
     public void delete(final List<Level> levels) {
         levels.forEach(levelService::delete);
+    }
+
+    void removeNpcAt(final WorldMapEditorTab tab, final Coordinates cell) {
+        tab.findEnemyPlacements().removeIf(placement -> placement.rendererCell().equals(cell));
+        if (tab.getSelectedEnemyPlacement() != null && tab.getSelectedEnemyPlacement().rendererCell().equals(cell)) {
+            tab.setSelectedEnemyPlacement(null);
+        }
+        tab.getGrid().repaint();
     }
 
     String deletionMessage(final WorldMapLevelCapabilities map, final List<Level> levels) {

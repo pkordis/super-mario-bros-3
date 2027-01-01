@@ -27,7 +27,6 @@ import java.util.Optional;
 import static house.x1337.app.smb3.GameConstants.TILE_SPRITE_SIZE;
 import static house.x1337.app.smb3.enumeration.LevelSceneLayerType.INTERACTIVE_OBJECTS;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
-import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
 import static house.x1337.app.smb3.enumeration.LevelType.TOAD_HOUSE;
 import static java.lang.System.currentTimeMillis;
 
@@ -48,7 +47,8 @@ public class LevelSceneService implements LevelSceneConverter, TileDependentServ
         final LevelSceneRecord levelSceneRecord = normalize(toLevelSceneRecord(levelScene));
         levelSceneRecord.setUpdatedAt(currentTimeMillis());
         final boolean toadHouse = findTypeOf(levelSceneRecord.getId()) == TOAD_HOUSE;
-        levelSceneRecord.setType(toadHouse ? TOAD_HOUSE : levelScene.getType() == FORTRESS ? FORTRESS : DEFAULT);
+        final LevelType sceneType = levelScene.getType();
+        levelSceneRecord.setType(toadHouse ? TOAD_HOUSE : (sceneType != null ? sceneType : DEFAULT));
         levelSceneRepository.upsert(levelSceneRecord);
         portalService.replaceAll(levelSceneRecord.getId(), levelScene.getPortals());
         log.info(

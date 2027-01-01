@@ -1,0 +1,4 @@
+{
+  "walk": ["hammer_brother_walk_1.png", "hammer_brother_walk_2.png"],
+  "raisedArm": ["hammer_brother_throw_1.png", "hammer_brother_throw_2.png"]
+}

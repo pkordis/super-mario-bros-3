@@ -513,13 +513,14 @@ public final class StaticEnvironmentCollisionGrid implements GameEngineAware, Ga
         return !isOutsideTheGrid(cell) && getLevelObjectAt(cell).isHidden();
     }
 
-    /** Clears the cell of every hidden object from the baked layer that painted it. */
+    /** Clears the cell of every hidden object, and of every one the game never shows, from the layer it is on. */
     public void eraseHiddenObjects() {
         for (int row = 0; row < objects.length; row++) {
             for (int column = 0; column < objects[row].length; column++) {
                 final Coordinates cell = of(column, row);
                 final LevelObject object = objects[row][column];
-                if (object.isHidden() && object instanceof final BakedLayerPainter painter) {
+                final boolean unseen = object.isHidden() || !object.isShownInTheGame();
+                if (unseen && object instanceof final BakedLayerPainter painter) {
                     painter.eraseFromBakedTexture(
                         gameEngine.getLayerGeometry(getSourceLayerAt(cell)),
                         dimensions,

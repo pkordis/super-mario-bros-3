@@ -8,7 +8,8 @@ Active Map Objects layer as `EnemyPlacement`s. The placing is the level scene's,
 - **Types**: `EnemyType.context`, one `GameContext` per type in the game enum JSON (`"context": "WORLD_MAP"`; a
   `TileType` may have several). The level scene enemies are
   `LEVEL_SCENE`; the world map NPCs are `WORLD_MAP` with no `levelObjectType` and no `mode`: Airship, Battleship,
-  Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Help bubble, Lock / Gate (section 18), Piranha plant (map), N-Spade, Sledge Bro, Tank,
+  Boomerang Bro, Canoe, Coin ship, Fire Bro, Hammer Bro, Hammer Bro Variant (section 19), Help bubble, Lock / Gate
+  (section 18), Piranha plant (map), N-Spade, Sledge Bro, Tank,
   White toad house. They match the original game's map objects (dasm, `smb3.asm`, `MAPOBJ_*`): Sledge Bro is its
   "Heavy Bro", and one Airship type covers its regular and World 8 airships.
 - **The stored context** (SMB3-131): `EnemyRecord.context` is the type's context, written by `EnemyConverter` on

@@ -31,3 +31,5 @@ Classes use a `WorldMap` prefix, never `Map`, so they never clash with `java.uti
 - [15. Tests](world-map-editor/15-tests.md)
 - [16. Run Map (SMB3-107)](world-map-editor/16-run-map.md)
 - [17. Map objects (SMB3-108)](world-map-editor/17-map-objects.md)
+- [18. Locks (SMB3-131)](world-map-editor/18-locks.md)
+- [19. Hammer Bro variants (SMB3-142)](world-map-editor/19-hammer-bro-variants.md)

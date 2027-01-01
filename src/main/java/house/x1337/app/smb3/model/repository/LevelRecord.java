@@ -36,4 +36,6 @@ public final class LevelRecord implements Serializable {
     private String toadHouseType;
     private Coordinates lockCell;
     private LevelType type;
+    private String description;
+    private List<String> brotherLevelIds;
 }

@@ -57,16 +57,17 @@ import static house.x1337.app.smb3.game.map.run.ClearedPanelColour.RED;
 @Getter
 @Prototype
 public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
-    private static final Set<TileType> TILES_KEEPING_THE_TURN = Set.of(MAP_TOAD_HOUSE, MAP_SPADE_PANEL, MAP_PIPE);
-    private static final Set<TileType> TILES_NO_BROTHER_LANDS_ON = Set.of(MAP_START, MAP_PIPE, MAP_SPADE_PANEL);
+    private static final List<ClearedPanelColour> TILE_COLOURS = List.of(ORANGE, GREEN, RED);
     private static final Set<EnemyType> NPCS_KEEPING_THE_TURN = Set.of(N_SPADE, WHITE_TOAD_HOUSE);
     private static final Set<TileType> TILES_CLEARED_BY_A_POOF = Set.of(MAP_TOAD_HOUSE, MAP_SPADE_PANEL);
-    private static final List<ClearedPanelColour> TILE_COLOURS = List.of(ORANGE, GREEN, RED);
+    private static final Set<TileType> TILES_KEEPING_THE_TURN = Set.of(MAP_TOAD_HOUSE, MAP_SPADE_PANEL, MAP_PIPE);
+    private static final Set<TileType> TILES_NO_BROTHER_LANDS_ON = Set.of(MAP_START, MAP_PIPE, MAP_SPADE_PANEL);
 
     private final WorldMap worldMap;
     private final List<Level> levels;
     private final List<WorldMapNpc> nonPlayableCharacters;
     private final List<WorldMapNpc> stillNonPlayableCharacters;
+    private final List<WorldMapNpc> brotherVariants;
     private final WorldMapPatrol patrol;
     private final WorldMapWalk walk;
     private final Map<String, PlayerIdentityType> levelClearers = new HashMap<>();
@@ -88,7 +89,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
         this.worldMap = tab.toWorldMap();
         this.levels = withSpadeGames(tab.getLevels());
         this.nonPlayableCharacters = List.copyOf(nonPlayableCharacters);
-        this.stillNonPlayableCharacters = nonPlayableCharacters.stream().filter(npc -> !isBrother(npc)).toList();
+        this.stillNonPlayableCharacters = nonPlayableCharacters.stream()
+            .filter(npc -> !isBrother(npc) && !isBrotherVariant(npc))
+            .toList();
+        this.brotherVariants = nonPlayableCharacters.stream().filter(this::isBrotherVariant).toList();
         this.patrol = new WorldMapPatrol(
             brothersOf(nonPlayableCharacters),
             stillNonPlayableCharacters.stream().map(WorldMapNpc::cell).collect(Collectors.toSet()),
@@ -167,7 +171,24 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
     public Optional<Level> findBrotherLevelMet() {
         return patrol.findMetBy(walk.getCoordinates())
             .flatMap(WorldMapBrother::getLevel)
-            .filter(level -> level.getLevelSceneId() != null);
+            .filter(level -> battleOf(level).getLevelSceneId() != null);
+    }
+
+    /**
+     * The Level whose scene and time a fight with a brother runs: that of the Hammer Bro variant on the brother's cell
+     * when it is for him, else his own. For any Level that is not a brother's, the Level itself.
+     */
+    public Level battleOf(final Level level) {
+        final Optional<Coordinates> cell = patrol.findBrotherOf(level).map(WorldMapBrother::getCell);
+        if (cell.isEmpty()) {
+            return level;
+        }
+        return brotherVariants.stream()
+            .filter(npc -> npc.cell().equals(cell.get()))
+            .flatMap(npc -> levels.stream().filter(variant -> variant.isAt(NPC, npc.cell())))
+            .filter(variant -> variant.getBrotherLevelIds().contains(level.getId()))
+            .findFirst()
+            .orElse(level);
     }
 
     /** The player stops where they are, even halfway through a step, as on meeting a brother. */
@@ -384,6 +405,10 @@ public final class WorldMapRun implements WorldMapGround, WorldMapPatrolGround {
 
     private boolean isBrother(final WorldMapNpc npc) {
         return npc.stamp().getEnemyType() != null && npc.stamp().getEnemyType().isMapBrother();
+    }
+
+    private boolean isBrotherVariant(final WorldMapNpc npc) {
+        return npc.stamp().getEnemyType() != null && npc.stamp().getEnemyType().isMapBrotherVariant();
     }
 
     private List<WorldMapBrother> brothersOf(final List<WorldMapNpc> npcs) {

@@ -12,7 +12,7 @@ other Level has 0, shown read-only and never drawn. A level tile or NPC without 
 runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
 
 - **Model and storage.** `game.map.Level` (id, world map id, `LevelAnchor` `TILE` or `NPC`, cell, number, level scene
-  id, type), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
+  id, type, description, and for a Hammer Bro variant the brothers' Level ids, section 19), `LevelRecord` in the `levels` collection, `LevelRepository` (Mongo and Nitrite), `LevelConverter` and
   `LevelService` (`findByWorldMapId`, `findByWorldMapIdAndType`, `save`, `delete`, `replaceAll`,
   `deleteByWorldMapId`). `game.map.LevelSpot` is a place that can hold a Level (anchor, cell, numbered).
 - **Type** (SMB3-131). `Level.type` / `LevelRecord.type` is a `LevelType` (`DEFAULT`, `FORTRESS`, `TOAD_HOUSE`), the
@@ -43,9 +43,16 @@ runs, and entering it on the map does nothing (`kb/world-map-runtime.md`).
   missing scene.
 - **Set Size** moves the Levels with their cells, and the shrink refusal lists them under "Levels".
 - **Map > Levels...** (`WorldMapLevelsWindow`, `WorldMapLevelsTableModel`): the active map's Levels, top to bottom,
-  with the cell, what they sit on, the number, the scene and a problem ("Missing scene", "No level tile on its cell",
-  "No NPC on its cell"); Open Scene opens the scene in a level scene tab, Delete asks first.
+  with the cell, what they sit on, the number, the scene, the description and a problem ("Missing scene", "No level
+  tile on its cell", "No NPC on its cell", and "No brother" for a Hammer Bro variant left without one); Open Scene opens the scene in a level scene tab, Delete asks first.
 - **Status bar**: hovering a cell names its Levels, the tile's first ("Level 3: World 1-3", "Level: Airship").
+
+### Description (SMB3-142)
+
+Every Level may have a description (`Level.description`, `LevelRecord.description`; none in a record stored
+before): free text saying what the Level is about, set in the Level window's Description field (blank stores none)
+and in the variant window (section 19). Map > Levels shows it in its Description column, and the variant window's
+lists of brothers show it after the brother and his cell.
 
 ### Time and Toad Houses (SMB3-121)
 

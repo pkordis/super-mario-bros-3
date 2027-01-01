@@ -11,7 +11,14 @@ import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 
 /** The Levels of a world map tab, top to bottom then left to right, with what is wrong with each, if anything. */
 public class WorldMapLevelsTableModel extends AbstractTableModel {
-    private static final List<String> COLUMNS = List.of("Cell", "On", "Number", "Level scene", "Problem");
+    private static final List<String> COLUMNS = List.of(
+        "Cell",
+        "On",
+        "Number",
+        "Level scene",
+        "Description",
+        "Problem"
+    );
 
     private final transient WorldMapEditorTab tab;
     private transient List<Level> rows = List.of();
@@ -57,6 +64,7 @@ public class WorldMapLevelsTableModel extends AbstractTableModel {
             case 1 -> level.getAnchor().getLabel();
             case 2 -> level.getNumber() == 0 ? "" : String.valueOf(level.getNumber());
             case 3 -> tab.getLevelSceneTitles().getOrDefault(level.getLevelSceneId(), "");
+            case 4 -> level.getDescription() == null ? "" : level.getDescription();
             default -> problemOf(level);
         };
     }
@@ -65,9 +73,18 @@ public class WorldMapLevelsTableModel extends AbstractTableModel {
         if (!tab.getLevelSceneTitles().containsKey(level.getLevelSceneId())) {
             return "Missing scene";
         }
-        if (tab.hasAnchor(level)) {
-            return "";
+        if (!tab.hasAnchor(level)) {
+            return level.getAnchor() == TILE ? "No level tile on its cell" : "No NPC on its cell";
         }
-        return level.getAnchor() == TILE ? "No level tile on its cell" : "No NPC on its cell";
+        if (tab.isBrotherVariantLevel(level) && hasNoBrother(level)) {
+            return "No brother";
+        }
+        return "";
+    }
+
+    private boolean hasNoBrother(final Level level) {
+        return tab.findBrotherLevels()
+            .stream()
+            .noneMatch(brother -> level.getBrotherLevelIds().contains(brother.getId()));
     }
 }

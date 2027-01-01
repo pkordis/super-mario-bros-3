@@ -45,6 +45,7 @@ class EnemyTypeGameContextTest {
             "Coin ship",
             "Fire Bro",
             "Hammer Bro",
+            "Hammer Bro Variant",
             "Help bubble",
             "Lock / Gate",
             "Piranha plant (map)",
@@ -60,7 +61,7 @@ class EnemyTypeGameContextTest {
     void theLevelTypes() {
         // Execute & Verify
         assertThat(Arrays.stream(EnemyType.values()).filter(type -> type.belongsTo(LEVEL_SCENE)))
-            .hasSize(23)
+            .hasSize(24)
             .contains(
                 EnemyType.BOOMERANG_BROTHER_BLUE,
                 EnemyType.BUZZY_BEETLE,
@@ -68,6 +69,7 @@ class EnemyTypeGameContextTest {
                 EnemyType.BOOMERANG_BROTHER_GREEN,
                 EnemyType.GOOMBA_NORMAL,
                 EnemyType.GOOMBA_PIPE_RIGHT,
+                EnemyType.HAMMER_BROTHER,
                 EnemyType.PODOBOO,
                 EnemyType.PODOBOO_CASTLE,
                 EnemyType.PODOBOO_HAND_TRAP,
