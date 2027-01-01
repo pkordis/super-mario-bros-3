@@ -105,6 +105,7 @@ class CollisionGridHiddenObjectTest {
         // Prepare
         final HiddenObject visibleObject = mock(HiddenObject.class);
         when(visibleObject.isHidden()).thenReturn(false);
+        when(visibleObject.isShownInTheGame()).thenReturn(true);
         final Geometry bakedLayer = mock(Geometry.class);
         final GameEngine gameEngine = mock(GameEngine.class);
         when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayer);
@@ -118,6 +119,26 @@ class CollisionGridHiddenObjectTest {
         // Verify
         verify(hiddenObject).eraseFromBakedTexture(bakedLayer, dimensions, of(HIDDEN_COLUMN, HIDDEN_ROW));
         verify(visibleObject, never()).eraseFromBakedTexture(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("An object the game never shows is erased from the layer that painted it")
+    void anObjectNeverShownIsErased() {
+        // Prepare
+        final HiddenObject marker = mock(HiddenObject.class);
+        when(marker.isHidden()).thenReturn(false);
+        when(marker.isShownInTheGame()).thenReturn(false);
+        final Geometry bakedLayer = mock(Geometry.class);
+        final GameEngine gameEngine = mock(GameEngine.class);
+        when(gameEngine.getLayerGeometry(INTERACTIVE_OBJECTS)).thenReturn(bakedLayer);
+        final StaticEnvironmentCollisionGrid grid = gridWithAHiddenObject(gameEngine);
+        grid.getObjects()[5][5] = marker;
+
+        // Execute
+        grid.eraseHiddenObjects();
+
+        // Verify
+        verify(marker).eraseFromBakedTexture(bakedLayer, new LevelSceneDimensions(SIZE, SIZE), of(5, 5));
     }
 
     private StaticEnvironmentCollisionGrid gridWithAHiddenObject() {

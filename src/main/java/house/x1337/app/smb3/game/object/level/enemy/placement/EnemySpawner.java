@@ -7,6 +7,7 @@ import house.x1337.app.smb3.game.level.scene.LevelScene;
 import house.x1337.app.smb3.game.object.Animator;
 import house.x1337.app.smb3.game.object.level.LevelObject;
 import house.x1337.app.smb3.game.object.level.LevelObjectType;
+import house.x1337.app.smb3.game.object.level.MotionManager;
 import house.x1337.app.smb3.game.object.level.dispenser.base.DispenserLevelObject;
 import house.x1337.app.smb3.game.object.level.dispenser.motion.DispenserMotionManager;
 import house.x1337.app.smb3.game.object.level.enemy.base.EnemyLevelObject;
@@ -22,8 +23,10 @@ import house.x1337.app.smb3.service.EnemyStampService;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -111,6 +114,85 @@ public final class EnemySpawner extends BaseSpawner<PlacedEnemy> {
      */
     public void spawnOne(final EnemyLevelObject enemy) {
         spawnEnemy(enemy);
+    }
+
+    /**
+     * @return how many enemies the author placed of a type built as {@code kind} are still to be beaten: those not
+     *         spawned yet (or spawned and released, which spawn again) and those alive and not yet defeated, plus
+     *         every live enemy of the kind in the level not tracked through a placement (so enemies placed as level
+     *         objects count too)
+     */
+    public long countUnbeatenPlacedEnemies(final Class<?> kind) {
+        final long unspawnedOrAlive = getPlacements().stream()
+            .filter(placement -> kind.isAssignableFrom(placement.getEnemyType().getLevelObjectType().getInstanceType()))
+            .filter(placement -> !placement.isSpawned() || isAliveFrom(placement))
+            .count();
+        final long aliveButUntracked = countAliveUntrackedEnemiesOfKind(kind);
+        return unspawnedOrAlive + aliveButUntracked;
+    }
+
+    /**
+     * @return how many enemies of a type built as {@code kind} are still present in the level: those not spawned yet
+     *         (or spawned and released) and those still active (not expired), plus every active enemy of the kind not
+     *         tracked through a placement
+     */
+    public long countActivePlacedEnemies(final Class<?> kind) {
+        final long unspawnedOrActive = getPlacements().stream()
+            .filter(placement -> kind.isAssignableFrom(placement.getEnemyType().getLevelObjectType().getInstanceType()))
+            .filter(placement -> !placement.isSpawned() || isActiveFrom(placement))
+            .count();
+        final long activeButUntracked = countActiveUntrackedEnemiesOfKind(kind);
+        return unspawnedOrActive + activeButUntracked;
+    }
+
+    private boolean isAliveFrom(final PlacedEnemy placement) {
+        return placementsByEnemy.entrySet().stream()
+            .anyMatch(entry -> entry.getValue() == placement && !entry.getKey().isDefeated());
+    }
+
+    private boolean isActiveFrom(final PlacedEnemy placement) {
+        return placementsByEnemy.entrySet().stream()
+            .anyMatch(entry -> entry.getValue() == placement && !entry.getKey().isExpired());
+    }
+
+    private long countAliveUntrackedEnemiesOfKind(final Class<?> kind) {
+        final EnemyMotionManager.Registry registry = getBean(EnemyMotionManager.Registry.class);
+        if (registry == null) {
+            return 0;
+        }
+        final List<EnemyLevelObject> enemies = new ArrayList<>();
+        for (final MotionManager manager : registry.getAll()) {
+            if (manager instanceof final EnemyMotionManager<?> enemyManager) {
+                for (final Object enemy : enemyManager.getActiveInstances()) {
+                    if (kind.isInstance(enemy) && enemy instanceof final EnemyLevelObject enemyLevelObject) {
+                        if (!placementsByEnemy.containsKey(enemyLevelObject) && !enemyLevelObject.isDefeated()) {
+                            enemies.add(enemyLevelObject);
+                        }
+                    }
+                }
+            }
+        }
+        return enemies.size();
+    }
+
+    private long countActiveUntrackedEnemiesOfKind(final Class<?> kind) {
+        final EnemyMotionManager.Registry registry = getBean(EnemyMotionManager.Registry.class);
+        if (registry == null) {
+            return 0;
+        }
+        final List<EnemyLevelObject> enemies = new ArrayList<>();
+        for (final MotionManager manager : registry.getAll()) {
+            if (manager instanceof final EnemyMotionManager<?> enemyManager) {
+                for (final Object enemy : enemyManager.getActiveInstances()) {
+                    if (kind.isInstance(enemy) && enemy instanceof final EnemyLevelObject enemyLevelObject) {
+                        if (!placementsByEnemy.containsKey(enemyLevelObject) && !enemyLevelObject.isExpired()) {
+                            enemies.add(enemyLevelObject);
+                        }
+                    }
+                }
+            }
+        }
+        return enemies.size();
     }
 
     /**

@@ -24,7 +24,6 @@ public final class WorldMapBrother {
     private final WorldMapNpc npc;
     private final boolean swayMirrored;
     private final Coordinates pixel;
-    @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.PACKAGE)
     private Level level;
     private Coordinates cell;

@@ -66,9 +66,9 @@ class WorldMapLevelsTableModelTest {
 
         // Verify
         assertThat(model.getRowCount()).isEqualTo(3);
-        assertThat(row(model, 0)).containsExactly("col=4 row=1", "Tile", "", "World 1-1", "");
-        assertThat(row(model, 1)).containsExactly("col=1 row=3", "Tile", "7", "", "Missing scene");
-        assertThat(row(model, 2)).containsExactly("col=2 row=3", "NPC", "", "World 1-1", "No NPC on its cell");
+        assertThat(row(model, 0)).containsExactly("col=4 row=1", "Tile", "", "World 1-1", "", "");
+        assertThat(row(model, 1)).containsExactly("col=1 row=3", "Tile", "7", "", "", "Missing scene");
+        assertThat(row(model, 2)).containsExactly("col=2 row=3", "NPC", "", "World 1-1", "", "No NPC on its cell");
     }
 
     @Test
@@ -94,7 +94,8 @@ class WorldMapLevelsTableModelTest {
             model.getValueAt(row, 1),
             model.getValueAt(row, 2),
             model.getValueAt(row, 3),
-            model.getValueAt(row, 4)
+            model.getValueAt(row, 4),
+            model.getValueAt(row, 5)
         );
     }
 

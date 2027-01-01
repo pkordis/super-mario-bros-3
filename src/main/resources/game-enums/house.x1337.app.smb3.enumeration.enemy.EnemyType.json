@@ -59,6 +59,12 @@
     "mode": "house.x1337.app.smb3.enumeration.enemy.ThrowingBrotherMode#GREEN",
     "context": "LEVEL_SCENE"
   },
+  "HAMMER_BROTHER": {
+    "label": "Hammer Brother",
+    "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#HAMMER_BROTHER",
+    "mode": "house.x1337.app.smb3.enumeration.enemy.HammerBrotherMode#NORMAL",
+    "context": "LEVEL_SCENE"
+  },
   "GOOMBA_NORMAL": {
     "label": "Goomba - Normal",
     "levelObjectType": "house.x1337.app.smb3.enumeration.LevelObjectTypeMultiTiled#GOOMBA",
@@ -175,6 +181,12 @@
   },
   "HAMMER_BRO": {
     "label": "Hammer Bro",
+    "levelObjectType": null,
+    "mode": null,
+    "context": "WORLD_MAP"
+  },
+  "HAMMER_BRO_VARIANT": {
+    "label": "Hammer Bro Variant",
     "levelObjectType": null,
     "mode": null,
     "context": "WORLD_MAP"

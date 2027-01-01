@@ -116,14 +116,19 @@ public interface ThrowingBrotherFamilyEnemy extends GroundWalkingEnemy, ClosestP
         return (getWalkCounter() & WALK_FRAME_BIT) == 0 ? 0 : 1;
     }
 
-    /** Raises the arm and, if a slot is free and he is wholly on the screen, puts a new projectile in his hand. */
+    /** Raises the arm and, if a slot is free and he is on the screen enough, puts a new projectile in his hand. */
     default void throwProjectile() {
         setArmRaisedTicks(ARM_RAISED_TICKS);
         final BrotherThrownProjectileMotionManager projectiles = getBean(BrotherThrownProjectileMotionManager.class);
-        if (!projectiles.hasRoom() || isAnySpriteOffScreen()) {
+        if (!projectiles.hasRoom() || isTooFarOffScreenToThrow()) {
             return;
         }
         projectiles.spawn(newProjectile());
+    }
+
+    /** By default, a brother throws only while every sprite of his figure is on the screen. */
+    default boolean isTooFarOffScreenToThrow() {
+        return isAnySpriteOffScreen();
     }
 
     default boolean isHorizontallyOffScreen() {

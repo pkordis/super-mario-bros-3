@@ -44,16 +44,12 @@ public final class InteractiveSingleTileProcessingPanel extends JPanel {
                 for (int col = 0; col < TILE_SPRITE_SIZE; col++) {
                     final int px = col * PIXEL_SCALE;
                     final int py = row * PIXEL_SCALE;
-                    if (displayPixels == null) {
-                        drawTransparentCell(graphics2D, px, py);
-                    } else {
-                        final int argb = displayPixels[row * TILE_SPRITE_SIZE + col];
-                        if ((argb >>> 24) == 0) {
-                            drawTransparentCell(graphics2D, px, py);
-                        } else {
-                            graphics2D.setColor(new Color(argb, true));
-                            graphics2D.fillRect(px, py, PIXEL_SCALE, PIXEL_SCALE);
-                        }
+                    final int argb = displayPixels == null ? 0 : displayPixels[row * TILE_SPRITE_SIZE + col];
+                    // The checkerboard goes under every pixel so a semi-transparent one shows it through.
+                    drawTransparentCell(graphics2D, px, py);
+                    if ((argb >>> 24) != 0) {
+                        graphics2D.setColor(new Color(argb, true));
+                        graphics2D.fillRect(px, py, PIXEL_SCALE, PIXEL_SCALE);
                     }
                 }
             }

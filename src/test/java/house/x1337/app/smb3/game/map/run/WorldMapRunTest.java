@@ -53,6 +53,7 @@ import static house.x1337.app.smb3.enumeration.WorldMapLayerType.ACTIVE_MAP_OBJE
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.BACKGROUND;
 import static house.x1337.app.smb3.enumeration.WorldMapLayerType.PATHS_AND_LEVELS;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO;
+import static house.x1337.app.smb3.enumeration.enemy.EnemyType.HAMMER_BRO_VARIANT;
 import static house.x1337.app.smb3.enumeration.enemy.EnemyType.N_SPADE;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.FORBIDDEN;
 import static house.x1337.app.smb3.game.map.run.BrotherLanding.MARCH_OVER;
@@ -678,6 +679,51 @@ class WorldMapRunTest {
             .containsExactly(N_SPADE);
     }
 
+    @Test
+    @DisplayName("A Hammer Bro variant on a brother's cell runs its own scene and time for the brothers it is for")
+    void aVariantRunsItsBattleForItsBrothers() {
+        // Prepare
+        final Level brotherLevel = npcLevelAt(START);
+        final Level otherBrotherLevel = npcLevelAt(of(6, 4));
+        final Level variantLevel = npcLevelAt(START).toBuilder()
+            .id("variant")
+            .levelSceneId("variant-scene")
+            .time(200)
+            .brotherLevelIds(List.of(brotherLevel.getId()))
+            .build();
+        levels.addAll(List.of(brotherLevel, otherBrotherLevel, variantLevel));
+        npcs.add(npcAt(START, HAMMER_BRO_VARIANT));
+        npcs.add(npcAt(START, HAMMER_BRO));
+        npcs.add(npcAt(of(6, 4), HAMMER_BRO));
+
+        // Execute
+        final WorldMapRun run = run();
+
+        // Verify
+        assertThat(run.battleOf(brotherLevel)).isSameAs(variantLevel);
+        assertThat(run.battleOf(otherBrotherLevel)).as("Not on the variant's cell").isSameAs(otherBrotherLevel);
+        assertThat(run.battleOf(tileLevel)).as("Not a brother's").isSameAs(tileLevel);
+        assertThat(run.findBrotherLevelMet()).as("The result is the brother's").contains(brotherLevel);
+    }
+
+    @Test
+    @DisplayName("A variant is not drawn, not entered with A, does not stop the player and is no NPC to bounce off")
+    void aVariantIsNeverSeen() {
+        // Prepare
+        final Coordinates variantCell = of(5, 2);
+        levels.add(npcLevelAt(variantCell).toBuilder().id("variant").build());
+        npcs.add(npcAt(variantCell, HAMMER_BRO_VARIANT));
+        npcs.add(npcAt(of(6, 4), N_SPADE));
+
+        // Execute
+        final WorldMapRun run = run();
+
+        // Verify
+        assertThat(run.getStillNonPlayableCharacters()).extracting(npc -> npc.stamp().getEnemyType())
+            .containsExactly(N_SPADE);
+        assertThat(run.findLevelAt(variantCell)).isEmpty();
+        assertThat(run.blocksPassage(variantCell)).isFalse();
+    }
     @Test
     @DisplayName("A beaten brother leaves the map, and the others march")
     void aBeatenBrotherLeaves() {

@@ -156,8 +156,16 @@ public class WorldMapEditorTab extends BaseEditorTab
         grid.repaint();
     }
 
-    /** Opens the lock window for a lock NPC under the pointer, or else the Level window if the place can hold one. */
+    /**
+     * Opens the lock window for a lock NPC under the pointer, the variant window for a Hammer Bro variant, or else the
+     * Level window if the place can hold one.
+     */
     public void openLevelAt(final Coordinates cell, final Coordinates levelPixel) {
+        final Optional<Coordinates> variant = findBrotherVariantAt(levelPixel);
+        if (variant.isPresent()) {
+            levelEditing().openVariantWindow(this, variant.get(), false);
+            return;
+        }
         final Optional<Coordinates> lock = findLockAt(levelPixel);
         if (lock.isPresent()) {
             levelEditing().openLockWindow(this, lock.get());

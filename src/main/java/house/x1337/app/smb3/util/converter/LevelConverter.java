@@ -17,8 +17,8 @@ import static house.x1337.app.smb3.game.map.Level.DEFAULT_TIME;
 
 /**
  * Turns Levels into their records and back. A record stored before Levels had a time reads as
- * {@link Level#DEFAULT_TIME}, and one without a type as {@link LevelType#DEFAULT}; an empty chest is stored as an
- * empty name, and a name that is no longer an item or a type reads as none.
+ * {@link Level#DEFAULT_TIME}, one without a type as {@link LevelType#DEFAULT}, and one without brother Levels as none;
+ * an empty chest is stored as an empty name, and a name that is no longer an item or a type reads as none.
  */
 public interface LevelConverter {
     default Level toLevel(final LevelRecord record) {
@@ -33,6 +33,8 @@ public interface LevelConverter {
             .toadHouseTreasure(toTreasure(record))
             .lockCell(record.getLockCell())
             .type(record.getType() == null ? LevelType.DEFAULT : record.getType())
+            .description(record.getDescription())
+            .brotherLevelIds(record.getBrotherLevelIds() == null ? List.of() : List.copyOf(record.getBrotherLevelIds()))
             .build();
     }
 
@@ -54,6 +56,8 @@ public interface LevelConverter {
             .toadHouseType(treasure == null || treasure.type() == null ? null : treasure.type().name())
             .lockCell(level.getLockCell())
             .type(level.getType())
+            .description(level.getDescription())
+            .brotherLevelIds(level.getBrotherLevelIds() == null ? List.of() : List.copyOf(level.getBrotherLevelIds()))
             .build();
     }
 

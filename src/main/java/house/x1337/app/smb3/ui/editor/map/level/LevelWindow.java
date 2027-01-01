@@ -53,7 +53,8 @@ import static javax.swing.JOptionPane.WARNING_MESSAGE;
 import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
- * Creates, changes or deletes the Level on a level tile or an NPC of a world map: its level scene, number and time.
+ * Creates, changes or deletes the Level on a level tile or an NPC of a world map: its level scene, number, time and
+ * description.
  * On a Toad House it also sets what the chests give, an item per chest or by house type; the house has no time, and
  * its scene is the Toad House scene, not a choice.
  * See kb/world-map-editor.md, "Levels".
@@ -75,6 +76,7 @@ public final class LevelWindow extends JDialog {
     private final JComboBox<SceneChoice> sceneCombo = new JComboBox<>();
     private final JSpinner numberSpinner = new JSpinner();
     private final JSpinner timeSpinner = new JSpinner();
+    private final JTextField descriptionField = new JTextField(24);
     private final JComboBox<ToadHouseTreasureMode> modeCombo = new JComboBox<>(ToadHouseTreasureMode.values());
     private final JComboBox<ToadHouseType> typeCombo = new JComboBox<>();
     private final List<JComboBox<ItemChoice>> chestCombos = new ArrayList<>();
@@ -113,6 +115,10 @@ public final class LevelWindow extends JDialog {
         final int time = existing != null ? existing.getTime() : DEFAULT_TIME;
         timeSpinner.setModel(new SpinnerNumberModel(Math.clamp(time, 0, HIGHEST_TIME), 0, HIGHEST_TIME, 1));
         timeSpinner.setToolTipText("In seconds, or game seconds with the standard level timer; 0 is no limit.");
+        descriptionField.setText(
+            existing == null || existing.getDescription() == null ? "" : existing.getDescription()
+        );
+        descriptionField.setToolTipText("What the level is about; optional.");
         initTreasure();
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -190,6 +196,7 @@ public final class LevelWindow extends JDialog {
         addRow(form, row++, "Level scene:", spot.toadHouse() ? toadHouseScene() : sceneCombo);
         addRow(form, row++, "Number:", spot.numbered() ? numberSpinner : readOnlyZero());
         addRow(form, row++, "Time:", spot.toadHouse() ? readOnlyZero() : timeSpinner);
+        addRow(form, row++, "Description:", descriptionField);
         if (spot.toadHouse()) {
             addRow(form, row++, "Chests:", modeCombo);
             addRow(form, row++, "House type:", typeCombo);
@@ -263,6 +270,7 @@ public final class LevelWindow extends JDialog {
         level.setNumber(spot.numbered() ? (Integer) numberSpinner.getValue() : 0);
         level.setTime(spot.toadHouse() ? 0 : (Integer) timeSpinner.getValue());
         level.setToadHouseTreasure(spot.toadHouse() ? toTreasure() : null);
+        level.setDescription(descriptionField.getText().isBlank() ? null : descriptionField.getText().trim());
         level.setType(spot.toadHouse() ? LevelType.TOAD_HOUSE : levelSceneService.findTypeOf(level.getLevelSceneId()));
         return level;
     }

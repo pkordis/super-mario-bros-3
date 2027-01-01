@@ -563,6 +563,28 @@ class EnemySpawnerTest {
     // Fixtures
     // -------------------------------------------------------------------------
 
+    @Test
+    @DisplayName("The unbeaten count of a kind covers placements not spawned yet and live ones not defeated")
+    void countsTheUnbeatenPlacedEnemiesOfAKind() {
+        // Prepare
+        givenAPlacedGoombaAt(PLACED_COLUMN);
+        givenAPlacedGoombaAt(PLACED_COLUMN + 1);
+        enemySpawner.spawn();
+        final long beforeSpawning = enemySpawner.countUnbeatenPlacedEnemies(Goomba.class);
+        givenTheScreenAt(0);
+        enemySpawner.spawnPlacementsComingIntoView();
+        final long spawned = enemySpawner.countUnbeatenPlacedEnemies(Goomba.class);
+        final Goomba beaten = goombaMotionManager.getActiveInstances().getFirst();
+
+        // Execute
+        when(beaten.isDefeated()).thenReturn(true);
+
+        // Verify
+        assertThat(beforeSpawning).isEqualTo(2);
+        assertThat(spawned).isEqualTo(2);
+        assertThat(enemySpawner.countUnbeatenPlacedEnemies(Goomba.class)).isOne();
+        assertThat(enemySpawner.countUnbeatenPlacedEnemies(GoombaPipe.class)).isZero();
+    }
     /** Places a Goomba on the given column's cell; each spawn from it builds a new Goomba. */
     private void givenAPlacedGoombaAt(final int column) {
         givenAPlacedGoombaAt(column, Map.of());

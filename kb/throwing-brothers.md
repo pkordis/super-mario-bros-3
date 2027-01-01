@@ -1,7 +1,8 @@
 # Throwing brothers - Knowledge Base (SMB3-113)
 
-The level enemies who walk a short patrol, keep facing the player and throw things: the Boomerang Brother now; the
-Hammer, Fire and Sledge Brothers later. The world map brothers are a different thing (`kb/world-map-runtime.md`,
+The level enemies who walk a short patrol, keep facing the player and throw things: the Boomerang Brother and the
+Hammer Brother (SMB3-142) now; the Fire and Sledge Brothers later. How a Hammer Bro battle ends is in
+`kb/hammer-bro-battle.md`. The world map brothers are a different thing (`kb/world-map-runtime.md`,
 section 9).
 
 Velocities are in 16ths of a pixel per tick, as everywhere else.
@@ -29,7 +30,9 @@ Velocities are in 16ths of a pixel per tick, as everywhere else.
   upside down; the flipped figure is lowered by a tile so the art stays over the body (the art's bottom 8 rows are
   empty).
 
-Each brother supplies `patrol(levelTicks)` (walking, hopping, deciding to throw) and `newProjectile()`.
+Each brother supplies `patrol(levelTicks)` (walking, hopping, deciding to throw) and `newProjectile()`. A throw is
+refused while `isTooFarOffScreenToThrow()`: any sprite off the screen by default (`isAnySpriteOffScreen`), only a
+column off it for the Hammer Brother.
 
 ## The Boomerang Brother
 
@@ -85,6 +88,50 @@ from tick 130, and is caught at tick 167, 14 px past the hand.
   shows frame 0.
 - Nothing but its manager sees it: the tail, shells and enemies do not touch it.
 
+## The Hammer Brother (SMB3-142)
+
+`enemy/brother/hammer/HammerBrother`, with `HammerBrotherAnimator` and `HammerBrotherMotionManager`.
+`EnemyType.HAMMER_BROTHER` (level scene), `LevelObjectTypeMultiTiled.HAMMER_BROTHER`, mode `HammerBrotherMode.NORMAL`
+(one look). `EnemyType.HAMMER_BRO` stays the world map NPC. In the editor his stamp is 1 x 2 cells with the rendering
+starter on the lower cell. The figure, hit box, kills, arm and hand are the family's.
+
+One tick, in this order:
+
+1. The arm timer, the jump wait and the pass-through timer count down.
+2. He faces the closest player (every tick, not every 16th).
+3. The walk: a walk counter goes up by 1; X speed +6 while its bit 64 is set, else -6. So he walks left 63 ticks, then
+   right 64, left 64, ... (24 px each way), with no stop, in the air too.
+4. If his last move touched a floor (a floor under his feet less than 4 px deep, found only while not rising):
+   once the pass-through timer is out he settles on it (Y aligned, Y speed 0), his legs counter goes up by 1, and with
+   the jump wait out he jumps. In the air the legs counter is 0. So the legs change every 16 ticks on the ground.
+5. **The jump:** the wait is reset to 192 + 2 x (0..31) ticks. With the figure's top measured as in a level 27 rows
+   tall (Y + (27 - rows) x 16), taken modulo 256: 128 or more, a high jump; under 48, a small jump; else either, at
+   random. High: Y speed -96, 32 ticks of pass-through: he rises 99 px and lands on the first floor below his apex,
+   the platform above. Small: Y speed -48, 40 ticks of pass-through: he rises 25.5 px and is 26.25 px below where he
+   jumped from when it ends, under the platform he stood on, so he falls to the floor below. While the pass-through
+   runs no floor stops him: he goes through floors and ceilings both ways.
+6. He moves (walls stop him, as the Boomerang Brother), then gravity (+3, at most 64). A block bumped under him knocks
+   him off.
+7. **The throw:** a counter (0-255) goes up on every level tick but every 8th (`levelTicks & 7 != 0`). On the ground
+   (his move touched a floor) he throws when `counter & 31 == 31`, in the air when `counter & 63 == 31`, and only
+   while the arm is down: from 0, on ticks 35 and 71 on the ground (then every 36 or 37), on 35 and 108 in the air. In
+   a `HAMMER_BRO` scene the counter starts at a random count, elsewhere at 0.
+
+Tests: `HammerBrotherMotionTest` (the pacing, the facing, the legs, the jump choice, the high jump onto the platform
+above and the small one through the platform), `HammerBrotherThrowTest`.
+
+## The hammer (SMB3-142)
+
+`game/object/level/projectile/Hammer` (16 x 16) with `HammerAnimator`, in the brothers' six slots.
+`throwFrom(thrower, towardsTheRight)`: X speed +-18 towards the closest player, Y speed -48, 15 ticks in the hand
+(the family's hand, turning with him; dropped when he is beaten or a column of him is off the screen).
+
+- **Flight:** each tick the spin counter goes up by 1, it moves, then its Y speed goes up by 2 while under 110. No
+  tile stops it; nothing catches it; it hurts or puffs on a player as the boomerang and goes when off the screen.
+- **Frames:** `spin / 4 % 8`, eight pictures of 4 ticks, frame 0 in the hand. The pictures show it thrown to the
+  right; thrown to the left the whole sprite is mirrored.
+- Tests: `HammerFlightTest` (the hold, the tick-by-tick arc for 60 ticks, the frames, the mirror).
+
 ## Projectile slots
 
 `ThrownProjectile` is what a projectile sent at the players shares: the hit test (with `LevelScenePlayer.isCompact`
@@ -122,6 +169,10 @@ During a halt nothing moves or hurts; the off-screen removal still runs. The car
 
 ## Sprites
 
+`sprites/enemy/brother/hammer/normal/0/`: `hammer_brother_walk_1..2.png`, `hammer_brother_throw_1..2.png`, the
+Boomerang Brother's layouts in sprite palette 3 (`$0F $36 $27`). `sprites/projectile/hammer/0/`: `hammer_1..8.png`.
+See `kb/sprites_extraction.md`, section 24.
+
 `sprites/enemy/brother/boomerang/<green|blue>/`: `boomerang_brother_walk_1..2.png` and
 `boomerang_brother_throw_1..2.png`, 16 x 32, facing left, the figure in rows 8-31. `sprites/projectile/boomerang/`:
 `boomerang_1..2.png`, 16 x 16. See `kb/sprites_extraction.md`, section 13.
@@ -135,3 +186,10 @@ During a halt nothing moves or hurts; the off-screen removal still runs. The car
   `SObj_PlayerCollide` and the star branch, `Boomerang_*` tables (prg007); timers count down before each special
   object runs (prg007, around the `SpecialObj_Timer` decrement).
 - Shared and differing behaviour of the Hammer, Fire and Sledge Brothers: SMB3-113's description, "Family".
+- The Hammer Brother (SMB3-142): `ObjInit_HammerBro`, `ObjNorm_HammerBro` (prg004:866-1125; `HammerBro_JumpYVel`
+  -$30, $00, -$60, `HammerBro_TimerReload` $28, $00, $20; the jump wait `$C0 + (RandomN & $3E)`; the jump choice by
+  `Objects_Y` against `BMI` and $30), `HammerBro_ThrowHammer` (prg004:1175, `Hammer_XVel` $12 / -$12, Y -$30,
+  `Objects_SprHVis`), attributes `OA1_PAL3`, `OAT_BOUNDBOX02`, `OCSPECIAL_HIGHSCORE`, `KILLACT_JUSTDRAW16X32`
+  (prg004 tables, `ObjP81` = `ObjP82`). The floor depth limit: `Object_WorldDetect4` (prg000, `PRG000_C649`).
+- The hammer: `SObj_Hammer` (prg007:4548), `SObj_ApplyXYVelsWithGravity` (prg007:3903, +2 below $6E),
+  `Hammer_Draw`, `Hammer_Patterns`, `Hammer_Attributes` (prg007:4846), `SObj_Draw16x16`.

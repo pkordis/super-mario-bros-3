@@ -2,14 +2,17 @@ package house.x1337.app.smb3.ui.editor.map.tab;
 
 import house.x1337.app.smb3.enumeration.LevelAnchor;
 import house.x1337.app.smb3.enumeration.TileType;
+import house.x1337.app.smb3.enumeration.enemy.EnemyType;
 import house.x1337.app.smb3.game.map.Level;
 import house.x1337.app.smb3.game.map.LevelSpot;
 import house.x1337.app.smb3.model.game.Coordinates;
 import house.x1337.app.smb3.model.game.enemy.EnemyPlacement;
+import house.x1337.app.smb3.model.game.enemy.EnemyStamp;
 import house.x1337.app.smb3.model.ui.tile.Tile;
 import house.x1337.app.smb3.ui.editor.map.level.WorldMapLevelEditing;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -151,6 +154,75 @@ public interface WorldMapLevelCapabilities extends WorldMapNpcCapabilities {
             moveLock(selected.rendererCell(), getSelectedEnemyPlacement().rendererCell());
         }
         return true;
+    }
+
+    /**
+     * Places the armed NPC; a Hammer Bro variant just placed asks at once which brothers it is for, and goes again
+     * when that is canceled.
+     */
+    @Override
+    default boolean placeArmedEnemyAt(final Coordinates cell) {
+        final EnemyStamp armed = getPaletteSelectionService().getSelectedEnemy();
+        final int before = findEnemyPlacements().size();
+        final boolean wasArmed = WorldMapNpcCapabilities.super.placeArmedEnemyAt(cell);
+        final boolean placed = findEnemyPlacements().size() > before;
+        if (placed && isBrotherVariant(armed) && this instanceof final WorldMapEditorTab tab) {
+            levelEditing().openVariantWindow(tab, findEnemyPlacements().getLast().rendererCell(), true);
+        }
+        return wasArmed;
+    }
+
+    /** @return the cell of the Hammer Bro variant NPC under {@code levelPixel}, while the NPC layer is active */
+    default Optional<Coordinates> findBrotherVariantAt(final Coordinates levelPixel) {
+        if (!isNpcLayerActive()) {
+            return Optional.empty();
+        }
+        return findEnemyAt(levelPixel)
+            .filter(placement -> findStampOf(placement).filter(this::isBrotherVariant).isPresent())
+            .map(EnemyPlacement::rendererCell);
+    }
+
+    /** The NPC type on {@code cell} of Active Map Objects, if an NPC of a known type stands there. */
+    default Optional<EnemyType> findNpcTypeAt(final Coordinates cell) {
+        return findEnemyPlacements().stream()
+            .filter(placement -> placement.rendererCell().equals(cell))
+            .findFirst()
+            .flatMap(this::findStampOf)
+            .map(EnemyStamp::getEnemyType);
+    }
+
+    /** The Levels of the map's brothers (Hammer, Boomerang, Fire and Sledge Bro NPCs), top to bottom. */
+    default List<Level> findBrotherLevels() {
+        return getLevels().stream()
+            .filter(level -> level.getAnchor() == NPC)
+            .filter(level -> findNpcTypeAt(level.getCell()).filter(EnemyType::isMapBrother).isPresent())
+            .sorted(Comparator.comparingInt((Level level) -> level.getCell().y())
+                .thenComparingInt(level -> level.getCell().x()))
+            .toList();
+    }
+
+    default boolean isBrotherVariantLevel(final Level level) {
+        return level.getAnchor() == NPC
+            && findNpcTypeAt(level.getCell()).filter(EnemyType::isMapBrotherVariant).isPresent();
+    }
+
+    /** A brother's Level as the variant window lists it: the brother, his cell, the description and the scene. */
+    default String describeBrotherLevel(final Level level) {
+        final String kind = findNpcTypeAt(level.getCell()).map(EnemyType::getLabel).orElse("Brother");
+        final StringBuilder text = new StringBuilder(kind)
+            .append(" (").append(level.getCell().x()).append(", ").append(level.getCell().y()).append(")");
+        if (level.getDescription() != null) {
+            text.append(": ").append(level.getDescription());
+        }
+        final String title = getLevelSceneTitles().get(level.getLevelSceneId());
+        if (title != null) {
+            text.append(" - ").append(title);
+        }
+        return text.toString();
+    }
+
+    private boolean isBrotherVariant(final EnemyStamp stamp) {
+        return stamp != null && stamp.getEnemyType() != null && stamp.getEnemyType().isMapBrotherVariant();
     }
 
     /** @return the cell of the lock NPC under {@code levelPixel}, while the NPC layer is active */

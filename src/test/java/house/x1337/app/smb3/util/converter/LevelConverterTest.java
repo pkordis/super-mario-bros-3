@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static house.x1337.app.smb3.enumeration.ItemType.SUPER_MUSHROOM;
+import static house.x1337.app.smb3.enumeration.LevelAnchor.NPC;
 import static house.x1337.app.smb3.enumeration.LevelAnchor.TILE;
 import static house.x1337.app.smb3.enumeration.LevelType.DEFAULT;
 import static house.x1337.app.smb3.enumeration.LevelType.FORTRESS;
@@ -110,5 +111,28 @@ class LevelConverterTest {
         assertThat(treasure.mode()).isEqualTo(BY_CHEST);
         assertThat(treasure.chestItems()).hasSize(1).containsOnlyNulls();
         assertThat(treasure.type()).isNull();
+    }
+
+    @Test
+    @DisplayName("A Level keeps its description and its brothers through its record, and an old record has none")
+    void theDescriptionAndBrothersRoundTrip() {
+        // Prepare
+        final Level variant = Level.builder()
+            .id("variant")
+            .anchor(NPC)
+            .cell(of(3, 4))
+            .description("The sky battle")
+            .brotherLevelIds(List.of("hammer-1", "hammer-2"))
+            .build();
+        final LevelRecord old = LevelRecord.builder().id("old").anchor(TILE).cell(of(1, 1)).build();
+
+        // Execute
+        final Level back = converter.toLevel(converter.toLevelRecord(variant));
+        final Level oldLevel = converter.toLevel(old);
+
+        // Verify
+        assertThat(back).isEqualTo(variant);
+        assertThat(oldLevel.getDescription()).isNull();
+        assertThat(oldLevel.getBrotherLevelIds()).isEmpty();
     }
 }
