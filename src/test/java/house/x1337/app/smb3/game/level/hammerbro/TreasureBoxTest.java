@@ -66,7 +66,7 @@ class TreasureBoxTest {
     }
 
     @Test
-    @DisplayName("Touched, it stops the clock and rises 73.5 px in 48 ticks, flashes, and gives its item 111 ticks on")
+    @DisplayName("Touched, it rises 73.5 px in 48 ticks, flashes, and gives its item 111 ticks on")
     void opensRisesFlashesAndGrants() {
         // Prepare
         final TreasureBox box = restingBox(SUPER_LEAF);
@@ -92,7 +92,9 @@ class TreasureBoxTest {
 
         // Verify
         assertThat(surroundings.sounds).containsExactly(POWER_UP_BLOCK, N_SPADE_CLEAR);
-        assertThat(surroundings.clockStops).isOne();
+        assertThat(surroundings.clockStops)
+            .as("Clock stopping is handled by HammerBroBattle, not individual boxes")
+            .isZero();
         assertThat(surroundings.puffs).as("The appearing puff and the opening one").hasSize(2);
         assertThat(box.findCollector()).contains(player);
         assertThat(openedY - apexY).isCloseTo(73.5, within(TOLERANCE));

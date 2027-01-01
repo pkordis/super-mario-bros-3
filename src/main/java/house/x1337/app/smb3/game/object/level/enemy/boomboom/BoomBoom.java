@@ -669,6 +669,12 @@ public final class BoomBoom implements EnemyLevelObject {
         return phase == BoomBoomPhase.DYING || phase == BoomBoomPhase.BALL;
     }
 
+    /** The ball is fire-immune, so fireballs splash against it rather than passing through. */
+    @Override
+    public boolean isFireImmune() {
+        return phase == BoomBoomPhase.BALL;
+    }
+
     @Override
     public boolean isKilledByRammedObject() {
         return false;
